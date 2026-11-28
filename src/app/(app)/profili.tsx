@@ -6,6 +6,7 @@ import Svg, { Circle } from "react-native-svg";
 import { EkraniMeHero, useRevealOnFocus } from "@/components/EkraniMeHero";
 import { FletaModale } from "@/components/FletaModale";
 import { KartaEProfilitTePunes } from "@/components/ProfiliIPunes";
+import { KartaETeDhenaveTeKontrates } from "@/components/TeDhenatPerKontrate";
 import { RreshtiNdezes } from "@/components/RreshtiNdezes";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { useToast } from "@/components/ui/Toast";
@@ -47,6 +48,7 @@ export default function Profili() {
           <KartaETeDhenave emriRef={emriRef} telefoniRef={telefoniRef} />
           {roli === "klient" ? <KartaENjoftimeve /> : null}
           {roli === "miku" ? <KartaEProfilitTePunes puna={puna} /> : null}
+          {roli === "klient" || roli === "miku" ? <KartaETeDhenaveTeKontrates roli={roli} /> : null}
           <KartaEPrivatesise />
         </>
       ) : (

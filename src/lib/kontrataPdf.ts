@@ -9,6 +9,7 @@ import {
   nenetEKontrates,
   numriIKontrates,
   paleMiku,
+  teDhenatEPales,
   type DhenatEKontrates,
 } from "./kontrata";
 import { CMIMI_TEKST, NDARJA_TEKST, PAGESA_NE_PROTOTIP } from "./kushtet";
@@ -43,6 +44,10 @@ export type Nenshkrimi = {
 
 function esc(t: string): string {
   return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function rreshtTjeter(t: string): string {
+  return t ? `<br/><span style="color:#4A626E">${esc(t)}</span>` : "";
 }
 
 // The SHA-256 of the contract's content, in hex. Any change to any word gives another hash, so a
@@ -164,8 +169,8 @@ export async function htmlIKontrates(
   <div class="seksion">PALËT</div>
   <table>
     <tr><td class="e">Urëza – platforma</td><td>${esc(PALA_UREZA)}</td></tr>
-    <tr><td class="e">Miku – punëkryesi</td><td>${esc(paleMiku(d))}${d.mikuVerifikuarAt ? " · i verifikuar nga Urëza" : ""}</td></tr>
-    <tr><td class="e">Klienti – urdhërdhënësi</td><td>${esc(d.klientiEmri ?? "Klienti i Urëzës")}</td></tr>
+    <tr><td class="e">Miku – punëkryesi</td><td>${esc(paleMiku(d))}${d.mikuVerifikuarAt ? " · i verifikuar nga Urëza" : ""}${rreshtTjeter(teDhenatEPales(d.mikuShteti, d.mikuAdresa, d.mikuNrPersonal))}</td></tr>
+    <tr><td class="e">Klienti – urdhërdhënësi</td><td>${esc(d.klientiEmri ?? "Klienti i Urëzës")}${rreshtTjeter(teDhenatEPales(d.klientiShteti, d.klientiAdresa, d.klientiNrPersonal))}</td></tr>
   </table>
 
   <div class="seksion">KUSHTET E ZGJEDHURA</div>

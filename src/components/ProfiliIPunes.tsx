@@ -55,12 +55,16 @@ function Forma({
       setMesazh({ gabim: true, tekst: "Për kompani shkruaj emrin e biznesit dhe numrin e biznesit (6–12 shifra)." });
       return;
     }
+    if (lloji === "mjeshter" && numri && !/^[0-9]{6,12}$/.test(numri)) {
+      setMesazh({ gabim: true, tekst: "Numri i biznesit ka 6–12 shifra, ose lëre bosh." });
+      return;
+    }
     setDuke(true);
     setMesazh(null);
     const gabim = await ruaj({
       lloji,
       biznesi: lloji === "kompani" || lloji === "mjeshter" ? emriBiznesit || null : null,
-      nrb: lloji === "kompani" ? numri : null,
+      nrb: lloji === "kompani" || (lloji === "mjeshter" && numri) ? numri : null,
     });
     setDuke(false);
     setMesazh(gabim ? { gabim: true, tekst: gabim } : null);
@@ -117,13 +121,23 @@ function Forma({
         </>
       ) : null}
       {lloji === "mjeshter" ? (
-        <Fusha
-          etiketa="Zanati (opsional)"
-          vlera={biznesi}
-          onNdrysho={setBiznesi}
-          placeholder="p.sh. elektricist, hidraulik"
-          onFocus={revealSoon}
-        />
+        <>
+          <Fusha
+            etiketa="Zanati (opsional)"
+            vlera={biznesi}
+            onNdrysho={setBiznesi}
+            placeholder="p.sh. elektricist, hidraulik"
+            onFocus={revealSoon}
+          />
+          <Fusha
+            etiketa="Numri i biznesit individual (opsional)"
+            vlera={nrb}
+            onNdrysho={setNrb}
+            placeholder="Nëse e ke regjistruar zanatin në ARBK"
+            numerike
+            onFocus={revealSoon}
+          />
+        </>
       ) : null}
 
       {mesazh ? <Text style={[styles.mesazh, mesazh.gabim && styles.gabim]}>{mesazh.tekst}</Text> : null}
@@ -160,12 +174,13 @@ function TitulliIKartes() {
   );
 }
 
-function Fusha({
+export function Fusha({
   etiketa,
   vlera,
   onNdrysho,
   placeholder,
   numerike,
+  maks,
   onFocus,
 }: {
   etiketa: string;
@@ -173,6 +188,7 @@ function Fusha({
   onNdrysho: (t: string) => void;
   placeholder: string;
   numerike?: boolean;
+  maks?: number;
   onFocus: () => void;
 }) {
   const [fokus, setFokus] = useState(false);
@@ -191,7 +207,7 @@ function Fusha({
         placeholder={placeholder}
         placeholderTextColor="#8FA3AC"
         keyboardType={numerike ? "number-pad" : "default"}
-        maxLength={numerike ? 12 : 80}
+        maxLength={maks ?? (numerike ? 12 : 80)}
         accessibilityLabel={etiketa}
       />
     </View>

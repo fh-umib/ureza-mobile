@@ -16,6 +16,9 @@
 --   3. The client objects to a report within 48 hours of receiving it (art. 14.2).
 --   4. The admin closes a dispute with one of the outcomes of art. 14.5: approve the report, repeat
 --      the visit free, full or partial refund, or another solution agreed by the parties.
+--   5. The parties' data the draft lists (art. 1.2 and 1.3): the country of residence, the address
+--      and the personal number. Optional in the prototype (it uses synthetic data only); when
+--      filled in on Profili, it appears in the contract, to the parties of that visit only.
 
 -- 1 · The contract number ------------------------------------------------------------------
 create sequence if not exists public.kontrata_nr_seq;
@@ -285,9 +288,32 @@ $$;
 revoke all on function public.shqyrto_rastin(uuid, text, text) from public, anon;
 grant execute on function public.shqyrto_rastin(uuid, text, text) to authenticated;
 
--- 5 · The contract, as all parties read it -------------------------------------------------
--- The same as in besimi.sql, plus the contract number, the day of the request and the visited
--- person's consent.
+-- 5 · The parties' optional data -----------------------------------------------------------
+alter table public.profiles add column if not exists shteti text;
+alter table public.profiles add column if not exists adresa text;
+alter table public.profiles add column if not exists nr_personal text;
+
+alter table public.profiles drop constraint if exists profiles_shteti_check;
+alter table public.profiles add constraint profiles_shteti_check
+  check (shteti is null or char_length(shteti) between 2 and 60);
+alter table public.profiles drop constraint if exists profiles_adresa_check;
+alter table public.profiles add constraint profiles_adresa_check
+  check (adresa is null or char_length(adresa) between 5 and 150);
+-- the personal number of the Republic of Kosovo has 10 digits
+alter table public.profiles drop constraint if exists profiles_nr_personal_check;
+alter table public.profiles add constraint profiles_nr_personal_check
+  check (nr_personal is null or nr_personal ~ '^[0-9]{10}$');
+
+-- Everyone edits only their own row ("own profile update" in profili.sql) and reads only their
+-- own row ("own profile read" in roli.sql); the other party sees these fields only through the
+-- contract below.
+grant update (shteti, adresa, nr_personal) on public.profiles to authenticated;
+
+-- 6 · The contract, as all parties read it -------------------------------------------------
+-- The same as in besimi.sql, plus the contract number, the day of the request, the visited
+-- person's consent and the parties' optional data. The personal data of one party goes only to
+-- the other party of the visit and to the admin of a dispute, never to a Miku who is only reading
+-- an open request before accepting it.
 create or replace function public.kontrata_e_vizites(vid uuid)
 returns json
 language sql
@@ -316,7 +342,13 @@ as $$
     'kontrata_versioni', v.kontrata_versioni,
     'kontrata_pranuar_at', v.kontrata_pranuar_at,
     'pelqimi_vizituarit', v.pelqimi_vizituarit,
-    'pelqimi_vizituarit_at', v.pelqimi_vizituarit_at
+    'pelqimi_vizituarit_at', v.pelqimi_vizituarit_at,
+    'klienti_shteti', case when pala then k.shteti end,
+    'klienti_adresa', case when pala then k.adresa end,
+    'klienti_nr_personal', case when pala then k.nr_personal end,
+    'miku_shteti', case when pala then m.shteti end,
+    'miku_adresa', case when pala then m.adresa end,
+    'miku_nr_personal', case when pala then m.nr_personal end
   )
   from public.vizitat v
   join public.pronat p on p.id = v.prona_id
@@ -327,6 +359,13 @@ as $$
       when v.statusi = 'kerkuar' and public.miku_i_verifikuar() then (select auth.uid())
     end
   )
+  cross join lateral (
+    select (
+      v.pronari_id = (select auth.uid())
+      or v.miku_id = (select auth.uid())
+      or (public.roli_im() = 'admin' and v.statusi = 'kundershtuar')
+    ) as pala
+  ) x
   where v.id = vid
     and (
       v.pronari_id = (select auth.uid())

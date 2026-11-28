@@ -112,6 +112,75 @@ export function useProfiliIPunes(): {
 }
 
 // ---------------------------------------------------------------------------------------------
+// The party's own optional data for the contract (art. 1.2 and 1.3 of the draft): country of
+// residence, address and personal number (supabase/kontrata.sql). Optional in the prototype, which
+// uses synthetic data only; when filled in, it appears in the contracts of this person's visits.
+
+export type TeDhenatPersonale = { shteti: string | null; adresa: string | null; nrPersonal: string | null };
+
+export function useTeDhenatPersonale(): {
+  dhenat: TeDhenatPersonale | null;
+  gati: boolean; // false while loading, or when supabase/kontrata.sql has not been run
+  ruaj: (t: TeDhenatPersonale) => Promise<string | null>;
+} {
+  const { perdoruesi } = useSesioni();
+  const uid = perdoruesi?.id ?? null;
+  const [gjendja, setGjendja] = useState<{ uid: string | null; dhenat: TeDhenatPersonale | null; gati: boolean }>({
+    uid: null,
+    dhenat: null,
+    gati: false,
+  });
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!uid) return;
+      let aktiv = true;
+      void lexo<{ shteti: string | null; adresa: string | null; nr_personal: string | null }[]>(
+        supabase.from("profiles").select("shteti, adresa, nr_personal").eq("id", uid),
+      ).then((r) => {
+        if (!aktiv) return;
+        if (r.tipi !== "ok" || r.data.length === 0) {
+          setGjendja({ uid, dhenat: null, gati: false });
+          return;
+        }
+        const x = r.data[0];
+        setGjendja({ uid, dhenat: { shteti: x.shteti, adresa: x.adresa, nrPersonal: x.nr_personal }, gati: true });
+      });
+      return () => {
+        aktiv = false;
+      };
+    }, [uid]),
+  );
+
+  const ruaj = useCallback(
+    async (t: TeDhenatPersonale): Promise<string | null> => {
+      if (!uid) return "Hyr përsëri në llogari.";
+      try {
+        const { error } = await supabase
+          .from("profiles")
+          .update({ shteti: t.shteti, adresa: t.adresa, nr_personal: t.nrPersonal })
+          .eq("id", uid);
+        if (error) {
+          if (error.code === "42703" || error.code === "PGRST204") return "Kjo kërkon supabase/kontrata.sql në Supabase.";
+          if (error.code === "23514") {
+            return "Kontrollo të dhënat: shteti 2–60 shkronja, adresa 5–150, numri personal 10 shifra.";
+          }
+          return error.code ? error.message : "Nuk u lidh me serverin. Provo përsëri.";
+        }
+        setGjendja({ uid, dhenat: t, gati: true });
+        return null;
+      } catch {
+        return "Nuk u lidh me serverin. Provo përsëri.";
+      }
+    },
+    [uid],
+  );
+
+  const eTanishme = gjendja.uid === uid;
+  return { dhenat: eTanishme ? gjendja.dhenat : null, gati: eTanishme && gjendja.gati, ruaj };
+}
+
+// ---------------------------------------------------------------------------------------------
 // The data of one contract (kontrata_e_vizites in supabase/besimi.sql)
 
 export type PelqimiIVizituarit = "po" | "jo";
@@ -122,6 +191,13 @@ export type DhenatEKontrates = {
   krijuarAt: string | null; // when the client sent the request
   pelqimiVizituarit: PelqimiIVizituarit | null; // the visited person's own consent (art. 11)
   pelqimiVizituaritAt: string | null;
+  // the parties' optional data; null when not filled in, or not shown to this reader
+  klientiShteti: string | null;
+  klientiAdresa: string | null;
+  klientiNrPersonal: string | null;
+  mikuShteti: string | null;
+  mikuAdresa: string | null;
+  mikuNrPersonal: string | null;
   lloji: LlojiVizites;
   data: string;
   udhezime: string;
@@ -143,6 +219,12 @@ type NgaServeri = {
   krijuar_at?: string | null;
   pelqimi_vizituarit?: PelqimiIVizituarit | null;
   pelqimi_vizituarit_at?: string | null;
+  klienti_shteti?: string | null;
+  klienti_adresa?: string | null;
+  klienti_nr_personal?: string | null;
+  miku_shteti?: string | null;
+  miku_adresa?: string | null;
+  miku_nr_personal?: string | null;
   lloji: LlojiVizites;
   data: string;
   udhezime: string;
@@ -189,6 +271,12 @@ export function useKontrata(vizitaId: string | null): Kontrata {
             krijuarAt: x.krijuar_at ?? null,
             pelqimiVizituarit: x.pelqimi_vizituarit ?? null,
             pelqimiVizituaritAt: x.pelqimi_vizituarit_at ?? null,
+            klientiShteti: x.klienti_shteti ?? null,
+            klientiAdresa: x.klienti_adresa ?? null,
+            klientiNrPersonal: x.klienti_nr_personal ?? null,
+            mikuShteti: x.miku_shteti ?? null,
+            mikuAdresa: x.miku_adresa ?? null,
+            mikuNrPersonal: x.miku_nr_personal ?? null,
             lloji: x.lloji,
             data: x.data,
             udhezime: x.udhezime,
@@ -245,6 +333,18 @@ export function paleMiku(d: Pick<DhenatEKontrates, "mikuEmri" | "mikuLloji" | "m
   return emri;
 }
 
+// The optional data of a party, in one line for the contract: "Shteti: Gjermani · Adresa: … ·
+// Nr. personal: …". Empty when nothing was filled in.
+export function teDhenatEPales(shteti: string | null, adresa: string | null, nrPersonal: string | null): string {
+  return [
+    shteti ? `Shteti i vendbanimit: ${shteti}` : null,
+    adresa ? `Adresa: ${adresa}` : null,
+    nrPersonal ? `Nr. personal: ${nrPersonal}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 // The declarations each party confirms (the end of the draft).
 export const DEKLARATA_E_KLIENTIT =
   "Pranoj kushtet e kësaj kontrate, kërkoj realizimin e shërbimit të përshkruar dhe pajtohem me çmimin dhe mënyrën e pagesës.";
@@ -254,6 +354,10 @@ export const DEKLARATA_E_MIKUT =
 export const LIGJET =
   "Ligji Nr. 03/L-212 i Punës, Ligji Nr. 04/L-077 për Marrëdhëniet e Detyrimeve, Ligji Nr. 06/L-034 për Mbrojtjen e Konsumatorit, Ligji Nr. 06/L-082 për Mbrojtjen e të Dhënave Personale, Ligji Nr. 08/L-022 për Identifikimin Elektronik dhe Shërbimet e Besuara në Transaksionet Elektronike dhe Ligji Nr. 10/L-026 për Shërbimet e Pagesave";
 
+function pikePas(t: string): string {
+  return t ? ` ${t}.` : "";
+}
+
 export function nenetEKontrates(d: DhenatEKontrates): NeniIKontrates[] {
   const kujdes = d.lloji === "kujdes";
   return [
@@ -261,8 +365,8 @@ export function nenetEKontrates(d: DhenatEKontrates): NeniIKontrates[] {
       titulli: "Neni 1 · Palët",
       pikat: [
         `1.1. Urëza – platforma: ${PALA_UREZA}, që ndërmjetëson, organizon dhe administron kërkesat për vizita dhe verifikime përmes aplikacionit.`,
-        `1.2. Miku – punëkryesi: ${paleMiku(d)}. Ofron dhe realizon shërbimin e kërkuar nga Klienti.`,
-        `1.3. Klienti – përfituesi dhe urdhërdhënësi: ${d.klientiEmri ?? "Klienti i Urëzës"}, që e porosit shërbimin për vete ose në interes të personave të tjerë, me autorizimin e nevojshëm.`,
+        `1.2. Miku – punëkryesi: ${paleMiku(d)}.${pikePas(teDhenatEPales(d.mikuShteti, d.mikuAdresa, d.mikuNrPersonal))} Ofron dhe realizon shërbimin e kërkuar nga Klienti.`,
+        `1.3. Klienti – përfituesi dhe urdhërdhënësi: ${d.klientiEmri ?? "Klienti i Urëzës"}.${pikePas(teDhenatEPales(d.klientiShteti, d.klientiAdresa, d.klientiNrPersonal))} E porosit shërbimin për vete ose në interes të personave të tjerë, me autorizimin e nevojshëm.`,
         "Të tria palët, kur përmenden së bashku, quhen Palët Kontraktuese. Kontaktet e plota të palëve ruhen në llogaritë e tyre në Urëza.",
       ],
     },

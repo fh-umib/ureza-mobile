@@ -11,7 +11,14 @@ import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIFaqes } from "@/components/ui/Skeleti";
 import { colors, font } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
-import { numriIKontrates, paleMiku, useKontrata, useProfiliIPunes, type DhenatEKontrates } from "@/lib/kontrata";
+import {
+  numriIKontrates,
+  paleMiku,
+  useKontrata,
+  useProfiliIPunes,
+  useTeDhenatPersonale,
+  type DhenatEKontrates,
+} from "@/lib/kontrata";
 import { HYRJET, htmlIKontrates, kodiIShkurter, type Hyrja } from "@/lib/kontrataPdf";
 import { AFATI_KUNDERSHTIMIT_ORE, CMIMI_TEKST, NDARJA_TEKST, PAGESA_NE_PROTOTIP } from "@/lib/kushtet";
 import { useProfili } from "@/lib/profili";
@@ -29,6 +36,7 @@ export default function Kontrata() {
   const { vizitat, pronat } = useDhenat();
   const { profili } = useProfili();
   const puna = useProfiliIPunes();
+  const imi = useTeDhenatPersonale().dhenat;
 
   const v = vizitat.find((x) => x.id === id);
   const prona = v ? pronat.find((p) => p.id === v.pronaId) : undefined;
@@ -40,6 +48,13 @@ export default function Kontrata() {
         krijuarAt: v.krijuar,
         pelqimiVizituarit: v.pelqimiVizituarit,
         pelqimiVizituaritAt: v.pelqimiVizituaritAt,
+        // before the contract function exists, the phone knows only the signed-in party's data
+        klientiShteti: eMiku ? null : (imi?.shteti ?? null),
+        klientiAdresa: eMiku ? null : (imi?.adresa ?? null),
+        klientiNrPersonal: eMiku ? null : (imi?.nrPersonal ?? null),
+        mikuShteti: eMiku ? (imi?.shteti ?? null) : null,
+        mikuAdresa: eMiku ? (imi?.adresa ?? null) : null,
+        mikuNrPersonal: eMiku ? (imi?.nrPersonal ?? null) : null,
         lloji: v.lloji,
         data: v.data,
         udhezime: v.udhezime,
