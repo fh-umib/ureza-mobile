@@ -4,7 +4,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { colors, font } from "@/constants/ureza";
 import { useDeshmite } from "@/lib/deshmite";
 import { useDhenat } from "@/lib/dhenat";
-import { dataMeOre, kohezgjatjaNeTekst, oraNeTekst, type Vizita } from "@/lib/vizitat";
+import { AFATI_KUNDERSHTIMIT_ORE } from "@/lib/kushtet";
+import { afatiIKundershtimit, dataMeOre, kohezgjatjaNeTekst, oraNeTekst, type Vizita } from "@/lib/vizitat";
 
 import { useRevealOnFocus } from "./EkraniMeHero";
 import { GpsKrahasimi } from "./GpsKrahasimi";
@@ -70,6 +71,8 @@ export function VendimiIRaportit({ vizita, admin = false }: { vizita: Vizita; ad
   const [fokus, setFokus] = useState(false);
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
+  // the moment the screen opened, to tell whether the 48 hours to object have passed
+  const [tani] = useState(() => Date.now());
 
   if (vizita.statusi === "miratuar") {
     return (
@@ -105,6 +108,9 @@ export function VendimiIRaportit({ vizita, admin = false }: { vizita: Vizita; ad
 
   if (vizita.statusi !== "raporti_gati") return null;
 
+  const afati = afatiIKundershtimit(vizita.derguarAt, AFATI_KUNDERSHTIMIT_ORE);
+  const afatiKaloi = afati !== null && afati.getTime() < tani;
+
   async function vendos(miratuar: boolean) {
     if (duke) return;
     if (!miratuar && arsyeja.trim().length < ARSYEJA_MIN) {
@@ -139,11 +145,19 @@ export function VendimiIRaportit({ vizita, admin = false }: { vizita: Vizita; ad
             <Text style={styles.miratoText}>Miratoje raportin</Text>
             <UrezaIcon name="check" size={22} color={colors.white} strokeWidth={2.3} />
           </Pressable>
-          <Pressable style={styles.kundershtoButon} onPress={() => hap("kundershto")} accessibilityRole="button">
-            <Text style={styles.kundershtoText}>Kundërshtoje</Text>
-            <UrezaIcon name="warning" size={22} color={KUNDERSHTO} strokeWidth={2.3} />
-          </Pressable>
-          <Text style={styles.ndihme}>Nëse e kundërshton, një admin e shqyrton rastin.</Text>
+          {afatiKaloi ? null : (
+            <Pressable style={styles.kundershtoButon} onPress={() => hap("kundershto")} accessibilityRole="button">
+              <Text style={styles.kundershtoText}>Kundërshtoje</Text>
+              <UrezaIcon name="warning" size={22} color={KUNDERSHTO} strokeWidth={2.3} />
+            </Pressable>
+          )}
+          <Text style={styles.ndihme}>
+            {afatiKaloi
+              ? `Afati prej ${AFATI_KUNDERSHTIMIT_ORE} orësh për kundërshtim kaloi më ${dataMeOre(afati.toISOString())}. Për një problem shkruaji ekipit të Urëzës nga Profili.`
+              : afati
+                ? `Mund ta kundërshtosh deri më ${dataMeOre(afati.toISOString())} (${AFATI_KUNDERSHTIMIT_ORE} orë nga marrja). Një admin e shqyrton rastin.`
+                : "Nëse e kundërshton, një admin e shqyrton rastin."}
+          </Text>
         </>
       ) : null}
 

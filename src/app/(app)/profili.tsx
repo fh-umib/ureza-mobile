@@ -678,12 +678,19 @@ function KartaEPrivatesise() {
             titulli={roli === "miku" ? "Kushtet dhe kontrata" : "Kushtet e vizitës dhe pëlqimi"}
             nentitulli={
               roli === "miku"
-                ? "Kushtet e punës, përgjegjësia për dëmin dhe kontrata që pranon para çdo vizite."
-                : "Çmimi, përgjegjësia dhe pëlqimi me shkrim, që e jep në çdo kërkesë (edhe për prindërit)."
+                ? "Kushtet e punës, përgjegjësia për dëmin dhe kontrata trepalëshe që pranon para çdo vizite."
+                : "Çmimi, përgjegjësia, afati 48 orë për kundërshtim dhe pëlqimi që jep në çdo kërkesë."
             }
             onPress={() => router.push("/kushtet")}
           />
         ) : null}
+
+        <Rreshti
+          ikona="shield"
+          titulli="Njoftimi për privatësi"
+          nentitulli="Kush i përpunon të dhënat, pse, për sa kohë (90 ditë) dhe të drejtat e tua."
+          onPress={() => router.push("/privatesia")}
+        />
 
         {roli !== "admin" ? (
           <Rreshti

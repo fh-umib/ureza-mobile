@@ -1,14 +1,16 @@
 import { useRouter } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
+import { KartaEKushteve } from "@/components/KartaEKushteve";
 import { UrezaIcon } from "@/components/UrezaIcon";
 import { colors, font } from "@/constants/ureza";
-import { CMIMI_TEKST, KUSHTET, KUSHTET_VERSIONI } from "@/lib/kushtet";
+import { CMIMI_TEKST, KUSHTET, KUSHTET_VERSIONI, NDARJA_TEKST } from "@/lib/kushtet";
 import { dataEPlote } from "@/lib/vizitat";
 
-// "Kushtet e vizitës": what a visit includes, the price, who is responsible, what Urëza is not
-// responsible for, the written consent and privacy. Opened from the request form, Ballina and Profili.
+// "Kushtet e vizitës": what a visit includes, the price and its split, who is responsible, the
+// report and the 48 hours to object, consent and privacy. Opened from the request form, Ballina,
+// Profili and the Miku's first steps. The full text is the contract of each visit (/kontrata/[id]).
 export default function Kushtet() {
   const router = useRouter();
 
@@ -23,32 +25,28 @@ export default function Kushtet() {
         <View>
           <Text style={styles.cmimiKicker}>ÇMIMI PËR VIZITË</Text>
           <Text style={styles.cmimiVlera}>{CMIMI_TEKST}</Text>
+          <Text style={styles.cmimiNdarja}>{NDARJA_TEKST}</Text>
         </View>
         <View style={styles.cmimiPikat}>
           <Pika tekst="GPS + foto + zë" />
           <Pika tekst="Raport me shkrim" />
-          <Pika tekst="E drejta për kundërshtim" />
+          <Pika tekst="48 orë për kundërshtim" />
         </View>
       </View>
 
       {KUSHTET.map((s) => (
-        <View key={s.titulli} style={styles.karta}>
-          <View style={styles.krye}>
-            <View style={styles.ikona}>
-              <UrezaIcon name={s.ikona} size={20} color={colors.teal} strokeWidth={2.2} />
-            </View>
-            <Text style={styles.titulli} accessibilityRole="header">
-              {s.titulli}
-            </Text>
-          </View>
-          {s.pikat.map((p) => (
-            <View key={p} style={styles.pika}>
-              <View style={styles.pikaShenja} />
-              <Text style={styles.pikaTeksti}>{p}</Text>
-            </View>
-          ))}
-        </View>
+        <KartaEKushteve key={s.titulli} seksioni={s} />
       ))}
+
+      <Pressable
+        style={({ pressed }) => [styles.lidhje, pressed && styles.shtypur]}
+        onPress={() => router.push("/privatesia")}
+        accessibilityRole="link"
+      >
+        <UrezaIcon name="shield" size={20} color={colors.petrol} strokeWidth={2.2} />
+        <Text style={styles.lidhjeTeksti}>Njoftimi për privatësi</Text>
+        <UrezaIcon name="chevron" size={18} color={colors.petrol} strokeWidth={2.4} />
+      </Pressable>
 
       <Text style={styles.versioni}>Versioni i kushteve: {dataEPlote(KUSHTET_VERSIONI)}</Text>
     </EkraniMeHero>
@@ -76,32 +74,20 @@ const styles = StyleSheet.create({
   },
   cmimiKicker: { color: colors.mint, fontSize: 11, fontFamily: font.w800, letterSpacing: 1.4 },
   cmimiVlera: { color: colors.white, fontSize: 40, lineHeight: 46, fontFamily: font.w800 },
+  cmimiNdarja: { color: colors.onHeroText, fontSize: 12, lineHeight: 16, fontFamily: font.w600, maxWidth: 150 },
   cmimiPikat: { gap: 6, flexShrink: 1 },
   cmimiPika: { flexDirection: "row", alignItems: "center", gap: 6 },
   cmimiPikaTeksti: { color: colors.onHeroText, fontSize: 13, fontFamily: font.w600, flexShrink: 1 },
-  karta: {
-    backgroundColor: colors.white,
-    borderRadius: 20,
-    padding: 16,
-    gap: 10,
-    shadowColor: "#0B2530",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 2,
-  },
-  krye: { flexDirection: "row", alignItems: "center", gap: 12 },
-  ikona: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: colors.ikonaBg,
+  lidhje: {
+    minHeight: 52,
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    gap: 10,
+    paddingHorizontal: 16,
+    borderRadius: 16,
+    backgroundColor: colors.white,
   },
-  titulli: { flex: 1, color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
-  pika: { flexDirection: "row", gap: 10, paddingLeft: 4 },
-  pikaShenja: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.teal, marginTop: 8 },
-  pikaTeksti: { flex: 1, color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
+  lidhjeTeksti: { flex: 1, color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
+  shtypur: { opacity: 0.85 },
   versioni: { color: colors.textSecondary, fontSize: 13, textAlign: "center", fontFamily: font.w400 },
 });

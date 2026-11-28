@@ -321,8 +321,8 @@ find "Si punon si Miku" on Profili alone. Now there is one guided path.
      for a client), because the team calls before verifying.
   2. *Puna* — company (name and business number), individual, student or
      craftsman (trade). It goes into every contract.
-  3. *Më pas* — verification by the team, the contract and the 3% damage
-     rule, the evidence every visit needs, and a link to the terms.
+  3. *Më pas* — verification by the team, the three-party contract (12 € of 15 € to the Miku, damage by law),
+     the evidence every visit needs, and a link to the terms.
 
   A step indicator sits at the top, with "Mbrapa" (and "Më vonë" on the
   first step). *Why three steps:* each one is a different kind of

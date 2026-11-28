@@ -3,22 +3,19 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 
 import { colors, font } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
-import { VENDIMET_E_ADMINIT, dataMeOre, type VendimiAdminit, type Vizita } from "@/lib/vizitat";
+import { VENDIMET_E_ADMINIT, ZGJIDHJET_E_ADMINIT, dataMeOre, type VendimiAdminit, type Vizita } from "@/lib/vizitat";
 
 import { useRevealOnFocus } from "./EkraniMeHero";
 import { UrezaIcon } from "./UrezaIcon";
 
-// The admin's review of a disputed report (supabase/admini.sql). Once the case is closed, the
+// The admin's review of a disputed report (supabase/kontrata.sql). Once the case is closed, the
 // client, the Miku and the admin all see the decision and its note. While it is open, the admin
-// sees the form: who is right, and a note that says why and what happens next.
+// sees the form: one of the outcomes of the contract (art. 14.5), and a note that says why and
+// what happens next. The review is administrative, not a court decision (art. 14.6).
 
 const SHENIMI_MIN = 10;
 const SHENIMI_MAX = 500;
 
-const ZGJEDHJET: { vlera: VendimiAdminit; titulli: string; nen: string }[] = [
-  { vlera: "klienti", titulli: "Klienti ka të drejtë", nen: "Dëshmitë nuk tregojnë atë që u kërkua." },
-  { vlera: "miku", titulli: "Raporti qëndron", nen: "Dëshmitë tregojnë se vizita u krye siç u kërkua." },
-];
 
 export function ShqyrtimiIRastit({ vizita, admin }: { vizita: Vizita; admin: boolean }) {
   if (vizita.statusi !== "kundershtuar") return null;
@@ -35,6 +32,7 @@ function VendimiIMbyllur({ vizita }: { vizita: Vizita }) {
         <Text style={styles.titulli}>Vendimi i adminit: {v.titulli.toLowerCase()}</Text>
       </View>
       <Text style={styles.tekst}>{v.teksti}</Text>
+      <Text style={styles.koha}>Shqyrtim administrativ, jo vendim gjyqësor: palët i ruajnë të drejtat ligjore.</Text>
       {vizita.shenimiAdminit ? <Text style={styles.shenimi}>“{vizita.shenimiAdminit}”</Text> : null}
       {vizita.shqyrtuarAt ? <Text style={styles.koha}>Shqyrtuar më {dataMeOre(vizita.shqyrtuarAt)}</Text> : null}
     </View>
@@ -53,7 +51,7 @@ function FormaEShqyrtimit({ vizita }: { vizita: Vizita }) {
   async function mbyll() {
     if (duke) return;
     if (!zgjedhja) {
-      setGabim("Zgjidh kush ka të drejtë.");
+      setGabim("Zgjidh një nga zgjidhjet.");
       return;
     }
     if (shenimi.trim().length < SHENIMI_MIN) {
@@ -62,7 +60,7 @@ function FormaEShqyrtimit({ vizita }: { vizita: Vizita }) {
     }
     setDuke(true);
     setGabim(null);
-    const mesazh = await shqyrtoRastin(vizita.id, zgjedhja === "klienti", shenimi);
+    const mesazh = await shqyrtoRastin(vizita.id, zgjedhja, shenimi);
     setDuke(false);
     // when it worked, the visit is closed and the card above shows the decision instead
     if (mesazh) setGabim(mesazh);
@@ -77,7 +75,7 @@ function FormaEShqyrtimit({ vizita }: { vizita: Vizita }) {
       </Text>
 
       <View style={styles.zgjedhjet} accessibilityRole="radiogroup">
-        {ZGJEDHJET.map((z) => {
+        {ZGJIDHJET_E_ADMINIT.map((z) => {
           const aktiv = zgjedhja === z.vlera;
           return (
             <Pressable
@@ -95,7 +93,7 @@ function FormaEShqyrtimit({ vizita }: { vizita: Vizita }) {
                 {aktiv ? <View style={styles.pika} /> : null}
               </View>
               <View style={styles.zgjedhjaTekst}>
-                <Text style={styles.zgjedhjaTitulli}>{z.titulli}</Text>
+                <Text style={styles.zgjedhjaTitulli}>{VENDIMET_E_ADMINIT[z.vlera].titulli}</Text>
                 <Text style={styles.tekst}>{z.nen}</Text>
               </View>
             </Pressable>

@@ -11,23 +11,16 @@ import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIFaqes } from "@/components/ui/Skeleti";
 import { colors, font } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
-import { paleMiku, useKontrata, useProfiliIPunes, type DhenatEKontrates } from "@/lib/kontrata";
-import {
-  AFATET,
-  HYRJET,
-  PAGESAT,
-  htmlIKontrates,
-  type Afati,
-  type Hyrja,
-  type Pagesa,
-} from "@/lib/kontrataPdf";
-import { CMIMI_TEKST, PJESA_E_DEMIT } from "@/lib/kushtet";
+import { numriIKontrates, paleMiku, useKontrata, useProfiliIPunes, type DhenatEKontrates } from "@/lib/kontrata";
+import { HYRJET, htmlIKontrates, kodiIShkurter, type Hyrja } from "@/lib/kontrataPdf";
+import { AFATI_KUNDERSHTIMIT_ORE, CMIMI_TEKST, NDARJA_TEKST, PAGESA_NE_PROTOTIP } from "@/lib/kushtet";
 import { useProfili } from "@/lib/profili";
 import { dataEPlote, dataMeOre, titulliIVizites } from "@/lib/vizitat";
 
-// The contract of one visit as a form: choose the options (how the Miku gets in, payment), sign
-// with the full name, then generate the digital contract as a PDF (src/lib/kontrataPdf.ts) and
-// save or send it from the phone's share sheet. The data comes from kontrata_e_vizites()
+// The three-party contract of one visit (Urëza, the Miku, the client) as a form: choose how the
+// Miku gets in, sign with the full name, then generate the digital contract as a PDF
+// (src/lib/kontrataPdf.ts, with its number and SHA-256 hash) and save or send it from the phone's
+// share sheet. The data comes from kontrata_e_vizites()
 // (supabase/besimi.sql); until that file is run it is built from what the phone knows.
 export default function Kontrata() {
   const router = useRouter();
@@ -43,6 +36,10 @@ export default function Kontrata() {
   const ngaTelefoni: DhenatEKontrates | null = v
     ? {
         vizitaId: v.id,
+        kontrataNr: v.kontrataNr,
+        krijuarAt: v.krijuar,
+        pelqimiVizituarit: v.pelqimiVizituarit,
+        pelqimiVizituaritAt: v.pelqimiVizituaritAt,
         lloji: v.lloji,
         data: v.data,
         udhezime: v.udhezime,
@@ -81,9 +78,9 @@ export default function Kontrata() {
 
   return (
     <EkraniMeHero
-      kicker={`KONTRATË · NR. ${d.vizitaId.slice(0, 8).toUpperCase()}`}
+      kicker={`KONTRATË · REF. ${numriIKontrates(d)}`}
       title="Kontrata"
-      subtitle="Plotësoje dhe gjenero kontratën digjitale."
+      subtitle="Trepalëshe: Urëza, Miku dhe Klienti. Plotësoje dhe gjeneroje."
       kthehu={mbrapa}
     >
       <Forma d={d} roli={eMiku ? "miku" : "klient"} emriIProfilit={profili?.emri ?? ""} />
@@ -94,8 +91,6 @@ export default function Kontrata() {
 function Forma({ d, roli, emriIProfilit }: { d: DhenatEKontrates; roli: "klient" | "miku"; emriIProfilit: string }) {
   const revealSoon = useRevealOnFocus();
   const [hyrja, setHyrja] = useState<Hyrja>("jashte");
-  const [pagesa, setPagesa] = useState<Pagesa>("para_ne_dore");
-  const [afati, setAfati] = useState<Afati>("dita_e_vizites");
   const [foto, setFoto] = useState(true);
   const [shenime, setShenime] = useState("");
   const [emri, setEmri] = useState(emriIProfilit);
@@ -104,7 +99,9 @@ function Forma({ d, roli, emriIProfilit }: { d: DhenatEKontrates; roli: "klient"
   const [fokus, setFokus] = useState<"shenime" | "emri" | "vendi" | null>(null);
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
-  const [gati, setGati] = useState<{ uri: string | null; faqe: number | null; kodi: string } | null>(null);
+  const [gati, setGati] = useState<{ uri: string | null; faqe: number | null; kodi: string; numri: string } | null>(
+    null,
+  );
 
   const mundet = emri.trim().length >= 3 && vendi.trim().length >= 2 && konfirmo;
 
@@ -122,9 +119,9 @@ function Forma({ d, roli, emriIProfilit }: { d: DhenatEKontrates; roli: "klient"
     setDuke(true);
     setGabim(null);
     try {
-      const { html, kodi } = htmlIKontrates(
+      const { html, hash, numri } = await htmlIKontrates(
         d,
-        { hyrja, pagesa, afati, fotoParaFillimit: foto, shenime },
+        { hyrja, fotoParaFillimit: foto, shenime },
         { roli, emriIPlote: emri.trim(), vendi: vendi.trim(), kur: new Date() },
       );
       // A4 in points; on iOS the margins come from here, on Android from @page in the HTML
@@ -136,7 +133,7 @@ function Forma({ d, roli, emriIProfilit }: { d: DhenatEKontrates; roli: "klient"
       });
       // on web this opens the print dialog instead of making a file
       const uri = rezultati?.uri ?? null;
-      setGati({ uri, faqe: rezultati?.numberOfPages ?? null, kodi });
+      setGati({ uri, faqe: rezultati?.numberOfPages ?? null, kodi: kodiIShkurter(hash), numri });
       if (uri) await ndaje(uri);
     } catch {
       setGabim("Kontrata nuk u gjenerua. Provo përsëri.");
@@ -154,6 +151,12 @@ function Forma({ d, roli, emriIProfilit }: { d: DhenatEKontrates; roli: "klient"
         </View>
         <Pala ikona="shield" roli="MIKU" emri={paleMiku(d)} pranoi={d.kontrataPranuarAt} />
       </View>
+      <View style={styles.urezaPala}>
+        <UrezaIcon name="globe" size={16} color={colors.teal} strokeWidth={2.2} />
+        <Text style={[styles.teksti, styles.flex]}>
+          Pala e tretë: Urëza, platforma (F&T Hyseni). Lidh palët, verifikon Mikun dhe shqyrton kundërshtimet.
+        </Text>
+      </View>
 
       <View style={styles.karta}>
         <Text style={styles.kicker}>VIZITA</Text>
@@ -162,9 +165,9 @@ function Forma({ d, roli, emriIProfilit }: { d: DhenatEKontrates; roli: "klient"
           {d.pronaEmri}, {d.pronaVendi} · {dataEPlote(d.data)}
         </Text>
         <View style={styles.permbledhje}>
-          <Fakt ikona="doc" tekst={`${CMIMI_TEKST} për vizitën e kryer`} />
-          <Fakt ikona="warning" tekst={`Dëm nga pakujdesia: ${PJESA_E_DEMIT}% e vlerës; me qëllim: dëmi i plotë`} />
-          <Fakt ikona="clock" tekst="Puna 08:00–20:00, pa punë të rrezikshme" />
+          <Fakt ikona="doc" tekst={`${CMIMI_TEKST} për vizitën e kryer: ${NDARJA_TEKST}`} />
+          <Fakt ikona="warning" tekst="Dëm me faj: sipas Ligjit për Marrëdhëniet e Detyrimeve; me qëllim ose pakujdesi të rëndë nuk përjashtohet" />
+          <Fakt ikona="clock" tekst={`Puna 08:00–20:00, pa punë të rrezikshme · kundërshtim brenda ${AFATI_KUNDERSHTIMIT_ORE} orëve`} />
         </View>
       </View>
 
@@ -181,17 +184,10 @@ function Forma({ d, roli, emriIProfilit }: { d: DhenatEKontrates; roli: "klient"
       </Seksioni>
 
       <Seksioni numri="2" titulli="Pagesa">
-        <View style={styles.chipat}>
-          {PAGESAT.map((p) => (
-            <Chip key={p.vlera} zgjedhur={pagesa === p.vlera} onPress={() => setPagesa(p.vlera)} emri={p.emri} />
-          ))}
-        </View>
-        <Text style={styles.etiketa}>Afati</Text>
-        <View style={styles.chipat}>
-          {AFATET.map((a) => (
-            <Chip key={a.vlera} zgjedhur={afati === a.vlera} onPress={() => setAfati(a.vlera)} emri={a.emri} />
-          ))}
-        </View>
+        <Text style={styles.teksti}>
+          {CMIMI_TEKST}: {NDARJA_TEKST}. Miku e merr pjesën e vet pasi të konfirmohet vizita.
+        </Text>
+        <Text style={styles.teksti}>{PAGESA_NE_PROTOTIP}</Text>
       </Seksioni>
 
       <Seksioni numri="3" titulli="Gjendja dhe shënimet">
@@ -290,7 +286,7 @@ function Forma({ d, roli, emriIProfilit }: { d: DhenatEKontrates; roli: "klient"
           <View style={styles.flex}>
             <Text style={styles.suksesTitulli}>Kontrata u gjenerua</Text>
             <Text style={styles.teksti}>
-              {gati.faqe ? `${gati.faqe} faqe · ` : ""}Kodi i verifikimit: {gati.kodi}
+              Ref.: {gati.numri} · {gati.faqe ? `${gati.faqe} faqe · ` : ""}SHA-256: {gati.kodi}
             </Text>
           </View>
           {gati.uri ? (
@@ -381,19 +377,6 @@ function Opsion({
   );
 }
 
-function Chip({ zgjedhur, onPress, emri }: { zgjedhur: boolean; onPress: () => void; emri: string }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.chip, zgjedhur && styles.chipZgjedhur]}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: zgjedhur }}
-    >
-      <Text style={[styles.chipTeksti, zgjedhur && styles.chipTekstiZgjedhur]}>{emri}</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   shtypur: { opacity: 0.85 },
@@ -403,6 +386,7 @@ const styles = StyleSheet.create({
   palaEmri: { color: colors.white, fontSize: 15, lineHeight: 20, fontFamily: font.w800 },
   palaPranoi: { color: colors.onHeroText, fontSize: 12, fontFamily: font.w600 },
   lidhja: { justifyContent: "center" },
+  urezaPala: { flexDirection: "row", alignItems: "flex-start", gap: 8, backgroundColor: colors.white, borderRadius: 16, padding: 12 },
   karta: { backgroundColor: colors.white, borderRadius: 20, padding: 16, gap: 10 },
   kicker: { color: colors.teal, fontSize: 12, fontFamily: font.w700, letterSpacing: 1.5 },
   titulli: { color: colors.ink, fontSize: 18, lineHeight: 24, fontFamily: font.w800, flexShrink: 1 },
@@ -436,19 +420,6 @@ const styles = StyleSheet.create({
   radioZgjedhur: { borderColor: colors.petrol },
   radioPika: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.petrol },
   etiketa: { color: colors.ink, fontSize: 15, fontFamily: font.w700, marginTop: 2 },
-  chipat: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    minHeight: 40,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: colors.inputBorder,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  chipZgjedhur: { backgroundColor: colors.petrol, borderColor: colors.petrol },
-  chipTeksti: { color: colors.ink, fontSize: 14, fontFamily: font.w700 },
-  chipTekstiZgjedhur: { color: colors.white },
   input: {
     minHeight: 52,
     paddingHorizontal: 16,

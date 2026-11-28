@@ -106,6 +106,26 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
 
       <Text style={styles.hyrja}>{shkruar.hyrja}</Text>
 
+      {vizita.lloji === "kujdes" && vizita.pelqimiVizituarit ? (
+        <View style={[styles.perfundimi, { backgroundColor: vizita.pelqimiVizituarit === "po" ? colors.okBg : colors.kujdesBg }]}>
+          <UrezaIcon
+            name={vizita.pelqimiVizituarit === "po" ? "check" : "user"}
+            size={22}
+            color={vizita.pelqimiVizituarit === "po" ? colors.ok : colors.kujdes}
+            strokeWidth={2.4}
+          />
+          <Text
+            style={[
+              styles.perfundimiTekst,
+              styles.kryeTekst,
+              { color: vizita.pelqimiVizituarit === "po" ? colors.ok : colors.kujdes },
+            ]}
+          >
+            {vizita.pelqimiVizituarit === "po" ? shkruar.fjalet.pelqimiPo : shkruar.fjalet.pelqimiJo}
+          </Text>
+        </View>
+      ) : null}
+
       <View style={[styles.perfundimi, { backgroundColor: ngjyra.bg }]}>
         <UrezaIcon name={shkruar.perfundimi.ikona} size={24} color={ngjyra.fg} strokeWidth={2.4} />
         <View style={styles.kryeTekst}>

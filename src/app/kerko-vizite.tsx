@@ -10,7 +10,7 @@ import { UrezaIcon } from "@/components/UrezaIcon";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
-import { CMIMI_TEKST } from "@/lib/kushtet";
+import { CMIMI_TEKST, NDARJA_TEKST } from "@/lib/kushtet";
 import {
   LLOJET_E_VIZITES,
   dataEPlote,
@@ -244,7 +244,9 @@ function Forma() {
         <View style={styles.cmimi}>
           <View style={styles.cmimiTekst}>
             <Text style={styles.cmimiVlera}>{CMIMI_TEKST}</Text>
-            <Text style={styles.cmimiNen}>Paguhet vetëm për vizitën e kryer. Anulimi falas derisa ta pranojë një Miku.</Text>
+            <Text style={styles.cmimiNen}>
+              {NDARJA_TEKST}. Paguhet vetëm për vizitën e kryer; anulimi falas derisa ta pranojë një Miku.
+            </Text>
           </View>
           <Pressable
             onPress={() => router.push("/kushtet")}
@@ -262,14 +264,14 @@ function Forma() {
           onPress={() => setPelqimi((x) => !x)}
           teksti={
             lloji === "kujdes"
-              ? "Prindi pajtohet me vizitën dhe me fotot. E di që vizita është jo mjekësore."
-              : "Kam të drejtë ta lejoj hyrjen në këtë pronë dhe fotografimin e saj."
+              ? "E kam njoftuar prindin për vizitën. E di që Miku e pyet vetë para fotove dhe zërit, dhe që vizita është jo mjekësore."
+              : "Kam të drejtë ta lejoj hyrjen në këtë pronë dhe pajtohem me fotot dhe shënimin zanor të saj."
           }
         />
         <Kutia
           zgjedhur={kushtet}
           onPress={() => setKushtet((x) => !x)}
-          teksti={`I kam lexuar kushtet dhe pajtohem me çmimin prej ${CMIMI_TEKST} dhe me kontratën me Mikun.`}
+          teksti={`Pranoj kushtet dhe kontratën trepalëshe me Mikun dhe Urëzën, kërkoj këtë vizitë dhe pajtohem me çmimin prej ${CMIMI_TEKST} dhe mënyrën e pagesës.`}
         />
       </View>
 

@@ -1,17 +1,29 @@
 import type { IconName } from "@/components/UrezaIcon";
 
 // The terms of a visit (the market card of November 19, step 2: what a visit includes, the price,
-// what Urëza is not responsible for, written consent). Every request records the version the
-// client agreed to (vizitat.kushtet_versioni, supabase/besimi.sql), so change the version
-// whenever the text changes.
+// what Urëza is not responsible for, written consent), updated on November 28 after the lawyer's
+// draft of the three-party contract. Every request records the version the client agreed to
+// (vizitat.kushtet_versioni, supabase/besimi.sql), so change the version whenever the text changes.
 
-export const KUSHTET_VERSIONI = "2026-11-25";
+export const KUSHTET_VERSIONI = "2026-11-28";
 export const CMIMI_EURO = 15;
 export const CMIMI_TEKST = `${CMIMI_EURO} €`;
 
-// The Miku pays this share of a damage they cause by ordinary negligence during the visit.
-// (Damage done on purpose or by gross negligence cannot be limited in advance: the law applies.)
-export const PJESA_E_DEMIT = 3; // %
+// Urëza's commission (art. 7 of the contract): from 15 €, 3 € to Urëza and 12 € to the Miku.
+export const KOMISIONI_PERQIND = 20;
+export const PJESA_E_UREZES = (CMIMI_EURO * KOMISIONI_PERQIND) / 100;
+export const PJESA_E_MIKUT = CMIMI_EURO - PJESA_E_UREZES;
+export const NDARJA_TEKST = `${PJESA_E_MIKUT} € për Mikun, ${PJESA_E_UREZES} € komision i Urëzës`;
+
+// The client objects to a report within this many hours of receiving it (art. 14.2).
+export const AFATI_KUNDERSHTIMIT_ORE = 48;
+// The data of a visit is kept this many days after it ends, unless there is a dispute (art. 13.6).
+export const RUAJTJA_DITE = 90;
+
+// In the prototype the money does not go through the app yet: it needs an authorized payment
+// provider (art. 7.2 and 7.9).
+export const PAGESA_NE_PROTOTIP =
+  "Në prototip pagesa bëhet ende jashtë aplikacionit, deri sa Urëza të lidhet me një ofrues të autorizuar pagesash.";
 
 export type SeksioniIKushteve = { ikona: IconName; titulli: string; pikat: string[] };
 
@@ -23,47 +35,59 @@ export const KUSHTET: SeksioniIKushteve[] = [
       "Një Miku i verifikuar nga ekipi i Urëzës shkon te prona në ditën e zgjedhur.",
       "Kontrollon atë që shkruan te udhëzimet: çatinë, ujin, rrymën, dyert dhe dritaret, ose si janë prindërit.",
       "Sjell dëshmi: vendndodhjen GPS te prona, foto të drejtpërdrejta nga kamera dhe një shënim zanor.",
-      "Ti e lexon raportin dhe vendos: e miraton, ose e kundërshton me arsye.",
+      "Vizita nuk është ekspertizë teknike, vlerësim i strukturës, certifikim i pronës ose shërbim mjekësor.",
     ],
   },
   {
     ikona: "doc",
     titulli: `Çmimi: ${CMIMI_TEKST} për vizitë`,
     pikat: [
+      `Nga ${CMIMI_TEKST}: ${NDARJA_TEKST} (${KOMISIONI_PERQIND}%).`,
       "I njëjti çmim për inspektimin e pronës dhe për vizitën te prindërit.",
-      "Paguhet vetëm për vizitën e kryer. Kërkesa mund të anulohet falas derisa ta pranojë një Miku.",
-      "Në këtë fazë pagesa bëhet jashtë aplikacionit, me marrëveshje me ekipin.",
+      "Kërkesa anulohet falas derisa ta pranojë një Miku. Nëse Miku nuk e kryen vizitën pa arsye, nuk paguan.",
+      "Miku e merr pjesën e vet pasi të konfirmohet përfundimi i vizitës.",
+      PAGESA_NE_PROTOTIP,
     ],
   },
   {
     ikona: "shield",
     titulli: "Kush e bën vizitën dhe kush përgjigjet",
     pikat: [
-      "Miku mund të jetë një kompani e regjistruar në Kosovë, një individ, një student ose një mjeshtër pa kompani. Kush është, shkruhet në kontratë.",
-      "Vetëm Mikutë e verifikuar nga ekipi i Urëzës i shohin dhe i pranojnë kërkesat.",
-      "Për çdo vizitë ka një kontratë mes teje dhe Mikut: ti e pranon kur dërgon kërkesën, Miku para se ta pranojë vizitën.",
-      "Nëse raporti nuk përputhet me kërkesën, e kundërshton. Admini i Urëzës i shqyrton dëshmitë dhe vendos.",
-      "Nëse kundërshtimi pranohet, vizita nuk paguhet, ose përsëritet pa pagesë.",
+      "Kontrata e çdo vizite ka tri palë: ti si Klient, Miku që e kryen vizitën dhe Urëza si platformë (F&T Hyseni).",
+      "Urëza nuk e bën vetë vizitën: i lidh palët, e verifikon Mikun, i ruan dëshmitë dhe i shqyrton kundërshtimet.",
+      "Miku mund të jetë individ, biznes individual ose shoqëri tregtare, dhe punon i pavarur, jo si punonjës i Urëzës.",
+      "Vetëm Mikutë e verifikuar nga ekipi i Urëzës i shohin dhe i pranojnë kërkesat. Verifikimi nuk është garanci e plotë për punën e tyre.",
+    ],
+  },
+  {
+    ikona: "list",
+    titulli: "Raporti dhe kundërshtimi",
+    pikat: [
+      "Miku e dërgon raportin në aplikacion. Ti e lexon në gjuhën tënde dhe e miraton, ose e kundërshton.",
+      `Kundërshtimin e dërgon brenda ${AFATI_KUNDERSHTIMIT_ORE} orëve nga marrja e raportit, me arsyen.`,
+      "Admini i Urëzës i shqyrton dëshmitë dhe propozon: miratimin e raportit, përsëritjen e vizitës falas, rimbursim të plotë ose të pjesshëm, ose një zgjidhje tjetër me pajtimin e palëve.",
+      "Ky shqyrtim nuk është vendim gjyqësor: ti i ruan të gjitha të drejtat ligjore.",
     ],
   },
   {
     ikona: "warning",
     titulli: "Dëmi dhe përgjegjësia",
     pikat: [
-      `Nëse Miku shkakton dëm gjatë vizitës nga pakujdesia, paguan ${PJESA_E_DEMIT}% të vlerës së dëmit. Për dëm me qëllim ose nga pakujdesia e rëndë përgjigjet për dëmin e plotë, sipas ligjit.`,
-      "Nuk përgjigjemi për dëmet që ekzistonin para vizitës, ose që ndodhin pas saj.",
-      "Nuk bëjmë riparime: Miku vetëm kontrollon dhe raporton.",
+      "Miku përgjigjet për dëmin që shkakton me faj gjatë vizitës. Për pakujdesi të zakonshme vendos ligji (Ligji për Marrëdhëniet e Detyrimeve) sipas rrethanave; për dëm me qëllim ose nga pakujdesia e rëndë, përgjegjësia nuk mund të përjashtohet.",
+      "Miku nuk përgjigjet për dëmet që ekzistonin para vizitës, përveç nëse i shkakton ose i përkeqëson.",
+      "Urëza përgjigjet për gabimet e veta: platformën, të dhënat dhe pagesat.",
+      "Miku nuk bën riparime, nuk merr asgjë nga prona dhe nuk hyn në vende të rrezikshme (p.sh. në çati).",
       "Nuk japim këshilla mjekësore: vizita te prindërit është jo mjekësore. Në rast urgjence thirr 112.",
-      "Nuk përgjigjemi për pjesët e pronës ku Miku nuk ka qasje, ose që nuk janë te udhëzimet.",
     ],
   },
   {
     ikona: "key",
-    titulli: "Pëlqimi me shkrim",
+    titulli: "Pëlqimi, çelësat dhe kodet",
     pikat: [
-      "Para çdo kërkese konfirmon që ke të drejtë ta lejosh hyrjen në pronë dhe fotografimin e saj.",
-      "Për vizitën te prindërit konfirmon që prindi pajtohet me vizitën dhe me fotot.",
-      "Pëlqimi ruhet bashkë me kërkesën, me datën dhe versionin e këtyre kushteve.",
+      "Para çdo kërkese konfirmon që ke të drejtë ta lejosh hyrjen në pronë, fotografimin dhe shënimin zanor.",
+      "Për vizitën te prindërit e njofton prindin paraprakisht. Pëlqimi yt nuk mjafton: Miku e pyet vetë prindin para vizitës, fotove dhe zërit, dhe e shënon në aplikacion.",
+      "Nëse prindi nuk pajtohet, Miku ndalet, e respekton vendimin dhe të njofton përmes raportit.",
+      "Miku e përdor çelësin ose kodin vetëm për këtë vizitë. Pas vizitës ndërroje kodin e hyrjes.",
     ],
   },
   {
@@ -72,8 +96,63 @@ export const KUSHTET: SeksioniIKushteve[] = [
     pikat: [
       "Vendndodhja e Mikut lexohet vetëm gjatë vizitës, kur mbledh dëshmitë, kurrë në sfond.",
       "Fotot dhe zëri ruhen privatisht: i sheh vetëm ti, Miku i vizitës dhe, kur kundërshton, admini.",
+      `Të dhënat e vizitës ruhen deri në ${RUAJTJA_DITE} ditë pas përfundimit, më gjatë vetëm kur ka kundërshtim, kontest ose detyrim ligjor.`,
       "Fotot merren vetëm nga kamera, jo nga galeria, që të jenë nga dita e vizitës.",
-      "Mund t'i shkarkosh të dhënat e tua kurdo nga Profili.",
+      "Më shumë te Njoftimi për privatësi.",
+    ],
+  },
+];
+
+// The privacy notice (art. 13.8 of the contract): who processes which data, why, for how long,
+// and the rights of the people concerned. Opened from Kushtet and Profili.
+export const PRIVATESIA: SeksioniIKushteve[] = [
+  {
+    ikona: "shield",
+    titulli: "Kush i përpunon të dhënat",
+    pikat: [
+      "Kontrolluesi i të dhënave është Urëza, e administruar nga F&T Hyseni (Flutura Hyseni dhe Tringa Hyseni).",
+      "Miku i përpunon të dhënat e vizitës vetëm për ta kryer atë, sipas udhëzimeve të Urëzës dhe të klientit.",
+      "Të dhënat ruhen te Supabase (baza e të dhënave dhe skedarët), me qasje vetëm për palët e vizitës.",
+    ],
+  },
+  {
+    ikona: "list",
+    titulli: "Cilat të dhëna",
+    pikat: [
+      "Emri, roli dhe kontakti i llogarisë; për Mikun edhe lloji i punës dhe, kur ka, numri i biznesit.",
+      "Emri i pronës, qyteti dhe, kur e vendos ti, pozicioni në hartë.",
+      "Gjatë vizitës: koordinatat GPS, fotot, shënimi zanor dhe raporti.",
+      "Pëlqimet: i yti me kërkesën, i Mikut me kontratën, dhe i personit që vizitohet.",
+    ],
+  },
+  {
+    ikona: "check",
+    titulli: "Pse",
+    pikat: [
+      "Për ta kryer dhe dokumentuar vizitën (kontrata ndërmjet palëve).",
+      "Për fotot dhe zërin në vizitën te prindërit: pëlqimi i veçantë i personit që vizitohet.",
+      "Për t'i shqyrtuar kundërshtimet dhe për detyrimet ligjore (p.sh. dokumentet financiare).",
+      "Të dhënat nuk publikohen, nuk shiten dhe nuk përdoren për reklama.",
+    ],
+  },
+  {
+    ikona: "clock",
+    titulli: "Sa kohë",
+    pikat: [
+      `Të dhënat e vizitës: deri në ${RUAJTJA_DITE} ditë pas përfundimit, përveç kur ka kundërshtim, kontest ose detyrim ligjor për ruajtje më të gjatë.`,
+      "Dokumentet financiare: sipas afateve të ligjit.",
+      "Në prototip fshirja pas 90 ditëve bëhet nga ekipi, jo ende automatikisht.",
+    ],
+  },
+  {
+    ikona: "user",
+    titulli: "Të drejtat e tua",
+    pikat: [
+      "Qasje: te Profili shkarkon profilin, pronat dhe vizitat në një skedar.",
+      "Fshirje: te Profili kërkon fshirjen e llogarisë; ekipi i fshin të dhënat, përveç atyre që ligji kërkon të ruhen.",
+      "Korrigjim: emrin dhe të dhënat e punës i ndryshon vetë te Profili.",
+      "Ta tërheqësh pëlqimin për fotot dhe zërin, për vizitat e ardhshme.",
+      "Të ankohesh te Agjencia për Informim dhe Privatësi e Kosovës.",
     ],
   },
 ];

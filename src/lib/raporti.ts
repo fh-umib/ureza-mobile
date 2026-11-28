@@ -154,6 +154,9 @@ export const FJALET: Record<
     fundi: string;
     paRaport: string;
     jo_mjekesore: string;
+    // the visited person's own consent on a visit to a parent (art. 11 of the contract)
+    pelqimiPo: string;
+    pelqimiJo: string;
   }
 > = {
   sq: {
@@ -166,6 +169,9 @@ export const FJALET: Record<
     fundi: "Shkruar nga lista e kontrollit të Mikut. Komentet janë me fjalët e Mikut.",
     paRaport: "Miku nuk ka plotësuar listë kontrolli për këtë vizitë. Dëshmitë janë te skeda Dëshmi.",
     jo_mjekesore: "Kjo vizitë nuk është mjekësore. Në urgjencë thirr 112.",
+    pelqimiPo: "Personi që u vizitua pajtua vetë me vizitën, fotot dhe zërin.",
+    pelqimiJo:
+      "Personi që u vizitua nuk pajtua me vizitën. Miku e respektoi vendimin dhe u ndal: nuk ka foto as zë, vetëm GPS-in që tregon se Miku ishte aty.",
   },
   de: {
     titulli: "Besuchsbericht",
@@ -178,6 +184,9 @@ export const FJALET: Record<
       "Erstellt aus der Checkliste des Miku. Die Kommentare stehen so da, wie der Miku sie auf Albanisch geschrieben hat; eine automatische Übersetzung folgt später.",
     paRaport: "Für diesen Besuch hat der Miku keine Checkliste ausgefüllt. Die Nachweise finden Sie im Tab „Dëshmi“.",
     jo_mjekesore: "Dieser Besuch ist nicht medizinisch. Im Notfall die 112 anrufen (Kosovo).",
+    pelqimiPo: "Die besuchte Person hat dem Besuch, den Fotos und der Sprachaufnahme selbst zugestimmt.",
+    pelqimiJo:
+      "Die besuchte Person hat dem Besuch nicht zugestimmt. Der Miku hat die Entscheidung respektiert und den Besuch beendet: keine Fotos, keine Sprachaufnahme, nur das GPS, das zeigt, dass der Miku vor Ort war.",
   },
   en: {
     titulli: "Visit report",
@@ -190,6 +199,9 @@ export const FJALET: Record<
       "Written from the Miku's checklist. The comments are shown as the Miku wrote them, in Albanian; an automatic translation comes later.",
     paRaport: "The Miku did not fill in a checklist for this visit. The evidence is in the “Dëshmi” tab.",
     jo_mjekesore: "This visit is not medical. In an emergency call 112 (Kosovo).",
+    pelqimiPo: "The person visited agreed to the visit, the photos and the voice note themselves.",
+    pelqimiJo:
+      "The person visited did not agree to the visit. The Miku respected the decision and stopped: no photos and no voice note, only the GPS showing the Miku was there.",
   },
 };
 
@@ -313,6 +325,14 @@ export function draftNgaRaporti(r: RaportiIMikut, lloji: LlojiVizites): DraftIRa
   const d = draftIBosh(lloji);
   for (const p of r.pikat) if (d.pikat[p.id]) d.pikat[p.id] = { gjendja: p.gjendja, koment: p.koment };
   return { ...d, perfundimi: r.perfundimi, shenimi: r.shenimi };
+}
+
+// The report of a visit the person refused (art. 11.4): nothing was checked, the conclusion asks
+// for attention and the note says why. The Miku can still change it before sending.
+export function draftIRefuzimit(lloji: LlojiVizites): DraftIRaportit {
+  const d = draftIBosh(lloji);
+  for (const id of Object.keys(d.pikat)) d.pikat[id] = { gjendja: "pa_kontrolluar", koment: "" };
+  return { ...d, perfundimi: "vemendje", shenimi: "Personi nuk pajtua me vizitën. E respektova vendimin dhe u ndala." };
 }
 
 // The finished report, or what is still missing (in Albanian, for the Miku).

@@ -27,15 +27,49 @@ export type Vizita = {
   shqyrtuarAt: string | null;
   vendimiAdminit: VendimiAdminit | null;
   shenimiAdminit: string | null;
+  // from supabase/kontrata.sql: the contract number, and on a visit to a parent the visited
+  // person's own consent, recorded by the Miku on site (null: not asked yet)
+  kontrataNr: number | null;
+  pelqimiVizituarit: "po" | "jo" | null;
+  pelqimiVizituaritAt: string | null;
 };
 
-// "klienti": the client was right; "miku": the report stands.
-export type VendimiAdminit = "klienti" | "miku";
+// The outcomes of a dispute (art. 14.5 of the contract, supabase/kontrata.sql). "klienti" and
+// "miku" are the two outcomes of cases closed before the three-party contract.
+export type VendimiAdminit =
+  | "miratim"
+  | "perseritje"
+  | "rimbursim_plote"
+  | "rimbursim_pjesshem"
+  | "tjeter"
+  | "klienti"
+  | "miku";
 
 export const VENDIMET_E_ADMINIT: Record<VendimiAdminit, { titulli: string; teksti: string }> = {
+  miratim: { titulli: "Raporti u miratua", teksti: "Admini gjeti se vizita u krye siç u kërkua." },
+  perseritje: { titulli: "Vizita përsëritet falas", teksti: "Miku e bën vizitën përsëri, pa pagesë shtesë." },
+  rimbursim_plote: { titulli: "Rimbursim i plotë", teksti: "Klienti i merr të gjitha paratë e vizitës." },
+  rimbursim_pjesshem: { titulli: "Rimbursim i pjesshëm", teksti: "Klienti merr mbrapsht një pjesë të pagesës." },
+  tjeter: { titulli: "Zgjidhje tjetër", teksti: "Palët u pajtuan për zgjidhjen që përshkruan shënimi." },
   klienti: { titulli: "Kundërshtimi u pranua", teksti: "Admini i dha të drejtë klientit." },
   miku: { titulli: "Raporti qëndron", teksti: "Admini gjeti se vizita u krye siç u kërkua." },
 };
+
+// The choices the admin has today (the last two above are only for old cases).
+export const ZGJIDHJET_E_ADMINIT: { vlera: VendimiAdminit; nen: string }[] = [
+  { vlera: "miratim", nen: "Dëshmitë tregojnë se vizita u krye siç u kërkua." },
+  { vlera: "perseritje", nen: "Diçka mungon, por mund të bëhet: Miku e përsërit pa pagesë." },
+  { vlera: "rimbursim_plote", nen: "Vizita nuk u krye ose dëshmitë nuk vlejnë." },
+  { vlera: "rimbursim_pjesshem", nen: "Vizita u krye vetëm pjesërisht." },
+  { vlera: "tjeter", nen: "Palët pajtohen për diçka tjetër; shkruaje te shënimi." },
+];
+
+// The client may object within 48 hours of receiving the report (art. 14.2). Returns the last
+// moment, or null when the report has no send time (sent before supabase/deshmia.sql).
+export function afatiIKundershtimit(derguarAt: string | null, ore: number): Date | null {
+  if (!derguarAt) return null;
+  return new Date(new Date(derguarAt).getTime() + ore * 3600_000);
+}
 
 export const LLOJET_E_VIZITES: { vlera: LlojiVizites; titulli: string; nentitulli: string; icon: IconName }[] = [
   { vlera: "inspektim", titulli: "Inspektim prone", nentitulli: "Çati, ujë, rrymë, siguri", icon: "home" },

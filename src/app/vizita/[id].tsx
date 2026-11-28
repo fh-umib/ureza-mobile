@@ -17,8 +17,8 @@ import { SkeletiIFaqes } from "@/components/ui/Skeleti";
 import { useToast } from "@/components/ui/Toast";
 import { Kutia } from "@/components/Kutia";
 import { useMikuIVerifikuar } from "@/lib/admini";
-import { PJESA_E_DEMIT, useKontrata, useProfiliIPunes } from "@/lib/kontrata";
-import { CMIMI_TEKST } from "@/lib/kushtet";
+import { DEKLARATA_E_MIKUT, useKontrata, useProfiliIPunes } from "@/lib/kontrata";
+import { CMIMI_TEKST, PJESA_E_MIKUT } from "@/lib/kushtet";
 import { useDhenat } from "@/lib/dhenat";
 import { useProfili } from "@/lib/profili";
 import {
@@ -336,6 +336,12 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
           Kur të jesh te prona në datën e vizitës, shtyp “Fillo vizitën” dhe mblidhi këtu. Raporti dërgohet vetëm kur ka
           GPS, të paktën një foto dhe shënimin zanor.
         </Text>
+        {vizita.lloji === "kujdes" ? (
+          <Text style={styles.tekst}>
+            Te prindërit: para fotove dhe zërit e pyet vetë personin a pajtohet, dhe e shënon në aplikacion. Nëse nuk
+            pajtohet, ndalesh dhe dërgon vetëm GPS-in dhe raportin.
+          </Text>
+        ) : null}
       </View>
 
       <View style={styles.karta}>
@@ -343,13 +349,11 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
           <View style={styles.deshmiIkona}>
             <UrezaIcon name="doc" size={22} color={colors.petrol} />
           </View>
-          <Text style={[styles.titulli, styles.flex]}>Kontrata me klientin</Text>
+          <Text style={[styles.titulli, styles.flex]}>Kontrata trepalëshe</Text>
         </View>
-        <PikaEKontrates tekst={`${CMIMI_TEKST} për vizitën e kryer.`} />
-        <PikaEKontrates
-          tekst={`Dëm nga pakujdesia gjatë vizitës: paguan ${PJESA_E_DEMIT}% të vlerës. Me qëllim ose nga pakujdesia e rëndë: dëmin e plotë.`}
-        />
-        <PikaEKontrates tekst="Punon i pavarur, 08:00–20:00, dhe mund ta refuzosh punën e rrezikshme." />
+        <PikaEKontrates tekst={`Palët: ti, klienti dhe Urëza. Nga ${CMIMI_TEKST} ti merr ${PJESA_E_MIKUT} €, pasi të konfirmohet vizita.`} />
+        <PikaEKontrates tekst="Dëm me faj gjatë vizitës: vendos ligji sipas rrethanave. Me qëllim ose nga pakujdesia e rëndë, përgjegjësia nuk përjashtohet." />
+        <PikaEKontrates tekst="Punon i pavarur, jo si punonjës i Urëzës, 08:00–20:00, dhe mund ta refuzosh punën e rrezikshme." />
         <Pressable
           style={styles.kontrataLidhje}
           onPress={() => router.push({ pathname: "/kontrata/[id]", params: { id: vizita.id } })}
@@ -370,7 +374,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
           <Kutia
             zgjedhur={kontrata}
             onPress={() => setKontrata((x) => !x)}
-            teksti="E lexova kontratën dhe e pranoj, me kushtet e punës dhe përgjegjësinë për dëmin."
+            teksti={`${DEKLARATA_E_MIKUT} (Kontrata trepalëshe, me kushtet e punës dhe përgjegjësinë për dëmin.)`}
           />
         )}
       </View>

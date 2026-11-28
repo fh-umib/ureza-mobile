@@ -26,16 +26,20 @@ import { bejFoto, merrVendndodhjen } from "@/lib/kapja";
 import type { Prona } from "@/lib/pronat";
 import {
   draftIBosh,
+  draftIRefuzimit,
   draftNgaRaporti,
   kontrolloDraftin,
   MUNGON_RAPORTET,
   useRaporti,
   type DraftIRaportit,
 } from "@/lib/raporti";
-import { kohezgjatjaNeTekst, oraNeTekst, titulliIVizites } from "@/lib/vizitat";
+import { dataMeOre, kohezgjatjaNeTekst, oraNeTekst, titulliIVizites, type Vizita } from "@/lib/vizitat";
 
 // "Dëshmia e vizitës" (design: Dëshmia): the Miku, on site, collects a GPS position, live
-// photos and a voice note, confirms they are from today's visit and sends them.
+// photos and a voice note, confirms they are from today's visit and sends them. On a visit to a
+// parent the Miku first records whether the person agrees (art. 11 of the contract,
+// supabase/kontrata.sql): photos and the voice note come only after a yes; after a no the Miku
+// stops and sends the GPS and the report only.
 
 const MAKS_FOTO = 6;
 const MAKS_ZE_SEKONDA = 120;
@@ -83,7 +87,10 @@ export default function Deshmia() {
     );
   }
 
-  const gatshme = d.gps !== null && d.fotot.length > 0 && d.zeri !== null;
+  // the consent step exists once supabase/kontrata.sql is run (the visit then has a number)
+  const kerkonPelqim = vizita.lloji === "kujdes" && (vizita.kontrataNr !== null || vizita.id.startsWith("lokal-"));
+  const pelqimi = kerkonPelqim ? vizita.pelqimiVizituarit : "po";
+  const gatshme = d.gps !== null && (pelqimi === "jo" || (pelqimi === "po" && d.fotot.length > 0 && d.zeri !== null));
   const mundetTeDergoje = gatshme && konfirmuar && !duke;
   // the report is required where it can be saved; before supabase/raportet.sql it is skipped
   const meRaport = raporti.burimi === "supabase" || raporti.burimi === "lokal";
@@ -144,9 +151,14 @@ export default function Deshmia() {
       ) : (
         <>
           <View style={styles.hapat}>
+            {kerkonPelqim ? <Hapi emri="Pëlqimi" gati={pelqimi !== null} /> : null}
             <Hapi emri="GPS" gati={d.gps !== null} />
-            <Hapi emri="Foto" gati={d.fotot.length > 0} />
-            <Hapi emri="Zë" gati={d.zeri !== null} />
+            {pelqimi === "jo" ? null : (
+              <>
+                <Hapi emri="Foto" gati={d.fotot.length > 0} />
+                <Hapi emri="Zë" gati={d.zeri !== null} />
+              </>
+            )}
             {meRaport ? <Hapi emri="Raporti" gati={raportiPlote} /> : null}
           </View>
 
@@ -178,9 +190,20 @@ export default function Deshmia() {
 
           {d.burimi === "supabase" || d.burimi === "lokal" ? (
             <>
+              {kerkonPelqim ? (
+                <KartaEPelqimit
+                  vizita={vizita}
+                  kaFotoOseZe={d.fotot.length > 0 || d.zeri !== null}
+                  onRefuzim={() => setDraft(draftIRefuzimit(vizita.lloji))}
+                />
+              ) : null}
               <KartaGps d={d} prona={prona} />
-              <KartaFoto d={d} />
-              <KartaZeri d={d} />
+              {pelqimi === "po" ? (
+                <>
+                  <KartaFoto d={d} />
+                  <KartaZeri d={d} />
+                </>
+              ) : null}
               {meRaport && draft ? <ListaEKontrollit lloji={vizita.lloji} draft={draft} onNdrysho={setDraft} /> : null}
 
               <Pressable
@@ -192,7 +215,11 @@ export default function Deshmia() {
                 <View style={[styles.kutia, konfirmuar && styles.kutiaBere]}>
                   {konfirmuar ? <UrezaIcon name="check" size={16} color={colors.white} strokeWidth={3} /> : null}
                 </View>
-                <Text style={styles.konfirmimText}>Konfirmoj që dëshmitë janë nga vizita e sotme.</Text>
+                <Text style={styles.konfirmimText}>
+                  {pelqimi === "jo"
+                    ? "Konfirmoj që isha te personi sot dhe që ai nuk pajtua me vizitën."
+                    : "Konfirmoj që dëshmitë janë nga vizita e sotme."}
+                </Text>
               </Pressable>
 
               {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
@@ -204,11 +231,15 @@ export default function Deshmia() {
                 accessibilityRole="button"
                 accessibilityState={{ disabled: !mundetTeDergoje }}
               >
-                {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.primaryText}>Dërgo dëshmitë</Text>}
+                {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.primaryText}>{pelqimi === "jo" ? "Dërgo raportin" : "Dërgo dëshmitë"}</Text>}
               </Pressable>
               {!gatshme ? (
                 <Text style={styles.ndihme}>
-                  {meRaport
+                  {pelqimi === null
+                    ? "Së pari pyete personin a pajtohet me vizitën, dhe shëno përgjigjen."
+                    : pelqimi === "jo"
+                      ? "Merr vendndodhjen GPS dhe plotëso raportin para dërgimit."
+                      : meRaport
                     ? "Duhen GPS, të paktën një foto, shënimi zanor dhe raporti para dërgimit."
                     : "Duhen GPS, të paktën një foto dhe shënimi zanor para dërgimit."}
                 </Text>
@@ -220,6 +251,114 @@ export default function Deshmia() {
         </>
       )}
     </EkraniMeHero>
+  );
+}
+
+// 0 · The visited person's own consent (a visit to a parent). The client's consent does not
+// replace it (art. 11.2); a refusal is respected and reported to the client (art. 11.4).
+function KartaEPelqimit({
+  vizita,
+  kaFotoOseZe,
+  onRefuzim,
+}: {
+  vizita: Vizita;
+  kaFotoOseZe: boolean;
+  onRefuzim: () => void;
+}) {
+  const { shenojPelqimin } = useDhenat();
+  const [duke, setDuke] = useState<"po" | "jo" | null>(null);
+  const [gabim, setGabim] = useState<string | null>(null);
+  const [ndrysho, setNdrysho] = useState(false);
+  const pelqimi = vizita.pelqimiVizituarit;
+
+  async function shenoj(pajtohet: boolean) {
+    if (duke) return;
+    setDuke(pajtohet ? "po" : "jo");
+    setGabim(null);
+    const mesazh = await shenojPelqimin(vizita.id, pajtohet);
+    setDuke(null);
+    if (mesazh) {
+      setGabim(mesazh);
+      return;
+    }
+    setNdrysho(false);
+    if (!pajtohet) onRefuzim();
+  }
+
+  if (pelqimi && !ndrysho) {
+    const po = pelqimi === "po";
+    return (
+      <View style={[styles.karta, po ? styles.pelqimiPo : styles.pelqimiJo]}>
+        <View style={styles.krye}>
+          <Text style={styles.titulli}>Pëlqimi i personit</Text>
+          <View style={[styles.chip, po ? styles.chipGati : styles.chipPritje]}>
+            <Text style={[styles.chipText, { color: po ? colors.ok : colors.kujdes }]}>{po ? "Pajtohet" : "Refuzoi"}</Text>
+          </View>
+        </View>
+        <Text style={styles.tekst}>
+          {po
+            ? "Personi pajtohet me vizitën, fotot dhe shënimin zanor."
+            : "Personi nuk pajtohet. Respektoje vendimin: mos bëj foto as zë. Merr vetëm GPS-in, plotëso raportin dhe dërgoje, që klienti të njoftohet."}
+          {vizita.pelqimiVizituaritAt ? ` Shënuar më ${dataMeOre(vizita.pelqimiVizituaritAt)}.` : ""}
+        </Text>
+        {kaFotoOseZe ? null : (
+          <Pressable style={styles.dytesor} onPress={() => setNdrysho(true)} accessibilityRole="button">
+            <Text style={styles.dytesorText}>Ndrysho përgjigjen</Text>
+          </Pressable>
+        )}
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.karta}>
+      <View style={styles.krye}>
+        <Text style={styles.titulli}>Pëlqimi i personit</Text>
+        <View style={[styles.chip, styles.chipPritje]}>
+          <Text style={[styles.chipText, { color: colors.kujdes }]}>Pa u pyetur</Text>
+        </View>
+      </View>
+      <Text style={styles.tekst}>
+        Prezantohu dhe trego pse ke ardhur. Pastaj pyete vetë personin: a pajtohet me vizitën, me fotot dhe me shënimin
+        zanor? Pëlqimi i klientit nuk mjafton.
+      </Text>
+      {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
+      <Pressable
+        style={[styles.dytesorPlote, duke !== null && styles.disabled]}
+        onPress={() => void shenoj(true)}
+        disabled={duke !== null}
+        accessibilityRole="button"
+      >
+        {duke === "po" ? (
+          <ActivityIndicator color={colors.petrol} />
+        ) : (
+          <>
+            <UrezaIcon name="check" size={20} color={colors.petrol} />
+            <Text style={styles.dytesorPlotText}>Po, pajtohet</Text>
+          </>
+        )}
+      </Pressable>
+      <Pressable
+        style={[styles.dytesorPlote, duke !== null && styles.disabled]}
+        onPress={() => void shenoj(false)}
+        disabled={duke !== null}
+        accessibilityRole="button"
+      >
+        {duke === "jo" ? (
+          <ActivityIndicator color={colors.petrol} />
+        ) : (
+          <>
+            <UrezaIcon name="close" size={20} color={colors.petrol} />
+            <Text style={styles.dytesorPlotText}>Jo, nuk pajtohet</Text>
+          </>
+        )}
+      </Pressable>
+      {ndrysho ? (
+        <Pressable style={styles.dytesor} onPress={() => setNdrysho(false)} accessibilityRole="button">
+          <Text style={styles.dytesorText}>Anulo</Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -526,6 +665,8 @@ const styles = StyleSheet.create({
   chip: { height: 28, paddingHorizontal: 12, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   chipGati: { backgroundColor: colors.okBg },
   chipPritje: { backgroundColor: colors.kujdesBg },
+  pelqimiPo: { borderWidth: 1.5, borderColor: colors.okBg },
+  pelqimiJo: { borderWidth: 1.5, borderColor: colors.kujdesBg },
   chipText: { fontSize: 13, fontFamily: font.w700 },
   paralajmerim: { color: colors.kujdes, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   gabim: { color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },

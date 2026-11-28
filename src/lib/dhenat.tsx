@@ -56,9 +56,12 @@ type Dhenat = {
   // The client approves the report, or objects to it with a reason (the database allows this
   // only for the client who owns the visit, and only while the report is ready).
   vendosRaportin: (id: string, miratuar: boolean, arsyeja?: string) => Promise<string | null>;
-  // An admin closes a disputed case: the client was right, or the report stands, with a note
-  // (the database allows this only for an admin, and only once per case).
-  shqyrtoRastin: (id: string, neFavorTeKlientit: boolean, shenimi: string) => Promise<string | null>;
+  // An admin closes a disputed case with one of the outcomes of the contract (art. 14.5) and a
+  // note (the database allows this only for an admin, and only once per case).
+  shqyrtoRastin: (id: string, zgjidhja: VendimiAdminit, shenimi: string) => Promise<string | null>;
+  // On a visit to a parent, the Miku records whether the person agrees to the visit, the photos
+  // and the voice note (art. 11). It can change until the first photo or voice note.
+  shenojPelqimin: (id: string, pajtohet: boolean) => Promise<string | null>;
   rifresko: () => Promise<void>;
 };
 
@@ -82,15 +85,26 @@ const SHTYLLAT_BAZE = "id, prona_id, lloji, data_vizites, udhezime, statusi, cre
 const SHTYLLAT_ME_MIKUN = `${SHTYLLAT_BAZE}, miku_id, miku_emri, pranuar_at`;
 const SHTYLLAT_ME_DESHMI = `${SHTYLLAT_ME_MIKUN}, filluar_at, derguar_at`;
 const SHTYLLAT_ME_VENDIM = `${SHTYLLAT_ME_DESHMI}, vendosur_at, arsyeja`;
-const SHTYLLAT_PLOTE = `${SHTYLLAT_ME_VENDIM}, shqyrtuar_at, vendimi_adminit, shenimi_adminit`;
-const NIVELET_E_SHTYLLAVE = [SHTYLLAT_PLOTE, SHTYLLAT_ME_VENDIM, SHTYLLAT_ME_DESHMI, SHTYLLAT_ME_MIKUN, SHTYLLAT_BAZE];
+const SHTYLLAT_ME_ADMININ = `${SHTYLLAT_ME_VENDIM}, shqyrtuar_at, vendimi_adminit, shenimi_adminit`;
+// the contract number and the visited person's consent, after supabase/kontrata.sql
+const SHTYLLAT_PLOTE = `${SHTYLLAT_ME_ADMININ}, kontrata_nr, pelqimi_vizituarit, pelqimi_vizituarit_at`;
+const NIVELET_E_SHTYLLAVE = [
+  SHTYLLAT_PLOTE,
+  SHTYLLAT_ME_ADMININ,
+  SHTYLLAT_ME_VENDIM,
+  SHTYLLAT_ME_DESHMI,
+  SHTYLLAT_ME_MIKUN,
+  SHTYLLAT_BAZE,
+];
 // The highest level (index above) at which each step's columns still exist.
-const NIVELI_ADMIN = 0;
-const NIVELI_RAPORTI = 1;
-const NIVELI_DESHMIA = 2;
-const NIVELI_MIKU = 3;
+const NIVELI_KONTRATA = 0;
+const NIVELI_ADMIN = 1;
+const NIVELI_RAPORTI = 2;
+const NIVELI_DESHMIA = 3;
+const NIVELI_MIKU = 4;
 const MUNGON_RAPORTI = "Për ta vendosur raportin duhet të ekzekutohet supabase/raporti.sql në Supabase.";
 const MUNGON_ADMINI = "Për ta shqyrtuar rastin duhet të ekzekutohet supabase/admini.sql në Supabase.";
+const MUNGON_KONTRATA = "Kjo kërkon supabase/kontrata.sql në Supabase (kontrata trepalëshe).";
 
 type RreshtVizite = {
   id: string;
@@ -110,6 +124,9 @@ type RreshtVizite = {
   shqyrtuar_at?: string | null;
   vendimi_adminit?: VendimiAdminit | null;
   shenimi_adminit?: string | null;
+  kontrata_nr?: number | null;
+  pelqimi_vizituarit?: "po" | "jo" | null;
+  pelqimi_vizituarit_at?: string | null;
 };
 
 // Typed as a plain string on purpose: which columns exist depends on which SQL files were run.
@@ -136,6 +153,9 @@ function ngaRreshti(r: RreshtVizite): Vizita {
     shqyrtuarAt: r.shqyrtuar_at ?? null,
     vendimiAdminit: r.vendimi_adminit ?? null,
     shenimiAdminit: r.shenimi_adminit ?? null,
+    kontrataNr: r.kontrata_nr ?? null,
+    pelqimiVizituarit: r.pelqimi_vizituarit ?? null,
+    pelqimiVizituaritAt: r.pelqimi_vizituarit_at ?? null,
   };
 }
 
@@ -162,7 +182,9 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
   const vendetLokale = useRef(new Map<string, Koordinata | null>()); // positions set on demo properties
   const vizitatLokale = useRef<Vizita[]>([]);
   const gjenerata = useRef(0); // drops answers that arrive after the user changed
-  // 0 = all columns, 1 = without the admin's review (admini.sql not run), 2 = without the decision
+  // 0 = all columns, 1 = without the contract number and the visited person's consent (kontrata.sql
+  // not run), then one more SQL file missing at each level: 2 = without the admin's review
+  // (admini.sql not run), 3 = without the decision
   // too (raporti.sql not run), 3 = without the start/send times too (deshmia.sql not run),
   // 4 = without the Miku too (roli.sql not run)
   const niveliShtyllave = useRef(0);
@@ -355,6 +377,9 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           shqyrtuarAt: null,
           vendimiAdminit: null,
           shenimiAdminit: null,
+          kontrataNr: null,
+          pelqimiVizituarit: null,
+          pelqimiVizituaritAt: null,
         };
         vizitatLokale.current = [...vizitatLokale.current, vizita];
         setVizitat((v) => rendit([...v, vizita]));
@@ -572,22 +597,23 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
   );
 
   // An admin closes a disputed case. In the database this is one function (shqyrto_rastin in
-  // supabase/admini.sql) that checks the role and that the case is still open.
+  // supabase/kontrata.sql) that checks the role and that the case is still open.
   const shqyrtoRastin = useCallback(
-    async (id: string, neFavorTeKlientit: boolean, shenimi: string): Promise<string | null> => {
+    async (id: string, zgjidhja: VendimiAdminit, shenimi: string): Promise<string | null> => {
       if (!uid) return "Hyr përsëri në llogari.";
       const shenimiIPastruar = shenimi.trim();
       if (shenimiIPastruar.length < 10) return "Shkruaj shënimin e vendimit (të paktën 10 shkronja).";
       if (shenimiIPastruar.length > 500) return "Shënimi është shumë i gjatë (më së shumti 500 shkronja).";
       if (id.startsWith("lokal-") || niveliShtyllave.current > NIVELI_ADMIN) return MUNGON_ADMINI;
+      if (niveliShtyllave.current > NIVELI_KONTRATA) return MUNGON_KONTRATA;
       try {
         const { error } = await supabase.rpc("shqyrto_rastin", {
           vid: id,
-          ne_favor_te_klientit: neFavorTeKlientit,
+          zgjidhja,
           shenimi: shenimiIPastruar,
         });
         if (error) {
-          if (error.code === "PGRST202" || error.code === "42883") return MUNGON_ADMINI;
+          if (error.code === "PGRST202" || error.code === "42883") return MUNGON_KONTRATA;
           if (error.code === "P0002") {
             void rifresko();
             return "Ky rast nuk pret më shqyrtim: ndoshta u shqyrtua tashmë. Rifreskova listën.";
@@ -595,13 +621,47 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           return error.code ? error.message : PA_LIDHJE;
         }
         const tani = new Date().toISOString();
-        const vendimi: VendimiAdminit = neFavorTeKlientit ? "klienti" : "miku";
         setVizitat((v) =>
           v.map((x) =>
-            x.id === id ? { ...x, shqyrtuarAt: tani, vendimiAdminit: vendimi, shenimiAdminit: shenimiIPastruar } : x,
+            x.id === id ? { ...x, shqyrtuarAt: tani, vendimiAdminit: zgjidhja, shenimiAdminit: shenimiIPastruar } : x,
           ),
         );
         void rifresko(); // takes the server's time of the decision
+        return null;
+      } catch {
+        return PA_LIDHJE;
+      }
+    },
+    [uid, rifresko],
+  );
+
+  // The visited person's consent, through shenoj_pelqimin() in supabase/kontrata.sql (the Miku
+  // has no update grant on these columns).
+  const shenojPelqimin = useCallback(
+    async (id: string, pajtohet: boolean): Promise<string | null> => {
+      if (!uid) return "Hyr përsëri në llogari.";
+      const tani = new Date().toISOString();
+      const ndrysho = (v: Vizita): Vizita =>
+        v.id === id ? { ...v, pelqimiVizituarit: pajtohet ? "po" : "jo", pelqimiVizituaritAt: tani } : v;
+      if (id.startsWith("lokal-")) {
+        vizitatLokale.current = vizitatLokale.current.map(ndrysho);
+        setVizitat((v) => v.map(ndrysho));
+        return null;
+      }
+      if (niveliShtyllave.current > NIVELI_KONTRATA) return MUNGON_KONTRATA;
+      try {
+        const { error } = await supabase.rpc("shenoj_pelqimin", { vid: id, pajtohet });
+        if (error) {
+          if (error.code === "PGRST202" || error.code === "42883") return MUNGON_KONTRATA;
+          if (error.code === "55000") return "Pëlqimi nuk ndryshohet më: vizita ka foto ose zë.";
+          if (error.code === "P0002") {
+            void rifresko();
+            return "Kjo vizitë nuk po bëhet më nga ti. Rifreskova listën.";
+          }
+          return error.code ? error.message : PA_LIDHJE;
+        }
+        setVizitat((v) => v.map(ndrysho));
+        void rifresko(); // takes the server's time
         return null;
       } catch {
         return PA_LIDHJE;
@@ -625,6 +685,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
       dergoRaportin,
       vendosRaportin,
       shqyrtoRastin,
+      shenojPelqimin,
       rifresko,
     }),
     [
@@ -641,6 +702,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
       dergoRaportin,
       vendosRaportin,
       shqyrtoRastin,
+      shenojPelqimin,
       rifresko,
     ],
   );
