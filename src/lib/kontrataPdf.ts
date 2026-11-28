@@ -145,7 +145,6 @@ export async function htmlIKontrates(
   .evidenca { margin-top: 16px; border: 1px solid #D3DEE4; border-radius: 10px; padding: 10px 12px; page-break-inside: avoid; }
   .evidenca td { border-bottom: none; padding: 2px 6px; font-size: 10px; }
   .hash { font-family: Menlo, Courier, monospace; font-size: 9.5px; word-break: break-all; color: #173C48; font-weight: 700; }
-  .shenim { background: #FFF2DE; color: #8A5210; border-radius: 8px; padding: 8px 10px; margin-top: 12px; font-size: 9.5px; }
 </style></head>
 <body>
   <div class="krye">
@@ -194,7 +193,6 @@ export async function htmlIKontrates(
     </table>
     <div class="imet">Kontrata ruhet në sistemin elektronik të Urëzës dhe vihet në dispozicion të të gjitha palëve.</div>
   </div>
-  <div class="shenim">Draft i juristit (27.11.2026), i përshtatur për prototipin e Urëzës. Para përdorimit të vërtetë juristi duhet të konfirmojë të dhënat e subjektit, modelin e pagesave dhe përgjegjësinë.</div>
 </body></html>`;
 
   return { html, hash, numri };
