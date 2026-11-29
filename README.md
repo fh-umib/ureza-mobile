@@ -133,6 +133,7 @@ Scan the Expo QR code on the phone. The phone and computer should normally be on
 - [IDEAS.md](IDEAS.md) — Three Week 2 app ideas and the selected startup
 - [EKIPI.md](EKIPI.md) — Team, startup route, and first target user
 - [BISEDAT.md](BISEDAT.md) — Three anonymized interviews
+- [TESTIMET.md](TESTIMET.md) — Tests with real users and their feedback (U1, 29 Nov 2026)
 - [HARTA.md](HARTA.md) — Product map, five screens, and MVP boundaries
 - [PITCH.md](PITCH.md) — One-minute pitch and rehearsal checklist
 
