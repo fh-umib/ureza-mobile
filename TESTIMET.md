@@ -11,6 +11,8 @@ After the interviews ([BISEDAT.md](BISEDAT.md)), we give the working prototype t
 
 For privacy, testers are identified only as **U1, U2, …** (user 1, user 2). Their written feedback is kept as they sent it, with their name removed.
 
+The same records live in the app for the admin: Paneli → "Feedback-u i testuesve" (`/testimet`, from `supabase/testimet.sql`). There each feedback has a state (e re, në punë, e zgjidhur) and a team note; the text itself cannot be changed or deleted. U1 is already in that file.
+
 ---
 
 ## Test 1 — 2026-11-28 to 2026-11-29 — U1

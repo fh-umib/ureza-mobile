@@ -63,6 +63,7 @@ function Rrugat() {
           <Stack.Screen name="vizita/[id]" />
           <Stack.Screen name="kontrata/[id]" />
           <Stack.Screen name="deshmia/[id]" />
+          <Stack.Screen name="testimet" />
           <Stack.Screen name="detyrat" />
           <Stack.Screen name="index" />
           <Stack.Screen name="artikull/[id]" />

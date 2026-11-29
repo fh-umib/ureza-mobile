@@ -20,6 +20,7 @@ export const ROLET_E_FAQES: Record<string, Roli[]> = {
   "/kerko-vizite": ["klient"],
   "/miku": ["miku"],
   "/admini": ["admin"],
+  "/testimet": ["admin"],
   "/harta": TE_GJITHE,
   "/profili": TE_GJITHE,
 };

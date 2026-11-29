@@ -12,6 +12,7 @@ import { colors, font } from "@/constants/ureza";
 import { usePaneliIAdminit, type MikuPerAdminin } from "@/lib/admini";
 import { useDhenat } from "@/lib/dhenat";
 import { useProfili } from "@/lib/profili";
+import { MUNGON_TESTIMET_SQL, useTestimet } from "@/lib/testimet";
 import {
   LLOJET_E_VIZITES,
   STATUSET,
@@ -232,7 +233,11 @@ export default function Paneli() {
         </>
       ) : null}
 
-      {/* 4 · The Mikus */}
+      {/* 4 · What the testers told us (the record itself is on /testimet) */}
+      <Text style={styles.seksioni}>Feedback-u i testuesve</Text>
+      <KartaETestimeve />
+
+      {/* 5 · The Mikus */}
       <Text style={styles.seksioni}>Mikut</Text>
       {gati ? (
         <View style={styles.filtrat} accessibilityRole="tablist">
@@ -277,6 +282,45 @@ export default function Paneli() {
         </View>
       ) : null}
     </EkraniMeHero>
+  );
+}
+
+// How many feedbacks there are and how many still need the team; opens the full list.
+function KartaETestimeve() {
+  const router = useRouter();
+  const { lista, burimi } = useTestimet();
+  const teReja = lista.filter((f) => f.gjendja === "e_re").length;
+  const nePune = lista.filter((f) => f.gjendja === "ne_pune").length;
+
+  let teksti: string;
+  if (burimi === "duke_ngarkuar") teksti = "Duke u ngarkuar…";
+  else if (burimi === "mungon") teksti = MUNGON_TESTIMET_SQL;
+  else if (burimi === "pa_lidhje") teksti = "Nuk u lidh me serverin.";
+  else if (lista.length === 0) teksti = "Ende asnjë feedback. Shkruaje këtu kur të vijë nga një testues.";
+  else
+    teksti = `${lista.length} testues (${lista
+      .map((f) => f.kodi)
+      .reverse()
+      .join(", ")}) · ${teReja} ${teReja === 1 ? "e re" : "të reja"} · ${nePune} në punë`;
+
+  return (
+    <Pressable
+      style={styles.rreshti}
+      onPress={() => router.push("/testimet")}
+      accessibilityRole="button"
+      accessibilityLabel={`Feedback-u i testuesve. ${teksti}`}
+    >
+      <View style={[styles.ikona, teReja > 0 && styles.ikonaRe]}>
+        <UrezaIcon name={teReja > 0 ? "bell" : "list"} size={24} color={teReja > 0 ? colors.kujdes : colors.petrol} />
+      </View>
+      <View style={styles.rreshtiTekst}>
+        <Text style={styles.rreshtiTitulli}>Çka na thanë testuesit</Text>
+        <Text style={styles.nen}>{teksti}</Text>
+      </View>
+      <View style={styles.shigjeta}>
+        <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -438,6 +482,7 @@ const styles = StyleSheet.create({
   },
   ikona: { width: 48, height: 48, borderRadius: 15, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
   ikonaRast: { backgroundColor: "#FBE9E9" },
+  ikonaRe: { backgroundColor: colors.kujdesBg },
   rreshtiTekst: { flex: 1, gap: 3 },
   rreshtiTitulli: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
