@@ -6,6 +6,7 @@ import Svg, { Circle } from "react-native-svg";
 import { EkraniMeHero, useRevealOnFocus } from "@/components/EkraniMeHero";
 import { FletaModale } from "@/components/FletaModale";
 import { KartaEProfilitTePunes } from "@/components/ProfiliIPunes";
+import { NGJYRA_E_YJEVE } from "@/components/Yjet";
 import { KartaETeDhenaveTeKontrates } from "@/components/TeDhenatPerKontrate";
 import { RreshtiNdezes } from "@/components/RreshtiNdezes";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
@@ -20,6 +21,7 @@ import { EMRAT_E_ROLEVE, GJUHET, useProfili, type Gjuha, type Ndryshimet } from 
 import { dil, useSesioni } from "@/lib/sesioni";
 import { gabimiITelefonit, pastroTelefonin, TELEFONI_MAX } from "@/lib/telefoni";
 import { dataMeOre } from "@/lib/vizitat";
+import { mesatarja, useVleresimetEMia } from "@/lib/vleresimi";
 
 // "Profili im" (design: Profili): the completeness of the profile, the personal data, the
 // notification choices, privacy (download the data, ask for the account to be deleted) and sign out.
@@ -91,6 +93,9 @@ function KokaEProfilit({ puna }: { puna: ReturnType<typeof useProfiliIPunes> }) 
     ? `${emriILlojit(lloji)}${puna.profili?.biznesi ? ` · ${puna.profili.biznesi}` : ""}`
     : null;
   const llojiIkona = LLOJET_E_MIKUT.find((l) => l.vlera === lloji)?.ikona ?? "doc";
+  // the clients' stars, for a Miku (supabase/vleresimi.sql)
+  const vleresimet = useVleresimetEMia(roli === "miku");
+  const mes = mesatarja(vleresimet.lista);
 
   return (
     <View style={[styles.karta, styles.koka]}>
@@ -125,6 +130,18 @@ function KokaEProfilit({ puna }: { puna: ReturnType<typeof useProfiliIPunes> }) 
             <View style={[styles.distinktiv, { backgroundColor: colors.okBg }]} accessible accessibilityLabel="I verifikuar nga ekipi i Urëzës">
               <UrezaIcon name="shield" size={14} color={colors.ok} strokeWidth={2.4} />
               <Text style={[styles.distinktivText, { color: colors.ok }]}>I verifikuar</Text>
+            </View>
+          ) : null}
+          {roli === "miku" && mes ? (
+            <View
+              style={[styles.distinktiv, { backgroundColor: colors.kujdesBg }]}
+              accessible
+              accessibilityLabel={`Vlerësimi nga klientët: ${mes} nga 5, nga ${vleresimet.lista.length} vizita`}
+            >
+              <UrezaIcon name="star" size={14} color={NGJYRA_E_YJEVE} fill={NGJYRA_E_YJEVE} strokeWidth={2} />
+              <Text style={[styles.distinktivText, { color: colors.kujdes }]}>
+                {mes} · {vleresimet.lista.length} {vleresimet.lista.length === 1 ? "vlerësim" : "vlerësime"}
+              </Text>
             </View>
           ) : null}
         </View>

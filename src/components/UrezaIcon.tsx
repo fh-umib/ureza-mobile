@@ -39,18 +39,22 @@ export type IconName =
   | "doc"
   | "bell"
   | "drop"
-  | "bolt";
+  | "bolt"
+  | "star";
 
 export function UrezaIcon({
   name,
   size = 24,
   color = "#175568",
   strokeWidth = 2,
+  fill = "none",
 }: {
   name: IconName;
   size?: number;
   color?: string;
   strokeWidth?: number;
+  // only the star uses it: a filled star for a given rating
+  fill?: string;
 }) {
   return (
     <Svg
@@ -205,6 +209,12 @@ export function UrezaIcon({
           <Path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
           <Circle cx="12" cy="12" r="3" />
         </>
+      )}
+      {name === "star" && (
+        <Path
+          d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.95 6.75 19.7l1-5.85L3.5 9.7l5.9-.9L12 3.5z"
+          fill={fill}
+        />
       )}
       {name === "heart" && <Path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z" />}
       {name === "sparkle" && (

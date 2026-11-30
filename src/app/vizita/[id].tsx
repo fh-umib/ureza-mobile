@@ -9,6 +9,7 @@ import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { PermbledhjaERaportit, VendimiIRaportit } from "@/components/RaportiVizites";
 import { RaportiNeGjuhen } from "@/components/RaportiNeGjuhen";
 import { ShqyrtimiIRastit } from "@/components/ShqyrtimiIRastit";
+import { VleresoMikun } from "@/components/VleresoMikun";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { DeshmiteShkurt, KartaEMikut, StatusiIGjalle } from "@/components/VizitaBesimi";
 import { colors, font } from "@/constants/ureza";
@@ -219,6 +220,9 @@ export default function DetajetEVizites() {
           {!raportiGati ? <DeshmiteShkurt gati={dergoi} onHap={() => setTab("deshmi")} /> : null}
 
           {!eMiku ? <VendimiIRaportit vizita={vizita} admin={eAdmin} /> : null}
+
+          {/* once approved, the client rates the Miku (supabase/vleresimi.sql) */}
+          {!eMiku && !eAdmin ? <VleresoMikun vizita={vizita} /> : null}
 
           {/* the admin decides here; once decided, every side sees the outcome */}
           <ShqyrtimiIRastit vizita={vizita} admin={eAdmin} />

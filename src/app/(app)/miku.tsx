@@ -1,39 +1,97 @@
 import { useRouter } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { StatusiChip } from "@/components/StatusiChip";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
+import { NGJYRA_E_YJEVE, Yjet } from "@/components/Yjet";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { useVerifikimiIm } from "@/lib/admini";
 import { useProfiliIPunes } from "@/lib/kontrata";
+import { PJESA_E_MIKUT } from "@/lib/kushtet";
 import { useDhenat } from "@/lib/dhenat";
 import { useProfili } from "@/lib/profili";
+import {
+  PAGESAT,
+  ditaRelative,
+  fazaEVizites,
+  pagesaEVizites,
+  renditSipasFazes,
+  shkallaEMiratimit,
+  statistikatEPunes,
+  vizitaERadhes,
+  type FazaEPunes,
+  type StatistikatEPunes,
+} from "@/lib/puna";
 import { useSesioni } from "@/lib/sesioni";
+import { mesatarja, useVleresimetEMia, type BurimiIVleresimeve, type Vleresimi } from "@/lib/vleresimi";
 import { LLOJET_E_VIZITES, dataMeOre, dataShkurt, titulliIVizites, type Vizita } from "@/lib/vizitat";
 
 // A new Miku (no work profile yet) is taken to the first steps once per app session; after that
 // the "Gati për punë" card leads there, so the Miku is never sent back again and again.
 let fillimiUShfaq = false;
 
-// The Miku's home (design: Miku pranon detyrën): the requests that wait for a Miku, and
-// the visits this Miku has accepted. Opening a request shows its details and the button to accept.
+const SKEDAT: { vlera: FazaEPunes; emri: string }[] = [
+  { vlera: "te_reja", emri: "Të reja" },
+  { vlera: "aktive", emri: "Aktive" },
+  { vlera: "te_kryera", emri: "Të kryera" },
+];
+
+const BOSH: Record<FazaEPunes, { ikona: IconName; titulli: string; teksti: string }> = {
+  te_reja: {
+    ikona: "list",
+    titulli: "Nuk ka kërkesa të reja",
+    teksti: "Kur një klient kërkon një vizitë, shfaqet këtu që ta pranosh.",
+  },
+  aktive: {
+    ikona: "clock",
+    titulli: "Asnjë detyrë për t'u kryer",
+    teksti: "Kur pranon një kërkesë, ajo vjen këtu deri sa t'i dërgosh dëshmitë.",
+  },
+  te_kryera: {
+    ikona: "check",
+    titulli: "Ende asnjë vizitë e kryer",
+    teksti: "Pasi t'i dërgosh dëshmitë, vizita vjen këtu me vendimin e klientit dhe pagesën.",
+  },
+};
+
+// The Miku's home (design: Miku pranon detyrën): what they have earned, the next visit to go to,
+// and the visits in three lists: new requests, their tasks still to do, and the done ones.
+// Opening a request shows its details and the button to accept.
 export default function KerkesatPerMiken() {
   const { perdoruesi } = useSesioni();
+  const uid = perdoruesi?.id ?? null;
   const { burimi: burimiProfilit, profili, cilesimet } = useProfili();
   const { vizitat, pronat, burimiVizitat, rifresko } = useDhenat();
-
-  const tePritura = vizitat.filter((v) => v.statusi === "kerkuar").sort((a, b) => a.data.localeCompare(b.data));
-  const timet = vizitat.filter((v) => v.mikuId !== null && v.mikuId === perdoruesi?.id);
   const demo = burimiVizitat === "demo" || burimiProfilit === "demo";
   const router = useRouter();
   const verifikimi = useVerifikimiIm();
   const puna = useProfiliIPunes();
   const paProfilPune = puna.gati && !puna.profili?.lloji;
   const profiliPlote = (profili?.emri ?? "").trim().length >= 2 && (cilesimet.telefoni ?? "") !== "";
+  const vleresimet = useVleresimetEMia(!demo);
+
+  // the new requests every verified Miku sees, and this Miku's own visits
+  const temat = vizitat.filter((v) => fazaEVizites(v) === "te_reja" || (uid !== null && v.mikuId === uid));
+  const statistikat = statistikatEPunes(temat, uid);
+  const radhes = vizitaERadhes(temat, uid);
+  const [zgjedhur, setZgjedhur] = useState<FazaEPunes | null>(null);
+  // until the Miku picks a list: their tasks when they have any, else the new requests
+  const skeda: FazaEPunes = zgjedhur ?? (statistikat.aktive > 0 ? "aktive" : "te_reja");
+  const neListe = renditSipasFazes(
+    temat.filter((v) => fazaEVizites(v) === skeda),
+    skeda,
+  );
+  const numri: Record<FazaEPunes, number> = {
+    te_reja: statistikat.teReja,
+    aktive: statistikat.aktive,
+    te_kryera: statistikat.teKryera,
+  };
+  const ngarkuar = burimiVizitat !== "duke_ngarkuar" && burimiVizitat !== "pa_lidhje";
+  const emriIPrones = (v: Vizita) => pronat.find((p) => p.id === v.pronaId)?.emri;
 
   useEffect(() => {
     if (!paProfilPune || fillimiUShfaq) return;
@@ -45,7 +103,9 @@ export default function KerkesatPerMiken() {
     <EkraniMeHero
       kicker="MIKU"
       title="Kërkesat"
-      subtitle={tePritura.length > 0 ? `${tePritura.length} të reja presin një Miku.` : "Vizitat që presin një Miku."}
+      subtitle={
+        statistikat.teReja > 0 ? `${statistikat.teReja} të reja presin një Miku.` : "Vizitat që presin një Miku."
+      }
     >
       {burimiVizitat === "duke_ngarkuar" ? <SkeletiIListes rreshta={3} /> : null}
 
@@ -76,27 +136,155 @@ export default function KerkesatPerMiken() {
         verifikimiNjohur={verifikimi.njohur}
       />
 
-      <Text style={styles.seksioni}>Kërkesa të reja</Text>
-      {burimiVizitat !== "duke_ngarkuar" && burimiVizitat !== "pa_lidhje" && tePritura.length === 0 ? (
-        <GjendjaBosh
-          ikona="list"
-          titulli="Nuk ka kërkesa të reja"
-          teksti="Kur një klient kërkon një vizitë, shfaqet këtu që ta pranosh."
-        />
+      {ngarkuar ? (
+        <PunaIme statistikat={statistikat} vleresimet={vleresimet.lista} burimiVleresimeve={vleresimet.burimi} />
       ) : null}
-      {tePritura.map((v) => (
-        <Rreshti key={v.id} vizita={v} emriProna={pronat.find((p) => p.id === v.pronaId)?.emri} />
-      ))}
 
-      {timet.length > 0 ? (
+      {radhes ? <VizitaERadhes vizita={radhes} emriProna={emriIPrones(radhes)} /> : null}
+
+      {ngarkuar ? (
         <>
-          <Text style={styles.seksioni}>Detyrat e mia</Text>
-          {timet.map((v) => (
-            <Rreshti key={v.id} vizita={v} emriProna={pronat.find((p) => p.id === v.pronaId)?.emri} />
+          <View style={styles.skedat} accessibilityRole="tablist">
+            {SKEDAT.map((s) => {
+              const aktiv = skeda === s.vlera;
+              return (
+                <Pressable
+                  key={s.vlera}
+                  style={[styles.skeda, aktiv && styles.skedaAktive]}
+                  onPress={() => setZgjedhur(s.vlera)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: aktiv }}
+                  accessibilityLabel={`${s.emri}: ${numri[s.vlera]}`}
+                >
+                  <Text style={[styles.skedaText, aktiv && styles.skedaTextAktive]}>
+                    {s.emri} {numri[s.vlera]}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {neListe.length === 0 ? (
+            <GjendjaBosh ikona={BOSH[skeda].ikona} titulli={BOSH[skeda].titulli} teksti={BOSH[skeda].teksti} />
+          ) : null}
+          {neListe.map((v) => (
+            <Rreshti
+              key={v.id}
+              vizita={v}
+              emriProna={emriIPrones(v)}
+              vleresimi={vleresimet.lista.find((x) => x.vizitaId === v.id)}
+            />
           ))}
         </>
       ) : null}
     </EkraniMeHero>
+  );
+}
+
+// "Puna ime": what the Miku has earned (12 € per approved visit), what still waits for a
+// decision, the visits done, how many reports the clients approved, and the clients' stars.
+function PunaIme({
+  statistikat: s,
+  vleresimet,
+  burimiVleresimeve,
+}: {
+  statistikat: StatistikatEPunes;
+  vleresimet: Vleresimi[];
+  burimiVleresimeve: BurimiIVleresimeve;
+}) {
+  const shkalla = shkallaEMiratimit(s);
+  const mes = mesatarja(vleresimet);
+  const qeliza: { etiketa: string; vlera: string; nen?: string }[] = [
+    { etiketa: "Në pritje", vlera: `${s.nePritje} €`, nen: "Pret vendimin" },
+    { etiketa: "Të kryera", vlera: String(s.teKryera), nen: s.teKryera === 1 ? "vizitë" : "vizita" },
+    { etiketa: "Miratuar", vlera: shkalla ?? "–", nen: "pa kundërshtim" },
+    {
+      etiketa: "Vlerësimi",
+      vlera: mes ?? "–",
+      nen:
+        burimiVleresimeve === "mungon"
+          ? "Pas vleresimi.sql"
+          : burimiVleresimeve !== "supabase"
+            ? undefined
+            : vleresimet.length === 0
+              ? "Ende asnjë"
+              : `nga ${vleresimet.length}`,
+    },
+  ];
+  return (
+    <View style={styles.puna} accessibilityRole="summary">
+      <Text style={styles.punaKicker}>PUNA IME</Text>
+      <View style={styles.punaKrye}>
+        <View style={styles.flex}>
+          <Text style={styles.punaShuma} accessibilityLabel={`${s.fituar} euro të fituara gjithsej`}>
+            {s.fituar} €
+          </Text>
+          <Text style={styles.punaNen}>të fituara gjithsej</Text>
+        </View>
+        <View style={styles.punaMuaji}>
+          <Text style={styles.punaMuajiVlera}>{s.fituarKeteMuaj} €</Text>
+          <Text style={styles.punaMuajiEtiketa}>këtë muaj</Text>
+        </View>
+      </View>
+      <View style={styles.punaRrjeta}>
+        {qeliza.map((q) => (
+          <View key={q.etiketa} style={styles.punaQeliza} accessible accessibilityLabel={`${q.etiketa}: ${q.vlera} ${q.nen ?? ""}`}>
+            <Text style={styles.punaQelizaEtiketa}>{q.etiketa}</Text>
+            <View style={styles.punaQelizaRresht}>
+              {q.etiketa === "Vlerësimi" && mes ? <UrezaIcon name="star" size={16} color={NGJYRA_E_YJEVE} fill={NGJYRA_E_YJEVE} /> : null}
+              <Text style={styles.punaQelizaVlera}>{q.vlera}</Text>
+            </View>
+            {q.nen ? <Text style={styles.punaQelizaNen}>{q.nen}</Text> : null}
+          </View>
+        ))}
+      </View>
+      {s.sipasVendimit > 0 ? (
+        <Text style={styles.punaShenim}>
+          {s.sipasVendimit} {s.sipasVendimit === 1 ? "vizitë paguhet" : "vizita paguhen"} sipas vendimit të adminit.
+        </Text>
+      ) : null}
+      <Text style={styles.punaShenim}>
+        {PJESA_E_MIKUT} € për çdo vizitë të miratuar. Në prototip pagesa bëhet ende jashtë aplikacionit.
+      </Text>
+    </View>
+  );
+}
+
+// The next visit to go to, with the one button that matters now.
+function VizitaERadhes({ vizita, emriProna }: { vizita: Vizita; emriProna?: string }) {
+  const router = useRouter();
+  const neTerren = vizita.statusi === "vizita";
+  const ikona = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
+  return (
+    <View style={styles.radhes}>
+      <View style={styles.radhesKrye}>
+        <Text style={styles.radhesKicker}>{neTerren ? "JE NË TERREN" : "VIZITA E RADHËS"}</Text>
+        <Text style={styles.radhesDita}>
+          {ditaRelative(vizita.data)} · {dataShkurt(vizita.data)}
+        </Text>
+      </View>
+      <View style={styles.radhesTrupi}>
+        <View style={styles.radhesIkona}>
+          <UrezaIcon name={ikona} size={24} color={colors.white} />
+        </View>
+        <View style={styles.flex}>
+          <Text style={styles.radhesTitulli}>{titulliIVizites(vizita.lloji)}</Text>
+          <Text style={styles.radhesNen}>{emriProna ?? "Prona"}</Text>
+        </View>
+      </View>
+      <Pressable
+        style={({ pressed }) => [styles.radhesButon, pressed && styles.shtypur]}
+        onPress={() =>
+          neTerren
+            ? router.push({ pathname: "/deshmia/[id]", params: { id: vizita.id } })
+            : router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })
+        }
+        accessibilityRole="button"
+      >
+        <Text style={styles.radhesButonText}>{neTerren ? "Vazhdo me dëshmitë" : "Hape detyrën"}</Text>
+        <UrezaIcon name="arrow" size={18} color={colors.petrol} strokeWidth={2.4} />
+      </Pressable>
+    </View>
   );
 }
 
@@ -202,15 +390,23 @@ function GatiPerPune({
   );
 }
 
-function Rreshti({ vizita, emriProna }: { vizita: Vizita; emriProna?: string }) {
+function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?: string; vleresimi?: Vleresimi }) {
   const router = useRouter();
   const ikona = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
+  const pagesa = pagesaEVizites(vizita);
+  const pamja = pagesa ? PAGESAT[pagesa] : null;
+  const ngjyrat = {
+    ok: { fg: colors.ok, bg: colors.okBg },
+    kujdes: { fg: colors.kujdes, bg: colors.kujdesBg },
+    petrol: { fg: colors.petrol, bg: colors.ikonaBg },
+    gabim: { fg: colors.error, bg: colors.errorBg },
+  };
   return (
     <Pressable
-      style={styles.rreshti}
+      style={({ pressed }) => [styles.rreshti, pressed && styles.shtypur]}
       onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })}
       accessibilityRole="button"
-      accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}, ${dataShkurt(vizita.data)}`}
+      accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}, ${dataShkurt(vizita.data)}${pamja ? `, ${pamja.emri}` : ""}${vleresimi ? `, ${vleresimi.yjet} nga 5 yje` : ""}`}
     >
       <View style={styles.ikona}>
         <UrezaIcon name={ikona} size={24} color={colors.petrol} />
@@ -219,11 +415,33 @@ function Rreshti({ vizita, emriProna }: { vizita: Vizita; emriProna?: string }) 
         <Text style={styles.titulli}>{titulliIVizites(vizita.lloji)}</Text>
         <Text style={styles.nen}>
           {emriProna ?? "Prona"} · {dataShkurt(vizita.data)}
+          {fazaEVizites(vizita) !== "te_kryera" ? ` · ${ditaRelative(vizita.data)}` : ""}
         </Text>
         <Text style={styles.udhezime} numberOfLines={2}>
           {vizita.udhezime}
         </Text>
-        <StatusiChip statusi={vizita.statusi} />
+        <View style={styles.chipat}>
+          <StatusiChip statusi={vizita.statusi} />
+          {pamja && pagesa ? (
+            <View style={[styles.pagesaChip, { backgroundColor: ngjyrat[pamja.ngjyra].bg }]}>
+              <UrezaIcon name={pamja.ikona} size={13} color={ngjyrat[pamja.ngjyra].fg} strokeWidth={2.6} />
+              <Text style={[styles.pagesaChipText, { color: ngjyrat[pamja.ngjyra].fg }]}>{pamja.emri}</Text>
+            </View>
+          ) : null}
+        </View>
+        {vleresimi ? (
+          <View style={styles.vleresimi}>
+            <Yjet vlera={vleresimi.yjet} madhesia={15} />
+            {vleresimi.komenti ? (
+              <Text style={styles.komenti} numberOfLines={3}>
+                “{vleresimi.komenti}”
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+        {vizita.shqyrtuarAt && vizita.statusi === "kundershtuar" ? (
+          <Text style={styles.nen}>Admini vendosi më {dataMeOre(vizita.shqyrtuarAt)}.</Text>
+        ) : null}
       </View>
       <View style={styles.shigjeta}>
         <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
@@ -264,7 +482,56 @@ const styles = StyleSheet.create({
     backgroundColor: colors.okBg,
   },
   gatiShenjaTeksti: { color: colors.ok, fontSize: 13, fontFamily: font.w800 },
-  seksioni: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
+  skedat: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 16, backgroundColor: "#E3EAF0" },
+  skeda: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  skedaAktive: { backgroundColor: colors.white },
+  skedaText: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w700, textAlign: "center" },
+  skedaTextAktive: { color: colors.petrol, fontFamily: font.w800 },
+  puna: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 16, gap: 12, ...hija.karta },
+  punaKicker: { color: colors.textSecondary, fontSize: 12, letterSpacing: 1, fontFamily: font.w800 },
+  punaKrye: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
+  punaShuma: { color: colors.ink, fontSize: 34, lineHeight: 40, fontFamily: font.w800 },
+  punaNen: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w600 },
+  punaMuaji: { alignItems: "flex-end", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: colors.okBg },
+  punaMuajiVlera: { color: colors.ok, fontSize: 18, lineHeight: 22, fontFamily: font.w800 },
+  punaMuajiEtiketa: { color: colors.ok, fontSize: 12, fontFamily: font.w700 },
+  punaRrjeta: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  punaQeliza: { flexBasis: "47%", flexGrow: 1, padding: 10, borderRadius: 12, backgroundColor: colors.background, gap: 2 },
+  punaQelizaEtiketa: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w700 },
+  punaQelizaRresht: { flexDirection: "row", alignItems: "center", gap: 4 },
+  punaQelizaVlera: { color: colors.ink, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
+  punaQelizaNen: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w500 },
+  punaShenim: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  radhes: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 16, gap: 12 },
+  radhesKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  radhesKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1, fontFamily: font.w800 },
+  radhesDita: { color: colors.onHeroText, fontSize: 13, fontFamily: font.w700 },
+  radhesTrupi: { flexDirection: "row", alignItems: "center", gap: 12 },
+  radhesIkona: {
+    width: 48,
+    height: 48,
+    borderRadius: 15,
+    backgroundColor: "rgba(255,255,255,0.12)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  radhesTitulli: { color: colors.white, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
+  radhesNen: { color: colors.onHeroText, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
+  radhesButon: {
+    minHeight: 48,
+    borderRadius: 14,
+    backgroundColor: colors.white,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  radhesButonText: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
+  chipat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  pagesaChip: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 8, borderRadius: 13 },
+  pagesaChipText: { fontSize: 12, fontFamily: font.w800 },
+  vleresimi: { gap: 4, paddingTop: 2 },
+  komenti: { color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w500i },
   shenim: {
     flexDirection: "row",
     alignItems: "flex-start",
