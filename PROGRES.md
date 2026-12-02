@@ -1,4 +1,4 @@
-# URËZA — PROGRES (J5, November 4, 2026)
+# URËZA — PROGRES (J5, November 4, 2026; updated December 2, 2026)
 
 **Project:** Urëza · **Team:** Flutura Hyseni & Tringa Hyseni · **Route:** 3 — Startup
 
@@ -96,6 +96,67 @@ The three "next steps" above are now done, apart from the Admin side.
 2. The report in the client's language (simulated AI first, as `HARTA.md` plans).
 3. Consent and privacy steps for the non-medical parent visits.
 
-## 8. AI usage declaration
+## 8. Update — after the market card (November 23 to December 2, 2026)
 
--- AI: po — Claude (Anthropic) helped with `AGENTS.md`, the Supabase client, the SQL, the RLS policies and the forms; GitHub Copilot Chat summarized the project from `AGENTS.md`. I read the changes, tested them on my phone and decided what to commit.
+### 8.1 The professor's market card (November 19) and where we are
+
+The card said **VAZHDO, 7/10**. This is what it pointed out and what we did about it.
+
+| The card said | Status | Where |
+|---|---|---|
+| The main flow (request → visit → report → approval) is only on paper; the app is a task list | Done | The whole flow works on the phone, plus Oda and the Admin panel (section 7). |
+| The real product is the service: who does the visit, who is responsible? | Done | Only a verified Miku sees and accepts requests (`dc9388d`); the Miku says how they work (company with business number, individual, student, craftsman) (`64eb166`); a three-party contract for every visit, following a lawyer's draft (`26ec319`, `acee858`). |
+| Nobody has paid yet; without a paid visit, demand is an assumption | **Open** | The price is set (15 €: 12 € to the Miku, 3 € to Urëza), but there is no paid visit yet. The first user test (U1) was free. |
+| The code is almost all from one member | Better | Since November 23: 36 commits by Tringa and 17 by Flutura. In total: 57 and 37. Tringa's 4 pull requests are merged; issue #6 (the Miku's screens) is open for her. |
+| Step 1: sell 3 paid visits, set the price | Half | Price set; the visits are still to be sold. |
+| Step 2: the terms on one page (what is included, price, what we are not responsible for, written consent) | Done | `/kushtet` and the privacy notice `/privatesia`; written consent on every request, saved with the terms version. |
+| Step 3: build only the report (GPS, live photo, voice; the owner approves) | Done | Plus the report in the client's language (`d43333a`). |
+| Before the store: location only during the visit, written consent, parent visits non-medical | Done | GPS is read only when the Miku taps; consent boxes on every request; on a visit to a parent the Miku records the person's own consent before any photo or voice. |
+
+### 8.2 What we built
+
+| Step | Who | Commits |
+|---|---|---|
+| Ballina, Oda and Pronat redesigned (figures, 6-month chart, property cards) | Flutura | `754ba57`, `5b23b77`, `9dd1950` |
+| Trust after the card: terms and 15 € price, written consent, only verified Mikus take requests | Flutura | `dc9388d` |
+| The Miku's work profile and a contract per visit as a PDF (typed signature, verification code) | Flutura | `64eb166`, `5542061`, `5d8b35b` |
+| Harta and Profili redesigned (issue #2, PR #3) | Tringa | `0975840` … `3d997c4` |
+| Welcome screen, night-sky header with the bridge, tab bar, Oda, Pronat and Ballina redesign | Tringa | `64ed554` … `21a70a9` |
+| Figtree font, trust order on the visit screen, haptics | Tringa | `089c998`, `8c0735d`, `7f7fb88` |
+| Shared components: buttons, toasts, skeletons, empty states, colour tokens (PR #4) | Tringa | `95774f1`, `a7c739a`, `540a4ca`, `f496279` |
+| The Miku's first steps, from sign-up to the first visit (PR #5) | Tringa | `d7e6689` … `efbe7ed` |
+| The report in the client's language: the Miku's checklist, written in Shqip, Deutsch or English | Flutura | `d43333a`, `0eac8f4` |
+| The three-party contract after the lawyer's draft: contract number, SHA-256 hash, 48 hours to object, the visited person's consent, the admin's five outcomes, 90-day retention | Flutura | `26ec319`, `72c3f39`, `acee858` |
+| The first test with a real user (U1) and the testers' feedback in the Admin panel | Flutura | `21df60b`, `816f152` |
+| The Miku's work: earnings (12 € per approved visit), the next visit, new / active / done lists, and the client's star rating | Flutura | `a2af7ca` |
+
+### 8.3 The lawyer and the first real user
+
+- **The lawyer** sent a preliminary draft of the three-party contract (Urëza, the Miku, the client) on November 27. The app follows it. It is still a draft: the entity's data, the payment model and the liability must be confirmed before real use. Our decisions for the prototype (November 28) are in `AGENTS.md`.
+- **U1, the first real user** (November 28–29, iPhone 13), went through the whole client flow: account, report language, property, a visit to a parent, the contract, the report and Oda. All three parties signed the contract. The feedback was all positive. What we saw ourselves is in `TESTIMET.md`:
+  - getting into the app was the hard part (the Expo Go account, the tunnel link);
+  - the dispute was not really tested;
+  - the visit was done before the requested date;
+  - Urëza does not sign inside the app.
+
+### 8.4 Security
+
+- New tables, each with Row Level Security:
+  - `vleresimet`: the client's rating of the Miku, written only through `vlereso_mikun()`. The Miku sees the stars but not who gave them.
+  - `testimet`: admin only, never deleted, testers named only U1, U2, ….
+- Each new SQL file was tested on a local PGlite database before it was run in Supabase:
+  - `kontrata.sql`;
+  - `testimet.sql` (17 checks);
+  - `vleresimi.sql` (23 checks).
+- The contract PDFs with real names stay only on the laptop and are not in Git.
+
+### 8.5 Next step
+
+1. **Sell 3 paid visits** in Mitrovica at 15 €, with the money outside the app, and record who paid and what they said in `TESTIMET.md`. This is the main open point from the card.
+2. Test the dispute and the admin's decision with a real user (U2).
+3. Tringa: the Miku's screens (issue #6).
+4. Ask the lawyer to confirm the payment model and Urëza's signature, then decide on a payment provider.
+
+## 9. AI usage declaration
+
+-- AI: po — Claude (Anthropic) helped with `AGENTS.md`, the Supabase client, the SQL, the RLS policies and the forms; GitHub Copilot Chat summarized the project from `AGENTS.md`. After November 22, Claude also helped with the terms and the contract (following the lawyer's draft), the SQL tests on PGlite, the report in the client's language, the Miku's work and rating, and this update; Tringa used Claude for her redesign, as each of her commits says. We read the changes, tested them on our phones and decided what to commit.
