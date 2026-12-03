@@ -169,7 +169,7 @@ export default function Deshmia() {
       ) : (
         <>
           <ProgresiIHapave hapat={hapat} tani={tani} />
-          <ListaEKerkesesAI vizitaId={vizita.id} />
+          <ListaEKerkesesAI vizitaId={vizita.id} kerkesa={vizita.udhezime} />
 
           {raporti.burimi === "mungon" ? (
             <View style={styles.shenim}>

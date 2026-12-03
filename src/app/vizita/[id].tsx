@@ -192,7 +192,7 @@ export default function DetajetEVizites() {
             <Rresht etiketa="Prona" vlera={prona?.emri ?? "Prona"} fundit />
           </View>
 
-          {eMiku && ["kerkuar", "pranuar", "vizita"].includes(vizita.statusi) ? <ListaEKerkesesAI vizitaId={vizita.id} /> : null}
+          {eMiku && ["kerkuar", "pranuar", "vizita"].includes(vizita.statusi) ? <ListaEKerkesesAI vizitaId={vizita.id} kerkesa={vizita.udhezime} /> : null}
 
           <KartaEKontrates vizitaId={vizita.id} />
 

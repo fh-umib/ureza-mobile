@@ -51,7 +51,6 @@ function ButoniAI({ teksti, duke, onPress }: { teksti: string; duke: boolean; on
     </Pressable>
   );
 }
-const Butoni = ButoniAI;
 
 // While the AI writes: lines that pulse (they stop with "Reduce motion").
 function SkeletiAI({ rreshta = 3 }: { rreshta?: number }) {
@@ -139,43 +138,75 @@ export function PerkthimiAI({
 
 const Distinktivi = DistinktiviAI;
 
-// 2 · For the Miku: what the client asks, as short things to do.
-export function ListaEKerkesesAI({ vizitaId }: { vizitaId: string }) {
+// 2 · For the Miku: the client's request (always visible, in the client's words) and under it
+// the AI's points to check, then what is outside the service as a warning card.
+export function ListaEKerkesesAI({ vizitaId, kerkesa }: { vizitaId: string; kerkesa: string }) {
   const ai = useListaAI(vizitaId);
   if (ai.gjendja === "mungon" || ai.gjendja === "duke_ngarkuar") return null;
   return (
     <View style={styles.karta}>
-      <Distinktivi teksti="Shkruar me AI nga kërkesa e klientit" shembull={ai.shembull} />
+      <View style={styles.krye}>
+        <View style={styles.kryeIkona}>
+          <UrezaIcon name="list" size={18} color={colors.petrol} strokeWidth={2.3} />
+        </View>
+        <Text style={[styles.titulli, styles.flex]} accessibilityRole="header">
+          Çka kërkon klienti
+        </Text>
+      </View>
+
+      {/* the original stays on top: the AI's list never replaces it */}
+      <View style={styles.origjinaliKuti}>
+        <Text style={styles.etiketa}>KËRKESA ORIGJINALE</Text>
+        <Text style={styles.origjinaliTeksti}>“{kerkesa}”</Text>
+      </View>
+
       {ai.vlera ? (
         <>
-          <Text style={styles.titulli}>Çka të shikosh sipas klientit</Text>
+          <DistinktiviAI teksti="Lista me AI nga kërkesa" shembull={ai.shembull} />
           {ai.vlera.pikat.length === 0 ? (
-            <Text style={styles.tekst}>Kërkesa nuk shton asgjë mbi listën e zakonshme.</Text>
+            <Text style={styles.tekstDyte}>Kërkesa nuk shton asgjë mbi listën e zakonshme.</Text>
           ) : (
-            ai.vlera.pikat.map((p, i) => (
-              <View key={i} style={styles.rresht}>
-                <UrezaIcon name="check" size={18} color={colors.petrol} strokeWidth={2.4} />
-                <Text style={styles.tekst}>{p}</Text>
-              </View>
-            ))
-          )}
-          {ai.vlera.jashte.length > 0 ? (
-            <>
-              <Text style={styles.etiketa}>Mos e bëj (jashtë shërbimit)</Text>
-              {ai.vlera.jashte.map((p, i) => (
-                <View key={i} style={styles.rresht}>
-                  <UrezaIcon name="warning" size={18} color={colors.kujdes} strokeWidth={2.4} />
+            <View style={styles.lista}>
+              {ai.vlera.pikat.map((p, i) => (
+                <View key={i} style={[styles.pika, i > 0 && styles.pikaNdarje]}>
+                  <View style={styles.pikaNr}>
+                    <Text style={styles.pikaNrTeksti}>{i + 1}</Text>
+                  </View>
                   <Text style={styles.tekst}>{p}</Text>
                 </View>
               ))}
-            </>
+            </View>
+          )}
+          {ai.vlera.jashte.length > 0 ? (
+            <View style={styles.paralajmerim} accessible accessibilityLabel={`Mos e bëj, jashtë shërbimit: ${ai.vlera.jashte.join(". ")}`}>
+              <View style={styles.paralajmerimKrye}>
+                <UrezaIcon name="warning" size={18} color={colors.kujdes} strokeWidth={2.4} />
+                <Text style={styles.paralajmerimTitulli}>Mos e bëj · jashtë shërbimit</Text>
+              </View>
+              {ai.vlera.jashte.map((p, i) => (
+                <View key={i} style={styles.rresht}>
+                  <UrezaIcon name="close" size={16} color={colors.kujdes} strokeWidth={2.6} />
+                  <Text style={[styles.tekst, styles.paralajmerimTeksti]}>{p}</Text>
+                </View>
+              ))}
+            </View>
           ) : null}
           <Text style={styles.shenim}>Kërkesa e klientit me fjalët e veta mbetet ajo që vlen.</Text>
         </>
+      ) : ai.duke ? (
+        <>
+          <DistinktiviAI teksti="Lista me AI nga kërkesa" shembull={ai.shembull} />
+          <SkeletiAI rreshta={3} />
+        </>
+      ) : ai.gjendja === "pa_lidhje" ? (
+        <GabimiAI teksti="Lista nuk u ngarkua." onProvo={() => void ai.rifresko()} />
       ) : (
-        <Butoni teksti="Ktheje kërkesën në listë me AI" duke={ai.duke} onPress={() => void ai.pyet()} />
+        <>
+          <Text style={styles.tekstDyte}>AI-ja e kthen kërkesën në pika të shkurtra për t&apos;i kontrolluar në terren.</Text>
+          <ButoniAI teksti="Ktheje kërkesën në listë me AI" duke={ai.duke} onPress={() => void ai.pyet()} />
+        </>
       )}
-      {ai.gabim ? <Text style={styles.gabim}>{ai.gabim}</Text> : null}
+      {ai.gabim ? <GabimiAI teksti={ai.gabim} onProvo={() => void ai.pyet()} /> : null}
     </View>
   );
 }
@@ -210,7 +241,7 @@ export function KontrolliIFotoveAI({ vizitaId, rruget }: { vizitaId: string; rru
           <Text style={styles.tekst}>
             {ai.vlera ? "Ke bërë foto të reja që nga kontrolli i fundit." : "AI-ja i shikon fotot dhe të thotë nëse ndonjë është e errët ose e paqartë."}
           </Text>
-          <Butoni teksti="Kontrollo fotot me AI" duke={ai.duke} onPress={() => void ai.pyet()} />
+          <ButoniAI teksti="Kontrollo fotot me AI" duke={ai.duke} onPress={() => void ai.pyet()} />
         </>
       )}
       {ai.gabim ? <Text style={styles.gabim}>{ai.gabim}</Text> : null}
@@ -258,6 +289,20 @@ const styles = StyleSheet.create({
   gabimProvo: { minHeight: 44, minWidth: 44, paddingHorizontal: 8, alignItems: "center", justifyContent: "center" },
   gabimProvoTeksti: { color: colors.error, fontSize: 14, fontFamily: font.w800 },
   joAktiv: { opacity: 0.7 },
+  flex: { flex: 1, minWidth: 0 },
+  krye: { flexDirection: "row", alignItems: "center", gap: 10 },
+  kryeIkona: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
+  origjinaliKuti: { gap: 4, padding: 12, borderRadius: 12, backgroundColor: colors.background },
+  origjinaliTeksti: { color: colors.ink, fontSize: 15, lineHeight: 22, fontFamily: font.w500i },
+  lista: { borderRadius: 14, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 12 },
+  pika: { flexDirection: "row", alignItems: "flex-start", gap: 10, paddingVertical: 10 },
+  pikaNdarje: { borderTopWidth: 1, borderTopColor: colors.background },
+  pikaNr: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
+  pikaNrTeksti: { color: colors.petrol, fontSize: 12, fontFamily: font.w800 },
+  paralajmerim: { gap: 6, padding: 12, borderRadius: 14, backgroundColor: colors.kujdesBg, borderLeftWidth: 4, borderLeftColor: colors.kujdes },
+  paralajmerimKrye: { flexDirection: "row", alignItems: "center", gap: 8 },
+  paralajmerimTitulli: { color: colors.kujdes, fontSize: 14, fontFamily: font.w800 },
+  paralajmerimTeksti: { color: colors.ink },
   titulli: { color: colors.ink, fontSize: 17, lineHeight: 23, fontFamily: font.w800 },
   tekst: { flex: 1, color: colors.ink, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
   etiketa: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w800, letterSpacing: 0.3 },
