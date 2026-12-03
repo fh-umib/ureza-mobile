@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { StatusiChip } from "@/components/StatusiChip";
@@ -15,6 +15,7 @@ import { useProfiliIPunes } from "@/lib/kontrata";
 import { PJESA_E_MIKUT } from "@/lib/kushtet";
 import { useDhenat } from "@/lib/dhenat";
 import { useProfili } from "@/lib/profili";
+import type { Prona } from "@/lib/pronat";
 import {
   PAGESAT,
   ditaRelative,
@@ -29,7 +30,15 @@ import {
 } from "@/lib/puna";
 import { useSesioni } from "@/lib/sesioni";
 import { mesatarja, useVleresimetEMia, type BurimiIVleresimeve, type Vleresimi } from "@/lib/vleresimi";
-import { LLOJET_E_VIZITES, dataMeOre, dataShkurt, titulliIVizites, type Vizita } from "@/lib/vizitat";
+import {
+  DITET,
+  LLOJET_E_VIZITES,
+  dataMeOre,
+  dataNeTekst,
+  dataShkurt,
+  titulliIVizites,
+  type Vizita,
+} from "@/lib/vizitat";
 
 // A new Miku (no work profile yet) is taken to the first steps once per app session; after that
 // the "Gati për punë" card leads there, so the Miku is never sent back again and again.
@@ -150,7 +159,7 @@ export default function KerkesatPerMiken() {
         </View>
       ) : null}
 
-      {radhes ? <VizitaERadhes vizita={radhes} emriProna={emriIPrones(radhes)} /> : null}
+      {radhes ? <VizitaERadhes vizita={radhes} prona={pronat.find((p) => p.id === radhes.pronaId)} /> : null}
 
       <GatiPerPune
         profiliPlote={profiliPlote}
@@ -172,6 +181,8 @@ export default function KerkesatPerMiken() {
 
       {ngarkuar ? (
         <>
+          <JavaIme vizitat={temat} uid={uid} />
+
           <View style={styles.skedat} accessibilityRole="tablist">
             {SKEDAT.map((s) => {
               const aktiv = skeda === s.vlera;
@@ -290,6 +301,7 @@ function PunaIme({
   vleresimet: Vleresimi[];
   burimiVleresimeve: BurimiIVleresimeve;
 }) {
+  const router = useRouter();
   const shkalla = shkallaEMiratimit(s);
   const mes = mesatarja(vleresimet);
   const muajt = fitimetSipasMuajve(vizitat, uid);
@@ -422,6 +434,15 @@ function PunaIme({
         </View>
       ) : null}
       <Text style={styles.punaShenim}>Në prototip pagesa bëhet ende jashtë aplikacionit.</Text>
+      <Pressable
+        style={({ pressed }) => [styles.punaLidhje, pressed && styles.shtypur]}
+        onPress={() => router.push("/puna")}
+        accessibilityRole="link"
+        accessibilityLabel="Shiko të gjitha: faqja Puna ime"
+      >
+        <Text style={styles.punaLidhjeTeksti}>Shiko të gjitha</Text>
+        <UrezaIcon name="arrow" size={18} color={colors.petrol} strokeWidth={2.4} />
+      </Pressable>
     </View>
   );
 }
@@ -430,8 +451,21 @@ function PunaIme({
 // screen when the Miku has a task. Two looks that never mix up: "Vizita e radhës" (dark petrol,
 // a day chip) and "Je në terren" (teal, a live dot, an amber button to the evidence), since on
 // site the Miku glances at the phone with one hand, often in the sun.
-function VizitaERadhes({ vizita, emriProna }: { vizita: Vizita; emriProna?: string }) {
+// "Më çoj atje": directions to the property in the phone's maps app (Apple Maps on iPhone, Google
+// Maps elsewhere). With the property's exact GPS it navigates to the point; without it, it opens
+// the town, so the Miku still gets close.
+function lidhjaEUdhes(prona?: Prona): string | null {
+  if (!prona) return null;
+  const k = prona.koordinatat;
+  const cak = k ? `${k.lat},${k.lng}` : encodeURIComponent(`${prona.vendi}, Kosovë`);
+  if (Platform.OS === "ios") return `https://maps.apple.com/?daddr=${cak}&dirflg=d`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${cak}`;
+}
+
+function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
   const router = useRouter();
+  const emriProna = prona?.emri;
+  const udha = lidhjaEUdhes(prona);
   const neTerren = vizita.statusi === "vizita";
   const ikona = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
   const dita = ditaRelative(vizita.data);
@@ -488,6 +522,102 @@ function VizitaERadhes({ vizita, emriProna }: { vizita: Vizita; emriProna?: stri
         </Text>
         <UrezaIcon name="arrow" size={20} color={neTerren ? colors.ink : colors.petrol} strokeWidth={2.4} />
       </Pressable>
+
+      {udha ? (
+        <Pressable
+          style={({ pressed }) => [styles.udhaButon, pressed && styles.shtypur]}
+          onPress={() => void Linking.openURL(udha)}
+          accessibilityRole="link"
+          accessibilityLabel={`Më çoj atje: udhëzime në hartë deri te ${emriProna ?? "prona"}${prona?.koordinatat ? "" : `, në ${prona?.vendi}`}`}
+        >
+          <UrezaIcon name="compass" size={20} color={colors.white} strokeWidth={2.3} />
+          <Text style={styles.udhaTeksti}>Më çoj atje</Text>
+          <Text style={styles.udhaNen} numberOfLines={1}>
+            {prona?.koordinatat ? "GPS i pronës" : prona?.vendi}
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+// One letter per day (Sunday first, as Date.getDay()): short enough to never crowd the strip.
+const DITET_NJE_SHKRONJE = ["D", "H", "M", "M", "E", "P", "Sh"];
+
+// "Java ime": the next seven days from today, with a petrol dot for each of the Miku's own tasks
+// and an amber dot for new requests on that day. A day with a visit opens it (the Miku's own first).
+function JavaIme({ vizitat, uid }: { vizitat: Vizita[]; uid: string | null }) {
+  const router = useRouter();
+  const sot = new Date();
+  const ditet = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(sot.getFullYear(), sot.getMonth(), sot.getDate() + i);
+    const tekst = dataNeTekst(d);
+    const teMia = vizitat.filter((v) => v.data === tekst && uid !== null && v.mikuId === uid && fazaEVizites(v) === "aktive");
+    const teReja = vizitat.filter((v) => v.data === tekst && fazaEVizites(v) === "te_reja");
+    return { d, tekst, teMia, teReja, sot: i === 0 };
+  });
+  const gjithsej = ditet.reduce((n, d) => n + d.teMia.length, 0);
+
+  return (
+    <View style={styles.java}>
+      <View style={styles.javaKrye}>
+        <Text style={styles.javaTitulli} accessibilityRole="header">
+          Java ime
+        </Text>
+        <Text style={styles.javaNen}>
+          {gjithsej === 0 ? "Asnjë detyrë këto 7 ditë" : `${gjithsej} ${gjithsej === 1 ? "detyrë" : "detyra"} këto 7 ditë`}
+        </Text>
+      </View>
+      <View style={styles.javaDitet}>
+        {ditet.map((dita) => {
+          const kaVizita = dita.teMia.length + dita.teReja.length > 0;
+          const eMia = dita.teMia.length > 0;
+          const pjeset = [
+            dita.teMia.length ? `${dita.teMia.length} ${dita.teMia.length === 1 ? "detyrë jotja" : "detyra të tuat"}` : null,
+            dita.teReja.length ? `${dita.teReja.length} ${dita.teReja.length === 1 ? "kërkesë e re" : "kërkesa të reja"}` : null,
+          ].filter(Boolean);
+          const etiketa = `${dita.sot ? "Sot, " : ""}${DITET[dita.d.getDay()]} ${dita.d.getDate()}: ${pjeset.length ? pjeset.join(", ") : "asgjë"}`;
+          return (
+            <Pressable
+              key={dita.tekst}
+              style={({ pressed }) => [
+                styles.javaDita,
+                dita.sot && styles.javaDitaSot,
+                eMia && styles.javaDitaMeDetyre,
+                pressed && kaVizita && styles.shtypur,
+              ]}
+              disabled={!kaVizita}
+              onPress={() => {
+                const v = dita.teMia[0] ?? dita.teReja[0];
+                if (v) router.push({ pathname: "/vizita/[id]", params: { id: v.id } });
+              }}
+              accessibilityRole={kaVizita ? "button" : "text"}
+              accessibilityLabel={etiketa}
+            >
+              <Text style={[styles.javaEmri, eMia && styles.javaTekstiMeDetyre]}>{DITET_NJE_SHKRONJE[dita.d.getDay()]}</Text>
+              <Text style={[styles.javaNumri, eMia && styles.javaTekstiMeDetyre]}>{dita.d.getDate()}</Text>
+              <View style={styles.javaPikat}>
+                {dita.teMia.slice(0, 2).map((v) => (
+                  <View key={v.id} style={[styles.javaPika, { backgroundColor: eMia ? colors.white : colors.petrol }]} />
+                ))}
+                {dita.teReja.slice(0, 2).map((v) => (
+                  <View key={v.id} style={[styles.javaPika, { backgroundColor: colors.amber }]} />
+                ))}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={styles.javaLegjenda}>
+        <View style={styles.javaLegjendaPjese}>
+          <View style={[styles.javaPika, { backgroundColor: colors.petrol }]} />
+          <Text style={styles.javaNen}>Detyrat e tua</Text>
+        </View>
+        <View style={styles.javaLegjendaPjese}>
+          <View style={[styles.javaPika, { backgroundColor: colors.amber }]} />
+          <Text style={styles.javaNen}>Kërkesa të reja</Text>
+        </View>
+      </View>
     </View>
   );
 }
@@ -755,6 +885,29 @@ const styles = StyleSheet.create({
     backgroundColor: colors.okBg,
   },
   gatiShenjaTeksti: { color: colors.ok, fontSize: 13, fontFamily: font.w800 },
+  java: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 14, gap: 10, ...hija.karta },
+  javaKrye: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
+  javaTitulli: { color: colors.ink, fontSize: 17, fontFamily: font.w800 },
+  javaNen: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w600 },
+  javaDitet: { flexDirection: "row", gap: 5 },
+  javaDita: {
+    flex: 1,
+    minHeight: 72,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+    backgroundColor: colors.background,
+  },
+  javaDitaSot: { borderWidth: 2, borderColor: colors.petrol },
+  javaDitaMeDetyre: { backgroundColor: colors.petrol },
+  javaEmri: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w800 },
+  javaNumri: { color: colors.ink, fontSize: 18, lineHeight: 22, fontFamily: font.w800 },
+  javaTekstiMeDetyre: { color: colors.white },
+  javaPikat: { flexDirection: "row", gap: 3, height: 7 },
+  javaPika: { width: 7, height: 7, borderRadius: 4 },
+  javaLegjenda: { flexDirection: "row", gap: 14 },
+  javaLegjendaPjese: { flexDirection: "row", alignItems: "center", gap: 6 },
   skedat: { flexDirection: "row", gap: 4, padding: 4, borderRadius: rrezja.butoni, backgroundColor: "#E3EAF0" },
   skeda: {
     flex: 1,
@@ -847,6 +1000,16 @@ const styles = StyleSheet.create({
   treguesiVlera: { color: colors.ink, fontSize: 20, lineHeight: 24, fontFamily: font.w800 },
   treguesiFjala: { color: colors.ink, fontSize: 13, lineHeight: 17, fontFamily: font.w700 },
   treguesiNen: { color: colors.textSecondary, fontSize: 12, lineHeight: 16, fontFamily: font.w500 },
+  punaLidhje: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: rrezja.butoni,
+    backgroundColor: colors.ikonaBg,
+  },
+  punaLidhjeTeksti: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
   punaShenimRresht: { flexDirection: "row", alignItems: "center", gap: 6 },
   punaShenim: { flexShrink: 1, color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
   radhes: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 18, gap: 14, ...hija.karta },
@@ -887,6 +1050,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   radhesButonTerren: { backgroundColor: colors.amber },
+  udhaButon: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    borderRadius: rrezja.butoni,
+    borderWidth: 1.5,
+    borderColor: "rgba(255,255,255,0.35)",
+  },
+  udhaTeksti: { color: colors.white, fontSize: 16, fontFamily: font.w800 },
+  udhaNen: { flexShrink: 1, color: colors.onHeroText, fontSize: 13, fontFamily: font.w600 },
   radhesButonText: { color: colors.petrol, fontSize: 17, fontFamily: font.w800 },
   radhesButonTextTerren: { color: colors.ink },
   chipat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
