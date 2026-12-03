@@ -72,7 +72,8 @@ export function KartaEMikut({ emri, verifikuar }: { emri: string | null; verifik
 }
 
 // A small dot that breathes while the Miku is at the property; still for "reduce motion".
-function PikaEGjalle() {
+// The live dot (amber, pulsing unless Reduce motion is on): a visit happening now.
+export function PikaEGjalle() {
   const paLevizje = useReducedMotion();
   const v = useSharedValue(1);
   useEffect(() => {

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { StatusiChip } from "@/components/StatusiChip";
+import { PikaEGjalle } from "@/components/VizitaBesimi";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { NGJYRA_E_YJEVE, Yjet } from "@/components/Yjet";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
@@ -128,6 +129,8 @@ export default function KerkesatPerMiken() {
         </View>
       ) : null}
 
+      {radhes ? <VizitaERadhes vizita={radhes} emriProna={emriIPrones(radhes)} /> : null}
+
       <GatiPerPune
         profiliPlote={profiliPlote}
         punaPlote={!!puna.profili?.lloji}
@@ -145,8 +148,6 @@ export default function KerkesatPerMiken() {
           burimiVleresimeve={vleresimet.burimi}
         />
       ) : null}
-
-      {radhes ? <VizitaERadhes vizita={radhes} emriProna={emriIPrones(radhes)} /> : null}
 
       {ngarkuar ? (
         <>
@@ -377,39 +378,67 @@ function PunaIme({
   );
 }
 
-// The next visit to go to, with the one button that matters now.
+// The next visit to go to, with the one button that matters now. It is the first card on the
+// screen when the Miku has a task. Two looks that never mix up: "Vizita e radhës" (dark petrol,
+// a day chip) and "Je në terren" (teal, a live dot, an amber button to the evidence), since on
+// site the Miku glances at the phone with one hand, often in the sun.
 function VizitaERadhes({ vizita, emriProna }: { vizita: Vizita; emriProna?: string }) {
   const router = useRouter();
   const neTerren = vizita.statusi === "vizita";
   const ikona = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
+  const dita = ditaRelative(vizita.data);
+  const sot = dita === "Sot";
+  const hap = () =>
+    neTerren
+      ? router.push({ pathname: "/deshmia/[id]", params: { id: vizita.id } })
+      : router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } });
+
   return (
-    <View style={styles.radhes}>
+    <View style={[styles.radhes, neTerren && styles.radhesTerren]}>
       <View style={styles.radhesKrye}>
-        <Text style={styles.radhesKicker}>{neTerren ? "JE NË TERREN" : "VIZITA E RADHËS"}</Text>
-        <Text style={styles.radhesDita}>
-          {ditaRelative(vizita.data)} · {dataShkurt(vizita.data)}
+        {neTerren ? <PikaEGjalle /> : <UrezaIcon name="clock" size={15} color={colors.mint} strokeWidth={2.4} />}
+        <Text style={[styles.radhesKicker, neTerren && styles.radhesKickerTerren]}>
+          {neTerren ? "JE NË TERREN · TANI" : "VIZITA E RADHËS"}
         </Text>
+        <View style={styles.flex} />
+        {neTerren ? null : (
+          <View style={[styles.radhesDita, sot && styles.radhesDitaSot]}>
+            <Text style={[styles.radhesDitaTeksti, sot && styles.radhesDitaTekstiSot]}>{dita}</Text>
+          </View>
+        )}
       </View>
+
       <View style={styles.radhesTrupi}>
         <View style={styles.radhesIkona}>
-          <UrezaIcon name={ikona} size={24} color={colors.white} />
+          <UrezaIcon name={ikona} size={28} color={colors.white} />
         </View>
         <View style={styles.flex}>
           <Text style={styles.radhesTitulli}>{titulliIVizites(vizita.lloji)}</Text>
-          <Text style={styles.radhesNen}>{emriProna ?? "Prona"}</Text>
+          <Text style={styles.radhesNen} numberOfLines={1}>
+            {emriProna ?? "Prona"} · {dataShkurt(vizita.data)}
+          </Text>
         </View>
       </View>
+
+      {neTerren ? (
+        <Text style={styles.radhesUdhe}>Vizita ka nisur. Mbaro dëshmitë dhe dërgoje raportin te klienti.</Text>
+      ) : null}
+
       <Pressable
-        style={({ pressed }) => [styles.radhesButon, pressed && styles.shtypur]}
-        onPress={() =>
-          neTerren
-            ? router.push({ pathname: "/deshmia/[id]", params: { id: vizita.id } })
-            : router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })
-        }
+        style={({ pressed }) => [styles.radhesButon, neTerren && styles.radhesButonTerren, pressed && styles.shtypur]}
+        onPress={hap}
         accessibilityRole="button"
+        accessibilityLabel={
+          neTerren
+            ? `Vazhdo me dëshmitë: ${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}`
+            : `Hape detyrën: ${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}, ${dita}`
+        }
       >
-        <Text style={styles.radhesButonText}>{neTerren ? "Vazhdo me dëshmitë" : "Hape detyrën"}</Text>
-        <UrezaIcon name="arrow" size={18} color={colors.petrol} strokeWidth={2.4} />
+        <UrezaIcon name={neTerren ? "camera" : "doc"} size={20} color={neTerren ? colors.ink : colors.petrol} strokeWidth={2.4} />
+        <Text style={[styles.radhesButonText, neTerren && styles.radhesButonTextTerren]}>
+          {neTerren ? "Vazhdo me dëshmitë" : "Hape detyrën"}
+        </Text>
+        <UrezaIcon name="arrow" size={20} color={neTerren ? colors.ink : colors.petrol} strokeWidth={2.4} />
       </Pressable>
     </View>
   );
@@ -657,31 +686,46 @@ const styles = StyleSheet.create({
   treguesiNen: { color: colors.textSecondary, fontSize: 12, lineHeight: 16, fontFamily: font.w500 },
   punaShenimRresht: { flexDirection: "row", alignItems: "center", gap: 6 },
   punaShenim: { flexShrink: 1, color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
-  radhes: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 16, gap: 12 },
-  radhesKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  radhesKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1, fontFamily: font.w800 },
-  radhesDita: { color: colors.onHeroText, fontSize: 13, fontFamily: font.w700 },
-  radhesTrupi: { flexDirection: "row", alignItems: "center", gap: 12 },
-  radhesIkona: {
-    width: 48,
-    height: 48,
+  radhes: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 18, gap: 14, ...hija.karta },
+  radhesTerren: { backgroundColor: colors.teal },
+  radhesKrye: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 30 },
+  radhesKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
+  radhesKickerTerren: { color: colors.amber },
+  radhesDita: {
+    height: 30,
+    paddingHorizontal: 12,
     borderRadius: 15,
-    backgroundColor: "rgba(255,255,255,0.12)",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.14)",
+  },
+  radhesDitaSot: { backgroundColor: colors.amber },
+  radhesDitaTeksti: { color: colors.white, fontSize: 14, fontFamily: font.w800 },
+  radhesDitaTekstiSot: { color: colors.ink },
+  radhesTrupi: { flexDirection: "row", alignItems: "center", gap: 14 },
+  radhesIkona: {
+    width: 56,
+    height: 56,
+    borderRadius: 18,
+    backgroundColor: "rgba(255,255,255,0.14)",
     alignItems: "center",
     justifyContent: "center",
   },
-  radhesTitulli: { color: colors.white, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
-  radhesNen: { color: colors.onHeroText, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
+  radhesTitulli: { color: colors.white, fontSize: 21, lineHeight: 26, fontFamily: font.w800 },
+  radhesNen: { color: colors.onHeroText, fontSize: 15, lineHeight: 21, fontFamily: font.w600 },
+  radhesUdhe: { color: colors.white, fontSize: 15, lineHeight: 21, fontFamily: font.w600 },
   radhesButon: {
-    minHeight: 48,
-    borderRadius: 14,
+    minHeight: 56,
+    borderRadius: rrezja.butoni,
     backgroundColor: colors.white,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
+    gap: 10,
+    paddingHorizontal: 16,
   },
-  radhesButonText: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
+  radhesButonTerren: { backgroundColor: colors.amber },
+  radhesButonText: { color: colors.petrol, fontSize: 17, fontFamily: font.w800 },
+  radhesButonTextTerren: { color: colors.ink },
   chipat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   pagesaChip: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 8, borderRadius: 13 },
   pagesaChipText: { fontSize: 12, fontFamily: font.w800 },
