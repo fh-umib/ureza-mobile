@@ -15,6 +15,7 @@ import { GpsKrahasimi, krahasimiIGps } from "@/components/GpsKrahasimi";
 import { HartaEDeshmise } from "@/components/HartaEDeshmise";
 import { ListaEKontrollit } from "@/components/ListaEKontrollit";
 import { LojtariZanor } from "@/components/LojtariZanor";
+import { KontrolliIFotoveAI, ListaEKerkesesAI } from "@/components/NdihmaAI";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIFaqes } from "@/components/ui/Skeleti";
@@ -168,6 +169,7 @@ export default function Deshmia() {
       ) : (
         <>
           <ProgresiIHapave hapat={hapat} tani={tani} />
+          <ListaEKerkesesAI vizitaId={vizita.id} />
 
           {raporti.burimi === "mungon" ? (
             <View style={styles.shenim}>
@@ -209,6 +211,9 @@ export default function Deshmia() {
               {pelqimi === "po" ? (
                 <>
                   <KartaFoto nr={nr("foto")} tani={tani === "foto"} d={d} lloji={vizita.lloji} />
+                  {vizita.lloji === "inspektim" && d.burimi === "supabase" && d.fotot.length > 0 ? (
+                    <KontrolliIFotoveAI vizitaId={vizita.id} rruget={d.fotot.flatMap((f) => (f.rruga ? [f.rruga] : []))} />
+                  ) : null}
                   <KartaZeri nr={nr("ze")} tani={tani === "ze"} d={d} />
                 </>
               ) : null}

@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import { DeshmiteVizites } from "@/components/DeshmiteVizites";
 import { Ecuria } from "@/components/Ecuria";
 import { EkraniMeHero } from "@/components/EkraniMeHero";
+import { ListaEKerkesesAI } from "@/components/NdihmaAI";
 import { PermbledhjaERaportit, VendimiIRaportit } from "@/components/RaportiVizites";
 import { RaportiNeGjuhen } from "@/components/RaportiNeGjuhen";
 import { ShqyrtimiIRastit } from "@/components/ShqyrtimiIRastit";
@@ -190,6 +191,8 @@ export default function DetajetEVizites() {
             <Rresht etiketa="Data" vlera={dataEPlote(vizita.data)} />
             <Rresht etiketa="Prona" vlera={prona?.emri ?? "Prona"} fundit />
           </View>
+
+          {eMiku && ["kerkuar", "pranuar", "vizita"].includes(vizita.statusi) ? <ListaEKerkesesAI vizitaId={vizita.id} /> : null}
 
           <KartaEKontrates vizitaId={vizita.id} />
 

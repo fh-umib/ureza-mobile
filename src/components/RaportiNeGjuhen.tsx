@@ -8,6 +8,7 @@ import { GJUHET, useProfili, type Gjuha } from "@/lib/profili";
 import { FJALET, MUNGON_RAPORTET, shkruajRaportin, useRaporti, type Gjendja, type Perfundimi } from "@/lib/raporti";
 import type { Vizita } from "@/lib/vizitat";
 
+import { RaportiMeAI } from "./NdihmaAI";
 import { UrezaIcon } from "./UrezaIcon";
 
 // The Miku's report in the reader's language (Shqip, Deutsch, English). A client starts in the
@@ -185,6 +186,8 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
           </Text>
         </View>
       ) : null}
+
+      <RaportiMeAI vizitaId={vizita.id} gjuha={gjuha} pikat={shkruar.pikat} />
 
       {vizita.lloji === "kujdes" ? <Text style={styles.fundi}>{shkruar.fjalet.jo_mjekesore}</Text> : null}
       <Text style={styles.fundi}>{shkruar.fjalet.fundi}</Text>
