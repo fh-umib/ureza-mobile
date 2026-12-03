@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font, rrezja } from "@/constants/ureza";
@@ -136,8 +137,6 @@ export function PerkthimiAI({
   );
 }
 
-const Distinktivi = DistinktiviAI;
-
 // 2 · For the Miku: the client's request (always visible, in the client's words) and under it
 // the AI's points to check, then what is outside the service as a warning card.
 export function ListaEKerkesesAI({ vizitaId, kerkesa }: { vizitaId: string; kerkesa: string }) {
@@ -211,40 +210,94 @@ export function ListaEKerkesesAI({ vizitaId, kerkesa }: { vizitaId: string; kerk
   );
 }
 
-// 3 · Before sending, on a property visit: advice on the photos. Never a block.
-export function KontrolliIFotoveAI({ vizitaId, rruget }: { vizitaId: string; rruget: string[] }) {
+// 3 · Before sending, on a property visit: advice on the photos, as thumbnails with ✓ / ⚠ and
+// the advice under each. It is advice, never a rule: nothing here touches the send button.
+// `fotot` are the visit's photos now (their storage path and where to show them from).
+export function KontrolliIFotoveAI({ vizitaId, fotot }: { vizitaId: string; fotot: { rruga: string; url: string | null }[] }) {
+  const rruget = fotot.map((f) => f.rruga);
   const ai = useFototAI(vizitaId, rruget, rruget.length > 0);
   if (ai.gjendja === "mungon" || ai.gjendja === "duke_ngarkuar") return null;
   const tefreskta = ai.vlera ? keshillatJaneTeFreskta(ai.vlera, rruget) : false;
+  const urlE = (nr: number) => {
+    const rruga = ai.vlera?.keshillat.derguar[nr - 1];
+    return fotot.find((f) => f.rruga === rruga)?.url ?? null;
+  };
+  const meKeshille = ai.vlera?.keshillat.fotot.filter((f) => f.gjendja === "keshille").length ?? 0;
+
   return (
     <View style={styles.karta}>
-      <Distinktivi teksti="Këshillë nga AI, jo detyrim" shembull={ai.shembull} />
+      <View style={styles.krye}>
+        <View style={styles.kryeIkona}>
+          <UrezaIcon name="camera" size={18} color={colors.petrol} strokeWidth={2.3} />
+        </View>
+        <Text style={[styles.titulli, styles.flex]} accessibilityRole="header">
+          Kontrolli i fotove
+        </Text>
+      </View>
+      <DistinktiviAI teksti="Këshillë nga AI, jo detyrim" shembull={ai.shembull} />
+
       {ai.vlera && tefreskta ? (
         <>
           <Text style={styles.tekst}>{ai.vlera.keshillat.permbledhja}</Text>
-          {ai.vlera.keshillat.fotot.map((f) => (
-            <View key={f.nr} style={styles.rresht}>
-              <UrezaIcon
-                name={f.gjendja === "mire" ? "check" : "warning"}
-                size={18}
-                color={f.gjendja === "mire" ? colors.ok : colors.kujdes}
-                strokeWidth={2.4}
-              />
-              <Text style={styles.tekst}>
-                Foto {f.nr}: {f.keshilla}
+          <View style={styles.permbledhjaFotove}>
+            <View style={[styles.numeruesi, { backgroundColor: colors.okBg }]}>
+              <UrezaIcon name="check" size={13} color={colors.ok} strokeWidth={2.8} />
+              <Text style={[styles.numeruesiTeksti, { color: colors.ok }]}>
+                {ai.vlera.keshillat.fotot.length - meKeshille} mirë
               </Text>
             </View>
-          ))}
+            {meKeshille > 0 ? (
+              <View style={[styles.numeruesi, { backgroundColor: colors.kujdesBg }]}>
+                <UrezaIcon name="warning" size={13} color={colors.kujdes} strokeWidth={2.6} />
+                <Text style={[styles.numeruesiTeksti, { color: colors.kujdes }]}>{meKeshille} me këshillë</Text>
+              </View>
+            ) : null}
+          </View>
+          <View style={styles.miniaturat}>
+            {ai.vlera.keshillat.fotot.map((f) => {
+              const mire = f.gjendja === "mire";
+              const url = urlE(f.nr);
+              return (
+                <View
+                  key={f.nr}
+                  style={styles.miniatura}
+                  accessible
+                  accessibilityLabel={`Foto ${f.nr}: ${mire ? "mirë" : "këshillë"}. ${f.keshilla}`}
+                >
+                  <View style={styles.miniaturaFoto}>
+                    {url ? <Image source={{ uri: url }} style={styles.foto} contentFit="cover" /> : null}
+                    <View style={[styles.miniaturaShenja, { backgroundColor: mire ? colors.ok : colors.amber }]}>
+                      <UrezaIcon name={mire ? "check" : "warning"} size={13} color={mire ? colors.white : colors.ink} strokeWidth={2.8} />
+                    </View>
+                    <Text style={styles.miniaturaNr}>{f.nr}</Text>
+                  </View>
+                  <Text style={[styles.miniaturaFjala, { color: mire ? colors.ok : colors.kujdes }]}>
+                    {mire ? "Mirë" : "Këshillë"}
+                  </Text>
+                  <Text style={styles.miniaturaTeksti} numberOfLines={4}>
+                    {f.keshilla}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+          <Text style={styles.shenim}>Mund t&apos;i dërgosh fotot edhe pa i ndryshuar. Vendimi është yti.</Text>
         </>
+      ) : ai.duke ? (
+        <SkeletiAI rreshta={3} />
+      ) : ai.gjendja === "pa_lidhje" ? (
+        <GabimiAI teksti="Këshillat nuk u ngarkuan." onProvo={() => void ai.rifresko()} />
       ) : (
         <>
-          <Text style={styles.tekst}>
-            {ai.vlera ? "Ke bërë foto të reja që nga kontrolli i fundit." : "AI-ja i shikon fotot dhe të thotë nëse ndonjë është e errët ose e paqartë."}
+          <Text style={styles.tekstDyte}>
+            {ai.vlera
+              ? "Ke bërë foto të reja që nga kontrolli i fundit. Kontrolli i ri është opsional."
+              : "AI-ja i shikon fotot dhe të thotë nëse ndonjë është e errët ose e paqartë. Opsionale."}
           </Text>
           <ButoniAI teksti="Kontrollo fotot me AI" duke={ai.duke} onPress={() => void ai.pyet()} />
         </>
       )}
-      {ai.gabim ? <Text style={styles.gabim}>{ai.gabim}</Text> : null}
+      {ai.gabim ? <GabimiAI teksti={ai.gabim} onProvo={() => void ai.pyet()} /> : null}
     </View>
   );
 }
@@ -289,6 +342,40 @@ const styles = StyleSheet.create({
   gabimProvo: { minHeight: 44, minWidth: 44, paddingHorizontal: 8, alignItems: "center", justifyContent: "center" },
   gabimProvoTeksti: { color: colors.error, fontSize: 14, fontFamily: font.w800 },
   joAktiv: { opacity: 0.7 },
+  permbledhjaFotove: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  numeruesi: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 9, borderRadius: 13 },
+  numeruesiTeksti: { fontSize: 12, fontFamily: font.w800 },
+  miniaturat: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  miniatura: { width: "47%", flexGrow: 1, gap: 4 },
+  miniaturaFoto: { aspectRatio: 4 / 3, borderRadius: 12, overflow: "hidden", backgroundColor: colors.neutralBg },
+  foto: { width: "100%", height: "100%" },
+  miniaturaShenja: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  miniaturaNr: {
+    position: "absolute",
+    left: 6,
+    bottom: 6,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
+    borderRadius: 8,
+    overflow: "hidden",
+    backgroundColor: "rgba(11,37,48,0.72)",
+    color: colors.white,
+    fontSize: 12,
+    fontFamily: font.w800,
+  },
+  miniaturaFjala: { fontSize: 12, fontFamily: font.w800 },
+  miniaturaTeksti: { color: colors.ink, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
   flex: { flex: 1, minWidth: 0 },
   krye: { flexDirection: "row", alignItems: "center", gap: 10 },
   kryeIkona: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
