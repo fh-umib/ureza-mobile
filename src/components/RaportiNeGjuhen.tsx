@@ -2,13 +2,14 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
+import { AI_ETIKETA, useRaportiAI } from "@/lib/ai";
 import { useDeshmite } from "@/lib/deshmite";
 import { useDhenat } from "@/lib/dhenat";
 import { GJUHET, useProfili, type Gjuha } from "@/lib/profili";
 import { FJALET, MUNGON_RAPORTET, shkruajRaportin, useRaporti, type Gjendja, type Perfundimi } from "@/lib/raporti";
 import type { Vizita } from "@/lib/vizitat";
 
-import { RaportiMeAI } from "./NdihmaAI";
+import { PerkthimiAI, PermbledhjaAI } from "./NdihmaAI";
 import { UrezaIcon } from "./UrezaIcon";
 
 // The Miku's report in the reader's language (Shqip, Deutsch, English). A client starts in the
@@ -35,6 +36,25 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
   const eKlient = (profili?.roli ?? "klient") === "klient";
   const [zgjedhur, setZgjedhur] = useState<Gjuha | null>(null);
   const gjuha: Gjuha = zgjedhur ?? (eKlient ? cilesimet.gjuha : "sq");
+  const prona = pronat.find((p) => p.id === vizita.pronaId);
+  const shkruar = r.raporti
+    ? shkruajRaportin(
+        r.raporti,
+        {
+          lloji: vizita.lloji,
+          pronaEmri: prona?.emri ?? "Prona",
+          mikuEmri: vizita.mikuEmri ?? "Miku",
+          koha: vizita.derguarAt ?? r.shkruarAt ?? vizita.data,
+          fotot: d.fotot.length,
+          zeriSekonda: d.zeri?.kohezgjatja ?? null,
+          kaGps: d.gps !== null,
+        },
+        gjuha,
+      )
+    : null;
+  // the AI's summary and translations, read once here so each translation can sit under its comment
+  const ai = useRaportiAI(vizita.id, gjuha, shkruar?.pikat ?? [], shkruar !== null);
+  const perkthimi = (id: string) => (gjuha !== "sq" ? ai.vlera?.komentet.find((k) => k.id === id)?.teksti : undefined);
 
   if (r.burimi === "duke_ngarkuar") {
     return (
@@ -62,10 +82,9 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
     );
   }
 
-  const prona = pronat.find((p) => p.id === vizita.pronaId);
   const zgjedhesi = <ZgjedhesiIGjuhes gjuha={gjuha} onZgjidh={setZgjedhur} />;
 
-  if (!r.raporti) {
+  if (!shkruar) {
     return (
       <View style={styles.karta}>
         {zgjedhesi}
@@ -74,19 +93,6 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
     );
   }
 
-  const shkruar = shkruajRaportin(
-    r.raporti,
-    {
-      lloji: vizita.lloji,
-      pronaEmri: prona?.emri ?? "Prona",
-      mikuEmri: vizita.mikuEmri ?? "Miku",
-      koha: vizita.derguarAt ?? r.shkruarAt ?? vizita.data,
-      fotot: d.fotot.length,
-      zeriSekonda: d.zeri?.kohezgjatja ?? null,
-      kaGps: d.gps !== null,
-    },
-    gjuha,
-  );
   const ngjyra = NGJYRAT_E_PERFUNDIMIT[shkruar.perfundimi.vlera];
 
   return (
@@ -104,6 +110,8 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
       </View>
 
       {zgjedhesi}
+
+      <PermbledhjaAI ai={ai} gjuha={gjuha} />
 
       <Text style={styles.hyrja}>{shkruar.hyrja}</Text>
 
@@ -157,10 +165,13 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
               </View>
               {p.koment ? (
                 <View style={styles.koment}>
-                  <Text style={styles.komentEtiketa}>{shkruar.fjalet.komenti}</Text>
+                  <Text style={styles.komentEtiketa}>
+                    {perkthimi(p.id) ? AI_ETIKETA[gjuha].origjinali : shkruar.fjalet.komenti}
+                  </Text>
                   <Text style={styles.komentTekst} accessibilityLanguage="sq">
                     “{p.koment}”
                   </Text>
+                  {perkthimi(p.id) ? <PerkthimiAI teksti={perkthimi(p.id)!} gjuha={gjuha} shembull={ai.shembull} /> : null}
                 </View>
               ) : null}
             </View>
@@ -174,6 +185,9 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
           <Text style={styles.komentTekst} accessibilityLanguage="sq">
             “{shkruar.shenimi}”
           </Text>
+          {gjuha !== "sq" && ai.vlera?.shenimi ? (
+            <PerkthimiAI teksti={ai.vlera.shenimi} gjuha={gjuha} shembull={ai.shembull} />
+          ) : null}
         </View>
       ) : null}
 
@@ -186,8 +200,6 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
           </Text>
         </View>
       ) : null}
-
-      <RaportiMeAI vizitaId={vizita.id} gjuha={gjuha} pikat={shkruar.pikat} />
 
       {vizita.lloji === "kujdes" ? <Text style={styles.fundi}>{shkruar.fjalet.jo_mjekesore}</Text> : null}
       <Text style={styles.fundi}>{shkruar.fjalet.fundi}</Text>

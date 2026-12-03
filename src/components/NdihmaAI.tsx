@@ -1,25 +1,33 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, font } from "@/constants/ureza";
-import { AI_ETIKETA, keshillatJaneTeFreskta, useFototAI, useListaAI, useRaportiAI } from "@/lib/ai";
+import { colors, font, rrezja } from "@/constants/ureza";
+import { AI_ETIKETA, keshillatJaneTeFreskta, useFototAI, useListaAI, type useRaportiAI } from "@/lib/ai";
 import type { Gjuha } from "@/lib/profili";
 
 import { UrezaIcon } from "./UrezaIcon";
+import { Skeleti } from "./ui/Skeleti";
 
-// The AI help on the screens, in a plain first version (the look is Tringa's next issue).
-// Rules: everything the AI wrote carries the "AI" badge; the Miku's original stays visible;
-// the photo advice never blocks sending; nothing shows while AI is switched off (samples only
-// with EXPO_PUBLIC_AI_SHEMBUJ=1, see src/lib/ai.ts).
+// The AI help on the screens (issue #11). Rules: everything the AI wrote carries the "AI" badge;
+// the Miku's (or the client's) original stays visible; the photo advice never blocks sending;
+// the AI is asked only from a button, since every call costs; nothing shows while AI is switched
+// off (samples only with EXPO_PUBLIC_AI_SHEMBUJ=1, see src/lib/ai.ts).
+//
+// Two badges that must never look alike:
+//   AI        petrol, a sparkle: text written by the AI (stays on demo day)
+//   Shembull  amber, dashed border: a fixed sample while the AI is off (goes away by itself)
 
-function Distinktivi({ teksti, shembull = false }: { teksti: string; shembull?: boolean }) {
+const NGJYRA_AI = { fg: colors.petrol, bg: colors.ikonaBg };
+
+export function DistinktiviAI({ teksti = "AI", shembull = false }: { teksti?: string; shembull?: boolean }) {
   return (
     <View style={styles.distinktivet}>
-      <View style={styles.distinktiv} accessibilityLabel={teksti}>
-        <UrezaIcon name="star" size={14} color={colors.petrol} strokeWidth={2.4} />
+      <View style={styles.distinktiv} accessible accessibilityLabel={`${teksti}, shkruar nga AI`}>
+        <UrezaIcon name="sparkle" size={13} color={NGJYRA_AI.fg} strokeWidth={2.4} />
         <Text style={styles.distinktivText}>{teksti}</Text>
       </View>
       {shembull ? (
-        <View style={[styles.distinktiv, styles.shembull]} accessibilityLabel="Shembull, AI ende e fikur">
+        <View style={[styles.distinktiv, styles.shembull]} accessible accessibilityLabel="Shembull, AI ende e fikur">
+          <UrezaIcon name="eye" size={13} color={colors.kujdes} strokeWidth={2.4} />
           <Text style={[styles.distinktivText, styles.shembullText]}>Shembull · AI ende e fikur</Text>
         </View>
       ) : null}
@@ -27,63 +35,109 @@ function Distinktivi({ teksti, shembull = false }: { teksti: string; shembull?: 
   );
 }
 
-function Butoni({ teksti, duke, onPress }: { teksti: string; duke: boolean; onPress: () => void }) {
+// The one button that asks the AI (and may spend money): outlined, with the sparkle.
+function ButoniAI({ teksti, duke, onPress }: { teksti: string; duke: boolean; onPress: () => void }) {
   return (
     <Pressable
-      style={({ pressed }) => [styles.butoni, pressed && styles.shtypur]}
+      style={({ pressed }) => [styles.butoni, duke && styles.joAktiv, pressed && styles.shtypur]}
       onPress={onPress}
       disabled={duke}
       accessibilityRole="button"
-      accessibilityState={{ busy: duke }}
+      accessibilityLabel={teksti}
+      accessibilityState={{ busy: duke, disabled: duke }}
     >
-      {duke ? <ActivityIndicator color={colors.petrol} /> : <Text style={styles.butoniText}>{teksti}</Text>}
+      <UrezaIcon name="sparkle" size={18} color={colors.petrol} strokeWidth={2.4} />
+      <Text style={styles.butoniText}>{duke ? "AI po shkruan…" : teksti}</Text>
     </Pressable>
   );
 }
+const Butoni = ButoniAI;
 
-// 1 · Under the report: the summary and the translated comments, beside the Miku's originals.
-export function RaportiMeAI({
-  vizitaId,
-  gjuha,
-  pikat,
-}: {
-  vizitaId: string;
-  gjuha: Gjuha;
-  pikat: { id: string; emri: string; koment: string }[];
-}) {
-  const ai = useRaportiAI(vizitaId, gjuha, pikat);
+// While the AI writes: lines that pulse (they stop with "Reduce motion").
+function SkeletiAI({ rreshta = 3 }: { rreshta?: number }) {
+  return (
+    <View style={styles.skeleti} accessible accessibilityLabel="AI po shkruan" accessibilityLiveRegion="polite">
+      {Array.from({ length: rreshta }, (_, i) => (
+        <Skeleti key={i} gjeresia={i === rreshta - 1 ? "62%" : "100%"} lartesia={12} />
+      ))}
+    </View>
+  );
+}
+
+function GabimiAI({ teksti, onProvo }: { teksti: string; onProvo?: () => void }) {
+  return (
+    <View style={styles.gabimKuti} accessibilityRole="alert">
+      <UrezaIcon name="warning" size={18} color={colors.error} strokeWidth={2.4} />
+      <Text style={styles.gabimTeksti}>{teksti}</Text>
+      {onProvo ? (
+        <Pressable style={styles.gabimProvo} onPress={onProvo} accessibilityRole="button" accessibilityLabel="Provo përsëri">
+          <Text style={styles.gabimProvoTeksti}>Provo</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// 1 · The report: the summary as a card at the top, and each translated comment under the
+// Miku's original (PerkthimiAI, used inside RaportiNeGjuhen). `ai` is useRaportiAI() from the
+// report screen, so both read one answer.
+
+type AIRaporti = ReturnType<typeof useRaportiAI>;
+
+export function PermbledhjaAI({ ai, gjuha }: { ai: AIRaporti; gjuha: Gjuha }) {
   const e = AI_ETIKETA[gjuha];
   if (ai.gjendja === "mungon" || ai.gjendja === "duke_ngarkuar") return null;
   return (
-    <View style={styles.karta} accessibilityLanguage={gjuha}>
-      <Distinktivi teksti={e.perkthyer} shembull={ai.shembull} />
+    <View style={styles.permbledhja} accessibilityLanguage={gjuha}>
+      <DistinktiviAI teksti={e.perkthyer} shembull={ai.shembull} />
       {ai.vlera ? (
         <>
           <Text style={styles.titulli}>{e.permbledhja}</Text>
           <Text style={styles.tekst}>{ai.vlera.permbledhja}</Text>
-          {ai.vlera.komentet.map((k) => {
-            const pika = pikat.find((p) => p.id === k.id);
-            if (!pika) return null;
-            return (
-              <View key={k.id} style={styles.koment}>
-                <Text style={styles.etiketa}>{pika.emri}</Text>
-                <Text style={styles.tekst}>{k.teksti}</Text>
-                <Text style={styles.origjinali} accessibilityLanguage="sq">
-                  {e.origjinali}: “{pika.koment}”
-                </Text>
-              </View>
-            );
-          })}
-          {ai.vlera.shenimi ? <Text style={styles.tekst}>{ai.vlera.shenimi}</Text> : null}
           <Text style={styles.shenim}>{e.shenim}</Text>
         </>
+      ) : ai.duke ? (
+        <>
+          <Text style={styles.titulli}>{e.permbledhja}</Text>
+          <SkeletiAI />
+        </>
+      ) : ai.gjendja === "pa_lidhje" ? (
+        <GabimiAI teksti="Përmbledhja nuk u ngarkua." onProvo={() => void ai.rifresko()} />
       ) : (
-        <Butoni teksti={e.butoni} duke={ai.duke} onPress={() => void ai.pyet()} />
+        <>
+          <Text style={styles.tekstDyte}>
+            {gjuha === "sq"
+              ? "Një përmbledhje e shkurtër e raportit, e shkruar nga AI-ja."
+              : "Një përmbledhje dhe përkthimi i komenteve të Mikut në gjuhën tënde."}
+          </Text>
+          <ButoniAI teksti={e.butoni} duke={ai.duke} onPress={() => void ai.pyet()} />
+        </>
       )}
-      {ai.gabim ? <Text style={styles.gabim}>{ai.gabim}</Text> : null}
+      {ai.gabim ? <GabimiAI teksti={ai.gabim} onProvo={() => void ai.pyet()} /> : null}
     </View>
   );
 }
+
+// A translated comment, right under the Miku's original one.
+export function PerkthimiAI({
+  teksti,
+  gjuha,
+  shembull,
+}: {
+  teksti: string;
+  gjuha: Gjuha;
+  shembull: boolean;
+}) {
+  return (
+    <View style={styles.perkthimi} accessibilityLanguage={gjuha}>
+      <DistinktiviAI teksti={AI_ETIKETA[gjuha].perkthyer} shembull={shembull} />
+      <Text style={styles.perkthimiTeksti}>{teksti}</Text>
+    </View>
+  );
+}
+
+const Distinktivi = DistinktiviAI;
 
 // 2 · For the Miku: what the client asks, as short things to do.
 export function ListaEKerkesesAI({ vizitaId }: { vizitaId: string }) {
@@ -170,16 +224,40 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    gap: 6,
-    paddingHorizontal: 10,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.ikonaBg,
+    gap: 5,
+    paddingHorizontal: 9,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: NGJYRA_AI.bg,
   },
-  distinktivText: { color: colors.petrol, fontSize: 13, fontFamily: font.w800 },
+  distinktivText: { color: NGJYRA_AI.fg, fontSize: 12, fontFamily: font.w800 },
   distinktivet: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  shembull: { backgroundColor: colors.kujdesBg },
+  shembull: { backgroundColor: colors.kujdesBg, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.kujdes },
   shembullText: { color: colors.kujdes },
+  permbledhja: {
+    gap: 10,
+    padding: 14,
+    borderRadius: rrezja.kartaVogel,
+    backgroundColor: "#F2F8FA",
+    borderWidth: 1.5,
+    borderColor: colors.ikonaBg,
+  },
+  tekstDyte: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
+  skeleti: { gap: 8, paddingVertical: 2 },
+  perkthimi: { gap: 6, marginTop: 6, paddingLeft: 10, borderLeftWidth: 3, borderLeftColor: colors.ikonaBg },
+  perkthimiTeksti: { color: colors.ink, fontSize: 15, lineHeight: 21, fontFamily: font.w500 },
+  gabimKuti: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: colors.errorBg,
+  },
+  gabimTeksti: { flex: 1, color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
+  gabimProvo: { minHeight: 44, minWidth: 44, paddingHorizontal: 8, alignItems: "center", justifyContent: "center" },
+  gabimProvoTeksti: { color: colors.error, fontSize: 14, fontFamily: font.w800 },
+  joAktiv: { opacity: 0.7 },
   titulli: { color: colors.ink, fontSize: 17, lineHeight: 23, fontFamily: font.w800 },
   tekst: { flex: 1, color: colors.ink, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
   etiketa: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w800, letterSpacing: 0.3 },
@@ -189,11 +267,14 @@ const styles = StyleSheet.create({
   shenim: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
   butoni: {
     minHeight: 48,
-    borderRadius: 14,
+    borderRadius: rrezja.butoni,
     borderWidth: 1.5,
     borderColor: colors.petrol,
+    backgroundColor: colors.white,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    gap: 8,
     paddingHorizontal: 14,
   },
   butoniText: { color: colors.petrol, fontSize: 16, fontFamily: font.w800, textAlign: "center" },
