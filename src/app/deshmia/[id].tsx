@@ -15,11 +15,11 @@ import { GpsKrahasimi, krahasimiIGps } from "@/components/GpsKrahasimi";
 import { HartaEDeshmise } from "@/components/HartaEDeshmise";
 import { ListaEKontrollit } from "@/components/ListaEKontrollit";
 import { LojtariZanor } from "@/components/LojtariZanor";
-import { UrezaIcon } from "@/components/UrezaIcon";
+import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIFaqes } from "@/components/ui/Skeleti";
 import { useToast } from "@/components/ui/Toast";
-import { colors, font } from "@/constants/ureza";
+import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
 import { useDeshmite, type Deshmi, type PerdorimiIDeshmive } from "@/lib/deshmite";
 import { bejFoto, merrVendndodhjen } from "@/lib/kapja";
@@ -97,6 +97,23 @@ export default function Deshmia() {
   const kontrolli = meRaport && draft ? kontrolloDraftin(draft, vizita.lloji) : null;
   const raportiPlote = kontrolli !== null && "raporti" in kontrolli;
 
+  // the steps in their fixed order (consent → GPS → photo → voice → checklist → send); the first
+  // one not done yet is "now", so on site the Miku always sees the one thing to do next
+  const hapat: HapiIDeshmise[] = [
+    ...(kerkonPelqim ? [{ id: "pelqimi" as const, emri: "Pëlqimi", ikona: "user" as const, gati: pelqimi !== null }] : []),
+    { id: "gps", emri: "GPS", ikona: "pin", gati: d.gps !== null },
+    ...(pelqimi === "jo"
+      ? []
+      : [
+          { id: "foto" as const, emri: "Foto", ikona: "camera" as const, gati: d.fotot.length > 0 },
+          { id: "ze" as const, emri: "Zë", ikona: "mic" as const, gati: d.zeri !== null },
+        ]),
+    ...(meRaport ? [{ id: "raporti" as const, emri: "Raporti", ikona: "list" as const, gati: raportiPlote }] : []),
+    { id: "dergo", emri: "Dërgo", ikona: "arrow", gati: false },
+  ];
+  const tani = hapat.find((h) => !h.gati)?.id ?? "dergo";
+  const nr = (id: IdEHapit) => hapat.findIndex((h) => h.id === id) + 1;
+
   async function dergo() {
     if (!vizita || !mundetTeDergoje) return;
     setGabim(null);
@@ -150,17 +167,7 @@ export default function Deshmia() {
         </View>
       ) : (
         <>
-          <View style={styles.hapat}>
-            {kerkonPelqim ? <Hapi emri="Pëlqimi" gati={pelqimi !== null} /> : null}
-            <Hapi emri="GPS" gati={d.gps !== null} />
-            {pelqimi === "jo" ? null : (
-              <>
-                <Hapi emri="Foto" gati={d.fotot.length > 0} />
-                <Hapi emri="Zë" gati={d.zeri !== null} />
-              </>
-            )}
-            {meRaport ? <Hapi emri="Raporti" gati={raportiPlote} /> : null}
-          </View>
+          <ProgresiIHapave hapat={hapat} tani={tani} />
 
           {raporti.burimi === "mungon" ? (
             <View style={styles.shenim}>
@@ -192,16 +199,17 @@ export default function Deshmia() {
             <>
               {kerkonPelqim ? (
                 <KartaEPelqimit
+                  nr={nr("pelqimi")}
                   vizita={vizita}
                   kaFotoOseZe={d.fotot.length > 0 || d.zeri !== null}
                   onRefuzim={() => setDraft(draftIRefuzimit(vizita.lloji))}
                 />
               ) : null}
-              <KartaGps d={d} prona={prona} />
+              <KartaGps nr={nr("gps")} tani={tani === "gps"} d={d} prona={prona} />
               {pelqimi === "po" ? (
                 <>
-                  <KartaFoto d={d} />
-                  <KartaZeri d={d} />
+                  <KartaFoto nr={nr("foto")} tani={tani === "foto"} d={d} />
+                  <KartaZeri nr={nr("ze")} tani={tani === "ze"} d={d} />
                 </>
               ) : null}
               {meRaport && draft ? <ListaEKontrollit lloji={vizita.lloji} draft={draft} onNdrysho={setDraft} /> : null}
@@ -225,13 +233,20 @@ export default function Deshmia() {
               {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
 
               <Pressable
-                style={[styles.primary, !mundetTeDergoje && styles.disabled]}
+                style={({ pressed }) => [styles.primary, !mundetTeDergoje && styles.disabled, pressed && styles.shtypur]}
                 onPress={dergo}
                 disabled={!mundetTeDergoje}
                 accessibilityRole="button"
-                accessibilityState={{ disabled: !mundetTeDergoje }}
+                accessibilityState={{ disabled: !mundetTeDergoje, busy: duke }}
               >
-                {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.primaryText}>{pelqimi === "jo" ? "Dërgo raportin" : "Dërgo dëshmitë"}</Text>}
+                {duke ? (
+                  <ActivityIndicator color={colors.white} />
+                ) : (
+                  <>
+                    <Text style={styles.primaryText}>{pelqimi === "jo" ? "Dërgo raportin" : "Dërgo dëshmitë"}</Text>
+                    <UrezaIcon name="arrow" size={22} color={colors.white} strokeWidth={2.4} />
+                  </>
+                )}
               </Pressable>
               {!gatshme ? (
                 <Text style={styles.ndihme}>
@@ -257,10 +272,12 @@ export default function Deshmia() {
 // 0 · The visited person's own consent (a visit to a parent). The client's consent does not
 // replace it (art. 11.2); a refusal is respected and reported to the client (art. 11.4).
 function KartaEPelqimit({
+  nr,
   vizita,
   kaFotoOseZe,
   onRefuzim,
 }: {
+  nr: number;
   vizita: Vizita;
   kaFotoOseZe: boolean;
   onRefuzim: () => void;
@@ -289,12 +306,7 @@ function KartaEPelqimit({
     const po = pelqimi === "po";
     return (
       <View style={[styles.karta, po ? styles.pelqimiPo : styles.pelqimiJo]}>
-        <View style={styles.krye}>
-          <Text style={styles.titulli}>Pëlqimi i personit</Text>
-          <View style={[styles.chip, po ? styles.chipGati : styles.chipPritje]}>
-            <Text style={[styles.chipText, { color: po ? colors.ok : colors.kujdes }]}>{po ? "Pajtohet" : "Refuzoi"}</Text>
-          </View>
-        </View>
+        <KokaEKartes nr={nr} titulli="Pëlqimi i personit" gati gjendja={po ? "Pajtohet" : "Refuzoi"} kujdes={!po} />
         <Text style={styles.tekst}>
           {po
             ? "Personi pajtohet me vizitën, fotot dhe shënimin zanor."
@@ -311,13 +323,8 @@ function KartaEPelqimit({
   }
 
   return (
-    <View style={styles.karta}>
-      <View style={styles.krye}>
-        <Text style={styles.titulli}>Pëlqimi i personit</Text>
-        <View style={[styles.chip, styles.chipPritje]}>
-          <Text style={[styles.chipText, { color: colors.kujdes }]}>Pa u pyetur</Text>
-        </View>
-      </View>
+    <View style={[styles.karta, styles.kartaTani]}>
+      <KokaEKartes nr={nr} titulli="Pëlqimi i personit" gati={false} gjendja="Pa u pyetur" />
       <Text style={styles.tekst}>
         Prezantohu dhe trego pse ke ardhur. Pastaj pyete vetë personin: a pajtohet me vizitën, me fotot dhe me shënimin
         zanor? Pëlqimi i klientit nuk mjafton.
@@ -362,19 +369,102 @@ function KartaEPelqimit({
   );
 }
 
-function Hapi({ emri, gati }: { emri: string; gati: boolean }) {
+type IdEHapit = "pelqimi" | "gps" | "foto" | "ze" | "raporti" | "dergo";
+type HapiIDeshmise = { id: IdEHapit; emri: string; ikona: IconName; gati: boolean };
+
+// The steps as a visible progress at the top: a bar, then a circle per step (green ✓ when done,
+// a petrol ring on the one to do now) with its name underneath.
+function ProgresiIHapave({ hapat, tani }: { hapat: HapiIDeshmise[]; tani: IdEHapit }) {
+  const bere = hapat.filter((h) => h.gati).length;
+  const iTani = hapat.find((h) => h.id === tani);
   return (
-    <View style={[styles.hapi, gati && styles.hapiGati]} accessibilityLabel={`${emri}: ${gati ? "gati" : "pa u bërë"}`}>
-      <View style={[styles.hapiRrethi, gati && styles.hapiRrethiGati]}>
-        {gati ? <UrezaIcon name="check" size={13} color={colors.white} strokeWidth={3} /> : null}
+    <View
+      style={styles.progresi}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Hapat e dëshmisë"
+      accessibilityValue={{
+        min: 0,
+        max: hapat.length,
+        now: bere,
+        text: `${bere} nga ${hapat.length} hapa gati${iTani ? `. Tani: ${iTani.emri}` : ""}`,
+      }}
+    >
+      <View style={styles.progresiKrye}>
+        <Text style={styles.progresiTitulli}>
+          {bere === hapat.length - 1 ? "Gati për dërgim" : `Tani: ${iTani?.emri ?? ""}`}
+        </Text>
+        <Text style={styles.progresiNumri}>
+          {bere}/{hapat.length}
+        </Text>
       </View>
-      <Text style={[styles.hapiText, gati && styles.hapiTextGati]}>{emri}</Text>
+      <View style={styles.progresiShiriti}>
+        <View style={[styles.progresiMbushja, { width: `${(bere / hapat.length) * 100}%` }]} />
+      </View>
+      <View style={styles.progresiHapat}>
+        {hapat.map((h) => {
+          const iTaniKy = h.id === tani;
+          return (
+            <View key={h.id} style={styles.progresiHapi}>
+              <View style={[styles.rrethi, h.gati && styles.rrethiGati, iTaniKy && styles.rrethiTani]}>
+                <UrezaIcon
+                  name={h.gati ? "check" : h.ikona}
+                  size={h.gati ? 18 : 17}
+                  color={h.gati ? colors.white : iTaniKy ? colors.white : colors.textSecondary}
+                  strokeWidth={h.gati ? 3 : 2.2}
+                />
+              </View>
+              <Text
+                style={[styles.rrethiEmri, h.gati && styles.rrethiEmriGati, iTaniKy && styles.rrethiEmriTani]}
+                numberOfLines={1}
+              >
+                {h.emri}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+// A card's header: its step number (a green ✓ once done), the title, and the state as icon + word.
+function KokaEKartes({
+  nr,
+  titulli,
+  gati,
+  gjendja,
+  kujdes = false,
+}: {
+  nr: number;
+  titulli: string;
+  gati: boolean;
+  gjendja: string;
+  kujdes?: boolean;
+}) {
+  const ok = gati && !kujdes;
+  return (
+    <View style={styles.krye}>
+      <View style={[styles.nr, ok && styles.nrGati, kujdes && styles.nrKujdes]}>
+        {ok ? (
+          <UrezaIcon name="check" size={16} color={colors.white} strokeWidth={3} />
+        ) : (
+          <Text style={[styles.nrTeksti, kujdes && styles.nrTekstiKujdes]}>{nr}</Text>
+        )}
+      </View>
+      <Text style={[styles.titulli, styles.flex]} accessibilityRole="header">
+        {titulli}
+      </Text>
+      <View style={[styles.chip, ok ? styles.chipGati : styles.chipPritje]}>
+        <UrezaIcon name={ok ? "check" : kujdes ? "warning" : "clock"} size={13} color={ok ? colors.ok : colors.kujdes} strokeWidth={2.6} />
+        <Text style={[styles.chipText, { color: ok ? colors.ok : colors.kujdes }]}>{gjendja}</Text>
+      </View>
     </View>
   );
 }
 
 // 1 · The GPS position
-function KartaGps({ d, prona }: { d: PerdorimiIDeshmive; prona?: Prona }) {
+function KartaGps({ nr, tani, d, prona }: { nr: number; tani: boolean; d: PerdorimiIDeshmive; prona?: Prona }) {
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
   const gps = d.gps;
@@ -397,13 +487,8 @@ function KartaGps({ d, prona }: { d: PerdorimiIDeshmive; prona?: Prona }) {
   const krahasimi = krahasimiIGps(gps, prona); // only once the property has an exact position
 
   return (
-    <View style={styles.karta}>
-      <View style={styles.krye}>
-        <Text style={styles.titulli}>Vendndodhja</Text>
-        <View style={[styles.chip, gps ? styles.chipGati : styles.chipPritje]}>
-          <Text style={[styles.chipText, { color: gps ? colors.ok : colors.kujdes }]}>{gps ? "Gati" : "Pa u marrë"}</Text>
-        </View>
-      </View>
+    <View style={[styles.karta, tani && styles.kartaTani]}>
+      <KokaEKartes nr={nr} titulli="Vendndodhja" gati={gps !== null} gjendja={gps ? "Gati" : "Pa u marrë"} />
       {gps ? (
         <Text style={styles.tekst}>
           GPS ±{Math.round(gps.saktesia ?? 0)} m · {oraNeTekst(gps.koha)}
@@ -428,27 +513,19 @@ function KartaGps({ d, prona }: { d: PerdorimiIDeshmive; prona?: Prona }) {
         <Text style={styles.paralajmerim}>Sakësia është e ulët. Dil jashtë ose afrohu te dritarja dhe merre përsëri.</Text>
       ) : null}
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
-      <Pressable
-        style={[styles.dytesorPlote, duke && styles.disabled]}
+      <ButoniIHapit
+        ikona="pin"
+        etiketa={gps ? "Merr përsëri" : "Merr vendndodhjen"}
+        kryesor={tani}
+        duke={duke}
         onPress={merr}
-        disabled={duke}
-        accessibilityRole="button"
-      >
-        {duke ? (
-          <ActivityIndicator color={colors.petrol} />
-        ) : (
-          <>
-            <UrezaIcon name="pin" size={20} color={colors.petrol} />
-            <Text style={styles.dytesorPlotText}>{gps ? "Merr përsëri" : "Merr vendndodhjen"}</Text>
-          </>
-        )}
-      </Pressable>
+      />
     </View>
   );
 }
 
 // 2 · Live photos (the camera only, never the gallery)
-function KartaFoto({ d }: { d: PerdorimiIDeshmive }) {
+function KartaFoto({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDeshmive }) {
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
 
@@ -473,11 +550,13 @@ function KartaFoto({ d }: { d: PerdorimiIDeshmive }) {
   }
 
   return (
-    <View style={styles.karta}>
-      <View style={styles.krye}>
-        <Text style={styles.titulli}>Foto live</Text>
-        <Text style={styles.nen}>{d.fotot.length === 0 ? "Asnjë foto" : `${d.fotot.length} foto`}</Text>
-      </View>
+    <View style={[styles.karta, tani && styles.kartaTani]}>
+      <KokaEKartes
+        nr={nr}
+        titulli="Foto live"
+        gati={d.fotot.length > 0}
+        gjendja={d.fotot.length === 0 ? "Asnjë foto" : `${d.fotot.length} foto`}
+      />
       <View style={styles.rrjeta}>
         {d.fotot.map((foto) => (
           <View key={foto.id} style={styles.miniatura}>
@@ -486,7 +565,7 @@ function KartaFoto({ d }: { d: PerdorimiIDeshmive }) {
             <Pressable
               style={styles.hiq}
               onPress={() => void hiq(foto)}
-              hitSlop={8}
+              hitSlop={12}
               accessibilityRole="button"
               accessibilityLabel={`Hiq foton e orës ${oraNeTekst(foto.koha)}`}
             >
@@ -496,7 +575,7 @@ function KartaFoto({ d }: { d: PerdorimiIDeshmive }) {
         ))}
         {d.fotot.length < MAKS_FOTO ? (
           <Pressable
-            style={[styles.shtoFoto, duke && styles.disabled]}
+            style={[styles.shtoFoto, tani && styles.shtoFotoTani, duke && styles.disabled]}
             onPress={shto}
             disabled={duke}
             accessibilityRole="button"
@@ -513,14 +592,17 @@ function KartaFoto({ d }: { d: PerdorimiIDeshmive }) {
           </Pressable>
         ) : null}
       </View>
-      <Text style={styles.nen}>Vetëm nga kamera. Galeria është e çaktivizuar.</Text>
+      <View style={styles.rregulli}>
+        <UrezaIcon name="camera" size={16} color={colors.petrol} strokeWidth={2.2} />
+        <Text style={styles.nen}>Vetëm nga kamera. Galeria është e çaktivizuar.</Text>
+      </View>
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
     </View>
   );
 }
 
 // 3 · The voice note
-function KartaZeri({ d }: { d: PerdorimiIDeshmive }) {
+function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDeshmive }) {
   const regjistruesi = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const gjendja = useAudioRecorderState(regjistruesi, 250);
   const [duke, setDuke] = useState(false); // saving
@@ -576,15 +658,14 @@ function KartaZeri({ d }: { d: PerdorimiIDeshmive }) {
   const regjistron = gjendja.isRecording;
 
   return (
-    <View style={styles.karta}>
-      <View style={styles.krye}>
-        <Text style={styles.titulli}>Shënim zanor</Text>
-        {d.zeri && !regjistron ? (
-          <Text style={styles.nen}>
-            {kohezgjatjaNeTekst(d.zeri.kohezgjatja ?? 0)} · {oraNeTekst(d.zeri.koha)}
-          </Text>
-        ) : null}
-      </View>
+    <View style={[styles.karta, (tani || regjistron) && styles.kartaTani]}>
+      <KokaEKartes
+        nr={nr}
+        titulli="Shënim zanor"
+        gati={d.zeri !== null && !regjistron}
+        gjendja={regjistron ? "Po regjistron" : d.zeri ? kohezgjatjaNeTekst(d.zeri.kohezgjatja ?? 0) : "Pa u regjistruar"}
+      />
+      {d.zeri && !regjistron ? <Text style={styles.nen}>Regjistruar në {oraNeTekst(d.zeri.koha)}</Text> : null}
 
       {regjistron ? (
         <View style={styles.regjistron}>
@@ -612,57 +693,104 @@ function KartaZeri({ d }: { d: PerdorimiIDeshmive }) {
           <Text style={styles.ndaloText}>Ndalo</Text>
         </Pressable>
       ) : (
-        <Pressable
-          style={[styles.dytesorPlote, duke && styles.disabled]}
+        <ButoniIHapit
+          ikona="mic"
+          etiketa={d.zeri ? "Regjistro përsëri" : "Regjistro shënimin"}
+          kryesor={tani}
+          duke={duke}
           onPress={() => void fillo()}
-          disabled={duke}
-          accessibilityRole="button"
-        >
-          {duke ? (
-            <ActivityIndicator color={colors.petrol} />
-          ) : (
-            <>
-              <UrezaIcon name="mic" size={20} color={colors.petrol} />
-              <Text style={styles.dytesorPlotText}>{d.zeri ? "Regjistro përsëri" : "Regjistro shënimin"}</Text>
-            </>
-          )}
-        </Pressable>
+        />
       )}
     </View>
   );
 }
 
+// The action of a step: filled petrol when it is the step to do now, outlined otherwise, always
+// 56 px high so it is easy to hit with a thumb, outdoors.
+function ButoniIHapit({
+  ikona,
+  etiketa,
+  kryesor,
+  duke,
+  onPress,
+}: {
+  ikona: IconName;
+  etiketa: string;
+  kryesor: boolean;
+  duke: boolean;
+  onPress: () => void;
+}) {
+  const fg = kryesor ? colors.white : colors.petrol;
+  return (
+    <Pressable
+      style={({ pressed }) => [
+        styles.dytesorPlote,
+        kryesor && styles.dytesorPloteKryesor,
+        duke && styles.disabled,
+        pressed && styles.shtypur,
+      ]}
+      onPress={onPress}
+      disabled={duke}
+      accessibilityRole="button"
+      accessibilityLabel={etiketa}
+      accessibilityState={{ disabled: duke, busy: duke }}
+    >
+      {duke ? (
+        <ActivityIndicator color={fg} />
+      ) : (
+        <>
+          <UrezaIcon name={ikona} size={22} color={fg} strokeWidth={2.3} />
+          <Text style={[styles.dytesorPlotText, { color: fg }]}>{etiketa}</Text>
+        </>
+      )}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  hapat: { flexDirection: "row", gap: 8 },
-  hapi: {
-    flex: 1,
+  flex: { flex: 1, minWidth: 0 },
+  shtypur: { opacity: 0.85 },
+  progresi: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 16, gap: 12, ...hija.karta },
+  progresiKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  progresiTitulli: { color: colors.ink, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
+  progresiNumri: { color: colors.petrol, fontSize: 18, fontFamily: font.w800 },
+  progresiShiriti: { height: 8, borderRadius: 4, backgroundColor: colors.neutralBg, overflow: "hidden" },
+  progresiMbushja: { height: "100%", borderRadius: 4, backgroundColor: colors.ok },
+  progresiHapat: { flexDirection: "row", justifyContent: "space-between", gap: 4 },
+  progresiHapi: { flex: 1, alignItems: "center", gap: 4 },
+  rrethi: {
+    width: 40,
     height: 40,
     borderRadius: 20,
-    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    backgroundColor: "#E3EAF0",
+    backgroundColor: colors.neutralBg,
   },
-  hapiGati: { backgroundColor: colors.okBg },
-  hapiRrethi: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: colors.inputBorder,
+  rrethiGati: { backgroundColor: colors.ok },
+  rrethiTani: { backgroundColor: colors.petrol, borderWidth: 3, borderColor: colors.ikonaBg },
+  rrethiEmri: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w700 },
+  rrethiEmriGati: { color: colors.ok },
+  rrethiEmriTani: { color: colors.petrol, fontFamily: font.w800 },
+  nr: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: colors.ikonaBg,
   },
-  hapiRrethiGati: { backgroundColor: colors.ok, borderColor: colors.ok },
-  hapiText: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w700 },
-  hapiTextGati: { color: colors.ok },
-  karta: { backgroundColor: colors.white, borderRadius: 20, padding: 20, gap: 12 },
+  nrGati: { backgroundColor: colors.ok },
+  nrKujdes: { backgroundColor: colors.kujdesBg },
+  nrTeksti: { color: colors.petrol, fontSize: 14, fontFamily: font.w800 },
+  nrTekstiKujdes: { color: colors.kujdes },
+  kartaTani: { borderWidth: 2, borderColor: colors.petrol },
+  rregulli: { flexDirection: "row", alignItems: "center", gap: 6 },
+  karta: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 18, gap: 12, ...hija.karta },
   krye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   titulli: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
-  tekst: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
+  tekst: { color: colors.ink, fontSize: 16, lineHeight: 23, fontFamily: font.w500 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
-  chip: { height: 28, paddingHorizontal: 12, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  chip: { flexDirection: "row", height: 28, paddingHorizontal: 10, gap: 4, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   chipGati: { backgroundColor: colors.okBg },
   chipPritje: { backgroundColor: colors.kujdesBg },
   pelqimiPo: { borderWidth: 1.5, borderColor: colors.okBg },
@@ -671,10 +799,10 @@ const styles = StyleSheet.create({
   paralajmerim: { color: colors.kujdes, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   gabim: { color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   ndihme: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500, textAlign: "center" },
-  dytesor: { minHeight: 48, alignItems: "center", justifyContent: "center" },
+  dytesor: { minHeight: 56, alignItems: "center", justifyContent: "center" },
   dytesorText: { color: colors.petrol, fontSize: 16, fontFamily: font.w700 },
   dytesorPlote: {
-    height: 52,
+    minHeight: 56,
     borderRadius: 16,
     borderWidth: 1.5,
     borderColor: colors.petrol,
@@ -684,7 +812,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  dytesorPlotText: { color: colors.petrol, fontSize: 16, fontFamily: font.w700 },
+  dytesorPloteKryesor: { backgroundColor: colors.petrol },
+  dytesorPlotText: { color: colors.petrol, fontSize: 17, fontFamily: font.w800 },
   rrjeta: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   miniatura: { width: "31%", aspectRatio: 1, borderRadius: 14, overflow: "hidden", backgroundColor: "#E3EAF0" },
   foto: { width: "100%", height: "100%" },
@@ -705,9 +834,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 6,
     right: 6,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: "rgba(11,37,48,0.72)",
     alignItems: "center",
     justifyContent: "center",
@@ -723,12 +852,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 4,
   },
-  shtoText: { color: colors.petrol, fontSize: 14, fontFamily: font.w700 },
+  shtoFotoTani: { borderColor: colors.petrol, backgroundColor: colors.ikonaBg },
+  shtoText: { color: colors.petrol, fontSize: 15, fontFamily: font.w800 },
   regjistron: { flexDirection: "row", alignItems: "center", gap: 12 },
   pika: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.vizita },
   regjistronKoha: { color: colors.ink, fontSize: 24, fontFamily: font.w800, fontVariant: ["tabular-nums"] },
   ndalo: {
-    height: 52,
+    minHeight: 56,
     borderRadius: 16,
     backgroundColor: colors.vizita,
     flexDirection: "row",
@@ -736,7 +866,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  ndaloText: { color: colors.white, fontSize: 16, fontFamily: font.w700 },
+  ndaloText: { color: colors.white, fontSize: 17, fontFamily: font.w800 },
   konfirmim: {
     minHeight: 56,
     flexDirection: "row",
@@ -759,8 +889,16 @@ const styles = StyleSheet.create({
   },
   kutiaBere: { backgroundColor: colors.petrol, borderColor: colors.petrol },
   konfirmimText: { flex: 1, color: colors.ink, fontSize: 15, lineHeight: 22, fontFamily: font.w600 },
-  primary: { height: 56, borderRadius: 16, backgroundColor: colors.petrol, alignItems: "center", justifyContent: "center" },
-  primaryText: { color: colors.white, fontSize: 17, fontFamily: font.w700 },
+  primary: {
+    minHeight: 60,
+    borderRadius: rrezja.butoni,
+    backgroundColor: colors.teal,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  primaryText: { color: colors.white, fontSize: 18, fontFamily: font.w800 },
   disabled: { opacity: 0.5 },
   shenim: {
     flexDirection: "row",
