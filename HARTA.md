@@ -342,6 +342,58 @@ find "Si punon si Miku" on Profili alone. Now there is one guided path.
   e.g. "Kompani · Shtëpia e Sigurt". The "Si punon si Miku" form stays
   for later edits, and the header updates as soon as it is saved.
 
+### Redesign of the Miku's side (December 2026)
+
+The client's side was redesigned first; the Miku's side was still a plain
+list. The Miku uses the app **on site, with one hand, often outdoors**,
+so these screens have to be the clearest in the app. Only the UI
+changed: every number still comes from `src/lib/puna.ts` and the other
+hooks, unchanged.
+
+- **Vizita e radhës is the first card** on Kërkesat when the Miku has a
+  task, with the day as a chip ("Sot" in amber) and one 56 px button.
+  On site ("Je në terren") the card turns teal, gets a pulsing live dot
+  and an amber "Vazhdo me dëshmitë" button. *Why:* the two states lead
+  to different screens, so they must never look alike; a glance at the
+  colour is enough to know which one it is.
+- **Puna ime**: the money earned is the biggest number on the screen,
+  with "this month" as a green badge and small bars for the last six
+  months. The four signs (Në pritje, Të kryera, Miratuar, Vlerësimi)
+  each have an icon, a number and a word. *Why:* the Miku's first
+  question is "how much have I earned"; the rest should be readable
+  at a glance, not studied.
+- **Tabs and rows**: each tab shows its count as a badge (amber when
+  there are new requests). A row has the type's icon, the day ("Sot",
+  "Nesër" in amber), the state chip, the pay chip from `PAGESAT` and
+  the client's stars with the comment. Empty lists get a small drawing
+  and, when there are new requests elsewhere, a button to them.
+  *Why:* pay and state always use colour + icon + word, never colour
+  alone, so they also work for colour-blind users and in the sun.
+- **Gati për punë** is now a progress: a bar in three parts (green =
+  done, amber = waiting for the team, grey = missing), the count as
+  "2/3", and a numbered badge on each row. It is a `progressbar` for
+  screen readers. *Why:* a new Miku understands at once how far they
+  are and what is left.
+- **Accepting a request** starts with what decides a yes: what the
+  Miku earns (12 €), the day and the visit type. Then the three proofs
+  as a numbered list, the contract, a strong "Prano detyrën · 12 €"
+  and a quiet "Jo tani". *Why:* the strong/quiet pair makes the
+  accept easy to find and hard to hit by accident.
+- **Dëshmia** has a visible progress at the top: a bar, then a circle
+  per step (green ✓ when done, a petrol ring on the step to do now).
+  Each card has its step number, and the card of the current step has
+  a petrol border and a filled button; the others are outlined. All
+  buttons are at least 56 px, text is larger and darker. *Why:* on site
+  the Miku should never wonder what to do next, and big, high-contrast
+  targets work with a thumb in the sun. The order of the steps and the
+  rule "camera only, never the gallery" did not change.
+- **Profili of the Miku**: the stars sit inside the header ("★ 4,7" with
+  the five stars and how many ratings), followed by "Çka thonë
+  klientët" with the last three comments. "Si punon si Miku" shows a
+  short summary (type, business, business number) once saved, and the
+  form opens only with "Ndrysho". *Why:* the rating is part of who the
+  Miku is to a client; a saved profile is read more often than edited.
+
 ### AI Usage
 
 - AI: po — Claude (Anthropic) helped write the code of the Harta and
