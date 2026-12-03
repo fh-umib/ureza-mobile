@@ -24,8 +24,22 @@ Përgjigjet ruhen (`raportet_ai`, `listat_ai`, `fotot_ai`), prandaj leximi i dyt
 ## Modeli
 `claude-opus-5-5` me `effort: "low"` dhe përgjigje JSON me skemë. Kosto e zakonshme: rreth 2 cent për një raport, rreth 5–10 cent për 8 foto. Kur një kontroll sigurie e refuzon kërkesën, API-ja e provon vetë një model rezervë (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`).
 
+## Çelësi ON/OFF: e fikur deri në ditën e demos
+- `ai_cilesimet.aktiv` vendos a shfaqet AI-ja në aplikacion. Kur është `false`, çdo pjesë AI fshihet dhe asnjë thirrje nuk shpenzon.
+- **Shembujt pa pagesë** për dizajn dhe provë: shto `EXPO_PUBLIC_AI_SHEMBUJ=1` në `.env`-in tënd dhe rinise `npx expo start`. Pjesët AI shfaqen me përgjigje fikse dhe distinktivin "Shembull · AI ende e fikur". Pa server dhe pa kosto.
+- Mos e vendos këtë rresht në telefonin e testuesve (U1, U2, …), që të mos i ngatërrojnë shembujt me AI të vërtetë.
+
+## Dita e demos: lista
+1. Çelësi te console.anthropic.com, me kredit dhe me limit mujor (Settings → Limits).
+2. Supabase → Edge Functions → Secrets: `ANTHROPIC_API_KEY`.
+3. Vendosja e funksioneve (hapi 3 më poshtë).
+4. Ndize: `update public.ai_cilesimet set aktiv = true where id = 1;`
+5. Hiqe `EXPO_PUBLIC_AI_SHEMBUJ` nga `.env` dhe rinise aplikacionin. Aplikacioni e lexon çelësin ON/OFF çdo 5 minuta.
+6. Provë: një raport → "Përmbledhje me AI", pastaj `select * from public.ai_perdorimi order by id desc limit 5;`
+7. Pas demos, nëse doni: `update public.ai_cilesimet set aktiv = false where id = 1;`
+
 ## Vendosja (e bëni ju, një herë)
-1. `supabase/ai.sql` në SQL Editor (pas `raportet.sql` dhe `roli.sql`).
+1. `supabase/ai.sql` në SQL Editor (pas `raportet.sql` dhe `roli.sql`), dhe deri në demo: `update public.ai_cilesimet set aktiv = false where id = 1;`
 2. Krijoni çelësin te console.anthropic.com. **Mos e ngjitni në chat, në kod ose në `.env`.**
 3. Në terminal, nga dosja e projektit:
    ```bash
@@ -38,7 +52,7 @@ Përgjigjet ruhen (`raportet_ai`, `listat_ai`, `fotot_ai`), prandaj leximi i dyt
    npx supabase secrets set ANTHROPIC_API_KEY=<çelësi>
    ```
    ```bash
-   npx supabase functions deploy raporti-ai lista-ai fotot-ai
+   npx supabase functions deploy raporti-ai lista-ai fotot-ai --project-ref <ref-i-projektit> --use-api
    ```
 4. Në aplikacion: një vizitë me raport → "Përmbledhje me AI". Kontrolloni `ai_perdorimi` që kostoja u shënua.
 

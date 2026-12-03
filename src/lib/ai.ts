@@ -78,42 +78,72 @@ async function thirr<T>(emri: string, trupi: Record<string, unknown>): Promise<{
   }
 }
 
+// The switch (ai_cilesimet.aktiv, changed only in SQL): off until demo day. While it is off every
+// AI part is hidden, unless EXPO_PUBLIC_AI_SHEMBUJ=1 is in your own .env: then the AI parts show
+// fixed sample answers, marked as samples, so the screens can be designed without spending money.
+export const AI_SHEMBUJ = process.env.EXPO_PUBLIC_AI_SHEMBUJ === "1";
+
+let celesi: { koha: number; aktive: Promise<boolean | null> } | null = null;
+
+// true / false, or null when supabase/ai.sql is not run. Asked again after 5 minutes.
+function aiEshteAktive(): Promise<boolean | null> {
+  if (celesi && Date.now() - celesi.koha < 5 * 60_000) return celesi.aktive;
+  const aktive = lexo<boolean>(supabase.rpc("ai_eshte_aktive")).then((r) => {
+    if (r.tipi === "ok") return r.data === true;
+    if (r.tipi === "pa_lidhje") celesi = null; // ask again next time
+    return r.tipi === "mungon" ? null : false;
+  });
+  celesi = { koha: Date.now(), aktive };
+  return aktive;
+}
+
 // The shared part of the three hooks: read the saved answer, ask for a new one on demand.
 function useNdihmaAI<T>(
-  celesi: string | null,
+  kyci: string | null,
+  eLokale: boolean,
   lexoRuajtur: () => PromiseLike<{ data: unknown; error: { code?: string; message: string } | null }>,
   kerko: () => Promise<{ data: T } | { gabim: string }>,
+  shembulli: () => T,
 ) {
-  const [gjendja, setGjendja] = useState<{ gjendja: GjendjaAI; vlera: T | null }>({ gjendja: "duke_ngarkuar", vlera: null });
+  const [gjendja, setGjendja] = useState<{ gjendja: GjendjaAI; vlera: T | null; shembull: boolean }>({
+    gjendja: "duke_ngarkuar",
+    vlera: null,
+    shembull: false,
+  });
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
   const gjenerata = useRef(0);
   const lexoRef = useRef(lexoRuajtur);
   const kerkoRef = useRef(kerko);
+  const shembulliRef = useRef(shembulli);
   useEffect(() => {
     lexoRef.current = lexoRuajtur;
     kerkoRef.current = kerko;
+    shembulliRef.current = shembulli;
   });
 
-  const [celesiParaprak, setCelesiParaprak] = useState(celesi);
-  if (celesiParaprak !== celesi) {
-    setCelesiParaprak(celesi);
-    setGjendja({ gjendja: "duke_ngarkuar", vlera: null });
+  const [kyciParaprak, setKyciParaprak] = useState(kyci);
+  if (kyciParaprak !== kyci) {
+    setKyciParaprak(kyci);
+    setGjendja({ gjendja: "duke_ngarkuar", vlera: null, shembull: false });
     setGabim(null);
   }
 
   const rifresko = useCallback(async () => {
-    if (!celesi) {
-      setGjendja({ gjendja: "mungon", vlera: null });
+    const gj = ++gjenerata.current;
+    const aktive = kyci && !eLokale ? await aiEshteAktive() : false;
+    if (gj !== gjenerata.current) return;
+    if (!kyci || !aktive) {
+      // off, a phone-only visit, or ai.sql not run: samples if asked for, otherwise hidden
+      setGjendja(kyci && AI_SHEMBUJ ? { gjendja: "bosh", vlera: null, shembull: true } : { gjendja: "mungon", vlera: null, shembull: false });
       return;
     }
-    const gj = ++gjenerata.current;
     const r = await lexo<T[]>(lexoRef.current());
     if (gj !== gjenerata.current) return;
-    if (r.tipi === "pa_lidhje") setGjendja((g) => (g.gjendja === "gati" ? g : { gjendja: "pa_lidhje", vlera: null }));
-    else if (r.tipi === "mungon") setGjendja({ gjendja: "mungon", vlera: null });
-    else setGjendja(r.data[0] ? { gjendja: "gati", vlera: r.data[0] } : { gjendja: "bosh", vlera: null });
-  }, [celesi]);
+    if (r.tipi === "pa_lidhje") setGjendja((g) => (g.gjendja === "gati" ? g : { gjendja: "pa_lidhje", vlera: null, shembull: false }));
+    else if (r.tipi === "mungon") setGjendja({ gjendja: "mungon", vlera: null, shembull: false });
+    else setGjendja({ gjendja: r.data[0] ? "gati" : "bosh", vlera: r.data[0] ?? null, shembull: false });
+  }, [kyci, eLokale]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a load: the saved answer arrives after an await
@@ -121,26 +151,47 @@ function useNdihmaAI<T>(
   }, [rifresko]);
 
   const pyet = useCallback(async () => {
-    if (!celesi) return;
+    if (!kyci) return;
     setDuke(true);
     setGabim(null);
+    if (gjendja.shembull) {
+      // a sample: no server, no cost, just a short wait so the loading state can be seen
+      await new Promise((r) => setTimeout(r, 800));
+      setDuke(false);
+      setGjendja({ gjendja: "gati", vlera: shembulliRef.current(), shembull: true });
+      return;
+    }
     const r = await kerkoRef.current();
     setDuke(false);
     if ("gabim" in r) setGabim(r.gabim);
-    else setGjendja({ gjendja: "gati", vlera: r.data });
-  }, [celesi]);
+    else setGjendja({ gjendja: "gati", vlera: r.data, shembull: false });
+  }, [kyci, gjendja.shembull]);
 
-  return { gjendja: gjendja.gjendja, vlera: gjendja.vlera, duke, gabim, pyet, rifresko };
+  return { gjendja: gjendja.gjendja, vlera: gjendja.vlera, shembull: gjendja.shembull, duke, gabim, pyet, rifresko };
 }
 
-// Visits that live only on the phone (demo) have no AI.
-const neServer = (vizitaId: string | undefined, aktiv: boolean) => (aktiv && vizitaId && !vizitaId.startsWith("lokal-") ? vizitaId : null);
+const kyciIVizites = (vizitaId: string | undefined, aktiv: boolean) => (aktiv && vizitaId ? vizitaId : null);
+// Visits that live only on the phone (demo) never reach the AI.
+const eshteLokale = (vizitaId: string | undefined) => vizitaId?.startsWith("lokal-") ?? false;
+
+const PERMBLEDHJA_SHEMBULL: Record<Gjuha, string> = {
+  sq: "Shembull: Miku e kontrolloi çdo pikë të listës dhe shënoi gjendjen e saj. Pikat me problem janë përshkruar në komente. Kjo nuk është AI e vërtetë, por si do të duket përmbledhja.",
+  de: "Beispiel: Der Miku hat jeden Punkt der Liste geprüft und seinen Zustand notiert. Die Punkte mit Problemen sind in den Kommentaren beschrieben. Dies ist noch keine echte KI, nur eine Vorschau.",
+  en: "Sample: the Miku checked every point on the list and noted its state. The points with a problem are described in the comments. This is not real AI yet, only a preview.",
+};
 
 // 1 · The report summarised and the Miku's comments translated, in the reader's language.
-export function useRaportiAI(vizitaId: string | undefined, gjuha: Gjuha, aktiv = true) {
-  const id = neServer(vizitaId, aktiv);
+// pikat: the report's points, used only to build the sample.
+export function useRaportiAI(
+  vizitaId: string | undefined,
+  gjuha: Gjuha,
+  pikat: { id: string; koment: string }[] = [],
+  aktiv = true,
+) {
+  const id = kyciIVizites(vizitaId, aktiv);
   return useNdihmaAI<RaportiAI>(
     id ? `${id}:${gjuha}` : null,
+    eshteLokale(vizitaId),
     () =>
       supabase
         .from("raportet_ai")
@@ -149,26 +200,58 @@ export function useRaportiAI(vizitaId: string | undefined, gjuha: Gjuha, aktiv =
         .eq("gjuha", gjuha)
         .limit(1),
     () => thirr<RaportiAI>("raporti-ai", { vizitaId: id, gjuha }),
+    () => ({
+      permbledhja: PERMBLEDHJA_SHEMBULL[gjuha],
+      komentet:
+        gjuha === "sq"
+          ? []
+          : pikat.filter((p) => p.koment.trim()).map((p) => ({ id: p.id, teksti: `[${gjuha.toUpperCase()}] ${p.koment.trim()}` })),
+      shenimi: "",
+      modeli: "shembull",
+      krijuar_at: new Date().toISOString(),
+    }),
   );
 }
 
 // 2 · The client's request as checklist points for the Miku (Albanian).
 export function useListaAI(vizitaId: string | undefined, aktiv = true) {
-  const id = neServer(vizitaId, aktiv);
+  const id = kyciIVizites(vizitaId, aktiv);
   return useNdihmaAI<ListaAI>(
     id,
+    eshteLokale(vizitaId),
     () => supabase.from("listat_ai").select("pikat, jashte, modeli, krijuar_at").eq("vizita_id", id!).limit(1),
     () => thirr<ListaAI>("lista-ai", { vizitaId: id }),
+    () => ({
+      pikat: ["Fotografo çatinë nga të katër anët", "Shiko bodrumin për lagështi", "Provo a ka rrymë në çdo dhomë"],
+      jashte: ["Mos jep ilaçe dhe mos mat tensionin: vizita nuk është mjekësore"],
+      modeli: "shembull",
+      krijuar_at: new Date().toISOString(),
+    }),
   );
 }
 
 // 3 · Advice on the Miku's photos before sending (property visits only; never a block).
-export function useFototAI(vizitaId: string | undefined, aktiv = true) {
-  const id = neServer(vizitaId, aktiv);
+// rruget: the photos of the visit now, used for the sample.
+export function useFototAI(vizitaId: string | undefined, rruget: string[] = [], aktiv = true) {
+  const id = kyciIVizites(vizitaId, aktiv);
   return useNdihmaAI<FototAI>(
     id,
+    eshteLokale(vizitaId),
     () => supabase.from("fotot_ai").select("fotot, keshillat, krijuar_at").eq("vizita_id", id!).limit(1),
     () => thirr<FototAI>("fotot-ai", { vizitaId: id }),
+    () => ({
+      fotot: rruget,
+      keshillat: {
+        permbledhja: "Shembull: shumica e fotove janë të qarta. Nuk shoh ende foto të matësit të rrymës.",
+        fotot: rruget.map((_, i) =>
+          i % 2 === 0
+            ? { nr: i + 1, gjendja: "mire" as const, keshilla: "E qartë, shihet mirë." }
+            : { nr: i + 1, gjendja: "keshille" as const, keshilla: "Pak e errët: provo me dritë nga dritarja." },
+        ),
+        derguar: rruget,
+      },
+      krijuar_at: new Date().toISOString(),
+    }),
   );
 }
 

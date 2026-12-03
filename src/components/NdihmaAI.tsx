@@ -8,13 +8,21 @@ import { UrezaIcon } from "./UrezaIcon";
 
 // The AI help on the screens, in a plain first version (the look is Tringa's next issue).
 // Rules: everything the AI wrote carries the "AI" badge; the Miku's original stays visible;
-// the photo advice never blocks sending; nothing shows while supabase/ai.sql is not run.
+// the photo advice never blocks sending; nothing shows while AI is switched off (samples only
+// with EXPO_PUBLIC_AI_SHEMBUJ=1, see src/lib/ai.ts).
 
-function Distinktivi({ teksti }: { teksti: string }) {
+function Distinktivi({ teksti, shembull = false }: { teksti: string; shembull?: boolean }) {
   return (
-    <View style={styles.distinktiv} accessibilityLabel={teksti}>
-      <UrezaIcon name="star" size={14} color={colors.petrol} strokeWidth={2.4} />
-      <Text style={styles.distinktivText}>{teksti}</Text>
+    <View style={styles.distinktivet}>
+      <View style={styles.distinktiv} accessibilityLabel={teksti}>
+        <UrezaIcon name="star" size={14} color={colors.petrol} strokeWidth={2.4} />
+        <Text style={styles.distinktivText}>{teksti}</Text>
+      </View>
+      {shembull ? (
+        <View style={[styles.distinktiv, styles.shembull]} accessibilityLabel="Shembull, AI ende e fikur">
+          <Text style={[styles.distinktivText, styles.shembullText]}>Shembull · AI ende e fikur</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -43,12 +51,12 @@ export function RaportiMeAI({
   gjuha: Gjuha;
   pikat: { id: string; emri: string; koment: string }[];
 }) {
-  const ai = useRaportiAI(vizitaId, gjuha);
+  const ai = useRaportiAI(vizitaId, gjuha, pikat);
   const e = AI_ETIKETA[gjuha];
   if (ai.gjendja === "mungon" || ai.gjendja === "duke_ngarkuar") return null;
   return (
     <View style={styles.karta} accessibilityLanguage={gjuha}>
-      <Distinktivi teksti={e.perkthyer} />
+      <Distinktivi teksti={e.perkthyer} shembull={ai.shembull} />
       {ai.vlera ? (
         <>
           <Text style={styles.titulli}>{e.permbledhja}</Text>
@@ -83,7 +91,7 @@ export function ListaEKerkesesAI({ vizitaId }: { vizitaId: string }) {
   if (ai.gjendja === "mungon" || ai.gjendja === "duke_ngarkuar") return null;
   return (
     <View style={styles.karta}>
-      <Distinktivi teksti="Shkruar me AI nga kërkesa e klientit" />
+      <Distinktivi teksti="Shkruar me AI nga kërkesa e klientit" shembull={ai.shembull} />
       {ai.vlera ? (
         <>
           <Text style={styles.titulli}>Çka të shikosh sipas klientit</Text>
@@ -120,12 +128,12 @@ export function ListaEKerkesesAI({ vizitaId }: { vizitaId: string }) {
 
 // 3 · Before sending, on a property visit: advice on the photos. Never a block.
 export function KontrolliIFotoveAI({ vizitaId, rruget }: { vizitaId: string; rruget: string[] }) {
-  const ai = useFototAI(vizitaId, rruget.length > 0);
+  const ai = useFototAI(vizitaId, rruget, rruget.length > 0);
   if (ai.gjendja === "mungon" || ai.gjendja === "duke_ngarkuar") return null;
   const tefreskta = ai.vlera ? keshillatJaneTeFreskta(ai.vlera, rruget) : false;
   return (
     <View style={styles.karta}>
-      <Distinktivi teksti="Këshillë nga AI, jo detyrim" />
+      <Distinktivi teksti="Këshillë nga AI, jo detyrim" shembull={ai.shembull} />
       {ai.vlera && tefreskta ? (
         <>
           <Text style={styles.tekst}>{ai.vlera.keshillat.permbledhja}</Text>
@@ -169,6 +177,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ikonaBg,
   },
   distinktivText: { color: colors.petrol, fontSize: 13, fontFamily: font.w800 },
+  distinktivet: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  shembull: { backgroundColor: colors.kujdesBg },
+  shembullText: { color: colors.kujdes },
   titulli: { color: colors.ink, fontSize: 17, lineHeight: 23, fontFamily: font.w800 },
   tekst: { flex: 1, color: colors.ink, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
   etiketa: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w800, letterSpacing: 0.3 },

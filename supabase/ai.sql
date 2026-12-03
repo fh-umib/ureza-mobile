@@ -14,6 +14,7 @@
 -- To change the limit later (only here, by hand, like the Admin role):
 --   update public.ai_cilesimet set limiti_ditor_euro = 6.00 where id = 1;
 -- To switch AI off:  update public.ai_cilesimet set aktiv = false where id = 1;
+-- (While it is off, the app hides every AI part and no call can spend money.)
 
 -- 1 · Settings (one row) ------------------------------------------------------------------------
 create table if not exists public.ai_cilesimet (
@@ -158,6 +159,21 @@ $$;
 
 revoke all on function public.ai_shpenzimi_sot() from public, anon;
 grant execute on function public.ai_shpenzimi_sot() to authenticated;
+
+-- For the app: is AI switched on? (Only the yes or no, never the limit or the spend.)
+-- Off until demo day; then:  update public.ai_cilesimet set aktiv = true where id = 1;
+create or replace function public.ai_eshte_aktive()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((select aktiv from public.ai_cilesimet where id = 1), false);
+$$;
+
+revoke all on function public.ai_eshte_aktive() from public, anon;
+grant execute on function public.ai_eshte_aktive() to authenticated;
 
 -- 4 · What the AI wrote -----------------------------------------------------------------------
 -- Written only by the Edge Functions. Each row is read by whoever can read its visit: the
