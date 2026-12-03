@@ -30,7 +30,16 @@ import {
 } from "@/lib/puna";
 import { useSesioni } from "@/lib/sesioni";
 import { mesatarja, useVleresimetEMia, type BurimiIVleresimeve, type Vleresimi } from "@/lib/vleresimi";
-import { LLOJET_E_VIZITES, dataMeOre, dataShkurt, titulliIVizites, type Vizita } from "@/lib/vizitat";
+import {
+  DITET,
+  DITET_SHKURT,
+  LLOJET_E_VIZITES,
+  dataMeOre,
+  dataNeTekst,
+  dataShkurt,
+  titulliIVizites,
+  type Vizita,
+} from "@/lib/vizitat";
 
 // A new Miku (no work profile yet) is taken to the first steps once per app session; after that
 // the "Gati për punë" card leads there, so the Miku is never sent back again and again.
@@ -173,6 +182,8 @@ export default function KerkesatPerMiken() {
 
       {ngarkuar ? (
         <>
+          <JavaIme vizitat={temat} uid={uid} />
+
           <View style={styles.skedat} accessibilityRole="tablist">
             {SKEDAT.map((s) => {
               const aktiv = skeda === s.vlera;
@@ -531,6 +542,84 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
   );
 }
 
+// "Java ime": the next seven days from today, with a petrol dot for each of the Miku's own tasks
+// and an amber dot for new requests on that day. A day with a visit opens it (the Miku's own first).
+function JavaIme({ vizitat, uid }: { vizitat: Vizita[]; uid: string | null }) {
+  const router = useRouter();
+  const sot = new Date();
+  const ditet = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(sot.getFullYear(), sot.getMonth(), sot.getDate() + i);
+    const tekst = dataNeTekst(d);
+    const teMia = vizitat.filter((v) => v.data === tekst && uid !== null && v.mikuId === uid && fazaEVizites(v) === "aktive");
+    const teReja = vizitat.filter((v) => v.data === tekst && fazaEVizites(v) === "te_reja");
+    return { d, tekst, teMia, teReja, sot: i === 0 };
+  });
+  const gjithsej = ditet.reduce((n, d) => n + d.teMia.length, 0);
+
+  return (
+    <View style={styles.java}>
+      <View style={styles.javaKrye}>
+        <Text style={styles.javaTitulli} accessibilityRole="header">
+          Java ime
+        </Text>
+        <Text style={styles.javaNen}>
+          {gjithsej === 0 ? "Asnjë detyrë këto 7 ditë" : `${gjithsej} ${gjithsej === 1 ? "detyrë" : "detyra"} këto 7 ditë`}
+        </Text>
+      </View>
+      <View style={styles.javaDitet}>
+        {ditet.map((dita) => {
+          const kaVizita = dita.teMia.length + dita.teReja.length > 0;
+          const eMia = dita.teMia.length > 0;
+          const pjeset = [
+            dita.teMia.length ? `${dita.teMia.length} ${dita.teMia.length === 1 ? "detyrë jotja" : "detyra të tuat"}` : null,
+            dita.teReja.length ? `${dita.teReja.length} ${dita.teReja.length === 1 ? "kërkesë e re" : "kërkesa të reja"}` : null,
+          ].filter(Boolean);
+          const etiketa = `${dita.sot ? "Sot, " : ""}${DITET[dita.d.getDay()]} ${dita.d.getDate()}: ${pjeset.length ? pjeset.join(", ") : "asgjë"}`;
+          return (
+            <Pressable
+              key={dita.tekst}
+              style={({ pressed }) => [
+                styles.javaDita,
+                dita.sot && styles.javaDitaSot,
+                eMia && styles.javaDitaMeDetyre,
+                pressed && kaVizita && styles.shtypur,
+              ]}
+              disabled={!kaVizita}
+              onPress={() => {
+                const v = dita.teMia[0] ?? dita.teReja[0];
+                if (v) router.push({ pathname: "/vizita/[id]", params: { id: v.id } });
+              }}
+              accessibilityRole={kaVizita ? "button" : "text"}
+              accessibilityLabel={etiketa}
+            >
+              <Text style={[styles.javaEmri, eMia && styles.javaTekstiMeDetyre]}>{DITET_SHKURT[dita.d.getDay()]}</Text>
+              <Text style={[styles.javaNumri, eMia && styles.javaTekstiMeDetyre]}>{dita.d.getDate()}</Text>
+              <View style={styles.javaPikat}>
+                {dita.teMia.slice(0, 2).map((v) => (
+                  <View key={v.id} style={[styles.javaPika, { backgroundColor: eMia ? colors.white : colors.petrol }]} />
+                ))}
+                {dita.teReja.slice(0, 2).map((v) => (
+                  <View key={v.id} style={[styles.javaPika, { backgroundColor: colors.amber }]} />
+                ))}
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={styles.javaLegjenda}>
+        <View style={styles.javaLegjendaPjese}>
+          <View style={[styles.javaPika, { backgroundColor: colors.petrol }]} />
+          <Text style={styles.javaNen}>Detyrat e tua</Text>
+        </View>
+        <View style={styles.javaLegjendaPjese}>
+          <View style={[styles.javaPika, { backgroundColor: colors.amber }]} />
+          <Text style={styles.javaNen}>Kërkesa të reja</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 // "Gati për punë": the three things a Miku needs before taking visits, as rows with an icon, a
 // word and an arrow to where each is done. When all three are done, it shrinks to one badge.
 function GatiPerPune({
@@ -794,6 +883,29 @@ const styles = StyleSheet.create({
     backgroundColor: colors.okBg,
   },
   gatiShenjaTeksti: { color: colors.ok, fontSize: 13, fontFamily: font.w800 },
+  java: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 14, gap: 10, ...hija.karta },
+  javaKrye: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
+  javaTitulli: { color: colors.ink, fontSize: 17, fontFamily: font.w800 },
+  javaNen: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w600 },
+  javaDitet: { flexDirection: "row", gap: 5 },
+  javaDita: {
+    flex: 1,
+    minHeight: 72,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+    backgroundColor: colors.background,
+  },
+  javaDitaSot: { borderWidth: 2, borderColor: colors.petrol },
+  javaDitaMeDetyre: { backgroundColor: colors.petrol },
+  javaEmri: { color: colors.textSecondary, fontSize: 10, letterSpacing: 0.5, fontFamily: font.w800 },
+  javaNumri: { color: colors.ink, fontSize: 18, lineHeight: 22, fontFamily: font.w800 },
+  javaTekstiMeDetyre: { color: colors.white },
+  javaPikat: { flexDirection: "row", gap: 3, height: 7 },
+  javaPika: { width: 7, height: 7, borderRadius: 4 },
+  javaLegjenda: { flexDirection: "row", gap: 14 },
+  javaLegjendaPjese: { flexDirection: "row", alignItems: "center", gap: 6 },
   skedat: { flexDirection: "row", gap: 4, padding: 4, borderRadius: rrezja.butoni, backgroundColor: "#E3EAF0" },
   skeda: {
     flex: 1,
