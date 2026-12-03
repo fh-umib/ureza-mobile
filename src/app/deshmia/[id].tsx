@@ -593,7 +593,7 @@ function KartaFoto({
       <View
         style={styles.udhezuesi}
         accessible
-        accessibilityLabel={`Çka të fotografosh: ${SHEMBUJT_E_FOTOVE[lloji].map((sh) => sh.teksti).join(", ")}`}
+        accessibilityLabel={`Çka të fotografosh: ${SHEMBUJT_E_FOTOVE[lloji].map((sh) => sh.teksti).join(", ")}${lloji === "kujdes" ? ". Fotografo vendin, jo personin." : ""}`}
       >
         <Text style={styles.udhezuesiTitulli}>Çka të fotografosh</Text>
         <View style={styles.udhezuesiLista}>
@@ -605,6 +605,13 @@ function KartaFoto({
           ))}
         </View>
         <Text style={styles.nen}>Një foto nga larg për pamjen, pastaj nga afër për çdo problem.</Text>
+        {/* at a parent's home: even with consent, the report needs the home, not a face */}
+        {lloji === "kujdes" ? (
+          <View style={styles.privatesia}>
+            <UrezaIcon name="shield" size={15} color={colors.petrol} strokeWidth={2.4} />
+            <Text style={styles.privatesiaTeksti}>Fotografo vendin, jo personin.</Text>
+          </View>
+        ) : null}
       </View>
       <View style={styles.rrjeta}>
         {d.fotot.map((foto) => (
@@ -835,6 +842,8 @@ const styles = StyleSheet.create({
   kartaTani: { borderWidth: 2, borderColor: colors.petrol },
   rregulli: { flexDirection: "row", alignItems: "center", gap: 6 },
   udhezuesi: { gap: 8, padding: 12, borderRadius: rrezja.kartaVogel, backgroundColor: colors.background },
+  privatesia: { flexDirection: "row", alignItems: "center", gap: 6 },
+  privatesiaTeksti: { color: colors.petrol, fontSize: 13, fontFamily: font.w800 },
   udhezuesiTitulli: { color: colors.ink, fontSize: 14, fontFamily: font.w800 },
   udhezuesiLista: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   shembulli: {
