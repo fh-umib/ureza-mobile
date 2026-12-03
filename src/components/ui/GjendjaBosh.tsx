@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors, font, hija, rrezja } from "@/constants/ureza";
@@ -14,20 +15,25 @@ export function GjendjaBosh({
   titulli,
   teksti,
   veprimi,
+  ilustrim,
 }: {
   toni?: "bosh" | "gabim";
   ikona?: IconName;
   titulli: string;
   teksti: string;
   veprimi?: { etiketa: string; onPress: () => void; ikona?: IconName };
+  // a small drawing in place of the icon, for empty lists that deserve a warmer look
+  ilustrim?: ReactNode;
 }) {
   const gabim = toni === "gabim";
   const ik = ikona ?? (gabim ? "globe" : "sparkle");
   return (
     <View style={styles.karta} accessibilityRole={gabim ? "alert" : undefined}>
-      <View style={[styles.ikona, { backgroundColor: gabim ? colors.kujdesBg : colors.ikonaBg }]}>
-        <UrezaIcon name={ik} size={24} color={gabim ? colors.kujdes : colors.petrol} strokeWidth={2.2} />
-      </View>
+      {ilustrim ?? (
+        <View style={[styles.ikona, { backgroundColor: gabim ? colors.kujdesBg : colors.ikonaBg }]}>
+          <UrezaIcon name={ik} size={24} color={gabim ? colors.kujdes : colors.petrol} strokeWidth={2.2} />
+        </View>
+      )}
       <Text style={styles.titulli} accessibilityRole="header">
         {titulli}
       </Text>

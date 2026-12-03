@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { StatusiChip } from "@/components/StatusiChip";
+import { PikaEGjalle } from "@/components/VizitaBesimi";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { NGJYRA_E_YJEVE, Yjet } from "@/components/Yjet";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
@@ -40,23 +41,44 @@ const SKEDAT: { vlera: FazaEPunes; emri: string }[] = [
   { vlera: "te_kryera", emri: "Të kryera" },
 ];
 
-const BOSH: Record<FazaEPunes, { ikona: IconName; titulli: string; teksti: string }> = {
+const BOSH: Record<FazaEPunes, { ikona: IconName; anash: [IconName, IconName]; titulli: string; teksti: string }> = {
   te_reja: {
     ikona: "list",
+    anash: ["pin", "bell"],
     titulli: "Nuk ka kërkesa të reja",
     teksti: "Kur një klient kërkon një vizitë, shfaqet këtu që ta pranosh.",
   },
   aktive: {
     ikona: "clock",
+    anash: ["camera", "pin"],
     titulli: "Asnjë detyrë për t'u kryer",
     teksti: "Kur pranon një kërkesë, ajo vjen këtu deri sa t'i dërgosh dëshmitë.",
   },
   te_kryera: {
     ikona: "check",
+    anash: ["star", "doc"],
     titulli: "Ende asnjë vizitë e kryer",
     teksti: "Pasi t'i dërgosh dëshmitë, vizita vjen këtu me vendimin e klientit dhe pagesën.",
   },
 };
+
+// The empty-list drawing: the list's icon in a big circle, two small ones beside it.
+function IlustrimiBosh({ ikona, anash }: { ikona: IconName; anash: [IconName, IconName] }) {
+  return (
+    <View style={styles.ilustrim} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={styles.ilustrimHalo} />
+      <View style={styles.ilustrimQendra}>
+        <UrezaIcon name={ikona} size={34} color={colors.petrol} strokeWidth={2} />
+      </View>
+      <View style={[styles.ilustrimAnash, styles.ilustrimMajtas]}>
+        <UrezaIcon name={anash[0]} size={16} color={colors.teal} strokeWidth={2.2} />
+      </View>
+      <View style={[styles.ilustrimAnash, styles.ilustrimDjathtas]}>
+        <UrezaIcon name={anash[1]} size={16} color={colors.kujdes} strokeWidth={2.2} />
+      </View>
+    </View>
+  );
+}
 
 // The Miku's home (design: Miku pranon detyrën): what they have earned, the next visit to go to,
 // and the visits in three lists: new requests, their tasks still to do, and the done ones.
@@ -128,6 +150,8 @@ export default function KerkesatPerMiken() {
         </View>
       ) : null}
 
+      {radhes ? <VizitaERadhes vizita={radhes} emriProna={emriIPrones(radhes)} /> : null}
+
       <GatiPerPune
         profiliPlote={profiliPlote}
         punaPlote={!!puna.profili?.lloji}
@@ -137,16 +161,21 @@ export default function KerkesatPerMiken() {
       />
 
       {ngarkuar ? (
-        <PunaIme statistikat={statistikat} vleresimet={vleresimet.lista} burimiVleresimeve={vleresimet.burimi} />
+        <PunaIme
+          statistikat={statistikat}
+          vizitat={temat}
+          uid={uid}
+          vleresimet={vleresimet.lista}
+          burimiVleresimeve={vleresimet.burimi}
+        />
       ) : null}
-
-      {radhes ? <VizitaERadhes vizita={radhes} emriProna={emriIPrones(radhes)} /> : null}
 
       {ngarkuar ? (
         <>
           <View style={styles.skedat} accessibilityRole="tablist">
             {SKEDAT.map((s) => {
               const aktiv = skeda === s.vlera;
+              const n = numri[s.vlera];
               return (
                 <Pressable
                   key={s.vlera}
@@ -154,18 +183,44 @@ export default function KerkesatPerMiken() {
                   onPress={() => setZgjedhur(s.vlera)}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: aktiv }}
-                  accessibilityLabel={`${s.emri}: ${numri[s.vlera]}`}
+                  accessibilityLabel={`${s.emri}: ${n}`}
                 >
-                  <Text style={[styles.skedaText, aktiv && styles.skedaTextAktive]}>
-                    {s.emri} {numri[s.vlera]}
+                  <Text style={[styles.skedaText, aktiv && styles.skedaTextAktive]} numberOfLines={1}>
+                    {s.emri}
                   </Text>
+                  <View
+                    style={[
+                      styles.skedaNumri,
+                      aktiv && styles.skedaNumriAktiv,
+                      !aktiv && s.vlera === "te_reja" && n > 0 && styles.skedaNumriRi,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.skedaNumriTeksti,
+                        aktiv && styles.skedaNumriTekstiAktiv,
+                        !aktiv && s.vlera === "te_reja" && n > 0 && styles.skedaNumriTekstiRi,
+                      ]}
+                    >
+                      {n}
+                    </Text>
+                  </View>
                 </Pressable>
               );
             })}
           </View>
 
           {neListe.length === 0 ? (
-            <GjendjaBosh ikona={BOSH[skeda].ikona} titulli={BOSH[skeda].titulli} teksti={BOSH[skeda].teksti} />
+            <GjendjaBosh
+              ilustrim={<IlustrimiBosh ikona={BOSH[skeda].ikona} anash={BOSH[skeda].anash} />}
+              titulli={BOSH[skeda].titulli}
+              teksti={BOSH[skeda].teksti}
+              veprimi={
+                skeda !== "te_reja" && statistikat.teReja > 0
+                  ? { etiketa: `Shiko ${statistikat.teReja} të reja`, onPress: () => setZgjedhur("te_reja") }
+                  : undefined
+              }
+            />
           ) : null}
           {neListe.map((v) => (
             <Rreshti
@@ -181,108 +236,257 @@ export default function KerkesatPerMiken() {
   );
 }
 
-// "Puna ime": what the Miku has earned (12 € per approved visit), what still waits for a
-// decision, the visits done, how many reports the clients approved, and the clients' stars.
+// "Puna ime": what the Miku has earned (12 € per approved visit) as the number of the screen,
+// this month as a badge, the last six months as small bars, and four signs (icon + number + word)
+// for what waits, what is done, how many reports were approved and the clients' stars.
+// The totals come from statistikatEPunes() in src/lib/puna.ts, unchanged.
+
+const MUAJT = ["Jan", "Shk", "Mar", "Pri", "Maj", "Qer", "Kor", "Gus", "Sht", "Tet", "Nën", "Dhj"];
+const MUAJT_PLOTE = [
+  "janar",
+  "shkurt",
+  "mars",
+  "prill",
+  "maj",
+  "qershor",
+  "korrik",
+  "gusht",
+  "shtator",
+  "tetor",
+  "nëntor",
+  "dhjetor",
+];
+
+// Earned euros per month for the last six months, oldest first. A visit counts in the month the
+// pay became certain: the client's approval, or the admin's decision (as in statistikatEPunes).
+function fitimetSipasMuajve(vizitat: Vizita[], uid: string | null, sot: Date = new Date()) {
+  const muajt = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(sot.getFullYear(), sot.getMonth() - 5 + i, 1);
+    return { viti: d.getFullYear(), muaji: d.getMonth(), euro: 0 };
+  });
+  for (const v of vizitat) {
+    if (!uid || v.mikuId !== uid || pagesaEVizites(v) !== "fituar") continue;
+    const kur = v.statusi === "miratuar" ? v.vendosurAt : v.shqyrtuarAt;
+    if (!kur) continue;
+    const d = new Date(kur);
+    const m = muajt.find((x) => x.viti === d.getFullYear() && x.muaji === d.getMonth());
+    if (m) m.euro += PJESA_E_MIKUT;
+  }
+  return muajt;
+}
+
+type Treguesi = { ikona: IconName; vlera: string; fjala: string; nen?: string; fg: string; bg: string; yll?: boolean };
+
 function PunaIme({
   statistikat: s,
+  vizitat,
+  uid,
   vleresimet,
   burimiVleresimeve,
 }: {
   statistikat: StatistikatEPunes;
+  vizitat: Vizita[];
+  uid: string | null;
   vleresimet: Vleresimi[];
   burimiVleresimeve: BurimiIVleresimeve;
 }) {
   const shkalla = shkallaEMiratimit(s);
   const mes = mesatarja(vleresimet);
-  const qeliza: { etiketa: string; vlera: string; nen?: string }[] = [
-    { etiketa: "Në pritje", vlera: `${s.nePritje} €`, nen: "Pret vendimin" },
-    { etiketa: "Të kryera", vlera: String(s.teKryera), nen: s.teKryera === 1 ? "vizitë" : "vizita" },
-    { etiketa: "Miratuar", vlera: shkalla ?? "–", nen: "pa kundërshtim" },
+  const muajt = fitimetSipasMuajve(vizitat, uid);
+  const maks = Math.max(...muajt.map((m) => m.euro));
+
+  const treguesit: Treguesi[] = [
+    { ikona: "clock", vlera: `${s.nePritje} €`, fjala: "Në pritje", nen: "pret vendimin", fg: colors.kujdes, bg: colors.kujdesBg },
     {
-      etiketa: "Vlerësimi",
+      ikona: "check",
+      vlera: String(s.teKryera),
+      fjala: "Të kryera",
+      nen: s.teKryera === 1 ? "vizitë" : "vizita",
+      fg: colors.petrol,
+      bg: colors.ikonaBg,
+    },
+    { ikona: "shield", vlera: shkalla ?? "–", fjala: "Miratuar", nen: "pa kundërshtim", fg: colors.ok, bg: colors.okBg },
+    {
+      ikona: "star",
       vlera: mes ?? "–",
+      fjala: "Vlerësimi",
       nen:
         burimiVleresimeve === "mungon"
-          ? "Pas vleresimi.sql"
+          ? "pas vleresimi.sql"
           : burimiVleresimeve !== "supabase"
             ? undefined
             : vleresimet.length === 0
-              ? "Ende asnjë"
-              : `nga ${vleresimet.length}`,
+              ? "ende asnjë"
+              : `nga ${vleresimet.length} ${vleresimet.length === 1 ? "klient" : "klientë"}`,
+      fg: NGJYRA_E_YJEVE,
+      bg: colors.kujdesBg,
+      yll: true,
     },
   ];
+
   return (
-    <View style={styles.puna} accessibilityRole="summary">
-      <Text style={styles.punaKicker}>PUNA IME</Text>
+    <View style={styles.puna}>
       <View style={styles.punaKrye}>
-        <View style={styles.flex}>
-          <Text style={styles.punaShuma} accessibilityLabel={`${s.fituar} euro të fituara gjithsej`}>
-            {s.fituar} €
+        <Text style={styles.punaKicker}>PUNA IME</Text>
+        <View
+          style={styles.punaMuaji}
+          accessible
+          accessibilityLabel={`${s.fituarKeteMuaj} euro të fituara këtë muaj`}
+        >
+          <UrezaIcon name="sparkle" size={13} color={colors.ok} strokeWidth={2.4} />
+          <Text style={styles.punaMuajiTeksti}>
+            {s.fituarKeteMuaj > 0 ? `+${s.fituarKeteMuaj} €` : "0 €"} këtë muaj
           </Text>
-          <Text style={styles.punaNen}>të fituara gjithsej</Text>
-        </View>
-        <View style={styles.punaMuaji}>
-          <Text style={styles.punaMuajiVlera}>{s.fituarKeteMuaj} €</Text>
-          <Text style={styles.punaMuajiEtiketa}>këtë muaj</Text>
         </View>
       </View>
+
+      <View accessible accessibilityLabel={`${s.fituar} euro të fituara gjithsej`}>
+        <Text style={styles.punaShuma}>
+          {s.fituar}
+          <Text style={styles.punaEuro}> €</Text>
+        </Text>
+        <Text style={styles.punaNen}>të fituara gjithsej · {PJESA_E_MIKUT} € për çdo vizitë të miratuar</Text>
+      </View>
+
+      {maks > 0 ? (
+        <View
+          style={styles.grafiku}
+          accessible
+          accessibilityLabel={`Fitimet e 6 muajve të fundit: ${muajt
+            .map((m) => `${MUAJT_PLOTE[m.muaji]} ${m.euro} euro`)
+            .join(", ")}`}
+        >
+          {muajt.map((m, i) => {
+            const iFundit = i === muajt.length - 1;
+            return (
+              <View key={`${m.viti}-${m.muaji}`} style={styles.grafikuKolona}>
+                <Text style={[styles.grafikuVlera, iFundit && styles.grafikuVleraAktive]}>
+                  {m.euro > 0 ? m.euro : ""}
+                </Text>
+                <View style={styles.grafikuGjurma}>
+                  <View
+                    style={[
+                      styles.grafikuShtylla,
+                      { height: `${Math.max(m.euro > 0 ? 12 : 0, (m.euro / maks) * 100)}%` },
+                      iFundit && styles.grafikuShtyllaAktive,
+                    ]}
+                  />
+                </View>
+                <Text style={[styles.grafikuMuaji, iFundit && styles.grafikuMuajiAktiv]}>{MUAJT[m.muaji]}</Text>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+
       <View style={styles.punaRrjeta}>
-        {qeliza.map((q) => (
-          <View key={q.etiketa} style={styles.punaQeliza} accessible accessibilityLabel={`${q.etiketa}: ${q.vlera} ${q.nen ?? ""}`}>
-            <Text style={styles.punaQelizaEtiketa}>{q.etiketa}</Text>
-            <View style={styles.punaQelizaRresht}>
-              {q.etiketa === "Vlerësimi" && mes ? <UrezaIcon name="star" size={16} color={NGJYRA_E_YJEVE} fill={NGJYRA_E_YJEVE} /> : null}
-              <Text style={styles.punaQelizaVlera}>{q.vlera}</Text>
+        {treguesit.map((t) => (
+          <View
+            key={t.fjala}
+            style={styles.treguesi}
+            accessible
+            accessibilityLabel={`${t.fjala}: ${t.vlera}${t.nen ? `, ${t.nen}` : ""}`}
+          >
+            <View style={[styles.treguesiIkona, { backgroundColor: t.bg }]}>
+              <UrezaIcon
+                name={t.ikona}
+                size={18}
+                color={t.fg}
+                strokeWidth={2.4}
+                fill={t.yll && mes ? t.fg : undefined}
+              />
             </View>
-            {q.nen ? <Text style={styles.punaQelizaNen}>{q.nen}</Text> : null}
+            <View style={styles.flex}>
+              <Text style={styles.treguesiVlera} numberOfLines={1}>
+                {t.vlera}
+              </Text>
+              <Text style={styles.treguesiFjala} numberOfLines={1}>
+                {t.fjala}
+              </Text>
+              {t.nen ? (
+                <Text style={styles.treguesiNen} numberOfLines={1}>
+                  {t.nen}
+                </Text>
+              ) : null}
+            </View>
           </View>
         ))}
       </View>
+
       {s.sipasVendimit > 0 ? (
-        <Text style={styles.punaShenim}>
-          {s.sipasVendimit} {s.sipasVendimit === 1 ? "vizitë paguhet" : "vizita paguhen"} sipas vendimit të adminit.
-        </Text>
+        <View style={styles.punaShenimRresht}>
+          <UrezaIcon name="doc" size={15} color={colors.petrol} />
+          <Text style={styles.punaShenim}>
+            {s.sipasVendimit} {s.sipasVendimit === 1 ? "vizitë paguhet" : "vizita paguhen"} sipas vendimit të adminit.
+          </Text>
+        </View>
       ) : null}
-      <Text style={styles.punaShenim}>
-        {PJESA_E_MIKUT} € për çdo vizitë të miratuar. Në prototip pagesa bëhet ende jashtë aplikacionit.
-      </Text>
+      <Text style={styles.punaShenim}>Në prototip pagesa bëhet ende jashtë aplikacionit.</Text>
     </View>
   );
 }
 
-// The next visit to go to, with the one button that matters now.
+// The next visit to go to, with the one button that matters now. It is the first card on the
+// screen when the Miku has a task. Two looks that never mix up: "Vizita e radhës" (dark petrol,
+// a day chip) and "Je në terren" (teal, a live dot, an amber button to the evidence), since on
+// site the Miku glances at the phone with one hand, often in the sun.
 function VizitaERadhes({ vizita, emriProna }: { vizita: Vizita; emriProna?: string }) {
   const router = useRouter();
   const neTerren = vizita.statusi === "vizita";
   const ikona = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
+  const dita = ditaRelative(vizita.data);
+  const sot = dita === "Sot";
+  const hap = () =>
+    neTerren
+      ? router.push({ pathname: "/deshmia/[id]", params: { id: vizita.id } })
+      : router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } });
+
   return (
-    <View style={styles.radhes}>
+    <View style={[styles.radhes, neTerren && styles.radhesTerren]}>
       <View style={styles.radhesKrye}>
-        <Text style={styles.radhesKicker}>{neTerren ? "JE NË TERREN" : "VIZITA E RADHËS"}</Text>
-        <Text style={styles.radhesDita}>
-          {ditaRelative(vizita.data)} · {dataShkurt(vizita.data)}
+        {neTerren ? <PikaEGjalle /> : <UrezaIcon name="clock" size={15} color={colors.mint} strokeWidth={2.4} />}
+        <Text style={[styles.radhesKicker, neTerren && styles.radhesKickerTerren]}>
+          {neTerren ? "JE NË TERREN · TANI" : "VIZITA E RADHËS"}
         </Text>
+        <View style={styles.flex} />
+        {neTerren ? null : (
+          <View style={[styles.radhesDita, sot && styles.radhesDitaSot]}>
+            <Text style={[styles.radhesDitaTeksti, sot && styles.radhesDitaTekstiSot]}>{dita}</Text>
+          </View>
+        )}
       </View>
+
       <View style={styles.radhesTrupi}>
         <View style={styles.radhesIkona}>
-          <UrezaIcon name={ikona} size={24} color={colors.white} />
+          <UrezaIcon name={ikona} size={28} color={colors.white} />
         </View>
         <View style={styles.flex}>
           <Text style={styles.radhesTitulli}>{titulliIVizites(vizita.lloji)}</Text>
-          <Text style={styles.radhesNen}>{emriProna ?? "Prona"}</Text>
+          <Text style={styles.radhesNen} numberOfLines={1}>
+            {emriProna ?? "Prona"} · {dataShkurt(vizita.data)}
+          </Text>
         </View>
       </View>
+
+      {neTerren ? (
+        <Text style={styles.radhesUdhe}>Vizita ka nisur. Mbaro dëshmitë dhe dërgoje raportin te klienti.</Text>
+      ) : null}
+
       <Pressable
-        style={({ pressed }) => [styles.radhesButon, pressed && styles.shtypur]}
-        onPress={() =>
-          neTerren
-            ? router.push({ pathname: "/deshmia/[id]", params: { id: vizita.id } })
-            : router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })
-        }
+        style={({ pressed }) => [styles.radhesButon, neTerren && styles.radhesButonTerren, pressed && styles.shtypur]}
+        onPress={hap}
         accessibilityRole="button"
+        accessibilityLabel={
+          neTerren
+            ? `Vazhdo me dëshmitë: ${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}`
+            : `Hape detyrën: ${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}, ${dita}`
+        }
       >
-        <Text style={styles.radhesButonText}>{neTerren ? "Vazhdo me dëshmitë" : "Hape detyrën"}</Text>
-        <UrezaIcon name="arrow" size={18} color={colors.petrol} strokeWidth={2.4} />
+        <UrezaIcon name={neTerren ? "camera" : "doc"} size={20} color={neTerren ? colors.ink : colors.petrol} strokeWidth={2.4} />
+        <Text style={[styles.radhesButonText, neTerren && styles.radhesButonTextTerren]}>
+          {neTerren ? "Vazhdo me dëshmitë" : "Hape detyrën"}
+        </Text>
+        <UrezaIcon name="arrow" size={20} color={neTerren ? colors.ink : colors.petrol} strokeWidth={2.4} />
       </Pressable>
     </View>
   );
@@ -351,10 +555,36 @@ function GatiPerPune({
   return (
     <View style={styles.gati}>
       <View style={styles.gatiKrye}>
-        <Text style={styles.gatiTitulli} accessibilityRole="header">
-          Gati për punë
+        <View style={styles.flex}>
+          <Text style={styles.gatiTitulli} accessibilityRole="header">
+            Gati për punë
+          </Text>
+          <Text style={styles.gatiNen}>
+            {sa === 2 && !verifikuar ? "Mbetet vetëm verifikimi nga ekipi." : "Tre hapa para vizitës së parë."}
+          </Text>
+        </View>
+        <Text style={styles.gatiNumri}>
+          {sa}
+          <Text style={styles.gatiNumriNga}>/3</Text>
         </Text>
-        <Text style={styles.gatiNumri}>{sa} nga 3</Text>
+      </View>
+      <View
+        style={styles.gatiShiriti}
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel="Gati për punë"
+        accessibilityValue={{ min: 0, max: 3, now: sa, text: `${sa} nga 3 hapa gati` }}
+      >
+        {rreshtat.map((r) => (
+          <View
+            key={r.titulli}
+            style={[
+              styles.gatiPjesa,
+              r.gjendja === "po" && styles.gatiPjesaGati,
+              r.gjendja === "pret" && styles.gatiPjesaPret,
+            ]}
+          />
+        ))}
       </View>
       {rreshtat.map((r, i) => {
         const pamja =
@@ -371,8 +601,11 @@ function GatiPerPune({
             accessibilityRole="button"
             accessibilityLabel={`${r.titulli}: ${pamja.fjala}. ${r.teksti}`}
           >
-            <View style={styles.gatiIkona}>
-              <UrezaIcon name={r.ikona} size={20} color={colors.petrol} strokeWidth={2.2} />
+            <View style={[styles.gatiIkona, r.gjendja === "po" && styles.gatiIkonaGati]}>
+              <UrezaIcon name={r.ikona} size={20} color={r.gjendja === "po" ? colors.ok : colors.petrol} strokeWidth={2.2} />
+              <View style={[styles.gatiHapi, { backgroundColor: pamja.fg }]}>
+                <Text style={styles.gatiHapiTeksti}>{i + 1}</Text>
+              </View>
             </View>
             <View style={styles.flex}>
               <Text style={styles.gatiRreshtTitulli}>{r.titulli}</Text>
@@ -390,62 +623,82 @@ function GatiPerPune({
   );
 }
 
+// One visit in a list: the type's icon, the day ("Sot", "Nesër" while it is still to do), the
+// state chip, the pay chip (colour + icon + words, from PAGESAT) and the client's stars.
+const NGJYRAT_E_PAGESES = {
+  ok: { fg: colors.ok, bg: colors.okBg },
+  kujdes: { fg: colors.kujdes, bg: colors.kujdesBg },
+  petrol: { fg: colors.petrol, bg: colors.ikonaBg },
+  gabim: { fg: colors.error, bg: colors.errorBg },
+};
+
 function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?: string; vleresimi?: Vleresimi }) {
   const router = useRouter();
   const ikona = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
   const pagesa = pagesaEVizites(vizita);
   const pamja = pagesa ? PAGESAT[pagesa] : null;
-  const ngjyrat = {
-    ok: { fg: colors.ok, bg: colors.okBg },
-    kujdes: { fg: colors.kujdes, bg: colors.kujdesBg },
-    petrol: { fg: colors.petrol, bg: colors.ikonaBg },
-    gabim: { fg: colors.error, bg: colors.errorBg },
-  };
+  const eKryer = fazaEVizites(vizita) === "te_kryera";
+  const dita = eKryer ? null : ditaRelative(vizita.data);
+  const afer = dita === "Sot" || dita === "Nesër";
   return (
     <Pressable
       style={({ pressed }) => [styles.rreshti, pressed && styles.shtypur]}
       onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })}
       accessibilityRole="button"
-      accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}, ${dataShkurt(vizita.data)}${pamja ? `, ${pamja.emri}` : ""}${vleresimi ? `, ${vleresimi.yjet} nga 5 yje` : ""}`}
+      accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}, ${dataShkurt(vizita.data)}${dita ? `, ${dita}` : ""}${pamja ? `, ${pamja.emri}` : ""}${vleresimi ? `, ${vleresimi.yjet} nga 5 yje` : ""}`}
     >
-      <View style={styles.ikona}>
-        <UrezaIcon name={ikona} size={24} color={colors.petrol} />
+      <View style={styles.rreshtiKrye}>
+        <View style={[styles.ikona, eKryer && styles.ikonaKryer]}>
+          <UrezaIcon name={ikona} size={24} color={eKryer ? colors.ok : colors.petrol} />
+        </View>
+        <View style={styles.tekst}>
+          <Text style={styles.titulli} numberOfLines={1}>
+            {titulliIVizites(vizita.lloji)}
+          </Text>
+          <Text style={styles.nen} numberOfLines={1}>
+            {emriProna ?? "Prona"} · {dataShkurt(vizita.data)}
+          </Text>
+        </View>
+        {dita ? (
+          <View style={[styles.ditaChip, afer && styles.ditaChipAfer]}>
+            <Text style={[styles.ditaChipTeksti, afer && styles.ditaChipTekstiAfer]}>{dita}</Text>
+          </View>
+        ) : null}
+        <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
       </View>
-      <View style={styles.tekst}>
-        <Text style={styles.titulli}>{titulliIVizites(vizita.lloji)}</Text>
-        <Text style={styles.nen}>
-          {emriProna ?? "Prona"} · {dataShkurt(vizita.data)}
-          {fazaEVizites(vizita) !== "te_kryera" ? ` · ${ditaRelative(vizita.data)}` : ""}
-        </Text>
+
+      {vizita.udhezime ? (
         <Text style={styles.udhezime} numberOfLines={2}>
           {vizita.udhezime}
         </Text>
-        <View style={styles.chipat}>
-          <StatusiChip statusi={vizita.statusi} />
-          {pamja && pagesa ? (
-            <View style={[styles.pagesaChip, { backgroundColor: ngjyrat[pamja.ngjyra].bg }]}>
-              <UrezaIcon name={pamja.ikona} size={13} color={ngjyrat[pamja.ngjyra].fg} strokeWidth={2.6} />
-              <Text style={[styles.pagesaChipText, { color: ngjyrat[pamja.ngjyra].fg }]}>{pamja.emri}</Text>
-            </View>
-          ) : null}
-        </View>
-        {vleresimi ? (
-          <View style={styles.vleresimi}>
-            <Yjet vlera={vleresimi.yjet} madhesia={15} />
-            {vleresimi.komenti ? (
-              <Text style={styles.komenti} numberOfLines={3}>
-                “{vleresimi.komenti}”
-              </Text>
-            ) : null}
+      ) : null}
+
+      <View style={styles.chipat}>
+        <StatusiChip statusi={vizita.statusi} />
+        {pamja && pagesa ? (
+          <View style={[styles.pagesaChip, { backgroundColor: NGJYRAT_E_PAGESES[pamja.ngjyra].bg }]}>
+            <UrezaIcon name={pamja.ikona} size={13} color={NGJYRAT_E_PAGESES[pamja.ngjyra].fg} strokeWidth={2.6} />
+            <Text style={[styles.pagesaChipText, { color: NGJYRAT_E_PAGESES[pamja.ngjyra].fg }]}>{pamja.emri}</Text>
           </View>
         ) : null}
-        {vizita.shqyrtuarAt && vizita.statusi === "kundershtuar" ? (
-          <Text style={styles.nen}>Admini vendosi më {dataMeOre(vizita.shqyrtuarAt)}.</Text>
-        ) : null}
       </View>
-      <View style={styles.shigjeta}>
-        <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
-      </View>
+
+      {vleresimi ? (
+        <View style={styles.vleresimi}>
+          <View style={styles.vleresimiKrye}>
+            <Yjet vlera={vleresimi.yjet} madhesia={15} />
+            <Text style={styles.vleresimiNen}>nga klienti</Text>
+          </View>
+          {vleresimi.komenti ? (
+            <Text style={styles.komenti} numberOfLines={3}>
+              “{vleresimi.komenti}”
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+      {vizita.shqyrtuarAt && vizita.statusi === "kundershtuar" ? (
+        <Text style={styles.nen}>Admini vendosi më {dataMeOre(vizita.shqyrtuarAt)}.</Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -454,19 +707,39 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   shtypur: { opacity: 0.85 },
   gati: { backgroundColor: colors.white, borderRadius: rrezja.karta, paddingHorizontal: 14, paddingVertical: 12, ...hija.karta },
-  gatiKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 6 },
+  gatiKrye: { flexDirection: "row", alignItems: "center", gap: 12 },
   gatiTitulli: { color: colors.ink, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
-  gatiNumri: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w700 },
+  gatiNen: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  gatiNumri: { color: colors.petrol, fontSize: 28, lineHeight: 32, fontFamily: font.w800 },
+  gatiNumriNga: { color: colors.textSecondary, fontSize: 16, fontFamily: font.w700 },
+  gatiShiriti: { flexDirection: "row", gap: 6, paddingTop: 10, paddingBottom: 6 },
+  gatiPjesa: { flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.neutralBg },
+  gatiPjesaGati: { backgroundColor: colors.ok },
+  gatiPjesaPret: { backgroundColor: colors.amber },
   gatiRresht: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },
   gatiNdarje: { borderTopWidth: 1, borderTopColor: colors.background },
   gatiIkona: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: rrezja.ikona,
     backgroundColor: colors.ikonaBg,
     alignItems: "center",
     justifyContent: "center",
   },
+  gatiIkonaGati: { backgroundColor: colors.okBg },
+  gatiHapi: {
+    position: "absolute",
+    right: -5,
+    top: -5,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2,
+    borderColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  gatiHapiTeksti: { color: colors.white, fontSize: 10, lineHeight: 12, fontFamily: font.w800 },
   gatiRreshtTitulli: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w800 },
   gatiRreshtTeksti: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
   gatiChip: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 8, borderRadius: 13 },
@@ -482,55 +755,146 @@ const styles = StyleSheet.create({
     backgroundColor: colors.okBg,
   },
   gatiShenjaTeksti: { color: colors.ok, fontSize: 13, fontFamily: font.w800 },
-  skedat: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 16, backgroundColor: "#E3EAF0" },
-  skeda: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  skedaAktive: { backgroundColor: colors.white },
-  skedaText: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w700, textAlign: "center" },
+  skedat: { flexDirection: "row", gap: 4, padding: 4, borderRadius: rrezja.butoni, backgroundColor: "#E3EAF0" },
+  skeda: {
+    flex: 1,
+    minHeight: 46,
+    borderRadius: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 4,
+  },
+  skedaAktive: { backgroundColor: colors.white, ...hija.karta },
+  skedaText: { flexShrink: 1, color: colors.textSecondary, fontSize: 13, fontFamily: font.w700 },
   skedaTextAktive: { color: colors.petrol, fontFamily: font.w800 },
-  puna: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 16, gap: 12, ...hija.karta },
-  punaKicker: { color: colors.textSecondary, fontSize: 12, letterSpacing: 1, fontFamily: font.w800 },
-  punaKrye: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
-  punaShuma: { color: colors.ink, fontSize: 34, lineHeight: 40, fontFamily: font.w800 },
-  punaNen: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w600 },
-  punaMuaji: { alignItems: "flex-end", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: colors.okBg },
-  punaMuajiVlera: { color: colors.ok, fontSize: 18, lineHeight: 22, fontFamily: font.w800 },
-  punaMuajiEtiketa: { color: colors.ok, fontSize: 12, fontFamily: font.w700 },
-  punaRrjeta: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  punaQeliza: { flexBasis: "47%", flexGrow: 1, padding: 10, borderRadius: 12, backgroundColor: colors.background, gap: 2 },
-  punaQelizaEtiketa: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w700 },
-  punaQelizaRresht: { flexDirection: "row", alignItems: "center", gap: 4 },
-  punaQelizaVlera: { color: colors.ink, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
-  punaQelizaNen: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w500 },
-  punaShenim: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
-  radhes: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 16, gap: 12 },
-  radhesKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  radhesKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1, fontFamily: font.w800 },
-  radhesDita: { color: colors.onHeroText, fontSize: 13, fontFamily: font.w700 },
-  radhesTrupi: { flexDirection: "row", alignItems: "center", gap: 12 },
-  radhesIkona: {
-    width: 48,
-    height: 48,
+  skedaNumri: {
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 6,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(23,85,104,0.10)",
+  },
+  skedaNumriAktiv: { backgroundColor: colors.petrol },
+  skedaNumriRi: { backgroundColor: colors.amber },
+  skedaNumriTeksti: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w800 },
+  skedaNumriTekstiAktiv: { color: colors.white },
+  skedaNumriTekstiRi: { color: colors.ink },
+  ilustrim: { width: 112, height: 88, alignItems: "center", justifyContent: "center" },
+  ilustrimHalo: { position: "absolute", width: 88, height: 88, borderRadius: 44, backgroundColor: colors.ikonaBg },
+  ilustrimQendra: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+    ...hija.karta,
+  },
+  ilustrimAnash: {
+    position: "absolute",
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+    ...hija.karta,
+  },
+  ilustrimMajtas: { left: 2, top: 8 },
+  ilustrimDjathtas: { right: 2, bottom: 6 },
+  puna: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 18, gap: 14, ...hija.karta },
+  punaKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  punaKicker: { color: colors.textSecondary, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
+  punaMuaji: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    height: 28,
+    paddingHorizontal: 10,
+    borderRadius: rrezja.chip,
+    backgroundColor: colors.okBg,
+  },
+  punaMuajiTeksti: { color: colors.ok, fontSize: 13, fontFamily: font.w800 },
+  punaShuma: { color: colors.ink, fontSize: 46, lineHeight: 52, letterSpacing: -1, fontFamily: font.w800 },
+  punaEuro: { color: colors.teal, fontSize: 30, fontFamily: font.w800 },
+  punaNen: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w600 },
+  grafiku: { flexDirection: "row", alignItems: "flex-end", gap: 8, height: 104, paddingTop: 4 },
+  grafikuKolona: { flex: 1, alignItems: "center", gap: 4, height: "100%" },
+  grafikuVlera: { color: colors.textSecondary, fontSize: 11, lineHeight: 14, fontFamily: font.w700 },
+  grafikuVleraAktive: { color: colors.petrol, fontFamily: font.w800 },
+  grafikuGjurma: { flex: 1, width: "100%", maxWidth: 30, justifyContent: "flex-end", borderRadius: 8, backgroundColor: colors.background },
+  grafikuShtylla: { width: "100%", borderRadius: 8, backgroundColor: "#A9D9CD" },
+  grafikuShtyllaAktive: { backgroundColor: colors.teal },
+  grafikuMuaji: { color: colors.textSecondary, fontSize: 11, lineHeight: 14, fontFamily: font.w600 },
+  grafikuMuajiAktiv: { color: colors.petrol, fontFamily: font.w800 },
+  punaRrjeta: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  treguesi: {
+    flexBasis: "46%",
+    flexGrow: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 72,
+    padding: 12,
+    borderRadius: rrezja.kartaVogel,
+    backgroundColor: colors.background,
+  },
+  treguesiIkona: { width: 38, height: 38, borderRadius: rrezja.ikona, alignItems: "center", justifyContent: "center" },
+  treguesiVlera: { color: colors.ink, fontSize: 20, lineHeight: 24, fontFamily: font.w800 },
+  treguesiFjala: { color: colors.ink, fontSize: 13, lineHeight: 17, fontFamily: font.w700 },
+  treguesiNen: { color: colors.textSecondary, fontSize: 12, lineHeight: 16, fontFamily: font.w500 },
+  punaShenimRresht: { flexDirection: "row", alignItems: "center", gap: 6 },
+  punaShenim: { flexShrink: 1, color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  radhes: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 18, gap: 14, ...hija.karta },
+  radhesTerren: { backgroundColor: colors.teal },
+  radhesKrye: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 30 },
+  radhesKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
+  radhesKickerTerren: { color: colors.amber },
+  radhesDita: {
+    height: 30,
+    paddingHorizontal: 12,
     borderRadius: 15,
-    backgroundColor: "rgba(255,255,255,0.12)",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.14)",
+  },
+  radhesDitaSot: { backgroundColor: colors.amber },
+  radhesDitaTeksti: { color: colors.white, fontSize: 14, fontFamily: font.w800 },
+  radhesDitaTekstiSot: { color: colors.ink },
+  radhesTrupi: { flexDirection: "row", alignItems: "center", gap: 14 },
+  radhesIkona: {
+    width: 56,
+    height: 56,
+    borderRadius: 18,
+    backgroundColor: "rgba(255,255,255,0.14)",
     alignItems: "center",
     justifyContent: "center",
   },
-  radhesTitulli: { color: colors.white, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
-  radhesNen: { color: colors.onHeroText, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
+  radhesTitulli: { color: colors.white, fontSize: 21, lineHeight: 26, fontFamily: font.w800 },
+  radhesNen: { color: colors.onHeroText, fontSize: 15, lineHeight: 21, fontFamily: font.w600 },
+  radhesUdhe: { color: colors.white, fontSize: 15, lineHeight: 21, fontFamily: font.w600 },
   radhesButon: {
-    minHeight: 48,
-    borderRadius: 14,
+    minHeight: 56,
+    borderRadius: rrezja.butoni,
     backgroundColor: colors.white,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
+    gap: 10,
+    paddingHorizontal: 16,
   },
-  radhesButonText: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
+  radhesButonTerren: { backgroundColor: colors.amber },
+  radhesButonText: { color: colors.petrol, fontSize: 17, fontFamily: font.w800 },
+  radhesButonTextTerren: { color: colors.ink },
   chipat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   pagesaChip: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 8, borderRadius: 13 },
   pagesaChipText: { fontSize: 12, fontFamily: font.w800 },
-  vleresimi: { gap: 4, paddingTop: 2 },
+  vleresimi: { gap: 4, padding: 10, borderRadius: 12, backgroundColor: colors.kujdesBg },
+  vleresimiKrye: { flexDirection: "row", alignItems: "center", gap: 8 },
+  vleresimiNen: { color: colors.kujdes, fontSize: 12, fontFamily: font.w700 },
   komenti: { color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w500i },
   shenim: {
     flexDirection: "row",
@@ -541,20 +905,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ikonaBg,
   },
   shenimText: { flex: 1, color: colors.petrol, fontSize: 15, lineHeight: 22, fontFamily: font.w600 },
-  rreshti: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 14,
-    backgroundColor: colors.white,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "#E3EAF0",
-    padding: 14,
-  },
+  rreshti: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 14, gap: 10, ...hija.karta },
+  rreshtiKrye: { flexDirection: "row", alignItems: "center", gap: 12 },
   ikona: { width: 48, height: 48, borderRadius: 15, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
-  tekst: { flex: 1, gap: 4 },
-  shigjeta: { alignSelf: "center" },
+  ikonaKryer: { backgroundColor: colors.okBg },
+  tekst: { flex: 1, minWidth: 0, gap: 2 },
   titulli: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   udhezime: { color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
+  ditaChip: { height: 26, paddingHorizontal: 9, borderRadius: 13, justifyContent: "center", backgroundColor: colors.neutralBg },
+  ditaChipAfer: { backgroundColor: colors.kujdesBg },
+  ditaChipTeksti: { color: colors.neutral, fontSize: 12, fontFamily: font.w800 },
+  ditaChipTekstiAfer: { color: colors.kujdes },
 });

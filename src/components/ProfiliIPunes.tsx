@@ -2,11 +2,11 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { useToast } from "./ui/Toast";
-import { colors, font } from "@/constants/ureza";
+import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { LLOJET_E_MIKUT, useProfiliIPunes, type LlojiIMikut, type ProfiliIPunes } from "@/lib/kontrata";
 
 import { useRevealOnFocus } from "./EkraniMeHero";
-import { UrezaIcon } from "./UrezaIcon";
+import { UrezaIcon, type IconName } from "./UrezaIcon";
 
 // "Si punon si Miku" on Profili: a company registered in Kosovo, an individual, a student or a
 // craftsman. A company also gives its name and business number (ARBK); a craftsman their trade.
@@ -41,6 +41,8 @@ function Forma({
   const [nrb, setNrb] = useState(ruajtur?.nrb ?? "");
   const [duke, setDuke] = useState(false);
   const [mesazh, setMesazh] = useState<{ gabim: boolean; tekst: string } | null>(null);
+  // a saved profile is shown as a short summary; the form opens only to change it
+  const [ndrysho, setNdrysho] = useState(ruajtur === null);
   const toast = useToast();
 
   async function ruajeProfilin() {
@@ -71,6 +73,50 @@ function Forma({
     if (!gabim) toast.sukses("U ruajt. Del në çdo kontratë që pranon.");
   }
 
+  if (ruajtur && !ndrysho) {
+    const ll = LLOJET_E_MIKUT.find((l) => l.vlera === ruajtur.lloji);
+    const rreshtat: { ikona: IconName; etiketa: string; vlera: string }[] = [
+      { ikona: ll?.ikona ?? "doc", etiketa: "Lloji", vlera: ll?.emri ?? "–" },
+      ...(ruajtur.biznesi
+        ? [{ ikona: "houses" as const, etiketa: ruajtur.lloji === "mjeshter" ? "Zanati" : "Biznesi", vlera: ruajtur.biznesi }]
+        : []),
+      ...(ruajtur.nrb ? [{ ikona: "doc" as const, etiketa: "Numri i biznesit", vlera: ruajtur.nrb }] : []),
+    ];
+    return (
+      <View style={styles.karta}>
+        <TitulliIKartes ruajtur />
+        <View style={styles.permbledhja}>
+          {rreshtat.map((r, i) => (
+            <View
+              key={r.etiketa}
+              style={[styles.permbledhjaRresht, i > 0 && styles.permbledhjaNdarje]}
+              accessible
+              accessibilityLabel={`${r.etiketa}: ${r.vlera}`}
+            >
+              <View style={styles.permbledhjaIkona}>
+                <UrezaIcon name={r.ikona} size={18} color={colors.petrol} strokeWidth={2.2} />
+              </View>
+              <Text style={styles.permbledhjaEtiketa}>{r.etiketa}</Text>
+              <Text style={styles.permbledhjaVlera} numberOfLines={1}>
+                {r.vlera}
+              </Text>
+            </View>
+          ))}
+        </View>
+        <Text style={styles.ndihme}>Del te çdo kontratë që pranon, si pala “Miku”.</Text>
+        <Pressable
+          style={({ pressed }) => [styles.ndryshoButon, pressed && styles.disabled]}
+          onPress={() => setNdrysho(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Ndrysho si punon si Miku"
+        >
+          <Text style={styles.ndryshoTeksti}>Ndrysho</Text>
+          <UrezaIcon name="arrow" size={18} color={colors.petrol} strokeWidth={2.4} />
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.karta}>
       <TitulliIKartes />
@@ -88,7 +134,7 @@ function Forma({
               }}
               style={[styles.lloji, zgjedhur && styles.llojiZgjedhur]}
               accessibilityRole="radio"
-              accessibilityState={{ selected: zgjedhur }}
+              accessibilityState={{ checked: zgjedhur }}
               accessibilityLabel={`${l.emri}: ${l.pershkrimi}`}
             >
               <View style={[styles.llojiIkona, zgjedhur && styles.llojiIkonaZgjedhur]}>
@@ -142,6 +188,12 @@ function Forma({
 
       {mesazh ? <Text style={[styles.mesazh, mesazh.gabim && styles.gabim]}>{mesazh.tekst}</Text> : null}
 
+      {ruajtur ? (
+        <Pressable style={styles.anulo} onPress={() => setNdrysho(false)} accessibilityRole="button">
+          <Text style={styles.ndryshoTeksti}>Anulo</Text>
+        </Pressable>
+      ) : null}
+
       <Pressable
         style={[styles.ruaj, duke && styles.disabled]}
         onPress={ruajeProfilin}
@@ -161,15 +213,21 @@ function Forma({
   );
 }
 
-function TitulliIKartes() {
+function TitulliIKartes({ ruajtur = false }: { ruajtur?: boolean }) {
   return (
     <View style={styles.krye}>
       <View style={styles.kryeIkona}>
         <UrezaIcon name="doc" size={20} color={colors.petrol} strokeWidth={2.2} />
       </View>
-      <Text style={styles.titulli} accessibilityRole="header">
+      <Text style={[styles.titulli, styles.flex]} accessibilityRole="header">
         Si punon si Miku
       </Text>
+      {ruajtur ? (
+        <View style={styles.ruajturChip}>
+          <UrezaIcon name="check" size={13} color={colors.ok} strokeWidth={2.6} />
+          <Text style={styles.ruajturTeksti}>Ruajtur</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -215,17 +273,28 @@ export function Fusha({
 }
 
 const styles = StyleSheet.create({
-  karta: {
-    backgroundColor: colors.white,
-    borderRadius: 22,
-    padding: 20,
-    gap: 12,
-    shadowColor: "#0B2530",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.07,
-    shadowRadius: 12,
-    elevation: 2,
+  karta: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 20, gap: 12, ...hija.karta },
+  flex: { flex: 1, minWidth: 0 },
+  ruajturChip: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 9, borderRadius: 13, backgroundColor: colors.okBg },
+  ruajturTeksti: { color: colors.ok, fontSize: 12, fontFamily: font.w800 },
+  permbledhja: { borderRadius: rrezja.kartaVogel, backgroundColor: colors.background, paddingHorizontal: 12 },
+  permbledhjaRresht: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10 },
+  permbledhjaNdarje: { borderTopWidth: 1, borderTopColor: colors.white },
+  permbledhjaIkona: { width: 32, height: 32, borderRadius: 10, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
+  permbledhjaEtiketa: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600 },
+  permbledhjaVlera: { flex: 1, textAlign: "right", color: colors.ink, fontSize: 15, fontFamily: font.w800 },
+  ndryshoButon: {
+    minHeight: 48,
+    borderRadius: rrezja.butoni,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
   },
+  ndryshoTeksti: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
+  anulo: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   krye: { flexDirection: "row", alignItems: "center", gap: 10 },
   kryeIkona: {
     width: 36,

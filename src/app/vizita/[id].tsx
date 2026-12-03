@@ -12,7 +12,8 @@ import { ShqyrtimiIRastit } from "@/components/ShqyrtimiIRastit";
 import { VleresoMikun } from "@/components/VleresoMikun";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { DeshmiteShkurt, KartaEMikut, StatusiIGjalle } from "@/components/VizitaBesimi";
-import { colors, font } from "@/constants/ureza";
+import { colors, font, hija, rrezja } from "@/constants/ureza";
+import { Butoni } from "@/components/ui/Butoni";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIFaqes } from "@/components/ui/Skeleti";
 import { useToast } from "@/components/ui/Toast";
@@ -21,10 +22,12 @@ import { useMikuIVerifikuar } from "@/lib/admini";
 import { DEKLARATA_E_MIKUT, useKontrata, useProfiliIPunes } from "@/lib/kontrata";
 import { CMIMI_TEKST, PJESA_E_MIKUT } from "@/lib/kushtet";
 import { useDhenat } from "@/lib/dhenat";
+import { ditaRelative } from "@/lib/puna";
 import { useProfili } from "@/lib/profili";
 import {
   TEKSTI_STATUSIT,
   TEKSTI_STATUSIT_MIKU,
+  LLOJET_E_VIZITES,
   dataEPlote,
   dataShkurt,
   titulliIVizites,
@@ -270,7 +273,7 @@ export default function DetajetEVizites() {
 // buttons to accept or leave it.
 const DESHMITE: { icon: IconName; titulli: string; nen: string }[] = [
   { icon: "pin", titulli: "Vendndodhja GPS", nen: "Me orën e saktë të vizitës" },
-  { icon: "camera", titulli: "Foto live", nen: "Vetëm nga kamera, jo nga galeria" },
+  { icon: "camera", titulli: "Foto live", nen: "Vetëm nga kamera, kurrë nga galeria" },
   { icon: "mic", titulli: "Shënim zanor", nen: "Çka pe, në fjalët e tua" },
 ];
 
@@ -284,6 +287,9 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
   const [gabim, setGabim] = useState<string | null>(null);
   // without "Si punon si Miku" the contract has no party; the database refuses the acceptance too
   const paProfil = puna.gati && !puna.profili?.lloji;
+  const ikonaELlojit = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
+  const dita = ditaRelative(vizita.data);
+  const sot = dita === "Sot";
 
   async function prano() {
     if (duke) return;
@@ -316,6 +322,35 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
       subtitle={`${prona?.emri ?? "Prona"} · ${dataShkurt(vizita.data)}`}
       kthehu={{ etiketa: "Mbrapa", onPress: () => router.back() }}
     >
+      {/* what the Miku earns, when and what kind of visit: the three things that decide a yes */}
+      <View style={styles.fitimi}>
+        <View style={styles.fitimiKrye}>
+          <View style={styles.flex}>
+            <Text style={styles.fitimiKicker}>FITON NGA KJO VIZITË</Text>
+            <Text style={styles.fitimiShuma} accessibilityLabel={`${PJESA_E_MIKUT} euro`}>
+              {PJESA_E_MIKUT}
+              <Text style={styles.fitimiEuro}> €</Text>
+            </Text>
+          </View>
+          <View style={styles.fitimiIkona}>
+            <UrezaIcon name={ikonaELlojit} size={30} color={colors.white} />
+          </View>
+        </View>
+        <Text style={styles.fitimiNen}>Pasi klienti ta miratojë raportin. Klienti paguan {CMIMI_TEKST}.</Text>
+        <View style={styles.fitimiChipat}>
+          <View style={[styles.fitimiChip, sot && styles.fitimiChipSot]}>
+            <UrezaIcon name="clock" size={14} color={sot ? colors.ink : colors.white} strokeWidth={2.4} />
+            <Text style={[styles.fitimiChipTeksti, sot && styles.fitimiChipTekstiSot]}>
+              {dita} · {dataShkurt(vizita.data)}
+            </Text>
+          </View>
+          <View style={styles.fitimiChip}>
+            <UrezaIcon name={ikonaELlojit} size={14} color={colors.white} strokeWidth={2.4} />
+            <Text style={styles.fitimiChipTeksti}>{titulliIVizites(vizita.lloji)}</Text>
+          </View>
+        </View>
+      </View>
+
       <View style={styles.karta}>
         <Text style={styles.titulli}>Çka kërkon klienti</Text>
         <Text style={styles.udhezime}>{vizita.udhezime}</Text>
@@ -324,15 +359,23 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
       </View>
 
       <View style={styles.karta}>
-        <Text style={styles.titulli}>Dëshmitë që do t&apos;i dërgosh</Text>
-        {DESHMITE.map((d) => (
-          <View key={d.titulli} style={styles.deshmi}>
+        <View style={styles.kontrataKrye}>
+          <Text style={[styles.titulli, styles.flex]}>Dëshmitë që do t&apos;i dërgosh</Text>
+          <View style={styles.numriDeshmive}>
+            <Text style={styles.numriDeshmiveTeksti}>3</Text>
+          </View>
+        </View>
+        {DESHMITE.map((d, i) => (
+          <View key={d.titulli} style={[styles.deshmi, i > 0 && styles.ndarjeSiper]}>
             <View style={styles.deshmiIkona}>
               <UrezaIcon name={d.icon} size={22} color={colors.petrol} />
             </View>
             <View style={styles.deshmiTekst}>
               <Text style={styles.deshmiTitulli}>{d.titulli}</Text>
               <Text style={styles.tekst}>{d.nen}</Text>
+            </View>
+            <View style={styles.deshmiNr}>
+              <Text style={styles.deshmiNrTeksti}>{i + 1}</Text>
             </View>
           </View>
         ))}
@@ -385,17 +428,16 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
 
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
 
-      <Pressable
-        style={[styles.primary, (duke || !kontrata || paProfil) && styles.disabled]}
+      {/* strong yes, quiet no: the Miku should never accept by accident or hunt for the way out */}
+      <Butoni
+        etiketa={`Prano detyrën · ${PJESA_E_MIKUT} €`}
+        ikonaMajtas="check"
         onPress={prano}
-        disabled={duke}
-        accessibilityRole="button"
-      >
-        {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.primaryText}>Prano detyrën</Text>}
-      </Pressable>
-      <Pressable style={styles.jo} onPress={() => router.back()} disabled={duke} accessibilityRole="button">
-        <Text style={styles.joText}>Jo tani</Text>
-      </Pressable>
+        duke={duke}
+        style={(!kontrata || paProfil) && styles.disabled}
+        accessibilityLabel={`Prano detyrën, fiton ${PJESA_E_MIKUT} euro`}
+      />
+      <Butoni etiketa="Jo tani" varianti="i_lehte" onPress={() => router.back()} joAktiv={duke} />
     </EkraniMeHero>
   );
 }
@@ -573,7 +615,53 @@ const styles = StyleSheet.create({
     backgroundColor: colors.okBg,
   },
   suksesText: { flex: 1, color: colors.ok, fontSize: 15, lineHeight: 22, fontFamily: font.w600 },
-  deshmi: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 4 },
+  deshmi: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 8 },
+  ndarjeSiper: { borderTopWidth: 1, borderTopColor: "#EDF1F4" },
+  deshmiNr: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.background,
+  },
+  deshmiNrTeksti: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w800 },
+  numriDeshmive: {
+    minWidth: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.ikonaBg,
+  },
+  numriDeshmiveTeksti: { color: colors.petrol, fontSize: 14, fontFamily: font.w800 },
+  fitimi: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 20, gap: 10, ...hija.karta },
+  fitimiKrye: { flexDirection: "row", alignItems: "center", gap: 12 },
+  fitimiKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
+  fitimiShuma: { color: colors.white, fontSize: 52, lineHeight: 58, letterSpacing: -1, fontFamily: font.w800 },
+  fitimiEuro: { color: colors.mint, fontSize: 32, fontFamily: font.w800 },
+  fitimiIkona: {
+    width: 60,
+    height: 60,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.14)",
+  },
+  fitimiNen: { color: colors.onHeroText, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
+  fitimiChipat: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingTop: 2 },
+  fitimiChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    height: 32,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    backgroundColor: "rgba(255,255,255,0.14)",
+  },
+  fitimiChipSot: { backgroundColor: colors.amber },
+  fitimiChipTeksti: { color: colors.white, fontSize: 14, fontFamily: font.w800 },
+  fitimiChipTekstiSot: { color: colors.ink },
   deshmiIkona: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
   deshmiTekst: { flex: 1, gap: 1 },
   deshmiTitulli: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
