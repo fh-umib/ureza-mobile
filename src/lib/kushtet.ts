@@ -5,7 +5,7 @@ import type { IconName } from "@/components/UrezaIcon";
 // draft of the three-party contract. Every request records the version the client agreed to
 // (vizitat.kushtet_versioni, supabase/besimi.sql), so change the version whenever the text changes.
 
-export const KUSHTET_VERSIONI = "2026-11-28";
+export const KUSHTET_VERSIONI = "2026-12-03";
 export const CMIMI_EURO = 15;
 export const CMIMI_TEKST = `${CMIMI_EURO} €`;
 
@@ -113,6 +113,16 @@ export const PRIVATESIA: SeksioniIKushteve[] = [
       "Kontrolluesi i të dhënave është Urëza, e administruar nga F&T Hyseni (Flutura Hyseni dhe Tringa Hyseni).",
       "Miku i përpunon të dhënat e vizitës vetëm për ta kryer atë, sipas udhëzimeve të Urëzës dhe të klientit.",
       "Të dhënat ruhen te Supabase (baza e të dhënave dhe skedarët), me qasje vetëm për palët e vizitës.",
+    ],
+  },
+  {
+    ikona: "star",
+    titulli: "Ndihma me AI",
+    pikat: [
+      "Disa pjesë i ndihmon AI-ja Claude e Anthropic (SHBA), vetëm kur shtypet butoni: përmbledhja e raportit dhe përkthimi i komenteve të Mikut, kërkesa jote si listë për Mikun, dhe këshilla për fotot e pronës.",
+      "AI-së i dërgohet vetëm teksti i raportit ose i kërkesës, dhe fotot e pronës. Fotot e vizitave te prindërit nuk i dërgohen kurrë. Emri, kontakti dhe GPS-i nuk i dërgohen.",
+      "AI-ja nuk vendos asgjë: nuk jep mendim mjekësor, nuk vendos për kundërshtimet dhe nuk e ndalon dërgimin. Çdo tekst i saj shënohet si i AI-së dhe origjinali i Mikut mbetet.",
+      "Sipas kushteve komerciale të Anthropic, këto të dhëna nuk përdoren për të trajnuar modelet e saj.",
     ],
   },
   {
