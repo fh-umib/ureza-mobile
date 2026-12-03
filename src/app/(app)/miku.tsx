@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
+import { FotoEShtepise } from "@/components/FotoEPrones";
 import { StatusiChip } from "@/components/StatusiChip";
 import { PikaEGjalle } from "@/components/VizitaBesimi";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
@@ -489,6 +490,9 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
           </View>
         )}
       </View>
+
+      {/* the house, so the Miku recognises it on site */}
+      <FotoEShtepise prona={prona} lartesia={140} />
 
       <View style={styles.radhesTrupi}>
         <View style={styles.radhesIkona}>

@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import { DeshmiteVizites } from "@/components/DeshmiteVizites";
 import { Ecuria } from "@/components/Ecuria";
 import { EkraniMeHero } from "@/components/EkraniMeHero";
+import { FotoEShtepise } from "@/components/FotoEPrones";
 import { ListaEKerkesesAI } from "@/components/NdihmaAI";
 import { PermbledhjaERaportit, VendimiIRaportit } from "@/components/RaportiVizites";
 import { RaportiNeGjuhen } from "@/components/RaportiNeGjuhen";
@@ -146,6 +147,9 @@ export default function DetajetEVizites() {
       subtitle={`${prona?.emri ?? "Prona"} · ${dataShkurt(vizita.data)}`}
       kthehu={mbrapa}
     >
+      {/* the house on top of the visit, so the Miku can recognise it on site */}
+      <FotoEShtepise prona={prona} lartesia={170} />
+
       <View style={styles.tabet} accessibilityRole="tablist">
         {TABET.map((t) => {
           const aktiv = t.vlera === tab;

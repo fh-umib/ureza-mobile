@@ -1,8 +1,12 @@
 import { Image } from "expo-image";
 import { useState } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+
+import { colors, font, rrezja } from "@/constants/ureza";
+import type { Prona } from "@/lib/pronat";
 
 import { PronaIlustrim, type Ilustrim } from "./PronaIlustrim";
+import { UrezaIcon } from "./UrezaIcon";
 
 // The picture of a property: a real photo (free licence, see assets/images/pronat/BURIMET.md)
 // instead of a drawing, so the client recognises a house, not a sketch. A property always gets
@@ -59,6 +63,42 @@ export function FotoEPrones({ lloji, pronaId, uri }: { lloji: Ilustrim; pronaId?
   );
 }
 
+// The house as a wide picture with a small label that says honestly whose photo it is: the
+// owner's own, or a general one (so a Miku never takes a stock photo for the real house).
+// `prona.foto` already comes filtered by the server (owner, the visit's Miku, the admin).
+export function FotoEShtepise({ prona, lartesia = 150 }: { prona?: Prona; lartesia?: number }) {
+  if (!prona) return null;
+  const eVerteta = !!prona.foto;
+  return (
+    <View style={[styles.banderola, { height: lartesia }]}>
+      <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto} />
+      <View
+        style={[styles.etiketa, eVerteta ? styles.etiketaEVerteta : styles.etiketaPergjithshme]}
+        accessible
+        accessibilityLabel={eVerteta ? `Fotoja e ${prona.emri} nga pronari` : "Foto e përgjithshme, jo e kësaj shtëpie"}
+      >
+        <UrezaIcon name={eVerteta ? "home" : "eye"} size={13} color={colors.white} strokeWidth={2.5} />
+        <Text style={styles.etiketaTeksti}>{eVerteta ? "Fotoja nga pronari" : "Foto e përgjithshme"}</Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   foto: { width: "100%", height: "100%" },
+  banderola: { borderRadius: rrezja.kartaVogel, overflow: "hidden", backgroundColor: colors.ikonaBg },
+  etiketa: {
+    position: "absolute",
+    left: 10,
+    bottom: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    height: 28,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+  },
+  etiketaEVerteta: { backgroundColor: "rgba(30,107,62,0.88)" },
+  etiketaPergjithshme: { backgroundColor: "rgba(14,47,60,0.72)" },
+  etiketaTeksti: { color: colors.white, fontSize: 12, fontFamily: font.w800 },
 });
