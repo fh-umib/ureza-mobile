@@ -5,7 +5,7 @@ import type { Lloji, Prona } from "@/lib/pronat";
 import { dataNeTekst, dataNgaTekst, STATUSET, type Vizita } from "@/lib/vizitat";
 
 import { Ikona, type EmriIIkones } from "./Ikona";
-import { PronaIlustrim } from "./PronaIlustrim";
+import { FotoEPrones } from "./FotoEPrones";
 import { UrezaIcon, type IconName } from "./UrezaIcon";
 
 // A property card on Pronat: the picture across the top with the kind and GPS as badges; then
@@ -53,7 +53,7 @@ export function PronaKarta({
     <View style={styles.karta}>
       {/* the picture is the card's face: the kind and the GPS state sit on it as small badges */}
       <View style={styles.foto}>
-        <PronaIlustrim lloji={prona.lloji} />
+        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} />
         <View style={[styles.distinktiv, styles.distinktivMajtas]}>
           <Ikona emri={IKONA_E_LLOJIT[prona.lloji]} madhesia={13} ngjyra={colors.white} />
           <Text style={styles.distinktivTeksti}>{lloji.emri}</Text>

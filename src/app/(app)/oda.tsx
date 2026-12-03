@@ -6,6 +6,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { Ikona, type EmriIIkones } from "@/components/Ikona";
 import { GrafikuIMuajve, ShiritiIStatuseve, type MuajiIGrafikut } from "@/components/OdaGrafiket";
+import { FotoEPrones } from "@/components/FotoEPrones";
 import { PronaIlustrim } from "@/components/PronaIlustrim";
 import { Seksioni } from "@/components/Seksioni";
 import { StatusiChip } from "@/components/StatusiChip";
@@ -392,7 +393,7 @@ function RreshtiIPrones({
   return (
     <View style={[styles.pronaRresht, ndarje && styles.ndarje]}>
       <View style={styles.pronaFoto}>
-        <PronaIlustrim lloji={prona.lloji} />
+        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} />
         <View style={styles.pronaLloji}>
           <Ikona emri={IKONA_E_PRONES[prona.lloji]} madhesia={12} ngjyra={colors.white} />
         </View>

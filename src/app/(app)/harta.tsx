@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import type { PikaNeHarte } from "@/components/HartaKosoves";
 import { HartaReale } from "@/components/HartaReale";
-import { PronaIlustrim } from "@/components/PronaIlustrim";
+import { FotoEPrones } from "@/components/FotoEPrones";
 import { ChipiIFreskise, ditePara } from "@/components/PronaKarta";
 import { RedaktoVendin } from "@/components/RedaktoVendin";
 import { SeShpejti } from "@/components/SeShpejti";
@@ -250,7 +250,7 @@ function KartaEPrones({ prona, zgjedhur, onPress }: { prona: Prona; zgjedhur: bo
       accessibilityState={{ selected: zgjedhur }}
     >
       <View style={styles.pronaFoto}>
-        <PronaIlustrim lloji={prona.lloji} />
+        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} />
       </View>
       <Text style={styles.pronaEmri} numberOfLines={2}>
         {prona.emri}
