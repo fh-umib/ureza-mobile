@@ -23,7 +23,7 @@ import {
   type StatistikatEPunes,
 } from "@/lib/puna";
 import { useSesioni } from "@/lib/sesioni";
-import { mesatarja, useVleresimetEMia } from "@/lib/vleresimi";
+import { FJALET_E_YJEVE, mesatarja, useVleresimetEMia, type BurimiIVleresimeve, type Vleresimi } from "@/lib/vleresimi";
 import { VENDIMET_E_ADMINIT, dataShkurt, titulliIVizites } from "@/lib/vizitat";
 
 // "Puna ime", the Miku's own page: their level, what they earned month by month, how their visits
@@ -40,8 +40,6 @@ export default function PunaIme() {
   const p = permbledhjaEPunes(vizitat, uid, vleresimet.lista);
   const s = p.statistikat;
   const niveli = NIVELET[p.niveli.niveli];
-  const maksYje = Math.max(...p.yjet, 1);
-  const komentet = vleresimet.lista.filter((v) => v.komenti).slice(0, 3);
 
   return (
     <EkraniMeHero kicker="MIKU" title="Puna ime" subtitle={`${niveli.emri} · ${s.fituar} € të fituara`}>
@@ -61,41 +59,7 @@ export default function PunaIme() {
 
       <KartaEVizitave p={p} />
 
-      {/* the clients' stars */}
-      <Text style={styles.seksioni}>Vlerësimi nga klientët</Text>
-      <View style={styles.karta}>
-        {vleresimet.burimi === "mungon" ? (
-          <Text style={styles.nen}>Vlerësimet shfaqen pasi të ekzekutohet supabase/vleresimi.sql.</Text>
-        ) : p.vleresime === 0 ? (
-          <Text style={styles.nen}>Ende asnjë vlerësim. Klienti të vlerëson pasi ta miratojë raportin.</Text>
-        ) : (
-          <>
-            <View style={styles.rresht}>
-              <Text style={styles.shuma}>{mesatarja(vleresimet.lista)}</Text>
-              <View style={styles.flex}>
-                <Yjet vlera={Math.round(p.mesYjet ?? 0)} madhesia={18} />
-                <Text style={styles.nen}>nga {p.vleresime} {p.vleresime === 1 ? "vlerësim" : "vlerësime"}</Text>
-              </View>
-            </View>
-            {p.yjet.map((n, i) => (
-              <View key={i} style={styles.yllRresht} accessible accessibilityLabel={`${5 - i} yje: ${n}`}>
-                <Text style={styles.yllNumri}>{5 - i}</Text>
-                <UrezaIcon name="star" size={13} color={NGJYRA_E_YJEVE} fill={NGJYRA_E_YJEVE} />
-                <View style={styles.yllShirit}>
-                  <View style={[styles.yllPlot, { width: `${(n / maksYje) * 100}%` }]} />
-                </View>
-                <Text style={styles.yllNumri}>{n}</Text>
-              </View>
-            ))}
-            {komentet.map((k) => (
-              <View key={k.vizitaId} style={styles.koment}>
-                <Yjet vlera={k.yjet} madhesia={13} />
-                <Text style={styles.komentTeksti}>“{k.komenti}”</Text>
-              </View>
-            ))}
-          </>
-        )}
-      </View>
+      <KartaEVleresimit p={p} vleresimet={vleresimet.lista} burimi={vleresimet.burimi} />
 
       {/* what to improve */}
       <Text style={styles.seksioni}>Çka të përmirësosh</Text>
@@ -489,6 +453,84 @@ function Treguesi({
   );
 }
 
+// ---------------------------------------------------------------------------------------------
+// The clients' stars, as in an app store: the big average with five stars, a bar per star
+// count, and the last three comments.
+
+function KartaEVleresimit({
+  p,
+  vleresimet,
+  burimi,
+}: {
+  p: PermbledhjaEPunes;
+  vleresimet: Vleresimi[];
+  burimi: BurimiIVleresimeve;
+}) {
+  const maks = Math.max(...p.yjet, 1);
+  const mes = mesatarja(vleresimet);
+  const komentet = vleresimet.filter((v) => (v.komenti ?? "").trim() !== "").slice(0, 3);
+  return (
+    <>
+      <Text style={styles.seksioni}>Vlerësimi nga klientët</Text>
+      <View style={styles.karta}>
+        {burimi === "mungon" ? (
+          <Text style={styles.nen}>Vlerësimet shfaqen pasi të ekzekutohet supabase/vleresimi.sql.</Text>
+        ) : p.vleresime === 0 ? (
+          <View style={styles.rresht}>
+            <View style={[styles.treguesIkona, { backgroundColor: colors.kujdesBg }]}>
+              <UrezaIcon name="star" size={18} color={NGJYRA_E_YJEVE} strokeWidth={2.2} />
+            </View>
+            <Text style={[styles.nen, styles.flex]}>Ende asnjë vlerësim. Klienti të vlerëson pasi ta miratojë raportin.</Text>
+          </View>
+        ) : (
+          <>
+            <View style={styles.yjetKrye}>
+              <View
+                style={styles.yjetMes}
+                accessible
+                accessibilityLabel={`Mesatarja: ${mes} nga 5 yje, nga ${p.vleresime} ${p.vleresime === 1 ? "vlerësim" : "vlerësime"}`}
+              >
+                <Text style={styles.yjetNumri}>{mes}</Text>
+                <Yjet vlera={Math.round(p.mesYjet ?? 0)} madhesia={14} />
+                <Text style={styles.nen}>
+                  {p.vleresime} {p.vleresime === 1 ? "vlerësim" : "vlerësime"}
+                </Text>
+              </View>
+              <View style={styles.yjetShiritat}>
+                {p.yjet.map((n, i) => (
+                  <View
+                    key={i}
+                    style={styles.yllRresht}
+                    accessible
+                    accessibilityLabel={`${5 - i} yje (${FJALET_E_YJEVE[5 - i]}): ${n}`}
+                  >
+                    <Text style={styles.yllNumri}>{5 - i}</Text>
+                    <UrezaIcon name="star" size={12} color={NGJYRA_E_YJEVE} fill={NGJYRA_E_YJEVE} />
+                    <View style={styles.yllShirit}>
+                      <View style={[styles.yllPlot, { width: `${(n / maks) * 100}%` }]} />
+                    </View>
+                    <Text style={styles.yllSa}>{n}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+            {komentet.length > 0 ? <Text style={styles.titulli}>Komentet e fundit</Text> : null}
+            {komentet.map((k) => (
+              <View key={k.vizitaId} style={styles.koment}>
+                <View style={styles.komentKrye}>
+                  <Yjet vlera={k.yjet} madhesia={13} />
+                  <Text style={styles.komentData}>{dataShkurt(k.krijuarAt.slice(0, 10))}</Text>
+                </View>
+                <Text style={styles.komentTeksti}>“{k.komenti}”</Text>
+              </View>
+            ))}
+          </>
+        )}
+      </View>
+    </>
+  );
+}
+
 function KartaEKeshilles({ keshilla: k }: { keshilla: Keshilla }) {
   const ngjyra =
     k.toni === "mire"
@@ -603,11 +645,18 @@ const styles = StyleSheet.create({
   legjendaNumri: { marginLeft: "auto", fontSize: 15, fontFamily: font.w800 },
   ndarjaShirit: { flexDirection: "row", gap: 3, height: 14, borderRadius: 7, overflow: "hidden" },
   ndarjaPjese: { height: "100%" },
+  yjetKrye: { flexDirection: "row", alignItems: "center", gap: 16 },
+  yjetMes: { alignItems: "center", gap: 4, minWidth: 92 },
+  yjetNumri: { color: colors.ink, fontSize: 44, lineHeight: 50, letterSpacing: -1, fontFamily: font.w800 },
+  yjetShiritat: { flex: 1, gap: 5 },
   yllRresht: { flexDirection: "row", alignItems: "center", gap: 6 },
-  yllNumri: { width: 18, color: colors.textSecondary, fontSize: 13, fontFamily: font.w700, textAlign: "center" },
-  yllShirit: { flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.background, overflow: "hidden" },
-  yllPlot: { height: 8, borderRadius: 4, backgroundColor: NGJYRA_E_YJEVE },
-  koment: { gap: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.background },
+  yllNumri: { width: 12, color: colors.textSecondary, fontSize: 12, fontFamily: font.w700, textAlign: "center" },
+  yllSa: { width: 20, color: colors.textSecondary, fontSize: 12, fontFamily: font.w700, textAlign: "right" },
+  yllShirit: { flex: 1, height: 10, borderRadius: 5, backgroundColor: colors.background, overflow: "hidden" },
+  yllPlot: { height: 10, borderRadius: 5, backgroundColor: NGJYRA_E_YJEVE },
+  koment: { gap: 6, padding: 12, borderRadius: 14, backgroundColor: colors.kujdesBg },
+  komentKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  komentData: { color: colors.kujdes, fontSize: 12, fontFamily: font.w700 },
   komentTeksti: { color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w500i },
   keshille: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 14, borderRadius: 16 },
   keshilleTeksti: { color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
