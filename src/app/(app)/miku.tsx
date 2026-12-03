@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { StatusiChip } from "@/components/StatusiChip";
@@ -15,6 +15,7 @@ import { useProfiliIPunes } from "@/lib/kontrata";
 import { PJESA_E_MIKUT } from "@/lib/kushtet";
 import { useDhenat } from "@/lib/dhenat";
 import { useProfili } from "@/lib/profili";
+import type { Prona } from "@/lib/pronat";
 import {
   PAGESAT,
   ditaRelative,
@@ -150,7 +151,7 @@ export default function KerkesatPerMiken() {
         </View>
       ) : null}
 
-      {radhes ? <VizitaERadhes vizita={radhes} emriProna={emriIPrones(radhes)} /> : null}
+      {radhes ? <VizitaERadhes vizita={radhes} prona={pronat.find((p) => p.id === radhes.pronaId)} /> : null}
 
       <GatiPerPune
         profiliPlote={profiliPlote}
@@ -440,8 +441,21 @@ function PunaIme({
 // screen when the Miku has a task. Two looks that never mix up: "Vizita e radhës" (dark petrol,
 // a day chip) and "Je në terren" (teal, a live dot, an amber button to the evidence), since on
 // site the Miku glances at the phone with one hand, often in the sun.
-function VizitaERadhes({ vizita, emriProna }: { vizita: Vizita; emriProna?: string }) {
+// "Më çoj atje": directions to the property in the phone's maps app (Apple Maps on iPhone, Google
+// Maps elsewhere). With the property's exact GPS it navigates to the point; without it, it opens
+// the town, so the Miku still gets close.
+function lidhjaEUdhes(prona?: Prona): string | null {
+  if (!prona) return null;
+  const k = prona.koordinatat;
+  const cak = k ? `${k.lat},${k.lng}` : encodeURIComponent(`${prona.vendi}, Kosovë`);
+  if (Platform.OS === "ios") return `https://maps.apple.com/?daddr=${cak}&dirflg=d`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${cak}`;
+}
+
+function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
   const router = useRouter();
+  const emriProna = prona?.emri;
+  const udha = lidhjaEUdhes(prona);
   const neTerren = vizita.statusi === "vizita";
   const ikona = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
   const dita = ditaRelative(vizita.data);
@@ -498,6 +512,21 @@ function VizitaERadhes({ vizita, emriProna }: { vizita: Vizita; emriProna?: stri
         </Text>
         <UrezaIcon name="arrow" size={20} color={neTerren ? colors.ink : colors.petrol} strokeWidth={2.4} />
       </Pressable>
+
+      {udha ? (
+        <Pressable
+          style={({ pressed }) => [styles.udhaButon, pressed && styles.shtypur]}
+          onPress={() => void Linking.openURL(udha)}
+          accessibilityRole="link"
+          accessibilityLabel={`Më çoj atje: udhëzime në hartë deri te ${emriProna ?? "prona"}${prona?.koordinatat ? "" : `, në ${prona?.vendi}`}`}
+        >
+          <UrezaIcon name="compass" size={20} color={colors.white} strokeWidth={2.3} />
+          <Text style={styles.udhaTeksti}>Më çoj atje</Text>
+          <Text style={styles.udhaNen} numberOfLines={1}>
+            {prona?.koordinatat ? "GPS i pronës" : prona?.vendi}
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -907,6 +936,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   radhesButonTerren: { backgroundColor: colors.amber },
+  udhaButon: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    borderRadius: rrezja.butoni,
+    borderWidth: 1.5,
+    borderColor: "rgba(255,255,255,0.35)",
+  },
+  udhaTeksti: { color: colors.white, fontSize: 16, fontFamily: font.w800 },
+  udhaNen: { flexShrink: 1, color: colors.onHeroText, fontSize: 13, fontFamily: font.w600 },
   radhesButonText: { color: colors.petrol, fontSize: 17, fontFamily: font.w800 },
   radhesButonTextTerren: { color: colors.ink },
   chipat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
