@@ -6,7 +6,7 @@ import Svg, { Circle } from "react-native-svg";
 import { EkraniMeHero, useRevealOnFocus } from "@/components/EkraniMeHero";
 import { FletaModale } from "@/components/FletaModale";
 import { KartaEProfilitTePunes } from "@/components/ProfiliIPunes";
-import { NGJYRA_E_YJEVE } from "@/components/Yjet";
+import { NGJYRA_E_YJEVE, Yjet } from "@/components/Yjet";
 import { KartaETeDhenaveTeKontrates } from "@/components/TeDhenatPerKontrate";
 import { RreshtiNdezes } from "@/components/RreshtiNdezes";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
@@ -20,8 +20,8 @@ import { hapatEProfilit, plotesimi } from "@/lib/plotesimi";
 import { EMRAT_E_ROLEVE, GJUHET, useProfili, type Gjuha, type Ndryshimet } from "@/lib/profili";
 import { dil, useSesioni } from "@/lib/sesioni";
 import { gabimiITelefonit, pastroTelefonin, TELEFONI_MAX } from "@/lib/telefoni";
-import { dataMeOre } from "@/lib/vizitat";
-import { mesatarja, useVleresimetEMia } from "@/lib/vleresimi";
+import { dataMeOre, dataShkurt } from "@/lib/vizitat";
+import { mesatarja, useVleresimetEMia, type BurimiIVleresimeve, type Vleresimi } from "@/lib/vleresimi";
 
 // "Profili im" (design: Profili): the completeness of the profile, the personal data, the
 // notification choices, privacy (download the data, ask for the account to be deleted) and sign out.
@@ -38,6 +38,8 @@ export default function Profili() {
   const roli = profili?.roli ?? "klient";
   // one copy of the Miku's work profile for the header and the "Si punon si Miku" form
   const puna = useProfiliIPunes();
+  // the clients' stars, for a Miku (supabase/vleresimi.sql): one copy for the header and the comments
+  const vleresimet = useVleresimetEMia(roli === "miku");
   const emriRef = useRef<Fusha>(null);
   const telefoniRef = useRef<Fusha>(null);
 
@@ -45,7 +47,8 @@ export default function Profili() {
     <EkraniMeHero kicker="LLOGARIA" title="Profili im" subtitle="Të dhënat dhe cilësimet e tua.">
       {profili ? (
         <>
-          <KokaEProfilit puna={puna} />
+          <KokaEProfilit puna={puna} vleresimet={vleresimet.lista} burimiVleresimeve={vleresimet.burimi} />
+          {roli === "miku" ? <KartaEKomenteve vleresimet={vleresimet.lista} /> : null}
           <KartaEPlotesimit emriRef={emriRef} telefoniRef={telefoniRef} />
           <KartaETeDhenave emriRef={emriRef} telefoniRef={telefoniRef} />
           {roli === "klient" ? <KartaENjoftimeve /> : null}
@@ -81,7 +84,15 @@ const ROLET: Record<"klient" | "miku" | "admin", { ikona: IconName; bg: string; 
 // The top of Profili: a round badge with the initials, the name and email, the role, and for a
 // Miku how they work ("Kompani · Shtëpia e Sigurt") and, once the Urëza team has verified them,
 // "I verifikuar".
-function KokaEProfilit({ puna }: { puna: ReturnType<typeof useProfiliIPunes> }) {
+function KokaEProfilit({
+  puna,
+  vleresimet,
+  burimiVleresimeve,
+}: {
+  puna: ReturnType<typeof useProfiliIPunes>;
+  vleresimet: Vleresimi[];
+  burimiVleresimeve: BurimiIVleresimeve;
+}) {
   const { perdoruesi } = useSesioni();
   const { profili } = useProfili();
   const verifikimi = useVerifikimiIm();
@@ -93,59 +104,94 @@ function KokaEProfilit({ puna }: { puna: ReturnType<typeof useProfiliIPunes> }) 
     ? `${emriILlojit(lloji)}${puna.profili?.biznesi ? ` · ${puna.profili.biznesi}` : ""}`
     : null;
   const llojiIkona = LLOJET_E_MIKUT.find((l) => l.vlera === lloji)?.ikona ?? "doc";
-  // the clients' stars, for a Miku (supabase/vleresimi.sql)
-  const vleresimet = useVleresimetEMia(roli === "miku");
-  const mes = mesatarja(vleresimet.lista);
+  const mes = mesatarja(vleresimet);
+  const nrYjeve = mes ? Math.round(Number(mes.replace(",", "."))) : 0;
 
   return (
-    <View style={[styles.karta, styles.koka]}>
-      <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text style={styles.avatarText}>{inicialet(profili?.emri, perdoruesi?.email)}</Text>
-      </View>
-      <View style={styles.kryeTekst}>
-        <Text style={styles.emri} numberOfLines={1} accessibilityRole="header">
-          {profili?.emri ?? perdoruesi?.email}
-        </Text>
-        <Text style={styles.email} numberOfLines={1}>
-          {perdoruesi?.email}
-        </Text>
-        <View style={styles.distinktivet}>
-          <View style={[styles.distinktiv, { backgroundColor: r.bg }]} accessible accessibilityLabel={`Roli: ${EMRAT_E_ROLEVE[roli]}`}>
-            <UrezaIcon name={r.ikona} size={14} color={r.fg} strokeWidth={2.4} />
-            <Text style={[styles.distinktivText, { color: r.fg }]}>{EMRAT_E_ROLEVE[roli]}</Text>
+    <View style={[styles.karta, styles.kokaKarta]}>
+      <View style={styles.koka}>
+        <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Text style={styles.avatarText}>{inicialet(profili?.emri, perdoruesi?.email)}</Text>
+        </View>
+        <View style={styles.kryeTekst}>
+          <Text style={styles.emri} numberOfLines={1} accessibilityRole="header">
+            {profili?.emri ?? perdoruesi?.email}
+          </Text>
+          <Text style={styles.email} numberOfLines={1}>
+            {perdoruesi?.email}
+          </Text>
+          <View style={styles.distinktivet}>
+            <View style={[styles.distinktiv, { backgroundColor: r.bg }]} accessible accessibilityLabel={`Roli: ${EMRAT_E_ROLEVE[roli]}`}>
+              <UrezaIcon name={r.ikona} size={14} color={r.fg} strokeWidth={2.4} />
+              <Text style={[styles.distinktivText, { color: r.fg }]}>{EMRAT_E_ROLEVE[roli]}</Text>
+            </View>
+            {llojiTeksti ? (
+              <View
+                style={[styles.distinktiv, styles.distinktivPuna, { backgroundColor: colors.ikonaBg }]}
+                accessible
+                accessibilityLabel={`Punon si: ${llojiTeksti}`}
+              >
+                <UrezaIcon name={llojiIkona} size={14} color={colors.petrol} strokeWidth={2.4} />
+                <Text style={[styles.distinktivText, { color: colors.petrol }]} numberOfLines={1}>
+                  {llojiTeksti}
+                </Text>
+              </View>
+            ) : null}
+            {eVerifikuar ? (
+              <View style={[styles.distinktiv, { backgroundColor: colors.okBg }]} accessible accessibilityLabel="I verifikuar nga ekipi i Urëzës">
+                <UrezaIcon name="shield" size={14} color={colors.ok} strokeWidth={2.4} />
+                <Text style={[styles.distinktivText, { color: colors.ok }]}>I verifikuar</Text>
+              </View>
+            ) : null}
           </View>
-          {llojiTeksti ? (
-            <View
-              style={[styles.distinktiv, styles.distinktivPuna, { backgroundColor: colors.ikonaBg }]}
-              accessible
-              accessibilityLabel={`Punon si: ${llojiTeksti}`}
-            >
-              <UrezaIcon name={llojiIkona} size={14} color={colors.petrol} strokeWidth={2.4} />
-              <Text style={[styles.distinktivText, { color: colors.petrol }]} numberOfLines={1}>
-                {llojiTeksti}
-              </Text>
-            </View>
-          ) : null}
-          {eVerifikuar ? (
-            <View style={[styles.distinktiv, { backgroundColor: colors.okBg }]} accessible accessibilityLabel="I verifikuar nga ekipi i Urëzës">
-              <UrezaIcon name="shield" size={14} color={colors.ok} strokeWidth={2.4} />
-              <Text style={[styles.distinktivText, { color: colors.ok }]}>I verifikuar</Text>
-            </View>
-          ) : null}
-          {roli === "miku" && mes ? (
-            <View
-              style={[styles.distinktiv, { backgroundColor: colors.kujdesBg }]}
-              accessible
-              accessibilityLabel={`Vlerësimi nga klientët: ${mes} nga 5, nga ${vleresimet.lista.length} vizita`}
-            >
-              <UrezaIcon name="star" size={14} color={NGJYRA_E_YJEVE} fill={NGJYRA_E_YJEVE} strokeWidth={2} />
-              <Text style={[styles.distinktivText, { color: colors.kujdes }]}>
-                {mes} · {vleresimet.lista.length} {vleresimet.lista.length === 1 ? "vlerësim" : "vlerësime"}
-              </Text>
-            </View>
-          ) : null}
         </View>
       </View>
+
+      {/* the Miku's stars belong to who they are, so they sit in the header, not in a list below */}
+      {roli === "miku" && burimiVleresimeve === "supabase" ? (
+        <View
+          style={styles.kokaYjet}
+          accessible
+          accessibilityLabel={
+            mes
+              ? `Vlerësimi nga klientët: ${mes} nga 5, nga ${vleresimet.length} ${vleresimet.length === 1 ? "vlerësim" : "vlerësime"}`
+              : "Ende pa vlerësime nga klientët"
+          }
+        >
+          <View style={styles.kokaYjetNumri}>
+            <UrezaIcon name="star" size={22} color={NGJYRA_E_YJEVE} fill={mes ? NGJYRA_E_YJEVE : "none"} strokeWidth={2} />
+            <Text style={styles.kokaYjetVlera}>{mes ?? "–"}</Text>
+          </View>
+          <View style={styles.flex1}>
+            {mes ? <Yjet vlera={nrYjeve} madhesia={14} /> : null}
+            <Text style={styles.kokaYjetTeksti}>
+              {mes
+                ? `${vleresimet.length} ${vleresimet.length === 1 ? "vlerësim" : "vlerësime"} nga klientët`
+                : "Ende pa vlerësime. Klienti të vlerëson pasi ta miratojë raportin."}
+            </Text>
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+// The last few things clients wrote about the Miku's visits (only ratings with a comment).
+function KartaEKomenteve({ vleresimet }: { vleresimet: Vleresimi[] }) {
+  const meKoment = vleresimet.filter((v) => (v.komenti ?? "").trim() !== "").slice(0, 3);
+  if (meKoment.length === 0) return null;
+  return (
+    <View style={[styles.karta, styles.hije]}>
+      <TitulliIGrupit ikona="star" titulli="Çka thonë klientët" />
+      {meKoment.map((v, i) => (
+        <View key={v.vizitaId} style={[styles.komenti, i > 0 && styles.komentiNdarje]}>
+          <View style={styles.komentiKrye}>
+            <Yjet vlera={v.yjet} madhesia={14} />
+            <Text style={styles.komentiData}>{dataShkurt(v.krijuarAt.slice(0, 10))}</Text>
+          </View>
+          <Text style={styles.komentiTeksti}>“{v.komenti}”</Text>
+        </View>
+      ))}
     </View>
   );
 }
@@ -872,7 +918,25 @@ const styles = StyleSheet.create({
   titulli: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
 
   // header
-  koka: { flexDirection: "row", alignItems: "center", gap: 16, ...hija.karta },
+  kokaKarta: { gap: 16, ...hija.karta },
+  koka: { flexDirection: "row", alignItems: "center", gap: 16 },
+  flex1: { flex: 1, minWidth: 0, gap: 2 },
+  kokaYjet: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    padding: 12,
+    borderRadius: 16,
+    backgroundColor: colors.kujdesBg,
+  },
+  kokaYjetNumri: { flexDirection: "row", alignItems: "center", gap: 6 },
+  kokaYjetVlera: { color: colors.ink, fontSize: 28, lineHeight: 32, fontFamily: font.w800 },
+  kokaYjetTeksti: { color: colors.kujdes, fontSize: 13, lineHeight: 18, fontFamily: font.w700 },
+  komenti: { gap: 6, paddingVertical: 4 },
+  komentiNdarje: { borderTopWidth: 1, borderTopColor: colors.background, paddingTop: 12 },
+  komentiKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  komentiData: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w600 },
+  komentiTeksti: { color: colors.ink, fontSize: 15, lineHeight: 22, fontFamily: font.w500i },
   avatar: {
     width: 72,
     height: 72,
