@@ -290,6 +290,7 @@ function PunaIme({
   vleresimet: Vleresimi[];
   burimiVleresimeve: BurimiIVleresimeve;
 }) {
+  const router = useRouter();
   const shkalla = shkallaEMiratimit(s);
   const mes = mesatarja(vleresimet);
   const muajt = fitimetSipasMuajve(vizitat, uid);
@@ -422,6 +423,15 @@ function PunaIme({
         </View>
       ) : null}
       <Text style={styles.punaShenim}>Në prototip pagesa bëhet ende jashtë aplikacionit.</Text>
+      <Pressable
+        style={({ pressed }) => [styles.punaLidhje, pressed && styles.shtypur]}
+        onPress={() => router.push("/puna")}
+        accessibilityRole="link"
+        accessibilityLabel="Shiko të gjitha: faqja Puna ime"
+      >
+        <Text style={styles.punaLidhjeTeksti}>Shiko të gjitha</Text>
+        <UrezaIcon name="arrow" size={18} color={colors.petrol} strokeWidth={2.4} />
+      </Pressable>
     </View>
   );
 }
@@ -847,6 +857,16 @@ const styles = StyleSheet.create({
   treguesiVlera: { color: colors.ink, fontSize: 20, lineHeight: 24, fontFamily: font.w800 },
   treguesiFjala: { color: colors.ink, fontSize: 13, lineHeight: 17, fontFamily: font.w700 },
   treguesiNen: { color: colors.textSecondary, fontSize: 12, lineHeight: 16, fontFamily: font.w500 },
+  punaLidhje: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: rrezja.butoni,
+    backgroundColor: colors.ikonaBg,
+  },
+  punaLidhjeTeksti: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
   punaShenimRresht: { flexDirection: "row", alignItems: "center", gap: 6 },
   punaShenim: { flexShrink: 1, color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
   radhes: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 18, gap: 14, ...hija.karta },
