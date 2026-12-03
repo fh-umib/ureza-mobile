@@ -29,10 +29,9 @@ import { VENDIMET_E_ADMINIT, dataShkurt, titulliIVizites } from "@/lib/vizitat";
 // "Puna ime", the Miku's own page: their level, what they earned month by month, how their visits
 // go (on time, time on site, approved), the clients' stars and comments, tips on what to improve,
 // the disputes with the client's reason, and every report with its pay. All numbers come from
-// permbledhjaEPunes() in src/lib/puna.ts; this screen only draws them (first version, before the
-// UI redesign).
+// permbledhjaEPunes() in src/lib/puna.ts; this screen only draws them, with every chart also
+// read out in words for screen readers.
 export default function PunaIme() {
-  const router = useRouter();
   const { perdoruesi } = useSesioni();
   const uid = perdoruesi?.id ?? null;
   const { vizitat, burimiVizitat, rifresko } = useDhenat();
@@ -61,56 +60,9 @@ export default function PunaIme() {
 
       <KartaEVleresimit p={p} vleresimet={vleresimet.lista} burimi={vleresimet.burimi} />
 
-      {/* what to improve */}
-      <Text style={styles.seksioni}>Çka të përmirësosh</Text>
-      {p.keshillat.map((k) => (
-        <KartaEKeshilles key={k.titulli} keshilla={k} />
-      ))}
-
-      {p.kundershtime.length > 0 ? (
-        <>
-          <Text style={styles.seksioni}>Kundërshtimet</Text>
-          {p.kundershtime.map((k) => (
-            <Pressable
-              key={k.vizitaId}
-              style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}
-              onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: k.vizitaId } })}
-              accessibilityRole="button"
-            >
-              <Text style={styles.titulli}>{dataShkurt(k.data)}</Text>
-              {k.arsyeja ? <Text style={styles.komentTeksti}>“{k.arsyeja}”</Text> : null}
-              <Text style={styles.nen}>
-                {k.vendimi ? VENDIMET_E_ADMINIT[k.vendimi].titulli : "Pret vendimin e adminit"}
-              </Text>
-            </Pressable>
-          ))}
-        </>
-      ) : null}
-
-      {/* every report with its pay */}
-      {p.pagesat.length > 0 ? (
-        <>
-          <Text style={styles.seksioni}>Pagesat</Text>
-          <View style={styles.karta}>
-            {p.pagesat.map(({ vizita, pagesa }, i) => (
-              <Pressable
-                key={vizita.id}
-                style={({ pressed }) => [styles.pagesa, i > 0 && styles.ndarje, pressed && styles.shtypur]}
-                onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })}
-                accessibilityRole="button"
-                accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${dataShkurt(vizita.data)}, ${PAGESAT[pagesa].emri}`}
-              >
-                <View style={styles.flex}>
-                  <Text style={styles.pagesaTitulli}>{titulliIVizites(vizita.lloji)}</Text>
-                  <Text style={styles.nen}>{dataShkurt(vizita.data)}</Text>
-                </View>
-                <Text style={styles.pagesaVlera}>{PAGESAT[pagesa].emri}</Text>
-                <UrezaIcon name="chevron" size={18} color={colors.petrol} strokeWidth={2.4} />
-              </Pressable>
-            ))}
-          </View>
-        </>
-      ) : null}
+      <SeksioniIKeshillave keshillat={p.keshillat} />
+      <SeksioniIKundershtimeve kundershtime={p.kundershtime} />
+      <SeksioniIPagesave pagesat={p.pagesat} />
     </EkraniMeHero>
   );
 }
@@ -531,21 +483,160 @@ function KartaEVleresimit({
   );
 }
 
-function KartaEKeshilles({ keshilla: k }: { keshilla: Keshilla }) {
-  const ngjyra =
-    k.toni === "mire"
-      ? { fg: colors.ok, bg: colors.okBg }
-      : k.toni === "kujdes"
-        ? { fg: colors.kujdes, bg: colors.kujdesBg }
-        : { fg: colors.petrol, bg: colors.ikonaBg };
+// ---------------------------------------------------------------------------------------------
+// What to improve: one card per tip, coloured by its tone (green when all is well), with an icon
+// and a word so the tone never rests on colour alone.
+
+const TONET: Record<Keshilla["toni"], { fg: string; bg: string; fjala: string }> = {
+  mire: { fg: colors.ok, bg: colors.okBg, fjala: "Mirë" },
+  kujdes: { fg: colors.kujdes, bg: colors.kujdesBg, fjala: "Kujdes" },
+  info: { fg: colors.petrol, bg: colors.ikonaBg, fjala: "Info" },
+};
+
+function SeksioniIKeshillave({ keshillat }: { keshillat: Keshilla[] }) {
+  if (keshillat.length === 0) return null;
+  const kujdes = keshillat.filter((k) => k.toni === "kujdes").length;
   return (
-    <View style={[styles.keshille, { backgroundColor: ngjyra.bg }]}>
-      <UrezaIcon name={k.ikona} size={20} color={ngjyra.fg} strokeWidth={2.2} />
-      <View style={styles.flex}>
-        <Text style={[styles.titulli, { color: ngjyra.fg }]}>{k.titulli}</Text>
-        <Text style={styles.keshilleTeksti}>{k.teksti}</Text>
+    <>
+      <View style={styles.seksioniKrye}>
+        <Text style={styles.seksioni}>Çka të përmirësosh</Text>
+        {kujdes > 0 ? (
+          <View style={[styles.distinktivVogel, { backgroundColor: colors.kujdesBg }]}>
+            <UrezaIcon name="warning" size={12} color={colors.kujdes} strokeWidth={2.6} />
+            <Text style={[styles.distinktivVogelTeksti, { color: colors.kujdes }]}>{kujdes}</Text>
+          </View>
+        ) : (
+          <View style={[styles.distinktivVogel, { backgroundColor: colors.okBg }]}>
+            <UrezaIcon name="check" size={12} color={colors.ok} strokeWidth={2.6} />
+            <Text style={[styles.distinktivVogelTeksti, { color: colors.ok }]}>Në rregull</Text>
+          </View>
+        )}
       </View>
-    </View>
+      {keshillat.map((k) => {
+        const t = TONET[k.toni];
+        return (
+          <View
+            key={k.titulli}
+            style={[styles.keshille, { backgroundColor: t.bg, borderLeftColor: t.fg }]}
+            accessible
+            accessibilityLabel={`${t.fjala}: ${k.titulli}. ${k.teksti}`}
+          >
+            <View style={[styles.keshilleIkona, { backgroundColor: colors.white }]}>
+              <UrezaIcon name={k.ikona} size={20} color={t.fg} strokeWidth={2.3} />
+            </View>
+            <View style={styles.flex}>
+              <Text style={[styles.titulli, { color: t.fg }]}>{k.titulli}</Text>
+              <Text style={styles.keshilleTeksti}>{k.teksti}</Text>
+            </View>
+          </View>
+        );
+      })}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Disputes: the client's reason in quotes and the admin's decision as a badge (or "waiting").
+
+function SeksioniIKundershtimeve({ kundershtime }: { kundershtime: PermbledhjaEPunes["kundershtime"] }) {
+  const router = useRouter();
+  if (kundershtime.length === 0) return null;
+  return (
+    <>
+      <Text style={styles.seksioni}>Kundërshtimet</Text>
+      {kundershtime.map((k) => {
+        const pamja = k.pagesa ? PAGESAT[k.pagesa] : null;
+        const ngjyra = pamja ? NGJYRAT_E_PAGESES[pamja.ngjyra] : NGJYRAT_E_PAGESES.kujdes;
+        return (
+          <Pressable
+            key={k.vizitaId}
+            style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}
+            onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: k.vizitaId } })}
+            accessibilityRole="button"
+            accessibilityLabel={`Kundërshtim, ${dataShkurt(k.data)}. ${k.arsyeja ? `Arsyeja: ${k.arsyeja}. ` : ""}${k.vendimi ? VENDIMET_E_ADMINIT[k.vendimi].titulli : "Pret vendimin e adminit"}`}
+          >
+            <View style={styles.krye}>
+              <View style={[styles.rresht, styles.flex]}>
+                <View style={[styles.treguesIkona, { backgroundColor: colors.kujdesBg }]}>
+                  <UrezaIcon name="warning" size={18} color={colors.kujdes} strokeWidth={2.4} />
+                </View>
+                <Text style={styles.titulli}>{dataShkurt(k.data)}</Text>
+              </View>
+              <UrezaIcon name="chevron" size={18} color={colors.petrol} strokeWidth={2.4} />
+            </View>
+            {k.arsyeja ? (
+              <View style={styles.thonjezat}>
+                <Text style={styles.komentTeksti}>“{k.arsyeja}”</Text>
+                <Text style={styles.nen}>— arsyeja e klientit</Text>
+              </View>
+            ) : null}
+            <View style={[styles.distinktivVogel, { backgroundColor: ngjyra.bg, alignSelf: "flex-start" }]}>
+              <UrezaIcon name={k.vendimi ? (pamja?.ikona ?? "doc") : "clock"} size={13} color={ngjyra.fg} strokeWidth={2.6} />
+              <Text style={[styles.distinktivVogelTeksti, { color: ngjyra.fg }]}>
+                {k.vendimi ? VENDIMET_E_ADMINIT[k.vendimi].titulli : "Pret vendimin e adminit"}
+              </Text>
+            </View>
+          </Pressable>
+        );
+      })}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Payments: every report with its date, kind, amount and a coloured badge (colour + icon + word).
+
+const NGJYRAT_E_PAGESES = {
+  ok: { fg: colors.ok, bg: colors.okBg },
+  kujdes: { fg: colors.kujdes, bg: colors.kujdesBg },
+  petrol: { fg: colors.petrol, bg: colors.ikonaBg },
+  gabim: { fg: colors.error, bg: colors.errorBg },
+};
+
+function SeksioniIPagesave({ pagesat }: { pagesat: PermbledhjaEPunes["pagesat"] }) {
+  const router = useRouter();
+  if (pagesat.length === 0) return null;
+  return (
+    <>
+      <Text style={styles.seksioni}>Pagesat</Text>
+      <View style={styles.karta}>
+        {pagesat.map(({ vizita, pagesa }, i) => {
+          const pamja = PAGESAT[pagesa];
+          const ngjyra = NGJYRAT_E_PAGESES[pamja.ngjyra];
+          const shuma =
+            pagesa === "fituar" || pagesa === "ne_pritje" ? `${PJESA_E_MIKUT} €` : pagesa === "pa_pagese" ? "0 €" : "–";
+          return (
+            <Pressable
+              key={vizita.id}
+              style={({ pressed }) => [styles.pagesa, i > 0 && styles.ndarje, pressed && styles.shtypur]}
+              onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })}
+              accessibilityRole="button"
+              accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${dataShkurt(vizita.data)}, ${pamja.emri}`}
+            >
+              <View style={[styles.treguesIkona, { backgroundColor: ngjyra.bg }]}>
+                <UrezaIcon name={vizita.lloji === "kujdes" ? "heart" : "home"} size={18} color={ngjyra.fg} strokeWidth={2.3} />
+              </View>
+              <View style={styles.flex}>
+                <Text style={styles.pagesaTitulli} numberOfLines={1}>
+                  {titulliIVizites(vizita.lloji)}
+                </Text>
+                <View style={[styles.distinktivVogel, { backgroundColor: ngjyra.bg, alignSelf: "flex-start" }]}>
+                  <UrezaIcon name={pamja.ikona} size={12} color={ngjyra.fg} strokeWidth={2.6} />
+                  <Text style={[styles.distinktivVogelTeksti, { color: ngjyra.fg }]} numberOfLines={1}>
+                    {pamja.emri}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.pagesaDjathtas}>
+                <Text style={[styles.pagesaShuma, pagesa === "pa_pagese" && { color: colors.error }]}>{shuma}</Text>
+                <Text style={styles.nen}>{dataShkurt(vizita.data)}</Text>
+              </View>
+              <UrezaIcon name="chevron" size={18} color={colors.petrol} strokeWidth={2.4} />
+            </Pressable>
+          );
+        })}
+      </View>
+    </>
   );
 }
 
@@ -658,10 +749,16 @@ const styles = StyleSheet.create({
   komentKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   komentData: { color: colors.kujdes, fontSize: 12, fontFamily: font.w700 },
   komentTeksti: { color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w500i },
-  keshille: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 14, borderRadius: 16 },
+  keshille: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 14, borderRadius: 16, borderLeftWidth: 4 },
+  keshilleIkona: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  seksioniKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  distinktivVogel: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 9, borderRadius: 13, maxWidth: "100%" },
+  distinktivVogelTeksti: { fontSize: 12, fontFamily: font.w800, flexShrink: 1 },
+  thonjezat: { gap: 2, paddingLeft: 12, borderLeftWidth: 3, borderLeftColor: colors.kujdesBg },
+  pagesaDjathtas: { alignItems: "flex-end", gap: 2 },
+  pagesaShuma: { color: colors.ink, fontSize: 17, fontFamily: font.w800 },
   keshilleTeksti: { color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
-  pagesa: { minHeight: 56, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
+  pagesa: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },
   ndarje: { borderTopWidth: 1, borderTopColor: colors.background },
   pagesaTitulli: { color: colors.ink, fontSize: 15, fontFamily: font.w700 },
-  pagesaVlera: { color: colors.petrol, fontSize: 13, fontFamily: font.w800, maxWidth: 140, textAlign: "right" },
 });
