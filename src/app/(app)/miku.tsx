@@ -32,7 +32,6 @@ import { useSesioni } from "@/lib/sesioni";
 import { mesatarja, useVleresimetEMia, type BurimiIVleresimeve, type Vleresimi } from "@/lib/vleresimi";
 import {
   DITET,
-  DITET_SHKURT,
   LLOJET_E_VIZITES,
   dataMeOre,
   dataNeTekst,
@@ -542,6 +541,9 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
   );
 }
 
+// One letter per day (Sunday first, as Date.getDay()): short enough to never crowd the strip.
+const DITET_NJE_SHKRONJE = ["D", "H", "M", "M", "E", "P", "Sh"];
+
 // "Java ime": the next seven days from today, with a petrol dot for each of the Miku's own tasks
 // and an amber dot for new requests on that day. A day with a visit opens it (the Miku's own first).
 function JavaIme({ vizitat, uid }: { vizitat: Vizita[]; uid: string | null }) {
@@ -592,7 +594,7 @@ function JavaIme({ vizitat, uid }: { vizitat: Vizita[]; uid: string | null }) {
               accessibilityRole={kaVizita ? "button" : "text"}
               accessibilityLabel={etiketa}
             >
-              <Text style={[styles.javaEmri, eMia && styles.javaTekstiMeDetyre]}>{DITET_SHKURT[dita.d.getDay()]}</Text>
+              <Text style={[styles.javaEmri, eMia && styles.javaTekstiMeDetyre]}>{DITET_NJE_SHKRONJE[dita.d.getDay()]}</Text>
               <Text style={[styles.javaNumri, eMia && styles.javaTekstiMeDetyre]}>{dita.d.getDate()}</Text>
               <View style={styles.javaPikat}>
                 {dita.teMia.slice(0, 2).map((v) => (
@@ -899,7 +901,7 @@ const styles = StyleSheet.create({
   },
   javaDitaSot: { borderWidth: 2, borderColor: colors.petrol },
   javaDitaMeDetyre: { backgroundColor: colors.petrol },
-  javaEmri: { color: colors.textSecondary, fontSize: 10, letterSpacing: 0.5, fontFamily: font.w800 },
+  javaEmri: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w800 },
   javaNumri: { color: colors.ink, fontSize: 18, lineHeight: 22, fontFamily: font.w800 },
   javaTekstiMeDetyre: { color: colors.white },
   javaPikat: { flexDirection: "row", gap: 3, height: 7 },
