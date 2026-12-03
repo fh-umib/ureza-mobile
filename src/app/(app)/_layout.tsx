@@ -17,22 +17,30 @@ export const unstable_settings = { anchor: "ballina" };
 
 // The roles that see each tab come from ROLET_E_FAQES (src/lib/faqet.ts), the same list the root
 // layout uses to send a user away from another role's screen.
-function tab(label: string, icon: IconName, faqja: string, roli: Roli) {
+function tab(label: string, icon: IconName, faqja: string, roli: Roli, numri = 0) {
   return {
     title: label,
     // `href: null` hides the tab button for the other roles
     href: faqjaLejohet(roli, faqja) ? undefined : null,
-    tabBarAccessibilityLabel: label,
+    tabBarAccessibilityLabel: numri > 0 ? `${label}, ${numri} ${numri === 1 ? "kërkesë e re" : "kërkesa të reja"}` : label,
     // the icon and its word sit together in one capsule; the active tab tints both, so the
     // word is never left behind under the icon
     tabBarIcon: ({ focused }: { focused: boolean }) => (
       <View style={[styles.kapsula, focused && styles.kapsulaAktive]}>
-        <UrezaIcon
-          name={icon}
-          size={22}
-          color={focused ? colors.petrol : colors.textSecondary}
-          strokeWidth={focused ? 2.4 : 2}
-        />
+        <View>
+          <UrezaIcon
+            name={icon}
+            size={22}
+            color={focused ? colors.petrol : colors.textSecondary}
+            strokeWidth={focused ? 2.4 : 2}
+          />
+          {/* new requests for a Miku: a small amber count on the icon itself */}
+          {numri > 0 ? (
+            <View style={styles.numri}>
+              <Text style={styles.numriTeksti}>{numri > 9 ? "9+" : numri}</Text>
+            </View>
+          ) : null}
+        </View>
         <Text style={[styles.label, focused && styles.labelActive]} numberOfLines={1}>
           {label}
         </Text>
@@ -48,7 +56,6 @@ export default function AppTabs() {
   // for a Miku: how many open requests wait, as an amber badge on Kërkesat (and in its label)
   const { vizitat } = useDhenat();
   const teReja = roli === "miku" ? vizitat.filter((v) => fazaEVizites(v) === "te_reja").length : 0;
-  const kerkesat = tab("Kërkesat", "list", "/miku", roli);
 
   return (
     <Tabs
@@ -76,16 +83,7 @@ export default function AppTabs() {
       }}
     >
       <Tabs.Screen name="ballina" options={tab("Ballina", "home", "/ballina", roli)} />
-      <Tabs.Screen
-        name="miku"
-        options={{
-          ...kerkesat,
-          tabBarAccessibilityLabel:
-            teReja > 0 ? `Kërkesat, ${teReja} ${teReja === 1 ? "kërkesë e re" : "kërkesa të reja"}` : "Kërkesat",
-          tabBarBadge: teReja > 0 ? (teReja > 9 ? "9+" : teReja) : undefined,
-          tabBarBadgeStyle: styles.numri,
-        }}
-      />
+      <Tabs.Screen name="miku" options={tab("Kërkesat", "list", "/miku", roli, teReja)} />
       <Tabs.Screen name="puna" options={tab("Puna", "star", "/puna", roli)} />
       <Tabs.Screen name="admini" options={tab("Paneli", "shield", "/admini", roli)} />
       <Tabs.Screen name="pronat" options={tab("Pronat", "houses", "/pronat", roli)} />
@@ -110,14 +108,18 @@ const styles = StyleSheet.create({
   label: { color: colors.textSecondary, fontSize: 11, fontFamily: font.w600 },
   labelActive: { color: colors.petrol, fontFamily: font.w800 },
   numri: {
+    position: "absolute",
+    top: -6,
+    right: -12,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    borderWidth: 2,
+    borderColor: colors.white,
     backgroundColor: colors.amber,
-    color: colors.ink,
-    fontSize: 11,
-    fontFamily: font.w800,
-    minWidth: 20,
-    height: 20,
-    lineHeight: 20,
-    borderRadius: 10,
-    top: 4,
+    alignItems: "center",
+    justifyContent: "center",
   },
+  numriTeksti: { color: colors.ink, fontSize: 10, lineHeight: 12, fontFamily: font.w800 },
 });
