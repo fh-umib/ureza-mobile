@@ -6,7 +6,8 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { HapatEVizites } from "@/components/HapatEVizites";
 import { Ikona, type EmriIIkones } from "@/components/Ikona";
-import { PronaIlustrim, type Ilustrim } from "@/components/PronaIlustrim";
+import { FotoEPrones } from "@/components/FotoEPrones";
+import type { Ilustrim } from "@/components/PronaIlustrim";
 import { Seksioni } from "@/components/Seksioni";
 import { StatusiChip } from "@/components/StatusiChip";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
@@ -137,7 +138,10 @@ export default function Ballina() {
             accessibilityLabel={`${titulliIVizites(eFundit.lloji)}, ${pronaEFundit?.emri ?? "Prona"}. Hap detajet e vizitës.`}
           >
             <View style={styles.vizitaFoto}>
-              <PronaIlustrim lloji={eFundit.lloji === "inspektim" ? (pronaEFundit?.lloji ?? "shtepi") : "prindert"} />
+              <FotoEPrones
+                lloji={eFundit.lloji === "inspektim" ? (pronaEFundit?.lloji ?? "shtepi") : "prindert"}
+                pronaId={pronaEFundit?.id}
+              />
               <View style={styles.vizitaEtiketa}>
                 <Ikona emri="kalendar" madhesia={13} ngjyra={colors.white} />
                 <Text style={styles.vizitaEtiketaTeksti}>VIZITA E FUNDIT · {dataShkurt(eFundit.data)}</Text>
@@ -320,7 +324,7 @@ function KartaEVeprimit({
       accessibilityLabel={`${titulli}: ${pikat.join(", ")}. Kërko një vizitë.`}
     >
       <View style={styles.veprimiFoto}>
-        <PronaIlustrim lloji={ilustrim} />
+        <FotoEPrones lloji={ilustrim} />
         <View style={[styles.veprimiIkona, { backgroundColor: ngjyra }]}>
           <Ikona emri={ikona} madhesia={18} ngjyra={colors.white} />
         </View>
@@ -386,7 +390,7 @@ function KartaEPrones({ prona, onPress }: { prona: Prona; onPress: () => void })
       accessibilityLabel={`${prona.emri}, ${prona.vendi}. Kërko vizitë për këtë pronë.`}
     >
       <View style={styles.pronaFoto}>
-        <PronaIlustrim lloji={prona.lloji} />
+        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} />
         <View style={styles.pronaVendi}>
           <UrezaIcon name="pin" size={13} color={colors.white} strokeWidth={2.4} />
           <Text style={styles.pronaVendiTeksti} numberOfLines={1}>

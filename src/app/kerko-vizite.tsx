@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { EkraniMeHero, useRevealOnFocus } from "@/components/EkraniMeHero";
 import { Kalendari } from "@/components/Kalendari";
 import { Kutia } from "@/components/Kutia";
-import { PronaIlustrim } from "@/components/PronaIlustrim";
+import { FotoEPrones } from "@/components/FotoEPrones";
 import { UrezaIcon } from "@/components/UrezaIcon";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font } from "@/constants/ureza";
@@ -161,7 +161,7 @@ function Forma() {
               accessibilityLabel={`${p.emri}, ${p.vendi}`}
             >
               <View style={styles.foto}>
-                <PronaIlustrim lloji={p.lloji} />
+                <FotoEPrones lloji={p.lloji} pronaId={p.id} />
               </View>
               <View style={styles.opsionTekst}>
                 <Text style={styles.opsionTitulli} numberOfLines={2}>

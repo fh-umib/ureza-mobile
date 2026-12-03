@@ -4,7 +4,7 @@ import { colors, font } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
 import { dataNgaTekst, MUAJT, titulliIVizites } from "@/lib/vizitat";
 
-import { PronaIlustrim } from "./PronaIlustrim";
+import { FotoEPrones } from "./FotoEPrones";
 import { StatusiChip } from "./StatusiChip";
 import { UrezaIcon } from "./UrezaIcon";
 
@@ -33,7 +33,7 @@ export function Ditari({ onShikoTeGjitha }: { onShikoTeGjitha?: () => void }) {
                 <Text style={styles.muaji}>{MUAJT_SHKURT[data.getMonth()]}</Text>
               </View>
               <View style={styles.thumb}>
-                <PronaIlustrim lloji={v.lloji === "inspektim" ? "ceti" : (prona?.lloji ?? "prindert")} />
+                <FotoEPrones lloji={v.lloji === "inspektim" ? "ceti" : (prona?.lloji ?? "prindert")} pronaId={prona?.id} />
               </View>
               <View style={styles.tekst}>
                 <Text style={styles.rreshtTitulli}>{titulliIVizites(v.lloji)}</Text>
