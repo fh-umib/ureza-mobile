@@ -143,3 +143,258 @@ export function renditSipasFazes(vizitat: Vizita[], faza: FazaEPunes): Vizita[] 
   if (faza === "te_kryera") return lista.sort((a, b) => b.data.localeCompare(a.data) || b.krijuar.localeCompare(a.krijuar));
   return lista.sort((a, b) => a.data.localeCompare(b.data) || a.krijuar.localeCompare(b.krijuar));
 }
+
+// ── The Miku's work page (src/app/(app)/puna.tsx) ─────────────────────────────────────────────
+// Everything the page shows is computed here from the Miku's visits and the clients' ratings, so
+// the screen only draws it.
+
+export type MuajiIPunes = {
+  viti: number;
+  muaji: number; // 0–11
+  emri: string; // "Nën"
+  euro: number; // earned in this month (by the time the pay became certain)
+  vizita: number; // reports sent in this month
+};
+
+const MUAJT_SHKURT = ["Jan", "Shk", "Mar", "Pri", "Maj", "Qer", "Kor", "Gus", "Sht", "Tet", "Nën", "Dhj"];
+
+// The last `sa` months, oldest first, with what the Miku earned and how many reports they sent.
+export function punaSipasMuajve(vizitat: Vizita[], uid: string | null, sa = 6, sot: Date = new Date()): MuajiIPunes[] {
+  const muajt = Array.from({ length: sa }, (_, i) => {
+    const d = new Date(sot.getFullYear(), sot.getMonth() - (sa - 1) + i, 1);
+    return { viti: d.getFullYear(), muaji: d.getMonth(), emri: MUAJT_SHKURT[d.getMonth()], euro: 0, vizita: 0 };
+  });
+  const gjej = (iso: string | null) => {
+    if (!iso) return undefined;
+    const d = new Date(iso);
+    return muajt.find((m) => m.viti === d.getFullYear() && m.muaji === d.getMonth());
+  };
+  for (const v of vizitat) {
+    if (!uid || v.mikuId !== uid) continue;
+    const derguar = gjej(v.derguarAt);
+    if (derguar) derguar.vizita++;
+    if (pagesaEVizites(v) === "fituar") {
+      const m = gjej(kurUFitua(v));
+      if (m) m.euro += PJESA_E_MIKUT;
+    }
+  }
+  return muajt;
+}
+
+// How many ratings gave 5, 4, 3, 2 and 1 stars (index 0 = 5 stars).
+export function shperndarjaEYjeve(vleresimet: { yjet: number }[]): number[] {
+  const n = [0, 0, 0, 0, 0];
+  for (const v of vleresimet) if (v.yjet >= 1 && v.yjet <= 5) n[5 - v.yjet]++;
+  return n;
+}
+
+export type Perpikmeria = {
+  neDate: number; // started on the requested day
+  para: number; // started before the requested day
+  pas: number; // started after the requested day
+  gjithsej: number; // visits with a start time
+};
+
+// Whether the Miku went on the day the client asked for (by the local day of the start time).
+export function perpikmeria(vizitat: Vizita[], uid: string | null): Perpikmeria {
+  const p: Perpikmeria = { neDate: 0, para: 0, pas: 0, gjithsej: 0 };
+  for (const v of vizitat) {
+    if (!uid || v.mikuId !== uid || !v.filluarAt) continue;
+    const dita = dataNeTekst(new Date(v.filluarAt));
+    p.gjithsej++;
+    if (dita === v.data) p.neDate++;
+    else if (dita < v.data) p.para++;
+    else p.pas++;
+  }
+  return p;
+}
+
+// Average minutes on site (start to sending) and hours from accepting to sending, or null.
+export function kohetMesatare(vizitat: Vizita[], uid: string | null): { neTerrenMin: number | null; derisaDergohetOre: number | null } {
+  const neTerren: number[] = [];
+  const derisa: number[] = [];
+  for (const v of vizitat) {
+    if (!uid || v.mikuId !== uid || !v.derguarAt) continue;
+    const dergim = new Date(v.derguarAt).getTime();
+    if (v.filluarAt) {
+      const min = (dergim - new Date(v.filluarAt).getTime()) / 60_000;
+      if (min >= 0 && min < 24 * 60) neTerren.push(min);
+    }
+    if (v.pranuarAt) {
+      const ore = (dergim - new Date(v.pranuarAt).getTime()) / 3_600_000;
+      if (ore >= 0) derisa.push(ore);
+    }
+  }
+  const mes = (a: number[]) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
+  const m1 = mes(neTerren);
+  const m2 = mes(derisa);
+  return { neTerrenMin: m1 === null ? null : Math.round(m1), derisaDergohetOre: m2 === null ? null : Math.round(m2) };
+}
+
+// The Miku's level of trust: it grows with approved visits and good ratings (and it is the base for
+// later giving a Miku harder visits, such as visits with a key).
+export type NiveliIMikut = "i_ri" | "i_besuar" | "i_shkelqyer";
+
+export const NIVELET: Record<NiveliIMikut, { emri: string; ikona: IconName; teksti: string }> = {
+  i_ri: { emri: "Miku i ri", ikona: "user", teksti: "Çdo vizitë e miratuar ndërton besimin e klientëve." },
+  i_besuar: { emri: "Miku i besuar", ikona: "shield", teksti: "Klientët të besojnë: raporte të miratuara dhe yje të mira." },
+  i_shkelqyer: { emri: "Miku i shkëlqyer", ikona: "star", teksti: "Ndër Mikutë më të mirë të Urëzës." },
+};
+
+// What each next level asks for.
+const KUSHTET_E_NIVELIT = {
+  i_besuar: { miratuara: 5, yjet: 4.5 },
+  i_shkelqyer: { miratuara: 20, yjet: 4.7 },
+} as const;
+
+export type NiveliITanishem = {
+  niveli: NiveliIMikut;
+  // the next level and how far the Miku is (null at the top)
+  tjetri: { niveli: NiveliIMikut; miratuara: number; synimi: number; yjetSynimi: number } | null;
+};
+
+// `miratuara` = visits whose pay is earned; `mesYjet` = average stars (null without ratings);
+// `humbura` = disputes that ended in a full refund, which keep a Miku from the top level.
+export function niveliIMikut(miratuara: number, mesYjet: number | null, humbura: number): NiveliITanishem {
+  const yjet = mesYjet ?? 0;
+  const arrin = (k: { miratuara: number; yjet: number }) => miratuara >= k.miratuara && yjet >= k.yjet;
+  if (arrin(KUSHTET_E_NIVELIT.i_shkelqyer) && humbura === 0) return { niveli: "i_shkelqyer", tjetri: null };
+  if (arrin(KUSHTET_E_NIVELIT.i_besuar)) {
+    const k = KUSHTET_E_NIVELIT.i_shkelqyer;
+    return { niveli: "i_besuar", tjetri: { niveli: "i_shkelqyer", miratuara, synimi: k.miratuara, yjetSynimi: k.yjet } };
+  }
+  const k = KUSHTET_E_NIVELIT.i_besuar;
+  return { niveli: "i_ri", tjetri: { niveli: "i_besuar", miratuara, synimi: k.miratuara, yjetSynimi: k.yjet } };
+}
+
+export type Keshilla = { ikona: IconName; titulli: string; teksti: string; toni: "mire" | "kujdes" | "info" };
+
+export type PermbledhjaEPunes = {
+  statistikat: StatistikatEPunes;
+  muajt: MuajiIPunes[];
+  yjet: number[]; // 5 → 1
+  mesYjet: number | null;
+  vleresime: number;
+  perpikmeria: Perpikmeria;
+  kohet: { neTerrenMin: number | null; derisaDergohetOre: number | null };
+  llojet: { inspektim: number; kujdes: number }; // reports sent, by kind
+  kundershtime: { vizitaId: string; data: string; arsyeja: string | null; vendimi: Vizita["vendimiAdminit"]; pagesa: GjendjaEPageses | null }[];
+  niveli: NiveliITanishem;
+  keshillat: Keshilla[];
+  // every visit with a report, latest first, with its pay state (the list of payments)
+  pagesat: { vizita: Vizita; pagesa: GjendjaEPageses }[];
+};
+
+// Everything the work page shows. `vleresimet` are the Miku's own ratings.
+export function permbledhjaEPunes(
+  vizitat: Vizita[],
+  uid: string | null,
+  vleresimet: { yjet: number; komenti: string | null }[],
+  sot: Date = new Date(),
+): PermbledhjaEPunes {
+  const timet = vizitat.filter((v) => uid !== null && v.mikuId === uid);
+  const statistikat = statistikatEPunes(timet, uid, sot);
+  const mesYjet = vleresimet.length ? vleresimet.reduce((s, v) => s + v.yjet, 0) / vleresimet.length : null;
+  const p = perpikmeria(timet, uid);
+  const kohet = kohetMesatare(timet, uid);
+  const meRaport = timet.filter((v) => fazaEVizites(v) === "te_kryera");
+  const kundershtime = meRaport
+    .filter((v) => v.statusi === "kundershtuar")
+    .sort((a, b) => b.data.localeCompare(a.data))
+    .map((v) => ({ vizitaId: v.id, data: v.data, arsyeja: v.arsyeja, vendimi: v.vendimiAdminit, pagesa: pagesaEVizites(v) }));
+  const humbura = kundershtime.filter((k) => k.pagesa === "pa_pagese").length;
+  const miratuara = meRaport.filter((v) => pagesaEVizites(v) === "fituar").length;
+
+  const keshillat: Keshilla[] = [];
+  if (meRaport.length === 0) {
+    keshillat.push({
+      ikona: "list",
+      titulli: "Fillo me vizitën e parë",
+      teksti: "Prano një kërkesë te Kërkesat. Pas raportit të parë këtu shfaqen shifrat dhe këshillat për punën tënde.",
+      toni: "info",
+    });
+  }
+  if (mesYjet !== null && vleresimet.length >= 3 && mesYjet >= 4.5) {
+    keshillat.push({
+      ikona: "star",
+      titulli: "Klientët janë shumë të kënaqur",
+      teksti: `Mesatarja jote është ${mesYjet.toFixed(1).replace(".", ",")} yje. Vazhdo kështu: foto të qarta dhe raport i plotë.`,
+      toni: "mire",
+    });
+  } else if (mesYjet !== null && mesYjet < 4) {
+    keshillat.push({
+      ikona: "star",
+      titulli: "Yjet mund të rriten",
+      teksti: "Lexo komentet e klientëve më poshtë. Shpesh ndihmon një foto më shumë nga afër dhe një përfundim më i qartë në raport.",
+      toni: "kujdes",
+    });
+  }
+  if (kundershtime.length > 0) {
+    keshillat.push({
+      ikona: "warning",
+      titulli: kundershtime.length === 1 ? "1 raport u kundërshtua" : `${kundershtime.length} raporte u kundërshtuan`,
+      teksti: "Lexo arsyet e klientit më poshtë, që të mos përsëriten në vizitën e radhës.",
+      toni: "kujdes",
+    });
+  }
+  if (p.para > 0) {
+    keshillat.push({
+      ikona: "clock",
+      titulli: "Vizita para datës së kërkuar",
+      teksti: `${p.para === 1 ? "1 vizitë u bë" : `${p.para} vizita u bënë`} para ditës që kërkoi klienti. Shko në datën e kërkuar, ose pyete klientin më parë.`,
+      toni: "kujdes",
+    });
+  }
+  if (p.pas > 0) {
+    keshillat.push({
+      ikona: "clock",
+      titulli: "Vizita me vonesë",
+      teksti: `${p.pas === 1 ? "1 vizitë u bë" : `${p.pas} vizita u bënë`} pas ditës së kërkuar. Klienti pret në atë ditë: nëse s'mundesh, mos e prano kërkesën.`,
+      toni: "kujdes",
+    });
+  }
+  if (kohet.neTerrenMin !== null && kohet.neTerrenMin < 10) {
+    keshillat.push({
+      ikona: "camera",
+      titulli: "Vizitat janë shumë të shkurtra",
+      teksti: `Mesatarisht ${kohet.neTerrenMin} minuta në vend. Merr kohë për çdo pikë të listës: klienti e sheh orën e fillimit dhe të dërgimit.`,
+      toni: "kujdes",
+    });
+  }
+  if (statistikat.nePritje > 0) {
+    keshillat.push({
+      ikona: "clock",
+      titulli: `${statistikat.nePritje} € presin vendimin`,
+      teksti: "Klienti ka 48 orë për ta kundërshtuar raportin. Pas miratimit, shuma kalon te të fituarat.",
+      toni: "info",
+    });
+  }
+  if (meRaport.length > 0 && keshillat.every((k) => k.toni !== "kujdes")) {
+    keshillat.push({
+      ikona: "check",
+      titulli: "Puna jote është në rregull",
+      teksti: "Vizitat në kohë dhe pa kundërshtime. Kështu rritet niveli yt te klientët.",
+      toni: "mire",
+    });
+  }
+
+  return {
+    statistikat,
+    muajt: punaSipasMuajve(timet, uid, 6, sot),
+    yjet: shperndarjaEYjeve(vleresimet),
+    mesYjet,
+    vleresime: vleresimet.length,
+    perpikmeria: p,
+    kohet,
+    llojet: {
+      inspektim: meRaport.filter((v) => v.lloji === "inspektim").length,
+      kujdes: meRaport.filter((v) => v.lloji === "kujdes").length,
+    },
+    kundershtime,
+    niveli: niveliIMikut(miratuara, mesYjet, humbura),
+    keshillat,
+    pagesat: [...meRaport]
+      .sort((a, b) => (b.derguarAt ?? b.data).localeCompare(a.derguarAt ?? a.data))
+      .map((v) => ({ vizita: v, pagesa: pagesaEVizites(v) ?? "ne_pritje" })),
+  };
+}

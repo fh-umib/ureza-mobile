@@ -9,7 +9,7 @@ import { useProfili, type Roli } from "@/lib/profili";
 
 // The signed-in app. Each role sees its own tabs:
 //   Klient: Ballina, Pronat, Harta, Oda, Profili   (the five tabs of the design)
-//   Miku:   Kërkesat, Harta, Profili
+//   Miku:   Kërkesat, Puna, Harta, Profili
 //   Admin:  Paneli, Profili
 export const unstable_settings = { anchor: "ballina" };
 
@@ -71,6 +71,7 @@ export default function AppTabs() {
     >
       <Tabs.Screen name="ballina" options={tab("Ballina", "home", "/ballina", roli)} />
       <Tabs.Screen name="miku" options={tab("Kërkesat", "list", "/miku", roli)} />
+      <Tabs.Screen name="puna" options={tab("Puna", "star", "/puna", roli)} />
       <Tabs.Screen name="admini" options={tab("Paneli", "shield", "/admini", roli)} />
       <Tabs.Screen name="pronat" options={tab("Pronat", "houses", "/pronat", roli)} />
       <Tabs.Screen name="harta" options={tab("Harta", "map", "/harta", roli)} />
