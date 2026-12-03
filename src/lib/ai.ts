@@ -178,3 +178,33 @@ export function keshillatJaneTeFreskta(f: FototAI, rrugetTani: string[]): boolea
   const a = [...f.fotot].sort();
   return [...rrugetTani].sort().every((r, i) => r === a[i]);
 }
+
+// For the Admin panel: today's AI spend against the daily limit (numbers only).
+export type ShpenzimiAI = { shpenzuarEuro: number; limitiEuro: number; thirrje: number; aktiv: boolean };
+
+export function useShpenzimiAI(aktiv: boolean) {
+  const [gjendja, setGjendja] = useState<{ gjendja: GjendjaAI; vlera: ShpenzimiAI | null }>({ gjendja: "duke_ngarkuar", vlera: null });
+  const rifresko = useCallback(async () => {
+    if (!aktiv) {
+      setGjendja({ gjendja: "mungon", vlera: null });
+      return;
+    }
+    const r = await lexo<{ shpenzuar_euro: number | string; limiti_euro: number | string; thirrje: number; aktiv: boolean }[]>(
+      supabase.rpc("ai_shpenzimi_sot"),
+    );
+    if (r.tipi === "pa_lidhje") setGjendja({ gjendja: "pa_lidhje", vlera: null });
+    else if (r.tipi === "mungon" || !r.data[0]) setGjendja({ gjendja: "mungon", vlera: null });
+    else {
+      const x = r.data[0];
+      setGjendja({
+        gjendja: "gati",
+        vlera: { shpenzuarEuro: Number(x.shpenzuar_euro), limitiEuro: Number(x.limiti_euro), thirrje: x.thirrje, aktiv: x.aktiv },
+      });
+    }
+  }, [aktiv]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a load: the numbers arrive after an await
+    void rifresko();
+  }, [rifresko]);
+  return { ...gjendja, rifresko };
+}
