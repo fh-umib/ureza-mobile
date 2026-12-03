@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Svg, { Circle } from "react-native-svg";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
@@ -18,6 +19,7 @@ import {
   type MuajiIPunes,
   type NiveliIMikut,
   type NiveliITanishem,
+  type PermbledhjaEPunes,
   type StatistikatEPunes,
 } from "@/lib/puna";
 import { useSesioni } from "@/lib/sesioni";
@@ -57,24 +59,7 @@ export default function PunaIme() {
 
       <KartaEFitimeve s={s} muajt={p.muajt} />
 
-      {/* how the visits go */}
-      <Text style={styles.seksioni}>Vizitat</Text>
-      <View style={styles.rrjeta}>
-        <Treguesi ikona="check" vlera={String(s.teKryera)} etiketa="të kryera" />
-        <Treguesi ikona="clock" vlera={String(s.aktive)} etiketa="aktive" />
-        <Treguesi ikona="shield" vlera={shkallaEMiratimit(s) ?? "–"} etiketa="miratuar pa kundërshtim" />
-        <Treguesi
-          ikona="clock"
-          vlera={p.perpikmeria.gjithsej ? `${Math.round((p.perpikmeria.neDate / p.perpikmeria.gjithsej) * 100)}%` : "–"}
-          etiketa="në datën e kërkuar"
-        />
-        <Treguesi ikona="pin" vlera={p.kohet.neTerrenMin !== null ? `${p.kohet.neTerrenMin} min` : "–"} etiketa="mesatarisht në vend" />
-        <Treguesi
-          ikona="list"
-          vlera={`${p.llojet.inspektim} · ${p.llojet.kujdes}`}
-          etiketa="prona · prindër"
-        />
-      </View>
+      <KartaEVizitave p={p} />
 
       {/* the clients' stars */}
       <Text style={styles.seksioni}>Vlerësimi nga klientët</Text>
@@ -323,12 +308,183 @@ function KartaEFitimeve({ s, muajt }: { s: StatistikatEPunes; muajt: MuajiIPunes
   );
 }
 
-function Treguesi({ ikona, vlera, etiketa }: { ikona: IconName; vlera: string; etiketa: string }) {
+// ---------------------------------------------------------------------------------------------
+// Visits: a ring for "on the requested day" (with before / after as their own colours and words),
+// tiles with icon + number + word, and the split between property and parent visits.
+
+const RRETHI = { madhesia: 132, trashesia: 16 };
+
+function UnazaEPerpikmerise({ p }: { p: PermbledhjaEPunes["perpikmeria"] }) {
+  const r = (RRETHI.madhesia - RRETHI.trashesia) / 2;
+  const perimetri = 2 * Math.PI * r;
+  const pjeset = [
+    { vlera: p.neDate, ngjyra: colors.ok },
+    { vlera: p.para, ngjyra: colors.amber },
+    { vlera: p.pas, ngjyra: colors.error },
+  ];
+  let kaluar = 0;
+  const perqindja = p.gjithsej ? Math.round((p.neDate / p.gjithsej) * 100) : null;
   return (
-    <View style={styles.tregues} accessible accessibilityLabel={`${vlera} ${etiketa}`}>
-      <UrezaIcon name={ikona} size={18} color={colors.petrol} strokeWidth={2.2} />
-      <Text style={styles.vleraVogel}>{vlera}</Text>
-      <Text style={styles.nen}>{etiketa}</Text>
+    <View style={styles.unaza}>
+      <Svg width={RRETHI.madhesia} height={RRETHI.madhesia}>
+        <Circle
+          cx={RRETHI.madhesia / 2}
+          cy={RRETHI.madhesia / 2}
+          r={r}
+          stroke={colors.neutralBg}
+          strokeWidth={RRETHI.trashesia}
+          fill="none"
+        />
+        {p.gjithsej > 0
+          ? pjeset.map((pj, i) => {
+              if (pj.vlera === 0) return null;
+              const gjatesia = (pj.vlera / p.gjithsej) * perimetri;
+              // a small white gap between touching parts, unless it is the only one
+              const hapesira = pj.vlera === p.gjithsej ? 0 : 3;
+              const el = (
+                <Circle
+                  key={i}
+                  cx={RRETHI.madhesia / 2}
+                  cy={RRETHI.madhesia / 2}
+                  r={r}
+                  stroke={pj.ngjyra}
+                  strokeWidth={RRETHI.trashesia}
+                  fill="none"
+                  strokeDasharray={`${Math.max(0, gjatesia - hapesira)} ${perimetri}`}
+                  strokeDashoffset={-kaluar}
+                  transform={`rotate(-90 ${RRETHI.madhesia / 2} ${RRETHI.madhesia / 2})`}
+                />
+              );
+              kaluar += gjatesia;
+              return el;
+            })
+          : null}
+      </Svg>
+      <View style={styles.unazaMes}>
+        <Text style={styles.unazaNumri}>{perqindja === null ? "–" : `${perqindja}%`}</Text>
+        <Text style={styles.unazaFjala}>në datë</Text>
+      </View>
+    </View>
+  );
+}
+
+function KartaEVizitave({ p }: { p: PermbledhjaEPunes }) {
+  const s = p.statistikat;
+  const pp = p.perpikmeria;
+  const legjenda = [
+    { ikona: "check" as const, fjala: "Në datën e kërkuar", n: pp.neDate, fg: colors.ok, bg: colors.okBg },
+    { ikona: "clock" as const, fjala: "Para datës", n: pp.para, fg: colors.kujdes, bg: colors.kujdesBg },
+    { ikona: "warning" as const, fjala: "Me vonesë", n: pp.pas, fg: colors.error, bg: colors.errorBg },
+  ];
+  const gjithsejLlojet = p.llojet.inspektim + p.llojet.kujdes;
+  return (
+    <>
+      <Text style={styles.seksioni}>Vizitat</Text>
+      <View style={styles.karta}>
+        <View
+          style={styles.rresht}
+          accessible
+          accessibilityLabel={
+            pp.gjithsej
+              ? `Përpikmëria: ${pp.neDate} në datën e kërkuar, ${pp.para} para datës, ${pp.pas} me vonesë, nga ${pp.gjithsej} vizita`
+              : "Përpikmëria: ende asnjë vizitë e nisur"
+          }
+        >
+          <UnazaEPerpikmerise p={pp} />
+          <View style={styles.legjenda}>
+            <Text style={styles.titulli}>A shkon në kohë?</Text>
+            {legjenda.map((l) => (
+              <View key={l.fjala} style={styles.legjendaRresht}>
+                <View style={[styles.legjendaIkona, { backgroundColor: l.bg }]}>
+                  <UrezaIcon name={l.ikona} size={12} color={l.fg} strokeWidth={2.8} />
+                </View>
+                <Text style={styles.legjendaFjala} numberOfLines={1}>
+                  {l.fjala}
+                </Text>
+                <Text style={[styles.legjendaNumri, { color: l.fg }]}>{l.n}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+        {pp.gjithsej === 0 ? <Text style={styles.nen}>Unaza mbushet pasi të nisësh vizitën e parë.</Text> : null}
+      </View>
+
+      <View style={styles.rrjeta}>
+        <Treguesi ikona="check" vlera={String(s.teKryera)} etiketa="Të kryera" fg={colors.ok} bg={colors.okBg} />
+        <Treguesi ikona="clock" vlera={String(s.aktive)} etiketa="Aktive" fg={colors.petrol} bg={colors.ikonaBg} />
+        <Treguesi ikona="shield" vlera={shkallaEMiratimit(s) ?? "–"} etiketa="Miratuar pa kundërshtim" fg={colors.ok} bg={colors.okBg} />
+        <Treguesi
+          ikona="pin"
+          vlera={p.kohet.neTerrenMin !== null ? `${p.kohet.neTerrenMin} min` : "–"}
+          etiketa="Mesatarisht në vend"
+          fg={colors.teal}
+          bg={colors.ikonaBg}
+        />
+        <Treguesi
+          ikona="bolt"
+          vlera={p.kohet.derisaDergohetOre !== null ? `${p.kohet.derisaDergohetOre} orë` : "–"}
+          etiketa="Nga pranimi te raporti"
+          fg={colors.kujdes}
+          bg={colors.kujdesBg}
+        />
+        <Treguesi ikona="doc" vlera={String(gjithsejLlojet)} etiketa="Raporte të dërguara" fg={colors.petrol} bg={colors.ikonaBg} />
+      </View>
+
+      {gjithsejLlojet > 0 ? (
+        <View
+          style={styles.karta}
+          accessible
+          accessibilityLabel={`Raportet sipas llojit: ${p.llojet.inspektim} prona, ${p.llojet.kujdes} prindër`}
+        >
+          <Text style={styles.titulli}>Prona apo prindër</Text>
+          <View style={styles.ndarjaShirit}>
+            {p.llojet.inspektim > 0 ? (
+              <View style={[styles.ndarjaPjese, { flex: p.llojet.inspektim, backgroundColor: colors.petrol }]} />
+            ) : null}
+            {p.llojet.kujdes > 0 ? (
+              <View style={[styles.ndarjaPjese, { flex: p.llojet.kujdes, backgroundColor: colors.amber }]} />
+            ) : null}
+          </View>
+          <View style={styles.rresht}>
+            <View style={[styles.rresht, styles.flex]}>
+              <UrezaIcon name="home" size={16} color={colors.petrol} strokeWidth={2.4} />
+              <Text style={styles.legjendaFjala}>Prona: {p.llojet.inspektim}</Text>
+            </View>
+            <View style={styles.rresht}>
+              <UrezaIcon name="heart" size={16} color={colors.kujdes} strokeWidth={2.4} />
+              <Text style={styles.legjendaFjala}>Prindër: {p.llojet.kujdes}</Text>
+            </View>
+          </View>
+        </View>
+      ) : null}
+    </>
+  );
+}
+
+function Treguesi({
+  ikona,
+  vlera,
+  etiketa,
+  fg,
+  bg,
+}: {
+  ikona: IconName;
+  vlera: string;
+  etiketa: string;
+  fg: string;
+  bg: string;
+}) {
+  return (
+    <View style={styles.tregues} accessible accessibilityLabel={`${etiketa}: ${vlera}`}>
+      <View style={[styles.treguesIkona, { backgroundColor: bg }]}>
+        <UrezaIcon name={ikona} size={18} color={fg} strokeWidth={2.4} />
+      </View>
+      <Text style={styles.vleraVogel} numberOfLines={1}>
+        {vlera}
+      </Text>
+      <Text style={styles.treguesFjala} numberOfLines={2}>
+        {etiketa}
+      </Text>
     </View>
   );
 }
@@ -426,14 +582,27 @@ const styles = StyleSheet.create({
   pllakeFjala: { fontSize: 12, fontFamily: font.w800 },
   rrjeta: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tregues: {
-    flexBasis: "47%",
+    flexBasis: "30%",
     flexGrow: 1,
     backgroundColor: colors.white,
-    borderRadius: 16,
+    borderRadius: rrezja.kartaVogel,
     padding: 12,
-    gap: 2,
+    gap: 4,
     ...hija.karta,
   },
+  treguesIkona: { width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center", marginBottom: 2 },
+  treguesFjala: { color: colors.textSecondary, fontSize: 12, lineHeight: 16, fontFamily: font.w700 },
+  unaza: { width: RRETHI.madhesia, height: RRETHI.madhesia },
+  unazaMes: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
+  unazaNumri: { color: colors.ink, fontSize: 28, lineHeight: 32, fontFamily: font.w800 },
+  unazaFjala: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w700 },
+  legjenda: { flex: 1, minWidth: 0, gap: 8 },
+  legjendaRresht: { flexDirection: "row", alignItems: "center", gap: 8 },
+  legjendaIkona: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" },
+  legjendaFjala: { flexShrink: 1, color: colors.ink, fontSize: 13, fontFamily: font.w600 },
+  legjendaNumri: { marginLeft: "auto", fontSize: 15, fontFamily: font.w800 },
+  ndarjaShirit: { flexDirection: "row", gap: 3, height: 14, borderRadius: 7, overflow: "hidden" },
+  ndarjaPjese: { height: "100%" },
   yllRresht: { flexDirection: "row", alignItems: "center", gap: 6 },
   yllNumri: { width: 18, color: colors.textSecondary, fontSize: 13, fontFamily: font.w700, textAlign: "center" },
   yllShirit: { flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.background, overflow: "hidden" },
