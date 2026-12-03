@@ -4,7 +4,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { colors, font } from "@/constants/ureza";
+import { useDhenat } from "@/lib/dhenat";
 import { faqjaLejohet } from "@/lib/faqet";
+import { fazaEVizites } from "@/lib/puna";
 import { useProfili, type Roli } from "@/lib/profili";
 
 // The signed-in app. Each role sees its own tabs:
@@ -43,6 +45,10 @@ export default function AppTabs() {
   const insets = useSafeAreaInsets();
   const { profili } = useProfili();
   const roli: Roli = profili?.roli ?? "klient";
+  // for a Miku: how many open requests wait, as an amber badge on Kërkesat (and in its label)
+  const { vizitat } = useDhenat();
+  const teReja = roli === "miku" ? vizitat.filter((v) => fazaEVizites(v) === "te_reja").length : 0;
+  const kerkesat = tab("Kërkesat", "list", "/miku", roli);
 
   return (
     <Tabs
@@ -70,7 +76,16 @@ export default function AppTabs() {
       }}
     >
       <Tabs.Screen name="ballina" options={tab("Ballina", "home", "/ballina", roli)} />
-      <Tabs.Screen name="miku" options={tab("Kërkesat", "list", "/miku", roli)} />
+      <Tabs.Screen
+        name="miku"
+        options={{
+          ...kerkesat,
+          tabBarAccessibilityLabel:
+            teReja > 0 ? `Kërkesat, ${teReja} ${teReja === 1 ? "kërkesë e re" : "kërkesa të reja"}` : "Kërkesat",
+          tabBarBadge: teReja > 0 ? (teReja > 9 ? "9+" : teReja) : undefined,
+          tabBarBadgeStyle: styles.numri,
+        }}
+      />
       <Tabs.Screen name="puna" options={tab("Puna", "star", "/puna", roli)} />
       <Tabs.Screen name="admini" options={tab("Paneli", "shield", "/admini", roli)} />
       <Tabs.Screen name="pronat" options={tab("Pronat", "houses", "/pronat", roli)} />
@@ -94,4 +109,15 @@ const styles = StyleSheet.create({
   kapsulaAktive: { backgroundColor: colors.ikonaBg },
   label: { color: colors.textSecondary, fontSize: 11, fontFamily: font.w600 },
   labelActive: { color: colors.petrol, fontFamily: font.w800 },
+  numri: {
+    backgroundColor: colors.amber,
+    color: colors.ink,
+    fontSize: 11,
+    fontFamily: font.w800,
+    minWidth: 20,
+    height: 20,
+    lineHeight: 20,
+    borderRadius: 10,
+    top: 4,
+  },
 });
