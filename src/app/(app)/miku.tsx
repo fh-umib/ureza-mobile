@@ -41,23 +41,44 @@ const SKEDAT: { vlera: FazaEPunes; emri: string }[] = [
   { vlera: "te_kryera", emri: "Të kryera" },
 ];
 
-const BOSH: Record<FazaEPunes, { ikona: IconName; titulli: string; teksti: string }> = {
+const BOSH: Record<FazaEPunes, { ikona: IconName; anash: [IconName, IconName]; titulli: string; teksti: string }> = {
   te_reja: {
     ikona: "list",
+    anash: ["pin", "bell"],
     titulli: "Nuk ka kërkesa të reja",
     teksti: "Kur një klient kërkon një vizitë, shfaqet këtu që ta pranosh.",
   },
   aktive: {
     ikona: "clock",
+    anash: ["camera", "pin"],
     titulli: "Asnjë detyrë për t'u kryer",
     teksti: "Kur pranon një kërkesë, ajo vjen këtu deri sa t'i dërgosh dëshmitë.",
   },
   te_kryera: {
     ikona: "check",
+    anash: ["star", "doc"],
     titulli: "Ende asnjë vizitë e kryer",
     teksti: "Pasi t'i dërgosh dëshmitë, vizita vjen këtu me vendimin e klientit dhe pagesën.",
   },
 };
+
+// The empty-list drawing: the list's icon in a big circle, two small ones beside it.
+function IlustrimiBosh({ ikona, anash }: { ikona: IconName; anash: [IconName, IconName] }) {
+  return (
+    <View style={styles.ilustrim} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={styles.ilustrimHalo} />
+      <View style={styles.ilustrimQendra}>
+        <UrezaIcon name={ikona} size={34} color={colors.petrol} strokeWidth={2} />
+      </View>
+      <View style={[styles.ilustrimAnash, styles.ilustrimMajtas]}>
+        <UrezaIcon name={anash[0]} size={16} color={colors.teal} strokeWidth={2.2} />
+      </View>
+      <View style={[styles.ilustrimAnash, styles.ilustrimDjathtas]}>
+        <UrezaIcon name={anash[1]} size={16} color={colors.kujdes} strokeWidth={2.2} />
+      </View>
+    </View>
+  );
+}
 
 // The Miku's home (design: Miku pranon detyrën): what they have earned, the next visit to go to,
 // and the visits in three lists: new requests, their tasks still to do, and the done ones.
@@ -154,6 +175,7 @@ export default function KerkesatPerMiken() {
           <View style={styles.skedat} accessibilityRole="tablist">
             {SKEDAT.map((s) => {
               const aktiv = skeda === s.vlera;
+              const n = numri[s.vlera];
               return (
                 <Pressable
                   key={s.vlera}
@@ -161,18 +183,44 @@ export default function KerkesatPerMiken() {
                   onPress={() => setZgjedhur(s.vlera)}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: aktiv }}
-                  accessibilityLabel={`${s.emri}: ${numri[s.vlera]}`}
+                  accessibilityLabel={`${s.emri}: ${n}`}
                 >
-                  <Text style={[styles.skedaText, aktiv && styles.skedaTextAktive]}>
-                    {s.emri} {numri[s.vlera]}
+                  <Text style={[styles.skedaText, aktiv && styles.skedaTextAktive]} numberOfLines={1}>
+                    {s.emri}
                   </Text>
+                  <View
+                    style={[
+                      styles.skedaNumri,
+                      aktiv && styles.skedaNumriAktiv,
+                      !aktiv && s.vlera === "te_reja" && n > 0 && styles.skedaNumriRi,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.skedaNumriTeksti,
+                        aktiv && styles.skedaNumriTekstiAktiv,
+                        !aktiv && s.vlera === "te_reja" && n > 0 && styles.skedaNumriTekstiRi,
+                      ]}
+                    >
+                      {n}
+                    </Text>
+                  </View>
                 </Pressable>
               );
             })}
           </View>
 
           {neListe.length === 0 ? (
-            <GjendjaBosh ikona={BOSH[skeda].ikona} titulli={BOSH[skeda].titulli} teksti={BOSH[skeda].teksti} />
+            <GjendjaBosh
+              ilustrim={<IlustrimiBosh ikona={BOSH[skeda].ikona} anash={BOSH[skeda].anash} />}
+              titulli={BOSH[skeda].titulli}
+              teksti={BOSH[skeda].teksti}
+              veprimi={
+                skeda !== "te_reja" && statistikat.teReja > 0
+                  ? { etiketa: `Shiko ${statistikat.teReja} të reja`, onPress: () => setZgjedhur("te_reja") }
+                  : undefined
+              }
+            />
           ) : null}
           {neListe.map((v) => (
             <Rreshti
@@ -546,62 +594,82 @@ function GatiPerPune({
   );
 }
 
+// One visit in a list: the type's icon, the day ("Sot", "Nesër" while it is still to do), the
+// state chip, the pay chip (colour + icon + words, from PAGESAT) and the client's stars.
+const NGJYRAT_E_PAGESES = {
+  ok: { fg: colors.ok, bg: colors.okBg },
+  kujdes: { fg: colors.kujdes, bg: colors.kujdesBg },
+  petrol: { fg: colors.petrol, bg: colors.ikonaBg },
+  gabim: { fg: colors.error, bg: colors.errorBg },
+};
+
 function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?: string; vleresimi?: Vleresimi }) {
   const router = useRouter();
   const ikona = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
   const pagesa = pagesaEVizites(vizita);
   const pamja = pagesa ? PAGESAT[pagesa] : null;
-  const ngjyrat = {
-    ok: { fg: colors.ok, bg: colors.okBg },
-    kujdes: { fg: colors.kujdes, bg: colors.kujdesBg },
-    petrol: { fg: colors.petrol, bg: colors.ikonaBg },
-    gabim: { fg: colors.error, bg: colors.errorBg },
-  };
+  const eKryer = fazaEVizites(vizita) === "te_kryera";
+  const dita = eKryer ? null : ditaRelative(vizita.data);
+  const afer = dita === "Sot" || dita === "Nesër";
   return (
     <Pressable
       style={({ pressed }) => [styles.rreshti, pressed && styles.shtypur]}
       onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })}
       accessibilityRole="button"
-      accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}, ${dataShkurt(vizita.data)}${pamja ? `, ${pamja.emri}` : ""}${vleresimi ? `, ${vleresimi.yjet} nga 5 yje` : ""}`}
+      accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}, ${dataShkurt(vizita.data)}${dita ? `, ${dita}` : ""}${pamja ? `, ${pamja.emri}` : ""}${vleresimi ? `, ${vleresimi.yjet} nga 5 yje` : ""}`}
     >
-      <View style={styles.ikona}>
-        <UrezaIcon name={ikona} size={24} color={colors.petrol} />
+      <View style={styles.rreshtiKrye}>
+        <View style={[styles.ikona, eKryer && styles.ikonaKryer]}>
+          <UrezaIcon name={ikona} size={24} color={eKryer ? colors.ok : colors.petrol} />
+        </View>
+        <View style={styles.tekst}>
+          <Text style={styles.titulli} numberOfLines={1}>
+            {titulliIVizites(vizita.lloji)}
+          </Text>
+          <Text style={styles.nen} numberOfLines={1}>
+            {emriProna ?? "Prona"} · {dataShkurt(vizita.data)}
+          </Text>
+        </View>
+        {dita ? (
+          <View style={[styles.ditaChip, afer && styles.ditaChipAfer]}>
+            <Text style={[styles.ditaChipTeksti, afer && styles.ditaChipTekstiAfer]}>{dita}</Text>
+          </View>
+        ) : null}
+        <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
       </View>
-      <View style={styles.tekst}>
-        <Text style={styles.titulli}>{titulliIVizites(vizita.lloji)}</Text>
-        <Text style={styles.nen}>
-          {emriProna ?? "Prona"} · {dataShkurt(vizita.data)}
-          {fazaEVizites(vizita) !== "te_kryera" ? ` · ${ditaRelative(vizita.data)}` : ""}
-        </Text>
+
+      {vizita.udhezime ? (
         <Text style={styles.udhezime} numberOfLines={2}>
           {vizita.udhezime}
         </Text>
-        <View style={styles.chipat}>
-          <StatusiChip statusi={vizita.statusi} />
-          {pamja && pagesa ? (
-            <View style={[styles.pagesaChip, { backgroundColor: ngjyrat[pamja.ngjyra].bg }]}>
-              <UrezaIcon name={pamja.ikona} size={13} color={ngjyrat[pamja.ngjyra].fg} strokeWidth={2.6} />
-              <Text style={[styles.pagesaChipText, { color: ngjyrat[pamja.ngjyra].fg }]}>{pamja.emri}</Text>
-            </View>
-          ) : null}
-        </View>
-        {vleresimi ? (
-          <View style={styles.vleresimi}>
-            <Yjet vlera={vleresimi.yjet} madhesia={15} />
-            {vleresimi.komenti ? (
-              <Text style={styles.komenti} numberOfLines={3}>
-                “{vleresimi.komenti}”
-              </Text>
-            ) : null}
+      ) : null}
+
+      <View style={styles.chipat}>
+        <StatusiChip statusi={vizita.statusi} />
+        {pamja && pagesa ? (
+          <View style={[styles.pagesaChip, { backgroundColor: NGJYRAT_E_PAGESES[pamja.ngjyra].bg }]}>
+            <UrezaIcon name={pamja.ikona} size={13} color={NGJYRAT_E_PAGESES[pamja.ngjyra].fg} strokeWidth={2.6} />
+            <Text style={[styles.pagesaChipText, { color: NGJYRAT_E_PAGESES[pamja.ngjyra].fg }]}>{pamja.emri}</Text>
           </View>
         ) : null}
-        {vizita.shqyrtuarAt && vizita.statusi === "kundershtuar" ? (
-          <Text style={styles.nen}>Admini vendosi më {dataMeOre(vizita.shqyrtuarAt)}.</Text>
-        ) : null}
       </View>
-      <View style={styles.shigjeta}>
-        <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
-      </View>
+
+      {vleresimi ? (
+        <View style={styles.vleresimi}>
+          <View style={styles.vleresimiKrye}>
+            <Yjet vlera={vleresimi.yjet} madhesia={15} />
+            <Text style={styles.vleresimiNen}>nga klienti</Text>
+          </View>
+          {vleresimi.komenti ? (
+            <Text style={styles.komenti} numberOfLines={3}>
+              “{vleresimi.komenti}”
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+      {vizita.shqyrtuarAt && vizita.statusi === "kundershtuar" ? (
+        <Text style={styles.nen}>Admini vendosi më {dataMeOre(vizita.shqyrtuarAt)}.</Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -638,11 +706,57 @@ const styles = StyleSheet.create({
     backgroundColor: colors.okBg,
   },
   gatiShenjaTeksti: { color: colors.ok, fontSize: 13, fontFamily: font.w800 },
-  skedat: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 16, backgroundColor: "#E3EAF0" },
-  skeda: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  skedaAktive: { backgroundColor: colors.white },
-  skedaText: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w700, textAlign: "center" },
+  skedat: { flexDirection: "row", gap: 4, padding: 4, borderRadius: rrezja.butoni, backgroundColor: "#E3EAF0" },
+  skeda: {
+    flex: 1,
+    minHeight: 46,
+    borderRadius: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 4,
+  },
+  skedaAktive: { backgroundColor: colors.white, ...hija.karta },
+  skedaText: { flexShrink: 1, color: colors.textSecondary, fontSize: 13, fontFamily: font.w700 },
   skedaTextAktive: { color: colors.petrol, fontFamily: font.w800 },
+  skedaNumri: {
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 6,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(23,85,104,0.10)",
+  },
+  skedaNumriAktiv: { backgroundColor: colors.petrol },
+  skedaNumriRi: { backgroundColor: colors.amber },
+  skedaNumriTeksti: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w800 },
+  skedaNumriTekstiAktiv: { color: colors.white },
+  skedaNumriTekstiRi: { color: colors.ink },
+  ilustrim: { width: 112, height: 88, alignItems: "center", justifyContent: "center" },
+  ilustrimHalo: { position: "absolute", width: 88, height: 88, borderRadius: 44, backgroundColor: colors.ikonaBg },
+  ilustrimQendra: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+    ...hija.karta,
+  },
+  ilustrimAnash: {
+    position: "absolute",
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+    ...hija.karta,
+  },
+  ilustrimMajtas: { left: 2, top: 8 },
+  ilustrimDjathtas: { right: 2, bottom: 6 },
   puna: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 18, gap: 14, ...hija.karta },
   punaKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   punaKicker: { color: colors.textSecondary, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
@@ -729,7 +843,9 @@ const styles = StyleSheet.create({
   chipat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   pagesaChip: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 8, borderRadius: 13 },
   pagesaChipText: { fontSize: 12, fontFamily: font.w800 },
-  vleresimi: { gap: 4, paddingTop: 2 },
+  vleresimi: { gap: 4, padding: 10, borderRadius: 12, backgroundColor: colors.kujdesBg },
+  vleresimiKrye: { flexDirection: "row", alignItems: "center", gap: 8 },
+  vleresimiNen: { color: colors.kujdes, fontSize: 12, fontFamily: font.w700 },
   komenti: { color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w500i },
   shenim: {
     flexDirection: "row",
@@ -740,20 +856,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ikonaBg,
   },
   shenimText: { flex: 1, color: colors.petrol, fontSize: 15, lineHeight: 22, fontFamily: font.w600 },
-  rreshti: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 14,
-    backgroundColor: colors.white,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "#E3EAF0",
-    padding: 14,
-  },
+  rreshti: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 14, gap: 10, ...hija.karta },
+  rreshtiKrye: { flexDirection: "row", alignItems: "center", gap: 12 },
   ikona: { width: 48, height: 48, borderRadius: 15, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
-  tekst: { flex: 1, gap: 4 },
-  shigjeta: { alignSelf: "center" },
+  ikonaKryer: { backgroundColor: colors.okBg },
+  tekst: { flex: 1, minWidth: 0, gap: 2 },
   titulli: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   udhezime: { color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
+  ditaChip: { height: 26, paddingHorizontal: 9, borderRadius: 13, justifyContent: "center", backgroundColor: colors.neutralBg },
+  ditaChipAfer: { backgroundColor: colors.kujdesBg },
+  ditaChipTeksti: { color: colors.neutral, fontSize: 12, fontFamily: font.w800 },
+  ditaChipTekstiAfer: { color: colors.kujdes },
 });
