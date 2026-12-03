@@ -39,9 +39,16 @@ export default function PunaIme() {
   const p = permbledhjaEPunes(vizitat, uid, vleresimet.lista);
   const s = p.statistikat;
   const niveli = NIVELET[p.niveli.niveli];
+  // until the visits have arrived the numbers would all be zero ("Miku i ri", 0 €), which reads as
+  // a fact; so the cards wait for the data, and the loading or error state stands alone
+  const gati = burimiVizitat !== "duke_ngarkuar" && burimiVizitat !== "pa_lidhje";
 
   return (
-    <EkraniMeHero kicker="MIKU" title="Puna ime" subtitle={`${niveli.emri} · ${s.fituar} € të fituara`}>
+    <EkraniMeHero
+      kicker="MIKU"
+      title="Puna ime"
+      subtitle={gati ? `${niveli.emri} · ${s.fituar} € të fituara` : "Niveli, fitimet dhe vlerësimet e tua."}
+    >
       {burimiVizitat === "duke_ngarkuar" ? <SkeletiIListes rreshta={3} /> : null}
       {burimiVizitat === "pa_lidhje" ? (
         <GjendjaBosh
@@ -52,17 +59,21 @@ export default function PunaIme() {
         />
       ) : null}
 
-      <KartaENivelit niveli={p.niveli} mesYjet={p.mesYjet} />
+      {gati ? (
+        <>
+          <KartaENivelit niveli={p.niveli} mesYjet={p.mesYjet} />
 
-      <KartaEFitimeve s={s} muajt={p.muajt} />
+          <KartaEFitimeve s={s} muajt={p.muajt} />
 
-      <KartaEVizitave p={p} />
+          <KartaEVizitave p={p} />
 
-      <KartaEVleresimit p={p} vleresimet={vleresimet.lista} burimi={vleresimet.burimi} />
+          <KartaEVleresimit p={p} vleresimet={vleresimet.lista} burimi={vleresimet.burimi} />
 
-      <SeksioniIKeshillave keshillat={p.keshillat} />
-      <SeksioniIKundershtimeve kundershtime={p.kundershtime} />
-      <SeksioniIPagesave pagesat={p.pagesat} />
+          <SeksioniIKeshillave keshillat={p.keshillat} />
+          <SeksioniIKundershtimeve kundershtime={p.kundershtime} />
+          <SeksioniIPagesave pagesat={p.pagesat} />
+        </>
+      ) : null}
     </EkraniMeHero>
   );
 }
