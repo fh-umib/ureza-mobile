@@ -137,7 +137,13 @@ export default function KerkesatPerMiken() {
       />
 
       {ngarkuar ? (
-        <PunaIme statistikat={statistikat} vleresimet={vleresimet.lista} burimiVleresimeve={vleresimet.burimi} />
+        <PunaIme
+          statistikat={statistikat}
+          vizitat={temat}
+          uid={uid}
+          vleresimet={vleresimet.lista}
+          burimiVleresimeve={vleresimet.burimi}
+        />
       ) : null}
 
       {radhes ? <VizitaERadhes vizita={radhes} emriProna={emriIPrones(radhes)} /> : null}
@@ -181,71 +187,192 @@ export default function KerkesatPerMiken() {
   );
 }
 
-// "Puna ime": what the Miku has earned (12 € per approved visit), what still waits for a
-// decision, the visits done, how many reports the clients approved, and the clients' stars.
+// "Puna ime": what the Miku has earned (12 € per approved visit) as the number of the screen,
+// this month as a badge, the last six months as small bars, and four signs (icon + number + word)
+// for what waits, what is done, how many reports were approved and the clients' stars.
+// The totals come from statistikatEPunes() in src/lib/puna.ts, unchanged.
+
+const MUAJT = ["Jan", "Shk", "Mar", "Pri", "Maj", "Qer", "Kor", "Gus", "Sht", "Tet", "Nën", "Dhj"];
+const MUAJT_PLOTE = [
+  "janar",
+  "shkurt",
+  "mars",
+  "prill",
+  "maj",
+  "qershor",
+  "korrik",
+  "gusht",
+  "shtator",
+  "tetor",
+  "nëntor",
+  "dhjetor",
+];
+
+// Earned euros per month for the last six months, oldest first. A visit counts in the month the
+// pay became certain: the client's approval, or the admin's decision (as in statistikatEPunes).
+function fitimetSipasMuajve(vizitat: Vizita[], uid: string | null, sot: Date = new Date()) {
+  const muajt = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(sot.getFullYear(), sot.getMonth() - 5 + i, 1);
+    return { viti: d.getFullYear(), muaji: d.getMonth(), euro: 0 };
+  });
+  for (const v of vizitat) {
+    if (!uid || v.mikuId !== uid || pagesaEVizites(v) !== "fituar") continue;
+    const kur = v.statusi === "miratuar" ? v.vendosurAt : v.shqyrtuarAt;
+    if (!kur) continue;
+    const d = new Date(kur);
+    const m = muajt.find((x) => x.viti === d.getFullYear() && x.muaji === d.getMonth());
+    if (m) m.euro += PJESA_E_MIKUT;
+  }
+  return muajt;
+}
+
+type Treguesi = { ikona: IconName; vlera: string; fjala: string; nen?: string; fg: string; bg: string; yll?: boolean };
+
 function PunaIme({
   statistikat: s,
+  vizitat,
+  uid,
   vleresimet,
   burimiVleresimeve,
 }: {
   statistikat: StatistikatEPunes;
+  vizitat: Vizita[];
+  uid: string | null;
   vleresimet: Vleresimi[];
   burimiVleresimeve: BurimiIVleresimeve;
 }) {
   const shkalla = shkallaEMiratimit(s);
   const mes = mesatarja(vleresimet);
-  const qeliza: { etiketa: string; vlera: string; nen?: string }[] = [
-    { etiketa: "Në pritje", vlera: `${s.nePritje} €`, nen: "Pret vendimin" },
-    { etiketa: "Të kryera", vlera: String(s.teKryera), nen: s.teKryera === 1 ? "vizitë" : "vizita" },
-    { etiketa: "Miratuar", vlera: shkalla ?? "–", nen: "pa kundërshtim" },
+  const muajt = fitimetSipasMuajve(vizitat, uid);
+  const maks = Math.max(...muajt.map((m) => m.euro));
+
+  const treguesit: Treguesi[] = [
+    { ikona: "clock", vlera: `${s.nePritje} €`, fjala: "Në pritje", nen: "pret vendimin", fg: colors.kujdes, bg: colors.kujdesBg },
     {
-      etiketa: "Vlerësimi",
+      ikona: "check",
+      vlera: String(s.teKryera),
+      fjala: "Të kryera",
+      nen: s.teKryera === 1 ? "vizitë" : "vizita",
+      fg: colors.petrol,
+      bg: colors.ikonaBg,
+    },
+    { ikona: "shield", vlera: shkalla ?? "–", fjala: "Miratuar", nen: "pa kundërshtim", fg: colors.ok, bg: colors.okBg },
+    {
+      ikona: "star",
       vlera: mes ?? "–",
+      fjala: "Vlerësimi",
       nen:
         burimiVleresimeve === "mungon"
-          ? "Pas vleresimi.sql"
+          ? "pas vleresimi.sql"
           : burimiVleresimeve !== "supabase"
             ? undefined
             : vleresimet.length === 0
-              ? "Ende asnjë"
-              : `nga ${vleresimet.length}`,
+              ? "ende asnjë"
+              : `nga ${vleresimet.length} ${vleresimet.length === 1 ? "klient" : "klientë"}`,
+      fg: NGJYRA_E_YJEVE,
+      bg: colors.kujdesBg,
+      yll: true,
     },
   ];
+
   return (
-    <View style={styles.puna} accessibilityRole="summary">
-      <Text style={styles.punaKicker}>PUNA IME</Text>
+    <View style={styles.puna}>
       <View style={styles.punaKrye}>
-        <View style={styles.flex}>
-          <Text style={styles.punaShuma} accessibilityLabel={`${s.fituar} euro të fituara gjithsej`}>
-            {s.fituar} €
+        <Text style={styles.punaKicker}>PUNA IME</Text>
+        <View
+          style={styles.punaMuaji}
+          accessible
+          accessibilityLabel={`${s.fituarKeteMuaj} euro të fituara këtë muaj`}
+        >
+          <UrezaIcon name="sparkle" size={13} color={colors.ok} strokeWidth={2.4} />
+          <Text style={styles.punaMuajiTeksti}>
+            {s.fituarKeteMuaj > 0 ? `+${s.fituarKeteMuaj} €` : "0 €"} këtë muaj
           </Text>
-          <Text style={styles.punaNen}>të fituara gjithsej</Text>
-        </View>
-        <View style={styles.punaMuaji}>
-          <Text style={styles.punaMuajiVlera}>{s.fituarKeteMuaj} €</Text>
-          <Text style={styles.punaMuajiEtiketa}>këtë muaj</Text>
         </View>
       </View>
+
+      <View accessible accessibilityLabel={`${s.fituar} euro të fituara gjithsej`}>
+        <Text style={styles.punaShuma}>
+          {s.fituar}
+          <Text style={styles.punaEuro}> €</Text>
+        </Text>
+        <Text style={styles.punaNen}>të fituara gjithsej · {PJESA_E_MIKUT} € për çdo vizitë të miratuar</Text>
+      </View>
+
+      {maks > 0 ? (
+        <View
+          style={styles.grafiku}
+          accessible
+          accessibilityLabel={`Fitimet e 6 muajve të fundit: ${muajt
+            .map((m) => `${MUAJT_PLOTE[m.muaji]} ${m.euro} euro`)
+            .join(", ")}`}
+        >
+          {muajt.map((m, i) => {
+            const iFundit = i === muajt.length - 1;
+            return (
+              <View key={`${m.viti}-${m.muaji}`} style={styles.grafikuKolona}>
+                <Text style={[styles.grafikuVlera, iFundit && styles.grafikuVleraAktive]}>
+                  {m.euro > 0 ? m.euro : ""}
+                </Text>
+                <View style={styles.grafikuGjurma}>
+                  <View
+                    style={[
+                      styles.grafikuShtylla,
+                      { height: `${Math.max(m.euro > 0 ? 12 : 0, (m.euro / maks) * 100)}%` },
+                      iFundit && styles.grafikuShtyllaAktive,
+                    ]}
+                  />
+                </View>
+                <Text style={[styles.grafikuMuaji, iFundit && styles.grafikuMuajiAktiv]}>{MUAJT[m.muaji]}</Text>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+
       <View style={styles.punaRrjeta}>
-        {qeliza.map((q) => (
-          <View key={q.etiketa} style={styles.punaQeliza} accessible accessibilityLabel={`${q.etiketa}: ${q.vlera} ${q.nen ?? ""}`}>
-            <Text style={styles.punaQelizaEtiketa}>{q.etiketa}</Text>
-            <View style={styles.punaQelizaRresht}>
-              {q.etiketa === "Vlerësimi" && mes ? <UrezaIcon name="star" size={16} color={NGJYRA_E_YJEVE} fill={NGJYRA_E_YJEVE} /> : null}
-              <Text style={styles.punaQelizaVlera}>{q.vlera}</Text>
+        {treguesit.map((t) => (
+          <View
+            key={t.fjala}
+            style={styles.treguesi}
+            accessible
+            accessibilityLabel={`${t.fjala}: ${t.vlera}${t.nen ? `, ${t.nen}` : ""}`}
+          >
+            <View style={[styles.treguesiIkona, { backgroundColor: t.bg }]}>
+              <UrezaIcon
+                name={t.ikona}
+                size={18}
+                color={t.fg}
+                strokeWidth={2.4}
+                fill={t.yll && mes ? t.fg : undefined}
+              />
             </View>
-            {q.nen ? <Text style={styles.punaQelizaNen}>{q.nen}</Text> : null}
+            <View style={styles.flex}>
+              <Text style={styles.treguesiVlera} numberOfLines={1}>
+                {t.vlera}
+              </Text>
+              <Text style={styles.treguesiFjala} numberOfLines={1}>
+                {t.fjala}
+              </Text>
+              {t.nen ? (
+                <Text style={styles.treguesiNen} numberOfLines={1}>
+                  {t.nen}
+                </Text>
+              ) : null}
+            </View>
           </View>
         ))}
       </View>
+
       {s.sipasVendimit > 0 ? (
-        <Text style={styles.punaShenim}>
-          {s.sipasVendimit} {s.sipasVendimit === 1 ? "vizitë paguhet" : "vizita paguhen"} sipas vendimit të adminit.
-        </Text>
+        <View style={styles.punaShenimRresht}>
+          <UrezaIcon name="doc" size={15} color={colors.petrol} />
+          <Text style={styles.punaShenim}>
+            {s.sipasVendimit} {s.sipasVendimit === 1 ? "vizitë paguhet" : "vizita paguhen"} sipas vendimit të adminit.
+          </Text>
+        </View>
       ) : null}
-      <Text style={styles.punaShenim}>
-        {PJESA_E_MIKUT} € për çdo vizitë të miratuar. Në prototip pagesa bëhet ende jashtë aplikacionit.
-      </Text>
+      <Text style={styles.punaShenim}>Në prototip pagesa bëhet ende jashtë aplikacionit.</Text>
     </View>
   );
 }
@@ -487,21 +614,49 @@ const styles = StyleSheet.create({
   skedaAktive: { backgroundColor: colors.white },
   skedaText: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w700, textAlign: "center" },
   skedaTextAktive: { color: colors.petrol, fontFamily: font.w800 },
-  puna: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 16, gap: 12, ...hija.karta },
-  punaKicker: { color: colors.textSecondary, fontSize: 12, letterSpacing: 1, fontFamily: font.w800 },
-  punaKrye: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
-  punaShuma: { color: colors.ink, fontSize: 34, lineHeight: 40, fontFamily: font.w800 },
-  punaNen: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w600 },
-  punaMuaji: { alignItems: "flex-end", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: colors.okBg },
-  punaMuajiVlera: { color: colors.ok, fontSize: 18, lineHeight: 22, fontFamily: font.w800 },
-  punaMuajiEtiketa: { color: colors.ok, fontSize: 12, fontFamily: font.w700 },
-  punaRrjeta: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  punaQeliza: { flexBasis: "47%", flexGrow: 1, padding: 10, borderRadius: 12, backgroundColor: colors.background, gap: 2 },
-  punaQelizaEtiketa: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w700 },
-  punaQelizaRresht: { flexDirection: "row", alignItems: "center", gap: 4 },
-  punaQelizaVlera: { color: colors.ink, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
-  punaQelizaNen: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w500 },
-  punaShenim: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  puna: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 18, gap: 14, ...hija.karta },
+  punaKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  punaKicker: { color: colors.textSecondary, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
+  punaMuaji: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    height: 28,
+    paddingHorizontal: 10,
+    borderRadius: rrezja.chip,
+    backgroundColor: colors.okBg,
+  },
+  punaMuajiTeksti: { color: colors.ok, fontSize: 13, fontFamily: font.w800 },
+  punaShuma: { color: colors.ink, fontSize: 46, lineHeight: 52, letterSpacing: -1, fontFamily: font.w800 },
+  punaEuro: { color: colors.teal, fontSize: 30, fontFamily: font.w800 },
+  punaNen: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w600 },
+  grafiku: { flexDirection: "row", alignItems: "flex-end", gap: 8, height: 104, paddingTop: 4 },
+  grafikuKolona: { flex: 1, alignItems: "center", gap: 4, height: "100%" },
+  grafikuVlera: { color: colors.textSecondary, fontSize: 11, lineHeight: 14, fontFamily: font.w700 },
+  grafikuVleraAktive: { color: colors.petrol, fontFamily: font.w800 },
+  grafikuGjurma: { flex: 1, width: "100%", maxWidth: 30, justifyContent: "flex-end", borderRadius: 8, backgroundColor: colors.background },
+  grafikuShtylla: { width: "100%", borderRadius: 8, backgroundColor: "#A9D9CD" },
+  grafikuShtyllaAktive: { backgroundColor: colors.teal },
+  grafikuMuaji: { color: colors.textSecondary, fontSize: 11, lineHeight: 14, fontFamily: font.w600 },
+  grafikuMuajiAktiv: { color: colors.petrol, fontFamily: font.w800 },
+  punaRrjeta: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  treguesi: {
+    flexBasis: "46%",
+    flexGrow: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 72,
+    padding: 12,
+    borderRadius: rrezja.kartaVogel,
+    backgroundColor: colors.background,
+  },
+  treguesiIkona: { width: 38, height: 38, borderRadius: rrezja.ikona, alignItems: "center", justifyContent: "center" },
+  treguesiVlera: { color: colors.ink, fontSize: 20, lineHeight: 24, fontFamily: font.w800 },
+  treguesiFjala: { color: colors.ink, fontSize: 13, lineHeight: 17, fontFamily: font.w700 },
+  treguesiNen: { color: colors.textSecondary, fontSize: 12, lineHeight: 16, fontFamily: font.w500 },
+  punaShenimRresht: { flexDirection: "row", alignItems: "center", gap: 6 },
+  punaShenim: { flexShrink: 1, color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
   radhes: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 16, gap: 12 },
   radhesKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   radhesKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1, fontFamily: font.w800 },
