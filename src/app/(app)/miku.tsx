@@ -555,10 +555,36 @@ function GatiPerPune({
   return (
     <View style={styles.gati}>
       <View style={styles.gatiKrye}>
-        <Text style={styles.gatiTitulli} accessibilityRole="header">
-          Gati për punë
+        <View style={styles.flex}>
+          <Text style={styles.gatiTitulli} accessibilityRole="header">
+            Gati për punë
+          </Text>
+          <Text style={styles.gatiNen}>
+            {sa === 2 && !verifikuar ? "Mbetet vetëm verifikimi nga ekipi." : "Tre hapa para vizitës së parë."}
+          </Text>
+        </View>
+        <Text style={styles.gatiNumri}>
+          {sa}
+          <Text style={styles.gatiNumriNga}>/3</Text>
         </Text>
-        <Text style={styles.gatiNumri}>{sa} nga 3</Text>
+      </View>
+      <View
+        style={styles.gatiShiriti}
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel="Gati për punë"
+        accessibilityValue={{ min: 0, max: 3, now: sa, text: `${sa} nga 3 hapa gati` }}
+      >
+        {rreshtat.map((r) => (
+          <View
+            key={r.titulli}
+            style={[
+              styles.gatiPjesa,
+              r.gjendja === "po" && styles.gatiPjesaGati,
+              r.gjendja === "pret" && styles.gatiPjesaPret,
+            ]}
+          />
+        ))}
       </View>
       {rreshtat.map((r, i) => {
         const pamja =
@@ -575,8 +601,11 @@ function GatiPerPune({
             accessibilityRole="button"
             accessibilityLabel={`${r.titulli}: ${pamja.fjala}. ${r.teksti}`}
           >
-            <View style={styles.gatiIkona}>
-              <UrezaIcon name={r.ikona} size={20} color={colors.petrol} strokeWidth={2.2} />
+            <View style={[styles.gatiIkona, r.gjendja === "po" && styles.gatiIkonaGati]}>
+              <UrezaIcon name={r.ikona} size={20} color={r.gjendja === "po" ? colors.ok : colors.petrol} strokeWidth={2.2} />
+              <View style={[styles.gatiHapi, { backgroundColor: pamja.fg }]}>
+                <Text style={styles.gatiHapiTeksti}>{i + 1}</Text>
+              </View>
             </View>
             <View style={styles.flex}>
               <Text style={styles.gatiRreshtTitulli}>{r.titulli}</Text>
@@ -678,19 +707,39 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   shtypur: { opacity: 0.85 },
   gati: { backgroundColor: colors.white, borderRadius: rrezja.karta, paddingHorizontal: 14, paddingVertical: 12, ...hija.karta },
-  gatiKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingBottom: 6 },
+  gatiKrye: { flexDirection: "row", alignItems: "center", gap: 12 },
   gatiTitulli: { color: colors.ink, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
-  gatiNumri: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w700 },
+  gatiNen: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  gatiNumri: { color: colors.petrol, fontSize: 28, lineHeight: 32, fontFamily: font.w800 },
+  gatiNumriNga: { color: colors.textSecondary, fontSize: 16, fontFamily: font.w700 },
+  gatiShiriti: { flexDirection: "row", gap: 6, paddingTop: 10, paddingBottom: 6 },
+  gatiPjesa: { flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.neutralBg },
+  gatiPjesaGati: { backgroundColor: colors.ok },
+  gatiPjesaPret: { backgroundColor: colors.amber },
   gatiRresht: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8 },
   gatiNdarje: { borderTopWidth: 1, borderTopColor: colors.background },
   gatiIkona: {
-    width: 38,
-    height: 38,
+    width: 40,
+    height: 40,
     borderRadius: rrezja.ikona,
     backgroundColor: colors.ikonaBg,
     alignItems: "center",
     justifyContent: "center",
   },
+  gatiIkonaGati: { backgroundColor: colors.okBg },
+  gatiHapi: {
+    position: "absolute",
+    right: -5,
+    top: -5,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2,
+    borderColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  gatiHapiTeksti: { color: colors.white, fontSize: 10, lineHeight: 12, fontFamily: font.w800 },
   gatiRreshtTitulli: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w800 },
   gatiRreshtTeksti: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
   gatiChip: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 8, borderRadius: 13 },
