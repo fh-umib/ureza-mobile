@@ -1,3 +1,4 @@
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 
@@ -61,5 +62,38 @@ export async function bejFoto(): Promise<Kapja<{ uri: string; mime: string }>> {
     return { ok: true, vlera: { uri: asseti.uri, mime: asseti.mimeType === "image/png" ? "image/png" : "image/jpeg" } };
   } catch {
     return { ok: false, mesazh: "Kamera nuk u hap. Provo përsëri." };
+  }
+}
+
+// The client's own photo of a property (supabase/fotoja.sql): from the camera or the gallery, since
+// a client abroad usually has the photo on the phone already. Not evidence, so the gallery is allowed.
+// The picture is made smaller (at most 1280 px on its long side) and saved again as JPEG, which
+// leaves out the phone's data inside the file (such as the GPS position where it was taken).
+export const FOTO_PRONE_ANA_MAKS = 1280;
+
+export async function zgjidhFotonEPrones(burimi: "kamera" | "galeria"): Promise<Kapja<{ uri: string }>> {
+  try {
+    if (burimi === "kamera") {
+      const leja = await ImagePicker.requestCameraPermissionsAsync();
+      if (!leja.granted) {
+        return { ok: false, mesazh: "Urëza nuk e ka lejen për kamerën. Lejoje te Cilësimet të telefonit dhe provo përsëri." };
+      }
+    }
+    const opsionet: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 1, allowsEditing: false, exif: false };
+    const rezultati =
+      burimi === "kamera" ? await ImagePicker.launchCameraAsync(opsionet) : await ImagePicker.launchImageLibraryAsync(opsionet);
+    if (rezultati.canceled || rezultati.assets.length === 0) return { ok: false, mesazh: "", anuluar: true };
+    const a = rezultati.assets[0];
+
+    const konteksti = ImageManipulator.manipulate(a.uri);
+    const anaEGjate = Math.max(a.width, a.height);
+    if (anaEGjate > FOTO_PRONE_ANA_MAKS) {
+      konteksti.resize(a.width >= a.height ? { width: FOTO_PRONE_ANA_MAKS } : { height: FOTO_PRONE_ANA_MAKS });
+    }
+    const imazhi = await konteksti.renderAsync();
+    const ruajtur = await imazhi.saveAsync({ format: SaveFormat.JPEG, compress: 0.7 });
+    return { ok: true, vlera: { uri: ruajtur.uri } };
+  } catch {
+    return { ok: false, mesazh: burimi === "kamera" ? "Kamera nuk u hap. Provo përsëri." : "Fotoja nuk u hap. Provo një tjetër." };
   }
 }

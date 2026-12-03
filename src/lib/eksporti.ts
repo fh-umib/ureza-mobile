@@ -34,6 +34,7 @@ export async function mbledhTeDhenat(perdoruesi: { id: string; email: string | n
     { celesi: "pronat", emri: "pronat", filtri: (r) => r.pronari_id === uid },
     // the exact positions of the user's own properties (filled in below, after the properties are known)
     { celesi: "vendndodhjet_e_sakta", emri: "pronat_vendi", filtri: (r, _u, idt) => idt.has(String(r.prona_id)) },
+    { celesi: "fotot_e_pronave", emri: "pronat_foto", filtri: (r, _u, idt) => idt.has(String(r.prona_id)) },
     { celesi: "vizitat", emri: "vizitat", filtri: (r) => r.pronari_id === uid || r.miku_id === uid },
     // the evidence of the user's visits (filled in below, after the visits are known)
     { celesi: "deshmite", emri: "deshmite", filtri: (r, _u, idt) => idt.has(String(r.vizita_id)) },
@@ -53,7 +54,7 @@ export async function mbledhTeDhenat(perdoruesi: { id: string; email: string | n
       shenime.push(`${t.emri}: tabela nuk është krijuar ende.`);
       continue;
     }
-    const idt = t.celesi === "vendndodhjet_e_sakta" ? idPronave : idVizitave;
+    const idt = t.celesi === "vendndodhjet_e_sakta" || t.celesi === "fotot_e_pronave" ? idPronave : idVizitave;
     const rreshta = l.rreshta.filter((r) => t.filtri(r, uid, idt));
     rezultati[t.celesi] = rreshta;
     if (t.celesi === "pronat") idPronave = new Set(rreshta.map((r) => String(r.id)));

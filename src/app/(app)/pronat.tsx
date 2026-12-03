@@ -6,6 +6,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { FletaModale } from "@/components/FletaModale";
 import { Ikona, type EmriIIkones } from "@/components/Ikona";
+import { FotoEPronesFleta } from "@/components/FotoEPronesFleta";
 import { ditePara, PronaKarta, ShifratEPronave } from "@/components/PronaKarta";
 import { Seksioni } from "@/components/Seksioni";
 import { VendndodhjaFusha } from "@/components/VendndodhjaFusha";
@@ -34,6 +35,7 @@ export default function Pronat() {
   const router = useRouter();
   const { pronat, vizitat, burimiPronat: burimi, shtoPronen: shto, rifresko } = useDhenat();
   const [hapur, setHapur] = useState(false);
+  const [fotoPer, setFotoPer] = useState<string | null>(null); // the property whose photo sheet is open
 
   const meGps = pronat.filter((p) => p.koordinatat).length;
   const kerkojneKontroll = pronat.filter((p) => {
@@ -102,6 +104,7 @@ export default function Pronat() {
             }
             onKerko={() => kerko(prona)}
             onHistoria={() => router.navigate("/oda")}
+            onFoto={() => setFotoPer(prona.id)}
           />
         </Hyrje>
       ))}
@@ -148,6 +151,7 @@ export default function Pronat() {
       <Ditari />
 
       <ShtoPronen hapur={hapur} mbyll={() => setHapur(false)} shto={shto} />
+      <FotoEPronesFleta prona={pronat.find((p) => p.id === fotoPer) ?? null} mbyll={() => setFotoPer(null)} />
     </EkraniMeHero>
   );
 }

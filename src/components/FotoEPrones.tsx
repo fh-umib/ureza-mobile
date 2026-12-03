@@ -9,7 +9,8 @@ import { PronaIlustrim, type Ilustrim } from "./PronaIlustrim";
 // the same photo, picked from its id, so it does not change between screens or visits. Without an
 // id (a general tile) the first photo of the kind is used. "ceti" (a care visit with no
 // property) and a photo that fails to load fall back to the drawing.
-// Later (issue #7, step 2) the client's own photo of the property comes first.
+// The owner's own photo (issue #7, step 2, supabase/fotoja.sql) comes first when there is one; if
+// it fails to load (e.g. its signed link has expired), the stock photo is shown instead.
 
 type LlojiIFotos = Exclude<Ilustrim, "ceti">;
 
@@ -26,8 +27,22 @@ function indeksi(id: string, sa: number): number {
   return h % sa;
 }
 
-export function FotoEPrones({ lloji, pronaId }: { lloji: Ilustrim; pronaId?: string }) {
+export function FotoEPrones({ lloji, pronaId, uri }: { lloji: Ilustrim; pronaId?: string; uri?: string | null }) {
   const [deshtoi, setDeshtoi] = useState(false);
+  const [eSajaDeshtoi, setESajaDeshtoi] = useState<string | null>(null);
+  if (uri && eSajaDeshtoi !== uri) {
+    return (
+      <Image
+        source={{ uri }}
+        style={styles.foto}
+        contentFit="cover"
+        transition={150}
+        onError={() => setESajaDeshtoi(uri)}
+        accessibilityIgnoresInvertColors
+        accessible={false}
+      />
+    );
+  }
   if (lloji === "ceti" || deshtoi) return <PronaIlustrim lloji={lloji} />;
   const lista = FOTOT[lloji];
   const foto = lista[pronaId ? indeksi(pronaId, lista.length) : 0];

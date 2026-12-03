@@ -33,7 +33,7 @@ export function Ditari({ onShikoTeGjitha }: { onShikoTeGjitha?: () => void }) {
                 <Text style={styles.muaji}>{MUAJT_SHKURT[data.getMonth()]}</Text>
               </View>
               <View style={styles.thumb}>
-                <FotoEPrones lloji={v.lloji === "inspektim" ? "ceti" : (prona?.lloji ?? "prindert")} pronaId={prona?.id} />
+                <FotoEPrones lloji={v.lloji === "inspektim" ? "ceti" : (prona?.lloji ?? "prindert")} pronaId={prona?.id} uri={prona?.foto} />
               </View>
               <View style={styles.tekst}>
                 <Text style={styles.rreshtTitulli}>{titulliIVizites(v.lloji)}</Text>

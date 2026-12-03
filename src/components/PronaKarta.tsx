@@ -39,6 +39,7 @@ export function PronaKarta({
   aktive,
   onKerko,
   onHistoria,
+  onFoto,
 }: {
   prona: Prona;
   vizita: number; // how many visits this property has had
@@ -46,6 +47,7 @@ export function PronaKarta({
   aktive: Vizita | null; // a visit not finished yet
   onKerko: () => void;
   onHistoria: () => void;
+  onFoto?: () => void; // the owner adds or changes the property's own photo
 }) {
   const lloji = LLOJET_E_PRONES[prona.lloji];
 
@@ -53,7 +55,7 @@ export function PronaKarta({
     <View style={styles.karta}>
       {/* the picture is the card's face: the kind and the GPS state sit on it as small badges */}
       <View style={styles.foto}>
-        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} />
+        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto} />
         <View style={[styles.distinktiv, styles.distinktivMajtas]}>
           <Ikona emri={IKONA_E_LLOJIT[prona.lloji]} madhesia={13} ngjyra={colors.white} />
           <Text style={styles.distinktivTeksti}>{lloji.emri}</Text>
@@ -67,6 +69,17 @@ export function PronaKarta({
             <Ikona emri="gps" madhesia={13} ngjyra={colors.mint} />
             <Text style={[styles.distinktivTeksti, { color: colors.mint }]}>GPS</Text>
           </View>
+        ) : null}
+        {onFoto ? (
+          <Pressable
+            style={({ pressed }) => [styles.fotoButon, pressed && styles.shtypur]}
+            onPress={onFoto}
+            accessibilityRole="button"
+            accessibilityLabel={prona.foto ? `Ndrysho foton e ${prona.emri}` : `Shto foto të ${prona.emri}`}
+          >
+            <UrezaIcon name="camera" size={16} color={colors.white} strokeWidth={2.3} />
+            <Text style={styles.distinktivTeksti}>{prona.foto ? "Ndrysho" : "Shto foto"}</Text>
+          </Pressable>
         ) : null}
       </View>
 
@@ -235,6 +248,18 @@ const styles = StyleSheet.create({
   },
   distinktivMajtas: { left: 12 },
   distinktivDjathtas: { right: 12 },
+  fotoButon: {
+    position: "absolute",
+    right: 12,
+    bottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    backgroundColor: "rgba(14,47,60,0.72)",
+  },
   distinktivTeksti: { color: colors.white, fontSize: 12, fontFamily: font.w800, letterSpacing: 0.3 },
   trupi: { paddingHorizontal: 16, paddingTop: 14, gap: 6, alignItems: "flex-start" },
   emri: { color: colors.ink, fontSize: 19, lineHeight: 24, fontFamily: font.w800 },

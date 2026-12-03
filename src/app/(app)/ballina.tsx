@@ -141,6 +141,7 @@ export default function Ballina() {
               <FotoEPrones
                 lloji={eFundit.lloji === "inspektim" ? (pronaEFundit?.lloji ?? "shtepi") : "prindert"}
                 pronaId={pronaEFundit?.id}
+                uri={pronaEFundit?.foto}
               />
               <View style={styles.vizitaEtiketa}>
                 <Ikona emri="kalendar" madhesia={13} ngjyra={colors.white} />
@@ -390,7 +391,7 @@ function KartaEPrones({ prona, onPress }: { prona: Prona; onPress: () => void })
       accessibilityLabel={`${prona.emri}, ${prona.vendi}. Kërko vizitë për këtë pronë.`}
     >
       <View style={styles.pronaFoto}>
-        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} />
+        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto} />
         <View style={styles.pronaVendi}>
           <UrezaIcon name="pin" size={13} color={colors.white} strokeWidth={2.4} />
           <Text style={styles.pronaVendiTeksti} numberOfLines={1}>

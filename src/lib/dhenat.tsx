@@ -45,6 +45,8 @@ type Dhenat = {
   // Sets the exact position of one of the client's properties (null removes it); returns an error
   // message, or null when it worked.
   vendosVendndodhjen: (pronaId: string, koordinatat: Koordinata | null) => Promise<string | null>;
+  // The owner's own photo of a property (a local JPEG from zgjidhFotonEPrones()), or null to remove it.
+  vendosFotonEPrones: (pronaId: string, uri: string | null) => Promise<string | null>;
   // The next ones return an error message, or null when it worked.
   kerkoVizite: (kerkesa: KerkeseVizite) => Promise<string | null>;
   anuloVizite: (id: string) => Promise<string | null>;
@@ -70,6 +72,32 @@ const SHTYLLAT_PRONA = "id, emri, vendi, lloji";
 // only the ones of the visits they hold.
 const SHTYLLAT_VENDI = "prona_id, gjeresia, gjatesia";
 const MUNGON_VENDI = "Për ta ruajtur vendndodhjen e saktë duhet të ekzekutohet supabase/harta.sql në Supabase.";
+// The owner's photo of a property: a table of its own and a private bucket (supabase/fotoja.sql),
+// read by the same people who may see the exact position.
+const BUCKET_PRONAT = "pronat";
+const SKADENCA_E_FOTOS = 6 * 60 * 60; // a signed link lasts 6 hours; coming back to the app makes new ones
+const MUNGON_FOTOJA = "Fotoja e pronës ruhet pasi të ekzekutohet supabase/fotoja.sql në Supabase.";
+type RreshtFoto = { prona_id: string; rruga: string };
+
+// Signed links for the photos (the bucket is private). A photo without a link is left out.
+async function lidhjetEFotove(rreshta: RreshtFoto[]): Promise<Map<string, { foto: string; fotoRruga: string }>> {
+  const fotot = new Map<string, { foto: string; fotoRruga: string }>();
+  if (rreshta.length === 0) return fotot;
+  try {
+    const { data } = await supabase.storage.from(BUCKET_PRONAT).createSignedUrls(
+      rreshta.map((r) => r.rruga),
+      SKADENCA_E_FOTOS,
+    );
+    const sipasRruges = new Map((data ?? []).flatMap((l) => (l.path && l.signedUrl ? [[l.path, l.signedUrl] as const] : [])));
+    for (const r of rreshta) {
+      const foto = sipasRruges.get(r.rruga);
+      if (foto) fotot.set(r.prona_id, { foto, fotoRruga: r.rruga });
+    }
+  } catch {
+    // the properties are shown with stock photos; coming back to the app tries again
+  }
+  return fotot;
+}
 
 type RreshtProne = Omit<Prona, "koordinatat">;
 type RreshtVendi = { prona_id: string; gjeresia: number; gjatesia: number };
@@ -226,13 +254,22 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
     if (gj !== gjenerata.current) return;
     const vendet = new Map<string, Koordinata>();
     if (q.tipi === "ok") for (const r of q.data) vendet.set(r.prona_id, { lat: r.gjeresia, lng: r.gjatesia });
+    // the owners' photos (nothing comes back before supabase/fotoja.sql has been run)
+    const f = await lexo<RreshtFoto[]>(supabase.from("pronat_foto").select("prona_id, rruga"));
+    const fotot = f.tipi === "ok" ? await lidhjetEFotove(f.data) : new Map<string, { foto: string; fotoRruga: string }>();
+    if (gj !== gjenerata.current) return;
     setPronat((para) =>
-      p.data.map((r) => ({
-        ...r,
-        // no answer from the server: keep the position that is already on screen
-        koordinatat:
-          q.tipi === "pa_lidhje" ? (para.find((x) => x.id === r.id)?.koordinatat ?? null) : (vendet.get(r.id) ?? null),
-      })),
+      p.data.map((r) => {
+        const pare = para.find((x) => x.id === r.id);
+        return {
+          ...r,
+          // no answer from the server: keep the position and photo that are already on screen
+          koordinatat: q.tipi === "pa_lidhje" ? (pare?.koordinatat ?? null) : (vendet.get(r.id) ?? null),
+          ...(f.tipi === "pa_lidhje"
+            ? { foto: pare?.foto ?? null, fotoRruga: pare?.fotoRruga ?? null }
+            : (fotot.get(r.id) ?? { foto: null, fotoRruga: null })),
+        };
+      }),
     );
     setBurimiPronat("supabase");
 
@@ -323,6 +360,51 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
       }
     },
     [],
+  );
+
+  // Uploads the owner's photo (a new file each time, so no old copy is shown from a cache), points
+  // the property to it, then removes the old file. With null it removes the photo.
+  const vendosFotonEPrones = useCallback(
+    async (pronaId: string, uri: string | null): Promise<string | null> => {
+      if (pronaId.startsWith("demo-") || pronaId.startsWith("lokal-")) {
+        // demo properties keep the photo on the phone until the app is closed
+        const ndrysho = (p: Prona): Prona => (p.id === pronaId ? { ...p, foto: uri, fotoRruga: null } : p);
+        pronatLokale.current = pronatLokale.current.map(ndrysho);
+        setPronat((p) => p.map(ndrysho));
+        return null;
+      }
+      const eVjetra = pronat.find((p) => p.id === pronaId)?.fotoRruga ?? null;
+      const mungon = (kodi?: string, mesazhi?: string) =>
+        kodi === "42P01" || kodi === "PGRST205" || /bucket not found|relation .* does not exist/i.test(mesazhi ?? "");
+      try {
+        if (uri === null) {
+          const { error } = await supabase.from("pronat_foto").delete().eq("prona_id", pronaId);
+          if (error) return mungon(error.code, error.message) ? MUNGON_FOTOJA : error.code ? error.message : PA_LIDHJE;
+          if (eVjetra) await supabase.storage.from(BUCKET_PRONAT).remove([eVjetra]);
+          setPronat((p) => p.map((x) => (x.id === pronaId ? { ...x, foto: null, fotoRruga: null } : x)));
+          return null;
+        }
+        const rruga = `${pronaId}/${Date.now()}.jpg`;
+        const bajtet = await (await fetch(uri)).arrayBuffer();
+        const ngarkimi = await supabase.storage.from(BUCKET_PRONAT).upload(rruga, bajtet, { contentType: "image/jpeg" });
+        if (ngarkimi.error) {
+          return mungon(undefined, ngarkimi.error.message) ? MUNGON_FOTOJA : "Fotoja nuk u ngarkua. Provo përsëri.";
+        }
+        const { error } = await supabase.from("pronat_foto").upsert({ prona_id: pronaId, rruga }, { onConflict: "prona_id" });
+        if (error) {
+          await supabase.storage.from(BUCKET_PRONAT).remove([rruga]); // no orphan file
+          return mungon(error.code, error.message) ? MUNGON_FOTOJA : error.code ? error.message : PA_LIDHJE;
+        }
+        if (eVjetra && eVjetra !== rruga) await supabase.storage.from(BUCKET_PRONAT).remove([eVjetra]);
+        const lidhja = (await lidhjetEFotove([{ prona_id: pronaId, rruga }])).get(pronaId);
+        // until the link arrives, the local file shows the same picture
+        setPronat((p) => p.map((x) => (x.id === pronaId ? { ...x, foto: lidhja?.foto ?? uri, fotoRruga: rruga } : x)));
+        return null;
+      } catch {
+        return PA_LIDHJE;
+      }
+    },
+    [pronat],
   );
 
   const shtoPronen = useCallback(
@@ -678,6 +760,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
       burimiVizitat,
       shtoPronen,
       vendosVendndodhjen,
+      vendosFotonEPrones,
       kerkoVizite,
       anuloVizite,
       pranoVizite,
@@ -695,6 +778,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
       burimiVizitat,
       shtoPronen,
       vendosVendndodhjen,
+      vendosFotonEPrones,
       kerkoVizite,
       anuloVizite,
       pranoVizite,

@@ -11,6 +11,10 @@ export type Prona = {
   // The exact position (table pronat_vendi, supabase/harta.sql). Null when the owner has not set it,
   // and for a Miku until they have accepted a visit of this property.
   koordinatat: Koordinata | null;
+  // The owner's own photo (table pronat_foto, supabase/fotoja.sql): a signed link to the private
+  // file, and its path. Missing or null when there is none; then a stock photo is shown.
+  foto?: string | null;
+  fotoRruga?: string | null;
 };
 
 // Shown while the `pronat` table does not exist yet (see supabase/pronat.sql),

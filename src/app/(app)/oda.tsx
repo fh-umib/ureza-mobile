@@ -393,7 +393,7 @@ function RreshtiIPrones({
   return (
     <View style={[styles.pronaRresht, ndarje && styles.ndarje]}>
       <View style={styles.pronaFoto}>
-        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} />
+        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto} />
         <View style={styles.pronaLloji}>
           <Ikona emri={IKONA_E_PRONES[prona.lloji]} madhesia={12} ngjyra={colors.white} />
         </View>

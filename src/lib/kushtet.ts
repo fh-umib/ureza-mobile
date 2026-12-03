@@ -131,7 +131,7 @@ export const PRIVATESIA: SeksioniIKushteve[] = [
     pikat: [
       "Emri, roli dhe kontakti i llogarisë; për Mikun edhe lloji i punës dhe, kur ka, numri i biznesit.",
       "Opsionale, për kontratën: shteti i vendbanimit, adresa dhe numri personal. I sheh vetëm pala tjetër e vizitës.",
-      "Emri i pronës, qyteti dhe, kur e vendos ti, pozicioni në hartë.",
+      "Emri i pronës, qyteti dhe, kur e vendos ti, pozicioni në hartë dhe një foto e pronës. Fotoja dhe pozicioni shihen vetëm nga ti, nga Miku që e pranon vizitën dhe nga admini kur ka kundërshtim.",
       "Gjatë vizitës: koordinatat GPS, fotot, shënimi zanor dhe raporti.",
       "Pëlqimet: i yti me kërkesën, i Mikut me kontratën, dhe i personit që vizitohet.",
     ],
