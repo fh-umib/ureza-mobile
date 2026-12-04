@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { GrafikuIDiteve, ListaEShiritave, PllakaETreguesit } from "@/components/PaneliGrafiket";
-import { UrezaIcon } from "@/components/UrezaIcon";
+import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIKartes } from "@/components/ui/Skeleti";
 import { useToast } from "@/components/ui/Toast";
@@ -401,38 +401,99 @@ function KartaEAI({
   );
 }
 
-// The money in a line (paid visits, owed to Mikus, refunds waiting); opens /pagesat.
-function KartaEPagesave() {
-  const router = useRouter();
-  const { vizitat, pagesat, burimi, gabim } = usePagesatEAdminit();
-  const p = permbledhjaEPagesave(vizitat, pagesat);
-  const per = p.detyrimeMikut > 0 || p.rimbursimeNePritje > 0;
+// A Paneli row that opens its own screen: an icon (amber when something waits for the team), the
+// title, and the figures as small badges with colour + icon + word, instead of one long sentence.
+type Treguesi = { ikona: IconName; teksti: string; toni: "kujdes" | "ok" | "neutral" | "gabim" };
 
-  let teksti: string;
-  if (burimi === "duke_ngarkuar") teksti = "Duke u ngarkuar…";
-  else if (burimi === "mungon") teksti = gabim ?? MUNGON_PAGESAT_SQL;
-  else if (burimi === "pa_lidhje") teksti = "Nuk u lidh me serverin.";
-  else
-    teksti = `${p.vizitaTePaguara} ${p.vizitaTePaguara === 1 ? "vizitë e paguar" : "vizita të paguara"} · Mikut i detyrohemi ${euroNeTekst(p.detyrimeMikut)} · ${p.rimbursimeNePritje} rimbursime në pritje`;
+const TONET_E_TREGUESIT = {
+  kujdes: { bg: colors.kujdesBg, fg: colors.kujdes },
+  ok: { bg: colors.okBg, fg: colors.ok },
+  neutral: { bg: colors.neutralBg, fg: colors.neutral },
+  gabim: { bg: colors.errorBg, fg: colors.error },
+};
 
+function RreshtiMeTregues({
+  ikona,
+  titulli,
+  per,
+  teksti,
+  treguesit,
+  onPress,
+}: {
+  ikona: IconName;
+  titulli: string;
+  per: boolean; // something waits for the team
+  teksti: string | null; // loading, missing or error, in words
+  treguesit: Treguesi[];
+  onPress: () => void;
+}) {
   return (
     <Pressable
-      style={styles.rreshti}
-      onPress={() => router.push("/pagesat")}
+      style={({ pressed }) => [styles.rreshti, per && styles.rreshtiPer, pressed && styles.shtypurRresht]}
+      onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`Pagesat. ${teksti}`}
+      accessibilityLabel={`${titulli}. ${teksti ?? treguesit.map((t) => t.teksti).join(", ")}`}
     >
       <View style={[styles.ikona, per && styles.ikonaRe]}>
-        <UrezaIcon name="doc" size={24} color={per ? colors.kujdes : colors.petrol} />
+        <UrezaIcon name={ikona} size={24} color={per ? colors.kujdes : colors.petrol} />
       </View>
       <View style={styles.rreshtiTekst}>
-        <Text style={styles.rreshtiTitulli}>Pagesat</Text>
-        <Text style={styles.nen}>{teksti}</Text>
+        <Text style={styles.rreshtiTitulli}>{titulli}</Text>
+        {teksti ? (
+          <Text style={styles.nen}>{teksti}</Text>
+        ) : (
+          <View style={styles.treguesit}>
+            {treguesit.map((t) => (
+              <View key={t.teksti} style={[styles.treguesi, { backgroundColor: TONET_E_TREGUESIT[t.toni].bg }]}>
+                <UrezaIcon name={t.ikona} size={12} color={TONET_E_TREGUESIT[t.toni].fg} strokeWidth={2.6} />
+                <Text style={[styles.treguesiTeksti, { color: TONET_E_TREGUESIT[t.toni].fg }]}>{t.teksti}</Text>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
       <View style={styles.shigjeta}>
         <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
       </View>
     </Pressable>
+  );
+}
+
+// The money: paid visits, what is owed to Mikus, refunds waiting; opens /pagesat.
+function KartaEPagesave() {
+  const router = useRouter();
+  const { vizitat, pagesat, burimi, gabim } = usePagesatEAdminit();
+  const p = permbledhjaEPagesave(vizitat, pagesat);
+  const per = p.detyrimeMikut > 0 || p.rimbursimeNePritje > 0 || p.paPaguar > 0;
+
+  const teksti =
+    burimi === "duke_ngarkuar"
+      ? "Duke u ngarkuar…"
+      : burimi === "mungon"
+        ? (gabim ?? MUNGON_PAGESAT_SQL)
+        : burimi === "pa_lidhje"
+          ? "Nuk u lidh me serverin."
+          : null;
+  const treguesit: Treguesi[] = [
+    { ikona: "check", teksti: `${p.vizitaTePaguara} të paguara`, toni: "ok" },
+    ...(p.paPaguar > 0 ? [{ ikona: "clock" as const, teksti: `${p.paPaguar} pa paguar`, toni: "kujdes" as const }] : []),
+    ...(p.detyrimeMikut > 0
+      ? [{ ikona: "star" as const, teksti: `Mikut ${euroNeTekst(p.detyrimeMikut)}`, toni: "kujdes" as const }]
+      : []),
+    ...(p.rimbursimeNePritje > 0
+      ? [{ ikona: "warning" as const, teksti: `${p.rimbursimeNePritje} rimbursim`, toni: "gabim" as const }]
+      : []),
+  ];
+
+  return (
+    <RreshtiMeTregues
+      ikona="doc"
+      titulli="Pagesat"
+      per={per}
+      teksti={teksti}
+      treguesit={treguesit}
+      onPress={() => router.push("/pagesat")}
+    />
   );
 }
 
@@ -442,31 +503,31 @@ function KartaEPritjes() {
   const { lista, burimi, gabim } = useKerkesatPaMik();
   const urgjente = lista.filter((k) => eshteUrgjente(k)).length;
 
-  let teksti: string;
-  if (burimi === "duke_ngarkuar") teksti = "Duke u ngarkuar…";
-  else if (burimi === "mungon") teksti = gabim ?? MUNGON_PRITJA_SQL;
-  else if (burimi === "pa_lidhje") teksti = "Nuk u lidh me serverin.";
-  else if (lista.length === 0) teksti = "Çdo kërkesë e ka një Mik.";
-  else teksti = `${lista.length} në pritje · ${urgjente} urgjente`;
+  const teksti =
+    burimi === "duke_ngarkuar"
+      ? "Duke u ngarkuar…"
+      : burimi === "mungon"
+        ? (gabim ?? MUNGON_PRITJA_SQL)
+        : burimi === "pa_lidhje"
+          ? "Nuk u lidh me serverin."
+          : null;
+  const treguesit: Treguesi[] =
+    lista.length === 0
+      ? [{ ikona: "check", teksti: "Çdo kërkesë ka Mik", toni: "ok" }]
+      : [
+          { ikona: "clock", teksti: `${lista.length} në pritje`, toni: "neutral" },
+          ...(urgjente > 0 ? [{ ikona: "warning" as const, teksti: `${urgjente} urgjente`, toni: "kujdes" as const }] : []),
+        ];
 
   return (
-    <Pressable
-      style={styles.rreshti}
+    <RreshtiMeTregues
+      ikona="clock"
+      titulli="Kërkesat pa Mik"
+      per={urgjente > 0}
+      teksti={teksti}
+      treguesit={treguesit}
       onPress={() => router.push("/pritja")}
-      accessibilityRole="button"
-      accessibilityLabel={`Kërkesat pa Mik. ${teksti}`}
-    >
-      <View style={[styles.ikona, urgjente > 0 && styles.ikonaRe]}>
-        <UrezaIcon name="clock" size={24} color={urgjente > 0 ? colors.kujdes : colors.petrol} />
-      </View>
-      <View style={styles.rreshtiTekst}>
-        <Text style={styles.rreshtiTitulli}>Kërkesat pa Mik</Text>
-        <Text style={styles.nen}>{teksti}</Text>
-      </View>
-      <View style={styles.shigjeta}>
-        <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
-      </View>
-    </Pressable>
+    />
   );
 }
 
@@ -718,6 +779,11 @@ const styles = StyleSheet.create({
   ikona: { width: 48, height: 48, borderRadius: 15, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
   ikonaRast: { backgroundColor: "#FBE9E9" },
   ikonaRe: { backgroundColor: colors.kujdesBg },
+  rreshtiPer: { borderColor: "#F2D9B0", backgroundColor: "#FFFCF6" },
+  shtypurRresht: { opacity: 0.85 },
+  treguesit: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 2 },
+  treguesi: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 9, borderRadius: 13 },
+  treguesiTeksti: { fontSize: 12, fontFamily: font.w800 },
   rreshtiTekst: { flex: 1, gap: 3 },
   rreshtiTitulli: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
