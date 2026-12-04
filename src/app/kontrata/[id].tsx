@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.line,
   },
-  opsionZgjedhur: { borderColor: colors.petrol, backgroundColor: "#F2F8FA" },
+  opsionZgjedhur: { borderColor: colors.petrol, backgroundColor: colors.zgjedhurBg },
   opsionEmri: { color: colors.ink, fontSize: 15, fontFamily: font.w800 },
   opsionNen: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
   radio: {
