@@ -774,12 +774,14 @@ function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?:
   const eKryer = fazaEVizites(vizita) === "te_kryera";
   const dita = eKryer ? null : ditaRelative(vizita.data);
   const afer = dita === "Sot" || dita === "Nesër";
+  // an open urgent visit: amber edge and the bolt badge, the same look as on the client's form
+  const urgjente = !!vizita.urgjente && !eKryer;
   return (
     <Pressable
-      style={({ pressed }) => [styles.rreshti, pressed && styles.shtypur]}
+      style={({ pressed }) => [styles.rreshti, urgjente && styles.rreshtiUrgjent, pressed && styles.shtypur]}
       onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })}
       accessibilityRole="button"
-      accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}, ${dataShkurt(vizita.data)}${dita ? `, ${dita}` : ""}${pamja ? `, ${pamja.emri}` : ""}${vleresimi ? `, ${vleresimi.yjet} nga 5 yje` : ""}`}
+      accessibilityLabel={`${urgjente ? `Urgjente, fiton ${pjesaEMikut(vizita)} euro. ` : ""}${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}, ${dataShkurt(vizita.data)}${dita ? `, ${dita}` : ""}${pamja ? `, ${pamja.emri}` : ""}${vleresimi ? `, ${vleresimi.yjet} nga 5 yje` : ""}`}
     >
       <View style={styles.rreshtiKrye}>
         <View style={[styles.ikona, eKryer && styles.ikonaKryer]}>
@@ -809,10 +811,10 @@ function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?:
 
       <View style={styles.chipat}>
         <StatusiChip statusi={vizita.statusi} />
-        {vizita.urgjente && !eKryer ? (
+        {urgjente ? (
           <View style={[styles.pagesaChip, styles.urgjenteChip]}>
-            <UrezaIcon name="bolt" size={13} color={colors.error} strokeWidth={2.6} />
-            <Text style={[styles.pagesaChipText, { color: colors.error }]}>Urgjente · {pjesaEMikut(vizita)} €</Text>
+            <UrezaIcon name="bolt" size={13} color={colors.ink} strokeWidth={2.6} />
+            <Text style={[styles.pagesaChipText, { color: colors.ink }]}>Urgjente · {pjesaEMikut(vizita)} €</Text>
           </View>
         ) : null}
         {pamja && pagesa ? (
@@ -1076,7 +1078,8 @@ const styles = StyleSheet.create({
   radhesButonText: { color: colors.petrol, fontSize: 17, fontFamily: font.w800 },
   radhesButonTextTerren: { color: colors.ink },
   chipat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  urgjenteChip: { backgroundColor: colors.errorBg },
+  urgjenteChip: { backgroundColor: colors.amber },
+  rreshtiUrgjent: { borderLeftWidth: 4, borderLeftColor: colors.amber },
   pagesaChip: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 8, borderRadius: 13 },
   pagesaChipText: { fontSize: 12, fontFamily: font.w800 },
   vleresimi: { gap: 4, padding: 10, borderRadius: 12, backgroundColor: colors.kujdesBg },
