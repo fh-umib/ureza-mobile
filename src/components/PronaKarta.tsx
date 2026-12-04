@@ -128,8 +128,11 @@ export function PronaKarta({
             accessibilityRole="button"
             accessibilityLabel={`Udhëzimet e ${prona.emri}: çelësi dhe urgjenca`}
           >
-            <UrezaIcon name="key" size={15} color={colors.petrol} strokeWidth={2.3} />
+            <View style={styles.udhezimeIkona}>
+              <UrezaIcon name="key" size={13} color={colors.petrol} strokeWidth={2.4} />
+            </View>
             <Text style={styles.udhezimeTeksti}>Çelësi dhe urgjenca</Text>
+            <UrezaIcon name="chevron" size={14} color={colors.petrol} strokeWidth={2.6} />
           </Pressable>
         ) : null}
       </View>
@@ -325,8 +328,16 @@ const styles = StyleSheet.create({
   trupi: { paddingHorizontal: 16, paddingTop: 14, gap: 6, alignItems: "flex-start" },
   emri: { color: colors.ink, fontSize: 19, lineHeight: 24, fontFamily: font.w800 },
   meta: { flexDirection: "row", alignItems: "center", gap: 4 },
-  udhezime: { paddingVertical: 4 },
-  udhezimeTeksti: { color: colors.petrol, fontSize: 14, fontFamily: font.w700 },
+  udhezime: {
+    minHeight: 36,
+    paddingLeft: 4,
+    paddingRight: 10,
+    borderRadius: 18,
+    backgroundColor: colors.ikonaBg,
+    gap: 6,
+  },
+  udhezimeIkona: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
+  udhezimeTeksti: { color: colors.petrol, fontSize: 13, fontFamily: font.w800 },
   metaTeksti: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600, flexShrink: 1 },
   chip: {
     flexDirection: "row",

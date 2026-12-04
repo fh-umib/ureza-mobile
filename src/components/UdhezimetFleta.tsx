@@ -16,12 +16,14 @@ import {
 } from "@/lib/udhezimet";
 
 import { FletaModale } from "./FletaModale";
-import { UrezaIcon } from "./UrezaIcon";
+import { UrezaIcon, type IconName } from "./UrezaIcon";
+import { Butoni } from "./ui/Butoni";
 import { useToast } from "./ui/Toast";
 
 // The owner's standing instructions for one property (src/lib/udhezimet.ts): the key, an
 // emergency contact, how much a tradesperson may cost, and notes. Opened from "Udhëzimet" on a
-// card in Pronat. A plain first look; the design is Tringa's issue.
+// card in Pronat. Four short sections with an icon each; the box that warns against codes always
+// stays in view, and turns amber with a warning as soon as something looks like a code.
 export function UdhezimetFleta({ prona, mbyll }: { prona: Prona | null; mbyll: () => void }) {
   return (
     <FletaModale hapur={prona !== null} mbyll={mbyll} titulli="Udhëzimet e pronës">
@@ -68,11 +70,14 @@ function Fushat({ prona, fillimi, mbyll }: { prona: Prona; fillimi: UdhezimetEPr
 
   return (
     <>
-      <Text style={styles.tekst}>
-        Shkruaji një herë për {prona.emri}. I sheh vetëm Miku që e pranon vizitën, dhe vetëm derisa vizita të mbyllet.
-      </Text>
+      <View style={styles.hyrja}>
+        <UrezaIcon name="shield" size={16} color={colors.petrol} strokeWidth={2.4} />
+        <Text style={[styles.tekst, styles.flex]}>
+          Shkruaji një herë për {prona.emri}. I sheh vetëm Miku që e pranon vizitën, dhe vetëm derisa vizita të mbyllet.
+        </Text>
+      </View>
 
-      <Text style={styles.label}>Kush e ka çelësin, ose si hyn Miku</Text>
+      <Seksioni ikona="key" titulli="Kush e ka çelësin, ose si hyn Miku" />
       <TextInput
         style={styles.input}
         value={u.celesi}
@@ -83,7 +88,7 @@ function Fushat({ prona, fillimi, mbyll }: { prona: Prona; fillimi: UdhezimetEPr
         accessibilityLabel="Kush e ka çelësin"
       />
 
-      <Text style={styles.label}>Kontakti për urgjencë në Kosovë</Text>
+      <Seksioni ikona="phone" titulli="Kontakti për urgjencë në Kosovë" />
       <View style={styles.rresht}>
         <TextInput
           style={[styles.input, styles.flex]}
@@ -106,27 +111,30 @@ function Fushat({ prona, fillimi, mbyll }: { prona: Prona; fillimi: UdhezimetEPr
         />
       </View>
 
-      <Text style={styles.label}>Nëse duhet një mjeshtër në urgjencë</Text>
-      <View style={styles.rresht}>
+      <Seksioni ikona="bolt" titulli="Nëse duhet një mjeshtër në urgjencë" />
+      <View style={styles.kufijte} accessibilityRole="radiogroup">
         {KUFIJTE_E_SHPENZIMIT.map((k) => {
           const zgjedhur = u.shpenzimiMax === k;
           return (
             <Pressable
               key={k}
               onPress={() => ndrysho({ shpenzimiMax: k })}
-              style={[styles.chip, zgjedhur && styles.chipZgjedhur]}
+              style={[styles.kufiri, zgjedhur && styles.kufiriZgjedhur]}
               accessibilityRole="radio"
-              accessibilityState={{ selected: zgjedhur }}
+              accessibilityState={{ checked: zgjedhur }}
               accessibilityLabel={k === 0 ? "Më pyet së pari" : `Deri në ${k} euro`}
             >
-              <Text style={[styles.chipTeksti, zgjedhur && styles.chipTekstiZgjedhur]}>{k === 0 ? "Më pyet" : `${k} €`}</Text>
+              {k === 0 ? (
+                <UrezaIcon name="phone" size={13} color={zgjedhur ? colors.petrol : colors.textSecondary} strokeWidth={2.4} />
+              ) : null}
+              <Text style={[styles.kufiriTeksti, zgjedhur && styles.kufiriTekstiZgjedhur]}>{k === 0 ? "Më pyet" : `${k} €`}</Text>
             </Pressable>
           );
         })}
       </View>
       <Text style={styles.nen}>{tekstiIShpenzimit(u.shpenzimiMax)}. Miku nuk paguan dhe nuk riparon vetë.</Text>
 
-      <Text style={styles.label}>Shënime të tjera</Text>
+      <Seksioni ikona="list" titulli="Shënime të tjera" />
       <TextInput
         style={[styles.input, styles.inputMadh]}
         value={u.shenime}
@@ -139,9 +147,10 @@ function Fushat({ prona, fillimi, mbyll }: { prona: Prona; fillimi: UdhezimetEPr
         accessibilityLabel="Shënime të tjera"
       />
 
-      <View style={[styles.shenim, kod && styles.shenimKujdes]}>
-        <UrezaIcon name="shield" size={18} color={kod ? colors.kujdes : colors.petrol} strokeWidth={2.2} />
-        <Text style={styles.shenimTekst}>
+      {/* always in view; amber with a warning icon when something looks like a code */}
+      <View style={[styles.shenim, kod && styles.shenimKujdes]} accessibilityLiveRegion="polite">
+        <UrezaIcon name={kod ? "warning" : "shield"} size={18} color={kod ? colors.kujdes : colors.petrol} strokeWidth={2.4} />
+        <Text style={[styles.shenimTekst, kod && { color: colors.kujdes, fontFamily: font.w700 }]}>
           {kod
             ? "Duket si një kod ose fjalëkalim. Mos i shkruaj këtu: jepja Mikut drejtpërdrejt dhe ndërroje pas vizitës."
             : "Mos shkruaj kode dere, PIN ose fjalëkalime. Nëse Miku ka nevojë për një kod, jepja drejtpërdrejt dhe ndërroje pas vizitës."}
@@ -155,10 +164,19 @@ function Fushat({ prona, fillimi, mbyll }: { prona: Prona; fillimi: UdhezimetEPr
         </View>
       ) : null}
 
-      <Pressable style={[styles.primary, duke && styles.joAktiv]} onPress={() => void ruaj()} disabled={duke} accessibilityRole="button">
-        {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.primaryTeksti}>Ruaj udhëzimet</Text>}
-      </Pressable>
+      <Butoni etiketa="Ruaj udhëzimet" ikonaMajtas="check" onPress={() => void ruaj()} duke={duke} />
     </>
+  );
+}
+
+function Seksioni({ ikona, titulli }: { ikona: IconName; titulli: string }) {
+  return (
+    <View style={styles.seksioni}>
+      <View style={styles.seksioniIkona}>
+        <UrezaIcon name={ikona} size={14} color={colors.petrol} strokeWidth={2.4} />
+      </View>
+      <Text style={styles.label}>{titulli}</Text>
+    </View>
   );
 }
 
@@ -186,49 +204,84 @@ export function KartaEUdhezimeve({ pronaId, pronari }: { pronaId: string; pronar
   return (
     <View style={styles.karta}>
       <View style={styles.krye}>
-        <UrezaIcon name="key" size={20} color={colors.petrol} />
-        <Text style={[styles.kartaTitulli, styles.flex]}>Udhëzimet e pronës</Text>
+        <View style={styles.kryeIkona}>
+          <UrezaIcon name="key" size={18} color={colors.petrol} strokeWidth={2.3} />
+        </View>
+        <Text style={[styles.kartaTitulli, styles.flex]} accessibilityRole="header">
+          Udhëzimet e pronës
+        </Text>
       </View>
-      {u.celesi ? <Pika ikona="key" tekst={u.celesi} /> : null}
+      {u.celesi ? <Pika ikona="key" etiketa="Çelësi" tekst={u.celesi} /> : null}
       {u.kontaktiEmri ? (
         <Pressable
-          style={styles.pika}
+          style={({ pressed }) => [styles.thirr, pressed && styles.joAktiv]}
           onPress={() => void Linking.openURL(`tel:${u.kontaktiTelefoni.replace(/ /g, "")}`)}
           accessibilityRole="link"
-          accessibilityLabel={`Thirr ${u.kontaktiEmri}`}
+          accessibilityLabel={`Thirr ${u.kontaktiEmri}, kontakti për urgjencë, ${u.kontaktiTelefoni}`}
         >
-          <UrezaIcon name="phone" size={16} color={colors.petrol} strokeWidth={2.3} />
-          <Text style={[styles.pikaTeksti, styles.lidhje]}>
-            Urgjencë: {u.kontaktiEmri}, {u.kontaktiTelefoni}
-          </Text>
+          <View style={styles.thirrIkona}>
+            <UrezaIcon name="phone" size={18} color={colors.petrol} strokeWidth={2.4} />
+          </View>
+          <View style={styles.flex}>
+            <Text style={styles.thirrEtiketa}>URGJENCË</Text>
+            <Text style={styles.thirrEmri} numberOfLines={1}>
+              {u.kontaktiEmri} · {u.kontaktiTelefoni}
+            </Text>
+          </View>
+          <Text style={styles.thirrVeprimi}>Thirr</Text>
         </Pressable>
       ) : null}
-      <Pika ikona="warning" tekst={`${tekstiIShpenzimit(u.shpenzimiMax)}.`} />
-      {u.shenime ? <Pika ikona="list" tekst={u.shenime} /> : null}
-      {pronari ? <Text style={styles.nen}>I ndryshon te Pronat. Miku i sheh vetëm derisa vizita të mbyllet.</Text> : null}
+      <Pika ikona="bolt" etiketa="Mjeshtri" tekst={`${tekstiIShpenzimit(u.shpenzimiMax)}.`} />
+      {u.shenime ? <Pika ikona="list" etiketa="Shënime" tekst={u.shenime} /> : null}
+      {pronari ? (
+        <Text style={styles.nen}>I ndryshon te Pronat. Miku i sheh vetëm derisa vizita të mbyllet.</Text>
+      ) : null}
     </View>
   );
 }
 
-function Pika({ ikona, tekst }: { ikona: "key" | "warning" | "list"; tekst: string }) {
+function Pika({ ikona, etiketa, tekst }: { ikona: IconName; etiketa: string; tekst: string }) {
   return (
-    <View style={styles.pika}>
-      <UrezaIcon name={ikona} size={16} color={colors.petrol} strokeWidth={2.3} />
-      <Text style={styles.pikaTeksti}>{tekst}</Text>
+    <View style={styles.pika} accessible accessibilityLabel={`${etiketa}: ${tekst}`}>
+      <View style={styles.pikaIkona}>
+        <UrezaIcon name={ikona} size={15} color={colors.petrol} strokeWidth={2.3} />
+      </View>
+      <View style={styles.flex}>
+        <Text style={styles.pikaEtiketa}>{etiketa}</Text>
+        <Text style={styles.pikaTeksti}>{tekst}</Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  karta: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 16, gap: 10, ...hija.karta },
+  flex: { flex: 1, minWidth: 0 },
+  karta: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 16, gap: 12, ...hija.karta },
   krye: { flexDirection: "row", alignItems: "center", gap: 10 },
+  kryeIkona: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
   kartaTitulli: { color: colors.ink, fontSize: 17, fontFamily: font.w800 },
   pika: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  pikaTeksti: { flex: 1, color: colors.ink, fontSize: 15, lineHeight: 21, fontFamily: font.w500 },
-  lidhje: { color: colors.petrol, fontFamily: font.w700 },
-  tekst: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
-  label: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w700, marginTop: 4 },
+  pikaIkona: { width: 28, height: 28, borderRadius: 9, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" },
+  pikaEtiketa: { color: colors.textSecondary, fontSize: 11, letterSpacing: 0.4, fontFamily: font.w800 },
+  pikaTeksti: { color: colors.ink, fontSize: 15, lineHeight: 21, fontFamily: font.w500 },
+  thirr: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 56,
+    padding: 10,
+    borderRadius: rrezja.kartaVogel,
+    backgroundColor: colors.ikonaBg,
+  },
+  thirrIkona: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
+  thirrEtiketa: { color: colors.petrol, fontSize: 11, letterSpacing: 0.6, fontFamily: font.w800 },
+  thirrEmri: { color: colors.ink, fontSize: 15, fontFamily: font.w700 },
+  thirrVeprimi: { color: colors.petrol, fontSize: 15, fontFamily: font.w800, paddingHorizontal: 6 },
+  hyrja: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  tekst: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
+  seksioni: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
+  seksioniIkona: { width: 26, height: 26, borderRadius: 8, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
+  label: { flex: 1, color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w800 },
   nen: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
   rresht: { flexDirection: "row", gap: 8 },
   input: {
@@ -243,25 +296,15 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   inputMadh: { minHeight: 84, paddingTop: 12, paddingBottom: 12 },
-  chip: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: colors.inputBorder,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.white,
-  },
-  chipZgjedhur: { backgroundColor: colors.petrol, borderColor: colors.petrol },
-  chipTeksti: { color: colors.ink, fontSize: 14, fontFamily: font.w700 },
-  chipTekstiZgjedhur: { color: colors.white },
-  shenim: { flexDirection: "row", gap: 10, padding: 12, borderRadius: rrezja.karta, backgroundColor: colors.ikonaBg },
-  shenimKujdes: { backgroundColor: colors.kujdesBg },
+  kufijte: { flexDirection: "row", gap: 4, padding: 4, borderRadius: rrezja.butoni, backgroundColor: "#E3EAF0" },
+  kufiri: { flex: 1, minHeight: 44, borderRadius: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
+  kufiriZgjedhur: { backgroundColor: colors.white, ...hija.karta },
+  kufiriTeksti: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w700 },
+  kufiriTekstiZgjedhur: { color: colors.petrol, fontFamily: font.w800 },
+  shenim: { flexDirection: "row", gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.ikonaBg },
+  shenimKujdes: { backgroundColor: colors.kujdesBg, borderWidth: 1.5, borderColor: colors.amber },
   shenimTekst: { flex: 1, color: colors.ink, fontSize: 13, lineHeight: 19, fontFamily: font.w500 },
-  gabimKuti: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
+  gabimKuti: { flexDirection: "row", gap: 8, alignItems: "center", padding: 10, borderRadius: 12, backgroundColor: colors.errorBg },
   gabim: { flex: 1, color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
-  primary: { height: 54, borderRadius: 27, backgroundColor: colors.petrol, alignItems: "center", justifyContent: "center" },
-  primaryTeksti: { color: colors.white, fontSize: 16, fontFamily: font.w800 },
   joAktiv: { opacity: 0.6 },
 });
