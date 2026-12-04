@@ -9,6 +9,7 @@ import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { FotoEShtepise } from "@/components/FotoEPrones";
 import { ListaEKerkesesAI } from "@/components/NdihmaAI";
 import { PagesaEVizites } from "@/components/PagesaEVizites";
+import { KartaEUdhezimeve } from "@/components/UdhezimetFleta";
 import { PermbledhjaERaportit, VendimiIRaportit } from "@/components/RaportiVizites";
 import { RaportiNeGjuhen } from "@/components/RaportiNeGjuhen";
 import { ShqyrtimiIRastit } from "@/components/ShqyrtimiIRastit";
@@ -23,7 +24,7 @@ import { useToast } from "@/components/ui/Toast";
 import { Kutia } from "@/components/Kutia";
 import { useMikuIVerifikuar } from "@/lib/admini";
 import { DEKLARATA_E_MIKUT, useKontrata, useProfiliIPunes } from "@/lib/kontrata";
-import { CMIMI_TEKST, PJESA_E_MIKUT } from "@/lib/kushtet";
+import { PJESA_E_MIKUT } from "@/lib/kushtet";
 import { useDhenat } from "@/lib/dhenat";
 import { ditaRelative } from "@/lib/puna";
 import { useProfili } from "@/lib/profili";
@@ -197,11 +198,16 @@ export default function DetajetEVizites() {
             <Rresht etiketa="Prona" vlera={prona?.emri ?? "Prona"} fundit />
           </View>
 
+          {/* the property's standing instructions: the Miku reads them while the visit is open */}
+          {!eAdmin && ["kerkuar", "pranuar", "vizita"].includes(vizita.statusi) ? (
+            <KartaEUdhezimeve pronaId={vizita.pronaId} pronari={!eMiku} />
+          ) : null}
+
           {eMiku && ["kerkuar", "pranuar", "vizita"].includes(vizita.statusi) ? <ListaEKerkesesAI vizitaId={vizita.id} kerkesa={vizita.udhezime} /> : null}
 
           <KartaEKontrates vizitaId={vizita.id} />
 
-          <PagesaEVizites vizitaId={vizita.id} />
+          <PagesaEVizites vizitaId={vizita.id} cmimi={vizita.cmimi} />
 
           {eMiku && vizita.statusi === "pranuar" ? (
             <View style={styles.anulim}>
@@ -346,7 +352,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
             <UrezaIcon name={ikonaELlojit} size={30} color={colors.white} />
           </View>
         </View>
-        <Text style={styles.fitimiNen}>Pasi klienti ta miratojë raportin. Klienti paguan {CMIMI_TEKST}.</Text>
+        <Text style={styles.fitimiNen}>Pasi klienti ta miratojë raportin. Klienti paguan {vizita.cmimi} €{vizita.paketaId ? " (paketë mujore)" : ""}.</Text>
         <View style={styles.fitimiChipat}>
           <View style={[styles.fitimiChip, sot && styles.fitimiChipSot]}>
             <UrezaIcon name="clock" size={14} color={sot ? colors.ink : colors.white} strokeWidth={2.4} />
@@ -408,7 +414,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
           </View>
           <Text style={[styles.titulli, styles.flex]}>Kontrata trepalëshe</Text>
         </View>
-        <PikaEKontrates tekst={`Palët: ti, klienti dhe Urëza. Nga ${CMIMI_TEKST} ti merr ${PJESA_E_MIKUT} €, pasi të konfirmohet vizita.`} />
+        <PikaEKontrates tekst={`Palët: ti, klienti dhe Urëza. Nga ${vizita.cmimi} € ti merr ${PJESA_E_MIKUT} €, pasi të konfirmohet vizita.`} />
         <PikaEKontrates tekst="Dëm me faj gjatë vizitës: vendos ligji sipas rrethanave. Me qëllim ose nga pakujdesia e rëndë, përgjegjësia nuk përjashtohet." />
         <PikaEKontrates tekst="Punon i pavarur, jo si punonjës i Urëzës, 08:00–20:00, dhe mund ta refuzosh punën e rrezikshme." />
         <Pressable

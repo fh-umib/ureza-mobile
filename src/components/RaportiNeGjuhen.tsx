@@ -6,8 +6,16 @@ import { AI_ETIKETA, useRaportiAI } from "@/lib/ai";
 import { useDeshmite } from "@/lib/deshmite";
 import { useDhenat } from "@/lib/dhenat";
 import { GJUHET, useProfili, type Gjuha } from "@/lib/profili";
-import { FJALET, MUNGON_RAPORTET, shkruajRaportin, useRaporti, type Gjendja, type Perfundimi } from "@/lib/raporti";
-import type { Vizita } from "@/lib/vizitat";
+import {
+  FJALET,
+  MUNGON_RAPORTET,
+  shkruajRaportin,
+  useRaporti,
+  type Gjendja,
+  type Perfundimi,
+  type RaportiIShkruar,
+} from "@/lib/raporti";
+import type { LlojiVizites, Vizita } from "@/lib/vizitat";
 
 import { PerkthimiAI, PermbledhjaAI } from "./NdihmaAI";
 import { UrezaIcon } from "./UrezaIcon";
@@ -54,7 +62,6 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
     : null;
   // the AI's summary and translations, read once here so each translation can sit under its comment
   const ai = useRaportiAI(vizita.id, gjuha, shkruar?.pikat ?? [], shkruar !== null);
-  const perkthimi = (id: string) => (gjuha !== "sq" ? ai.vlera?.komentet.find((k) => k.id === id)?.teksti : undefined);
 
   if (r.burimi === "duke_ngarkuar") {
     return (
@@ -82,17 +89,47 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
     );
   }
 
-  const zgjedhesi = <ZgjedhesiIGjuhes gjuha={gjuha} onZgjidh={setZgjedhur} />;
-
   if (!shkruar) {
     return (
       <View style={styles.karta}>
-        {zgjedhesi}
+        <ZgjedhesiIGjuhes gjuha={gjuha} onZgjidh={setZgjedhur} />
         <Text style={styles.tekst}>{FJALET[gjuha].paRaport}</Text>
       </View>
     );
   }
 
+  return (
+    <TrupiIRaportit
+      shkruar={shkruar}
+      gjuha={gjuha}
+      onGjuha={setZgjedhur}
+      lloji={vizita.lloji}
+      pelqimiVizituarit={vizita.pelqimiVizituarit}
+      ai={ai}
+    />
+  );
+}
+
+// The written report itself (the language switch, the conclusion, the points, the note and the
+// evidence line), without loading anything: the visit screen passes the Miku's report, and the
+// sample report (/raporti-shembull) a fictional one. The AI parts show only when `ai` is given.
+export function TrupiIRaportit({
+  shkruar,
+  gjuha,
+  onGjuha,
+  lloji,
+  pelqimiVizituarit,
+  ai,
+}: {
+  shkruar: RaportiIShkruar;
+  gjuha: Gjuha;
+  onGjuha: (g: Gjuha) => void;
+  lloji: LlojiVizites;
+  pelqimiVizituarit: "po" | "jo" | null;
+  ai?: ReturnType<typeof useRaportiAI>;
+}) {
+  const zgjedhesi = <ZgjedhesiIGjuhes gjuha={gjuha} onZgjidh={onGjuha} />;
+  const perkthimi = (id: string) => (ai && gjuha !== "sq" ? ai.vlera?.komentet.find((k) => k.id === id)?.teksti : undefined);
   const ngjyra = NGJYRAT_E_PERFUNDIMIT[shkruar.perfundimi.vlera];
 
   return (
@@ -111,26 +148,26 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
 
       {zgjedhesi}
 
-      <PermbledhjaAI ai={ai} gjuha={gjuha} />
+      {ai ? <PermbledhjaAI ai={ai} gjuha={gjuha} /> : null}
 
       <Text style={styles.hyrja}>{shkruar.hyrja}</Text>
 
-      {vizita.lloji === "kujdes" && vizita.pelqimiVizituarit ? (
-        <View style={[styles.perfundimi, { backgroundColor: vizita.pelqimiVizituarit === "po" ? colors.okBg : colors.kujdesBg }]}>
+      {lloji === "kujdes" && pelqimiVizituarit ? (
+        <View style={[styles.perfundimi, { backgroundColor: pelqimiVizituarit === "po" ? colors.okBg : colors.kujdesBg }]}>
           <UrezaIcon
-            name={vizita.pelqimiVizituarit === "po" ? "check" : "user"}
+            name={pelqimiVizituarit === "po" ? "check" : "user"}
             size={22}
-            color={vizita.pelqimiVizituarit === "po" ? colors.ok : colors.kujdes}
+            color={pelqimiVizituarit === "po" ? colors.ok : colors.kujdes}
             strokeWidth={2.4}
           />
           <Text
             style={[
               styles.perfundimiTekst,
               styles.kryeTekst,
-              { color: vizita.pelqimiVizituarit === "po" ? colors.ok : colors.kujdes },
+              { color: pelqimiVizituarit === "po" ? colors.ok : colors.kujdes },
             ]}
           >
-            {vizita.pelqimiVizituarit === "po" ? shkruar.fjalet.pelqimiPo : shkruar.fjalet.pelqimiJo}
+            {pelqimiVizituarit === "po" ? shkruar.fjalet.pelqimiPo : shkruar.fjalet.pelqimiJo}
           </Text>
         </View>
       ) : null}
@@ -171,7 +208,7 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
                   <Text style={styles.komentTekst} accessibilityLanguage="sq">
                     “{p.koment}”
                   </Text>
-                  {perkthimi(p.id) ? <PerkthimiAI teksti={perkthimi(p.id)!} gjuha={gjuha} shembull={ai.shembull} /> : null}
+                  {perkthimi(p.id) ? <PerkthimiAI teksti={perkthimi(p.id)!} gjuha={gjuha} shembull={ai?.shembull ?? false} /> : null}
                 </View>
               ) : null}
             </View>
@@ -185,7 +222,7 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
           <Text style={styles.komentTekst} accessibilityLanguage="sq">
             “{shkruar.shenimi}”
           </Text>
-          {gjuha !== "sq" && ai.vlera?.shenimi ? (
+          {ai && gjuha !== "sq" && ai.vlera?.shenimi ? (
             <PerkthimiAI teksti={ai.vlera.shenimi} gjuha={gjuha} shembull={ai.shembull} />
           ) : null}
         </View>
@@ -201,7 +238,7 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
         </View>
       ) : null}
 
-      {vizita.lloji === "kujdes" ? <Text style={styles.fundi}>{shkruar.fjalet.jo_mjekesore}</Text> : null}
+      {lloji === "kujdes" ? <Text style={styles.fundi}>{shkruar.fjalet.jo_mjekesore}</Text> : null}
       <Text style={styles.fundi}>{shkruar.fjalet.fundi}</Text>
     </View>
   );

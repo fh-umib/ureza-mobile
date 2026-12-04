@@ -15,6 +15,32 @@ export const PJESA_E_UREZES = (CMIMI_EURO * KOMISIONI_PERQIND) / 100;
 export const PJESA_E_MIKUT = CMIMI_EURO - PJESA_E_UREZES;
 export const NDARJA_TEKST = `${PJESA_E_MIKUT} € për Mikun, ${PJESA_E_UREZES} € komision i Urëzës`;
 
+// The monthly package (supabase/paketat.sql, decided on December 4): several visits from one
+// request, one month long, no automatic renewal. The Miku gets 12 € for every visit, in a package
+// too; the discount comes out of Urëza's part. The server sets the same prices, so change both.
+export type LlojiIPaketes = "dy" | "kater";
+
+export const PAKETAT: Record<
+  LlojiIPaketes,
+  { emri: string; shkurt: string; vizita: number; ditetMes: number; cmimiVizites: number; cmimiGjithsej: number }
+> = {
+  dy: { emri: "2 vizita në muaj", shkurt: "Çdo 2 javë", vizita: 2, ditetMes: 14, cmimiVizites: 14, cmimiGjithsej: 28 },
+  kater: { emri: "4 vizita në muaj", shkurt: "Çdo javë", vizita: 4, ditetMes: 7, cmimiVizites: 13, cmimiGjithsej: 52 },
+};
+
+// The price of one visit, alone or in a package.
+export function cmimiIVizites(paketa: LlojiIPaketes | null | undefined): number {
+  return paketa ? PAKETAT[paketa].cmimiVizites : CMIMI_EURO;
+}
+
+// "12 € për Mikun, 2 € për Urëzën" for a price (the Miku's part never changes).
+export function ndarjaECmimit(cmimi: number): { miku: number; urezes: number; tekst: string } {
+  const urezes = Math.max(0, cmimi - PJESA_E_MIKUT);
+  const tekst =
+    cmimi === CMIMI_EURO ? NDARJA_TEKST : `${PJESA_E_MIKUT} € për Mikun, ${urezes} € për Urëzën (zbritja e paketës është nga pjesa e Urëzës)`;
+  return { miku: PJESA_E_MIKUT, urezes, tekst };
+}
+
 // The client objects to a report within this many hours of receiving it (art. 14.2).
 export const AFATI_KUNDERSHTIMIT_ORE = 48;
 // The data of a visit is kept this many days after it ends, unless there is a dispute (art. 13.6).
@@ -44,6 +70,8 @@ export const KUSHTET: SeksioniIKushteve[] = [
     pikat: [
       `Nga ${CMIMI_TEKST}: ${NDARJA_TEKST} (${KOMISIONI_PERQIND}%).`,
       "I njëjti çmim për inspektimin e pronës dhe për vizitën te prindërit.",
+      `Paketa mujore: ${PAKETAT.dy.emri} për ${PAKETAT.dy.cmimiGjithsej} € (${PAKETAT.dy.cmimiVizites} € vizita), ose ${PAKETAT.kater.emri} për ${PAKETAT.kater.cmimiGjithsej} € (${PAKETAT.kater.cmimiVizites} € vizita). Miku merr gjithmonë ${PJESA_E_MIKUT} € për vizitë; zbritja është nga pjesa e Urëzës.`,
+      "Në paketë vizitat caktohen vetë nga dita e parë që zgjedh ti (çdo 2 javë ose çdo javë), për një muaj. Çdo vizitë ka kontratën e vet dhe anulohet falas veç e veç derisa ta pranojë një Miku. Paketa nuk rinovohet vetë.",
       "Kërkesa anulohet falas derisa ta pranojë një Miku. Nëse Miku nuk e kryen vizitën pa arsye, nuk paguan.",
       "Miku e merr pjesën e vet pasi të konfirmohet përfundimi i vizitës.",
       PAGESA_NE_PROTOTIP,
@@ -88,6 +116,8 @@ export const KUSHTET: SeksioniIKushteve[] = [
       "Për vizitën te prindërit e njofton prindin paraprakisht. Pëlqimi yt nuk mjafton: Miku e pyet vetë prindin para vizitës, fotove dhe zërit, dhe e shënon në aplikacion.",
       "Nëse prindi nuk pajtohet, Miku ndalet, e respekton vendimin dhe të njofton përmes raportit.",
       "Miku e përdor çelësin ose kodin vetëm për këtë vizitë. Pas vizitës ndërroje kodin e hyrjes.",
+      "Te udhëzimet e pronës shkruan kush e ka çelësin dhe kë ta thërrasë Miku në urgjencë. Mos shkruaj aty kode ose fjalëkalime.",
+      "Miku nuk paguan dhe nuk riparon. Në urgjencë mund të thërrasë një mjeshtër vetëm nëse e lejon ti te udhëzimet, deri në shumën që cakton; atë e paguan ti, jashtë aplikacionit.",
     ],
   },
   {
@@ -134,6 +164,7 @@ export const PRIVATESIA: SeksioniIKushteve[] = [
       "Emri, roli dhe kontakti i llogarisë; për Mikun edhe lloji i punës dhe, kur ka, numri i biznesit.",
       "Opsionale, për kontratën: shteti i vendbanimit, adresa dhe numri personal. I sheh vetëm pala tjetër e vizitës.",
       "Emri i pronës, qyteti dhe, kur e vendos ti, pozicioni në hartë dhe një foto e pronës. Fotoja dhe pozicioni shihen vetëm nga ti, nga Miku që e pranon vizitën dhe nga admini kur ka kundërshtim.",
+      "Udhëzimet e pronës, kur i shkruan: kush e ka çelësin, një kontakt për urgjencë (emri dhe telefoni), shuma që lejon për urgjencë dhe shënimet. I shohin të njëjtët njerëz si pozicionin.",
       "Gjatë vizitës: koordinatat GPS, fotot, shënimi zanor dhe raporti.",
       "Pëlqimet: i yti me kërkesën, i Mikut me kontratën, dhe i personit që vizitohet.",
       "Pagesat: shuma, mënyra (cash, bankë) dhe data, të shënuara nga Urëza sepse në prototip paratë lëvizin jashtë aplikacionit. Klienti sheh pagesën dhe rimbursimin e vet, Miku pagesën e vet.",

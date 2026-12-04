@@ -12,6 +12,7 @@ import { SkeletiIFaqes } from "@/components/ui/Skeleti";
 import { colors, font } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
 import {
+  cmimiIKontrates,
   numriIKontrates,
   paleMiku,
   useKontrata,
@@ -20,7 +21,7 @@ import {
   type DhenatEKontrates,
 } from "@/lib/kontrata";
 import { HYRJET, htmlIKontrates, kodiIShkurter, type Hyrja } from "@/lib/kontrataPdf";
-import { AFATI_KUNDERSHTIMIT_ORE, CMIMI_TEKST, NDARJA_TEKST, PAGESA_NE_PROTOTIP } from "@/lib/kushtet";
+import { AFATI_KUNDERSHTIMIT_ORE, PAGESA_NE_PROTOTIP } from "@/lib/kushtet";
 import { useProfili } from "@/lib/profili";
 import { dataEPlote, dataMeOre, titulliIVizites } from "@/lib/vizitat";
 
@@ -68,9 +69,12 @@ export default function Kontrata() {
         mikuNrb: eMiku ? (puna.profili?.nrb ?? null) : null,
         mikuVerifikuarAt: null,
         kontrataPranuarAt: null,
+        cmimi: v.cmimi,
+        paketa: v.paketaLloji,
       }
     : null;
-  const d = kontrata.dhenat ?? (kontrata.burimi === "mungon" ? ngaTelefoni : null);
+  const ngaServeri = kontrata.dhenat ? { ...kontrata.dhenat, cmimi: v?.cmimi, paketa: v?.paketaLloji ?? null } : null;
+  const d = ngaServeri ?? (kontrata.burimi === "mungon" ? ngaTelefoni : null);
   const mbrapa = { etiketa: "Mbrapa", onPress: () => router.back() };
 
   if (!d) {
@@ -180,7 +184,7 @@ function Forma({ d, roli, emriIProfilit }: { d: DhenatEKontrates; roli: "klient"
           {d.pronaEmri}, {d.pronaVendi} · {dataEPlote(d.data)}
         </Text>
         <View style={styles.permbledhje}>
-          <Fakt ikona="doc" tekst={`${CMIMI_TEKST} për vizitën e kryer: ${NDARJA_TEKST}`} />
+          <Fakt ikona="doc" tekst={`${cmimiIKontrates(d).tekst} për vizitën e kryer: ${cmimiIKontrates(d).ndarja}`} />
           <Fakt ikona="warning" tekst="Dëm me faj: sipas Ligjit për Marrëdhëniet e Detyrimeve; me qëllim ose pakujdesi të rëndë nuk përjashtohet" />
           <Fakt ikona="clock" tekst={`Puna 08:00–20:00, pa punë të rrezikshme · kundërshtim brenda ${AFATI_KUNDERSHTIMIT_ORE} orëve`} />
         </View>
@@ -200,7 +204,7 @@ function Forma({ d, roli, emriIProfilit }: { d: DhenatEKontrates; roli: "klient"
 
       <Seksioni numri="2" titulli="Pagesa">
         <Text style={styles.teksti}>
-          {CMIMI_TEKST}: {NDARJA_TEKST}. Miku e merr pjesën e vet pasi të konfirmohet vizita.
+          {cmimiIKontrates(d).tekst}: {cmimiIKontrates(d).ndarja}. Miku e merr pjesën e vet pasi të konfirmohet vizita.
         </Text>
         <Text style={styles.teksti}>{PAGESA_NE_PROTOTIP}</Text>
       </Seksioni>

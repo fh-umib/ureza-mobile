@@ -13,9 +13,10 @@ import { AppState } from "react-native";
 import type { Koordinata } from "./gjeo";
 import { PA_LIDHJE, lexo } from "./lexo";
 import { KONTRATA_VERSIONI } from "./kontrata";
-import { KUSHTET_VERSIONI } from "./kushtet";
+import { CMIMI_EURO, KUSHTET_VERSIONI, cmimiIVizites, type LlojiIPaketes } from "./kushtet";
 import { PRONAT_DEMO, type Lloji, type Prona } from "./pronat";
 import { useProfili } from "./profili";
+import { datatEPaketes } from "./sherbimet";
 import { useSesioni } from "./sesioni";
 import { supabase } from "./supabase";
 import type { LlojiVizites, Statusi, VendimiAdminit, Vizita } from "./vizitat";
@@ -32,7 +33,16 @@ export type Burimi = "duke_ngarkuar" | "supabase" | "demo" | "pa_lidhje";
 export type RezultatiShtimit = { gabim: string | null; ruajtur: boolean };
 
 // `pelqimiAt`: when the client ticked the written consent and the terms (see src/lib/kushtet.ts).
-export type KerkeseVizite = { pronaId: string; lloji: LlojiVizites; data: string; udhezime: string; pelqimiAt: string };
+// With `paketa`, `data` is the first day and the request becomes the visits of a monthly package
+// (supabase/paketat.sql, kerko_paketen()).
+export type KerkeseVizite = {
+  pronaId: string;
+  lloji: LlojiVizites;
+  data: string;
+  udhezime: string;
+  pelqimiAt: string;
+  paketa?: LlojiIPaketes;
+};
 
 type Dhenat = {
   pronat: Prona[];
@@ -115,9 +125,12 @@ const SHTYLLAT_ME_DESHMI = `${SHTYLLAT_ME_MIKUN}, filluar_at, derguar_at`;
 const SHTYLLAT_ME_VENDIM = `${SHTYLLAT_ME_DESHMI}, vendosur_at, arsyeja`;
 const SHTYLLAT_ME_ADMININ = `${SHTYLLAT_ME_VENDIM}, shqyrtuar_at, vendimi_adminit, shenimi_adminit`;
 // the contract number and the visited person's consent, after supabase/kontrata.sql
-const SHTYLLAT_PLOTE = `${SHTYLLAT_ME_ADMININ}, kontrata_nr, pelqimi_vizituarit, pelqimi_vizituarit_at`;
+const SHTYLLAT_ME_KONTRATE = `${SHTYLLAT_ME_ADMININ}, kontrata_nr, pelqimi_vizituarit, pelqimi_vizituarit_at`;
+// the price and the package, after supabase/paketat.sql
+const SHTYLLAT_PLOTE = `${SHTYLLAT_ME_KONTRATE}, cmimi, paketa_id, paketa_lloji`;
 const NIVELET_E_SHTYLLAVE = [
   SHTYLLAT_PLOTE,
+  SHTYLLAT_ME_KONTRATE,
   SHTYLLAT_ME_ADMININ,
   SHTYLLAT_ME_VENDIM,
   SHTYLLAT_ME_DESHMI,
@@ -125,14 +138,16 @@ const NIVELET_E_SHTYLLAVE = [
   SHTYLLAT_BAZE,
 ];
 // The highest level (index above) at which each step's columns still exist.
-const NIVELI_KONTRATA = 0;
-const NIVELI_ADMIN = 1;
-const NIVELI_RAPORTI = 2;
-const NIVELI_DESHMIA = 3;
-const NIVELI_MIKU = 4;
+const NIVELI_PAKETA = 0;
+const NIVELI_KONTRATA = 1;
+const NIVELI_ADMIN = 2;
+const NIVELI_RAPORTI = 3;
+const NIVELI_DESHMIA = 4;
+const NIVELI_MIKU = 5;
 const MUNGON_RAPORTI = "Për ta vendosur raportin duhet të ekzekutohet supabase/raporti.sql në Supabase.";
 const MUNGON_ADMINI = "Për ta shqyrtuar rastin duhet të ekzekutohet supabase/admini.sql në Supabase.";
 const MUNGON_KONTRATA = "Kjo kërkon supabase/kontrata.sql në Supabase (kontrata trepalëshe).";
+const MUNGON_PAKETA = "Paketa kërkon supabase/paketat.sql në Supabase. Deri atëherë kërko një vizitë të vetme.";
 
 type RreshtVizite = {
   id: string;
@@ -155,6 +170,9 @@ type RreshtVizite = {
   kontrata_nr?: number | null;
   pelqimi_vizituarit?: "po" | "jo" | null;
   pelqimi_vizituarit_at?: string | null;
+  cmimi?: number | string | null; // numeric comes back as a number or a string
+  paketa_id?: string | null;
+  paketa_lloji?: LlojiIPaketes | null;
 };
 
 // Typed as a plain string on purpose: which columns exist depends on which SQL files were run.
@@ -184,6 +202,9 @@ function ngaRreshti(r: RreshtVizite): Vizita {
     kontrataNr: r.kontrata_nr ?? null,
     pelqimiVizituarit: r.pelqimi_vizituarit ?? null,
     pelqimiVizituaritAt: r.pelqimi_vizituarit_at ?? null,
+    cmimi: r.cmimi == null ? CMIMI_EURO : Number(r.cmimi),
+    paketaId: r.paketa_id ?? null,
+    paketaLloji: r.paketa_lloji ?? null,
   };
 }
 
@@ -446,14 +467,17 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
   const kerkoVizite = useCallback(
     async (kerkesa: KerkeseVizite): Promise<string | null> => {
       if (burimiVizitat === "demo") {
-        const vizita: Vizita = {
-          id: `lokal-${Date.now()}`,
+        const krijuar = new Date().toISOString();
+        const paketaId = kerkesa.paketa ? `lokal-paketa-${Date.now()}` : null;
+        const datat = kerkesa.paketa ? datatEPaketes(kerkesa.data, kerkesa.paketa) : [kerkesa.data];
+        const tePara: Vizita[] = datat.map((data, i) => ({
+          id: `lokal-${Date.now()}-${i}`,
           pronaId: kerkesa.pronaId,
           lloji: kerkesa.lloji,
-          data: kerkesa.data,
+          data,
           udhezime: kerkesa.udhezime,
           statusi: "kerkuar",
-          krijuar: new Date().toISOString(),
+          krijuar,
           mikuId: null,
           mikuEmri: null,
           pranuarAt: null,
@@ -467,12 +491,38 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           kontrataNr: null,
           pelqimiVizituarit: null,
           pelqimiVizituaritAt: null,
-        };
-        vizitatLokale.current = [...vizitatLokale.current, vizita];
-        setVizitat((v) => rendit([...v, vizita]));
+          cmimi: cmimiIVizites(kerkesa.paketa ?? null),
+          paketaId,
+          paketaLloji: kerkesa.paketa ?? null,
+        }));
+        vizitatLokale.current = [...vizitatLokale.current, ...tePara];
+        setVizitat((v) => rendit([...v, ...tePara]));
         return null;
       }
       if (burimiVizitat === "duke_ngarkuar") return "Të dhënat po ngarkohen. Provo pas një çasti.";
+      if (kerkesa.paketa) {
+        if (niveliShtyllave.current > NIVELI_PAKETA) return MUNGON_PAKETA;
+        // the server makes every visit of the package and sets their price (kerko_paketen())
+        try {
+          const { error } = await supabase.rpc("kerko_paketen", {
+            pid: kerkesa.pronaId,
+            lloji: kerkesa.lloji,
+            data_e_pare: kerkesa.data,
+            udhezime: kerkesa.udhezime,
+            paketa: kerkesa.paketa,
+            pelqimi_at: kerkesa.pelqimiAt,
+            kushtet_versioni: KUSHTET_VERSIONI,
+          });
+          if (error) {
+            if (error.code === "PGRST202" || error.code === "42883") return MUNGON_PAKETA;
+            return error.code ? error.message : PA_LIDHJE;
+          }
+          await rifresko();
+          return null;
+        } catch {
+          return PA_LIDHJE;
+        }
+      }
       try {
         const rreshti: Record<string, string> = {
           prona_id: kerkesa.pronaId,
@@ -502,7 +552,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
         return PA_LIDHJE;
       }
     },
-    [burimiVizitat],
+    [burimiVizitat, rifresko],
   );
 
   // Cancels a request that no Miku has accepted yet (the database enforces this too).

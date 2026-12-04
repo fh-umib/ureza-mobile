@@ -371,7 +371,7 @@ function FormaEPageses({
   if (celesi !== hapurPer) {
     setHapurPer(celesi);
     if (forma) {
-      setShuma(String(shumaESugjeruar(forma.lloji, forma.g)).replace(".", ","));
+      setShuma(String(shumaESugjeruar(forma.lloji, forma.g, forma.vizita.cmimi)).replace(".", ","));
       setMenyra("cash");
       setData(sot);
       setDita("sot");
@@ -435,7 +435,7 @@ function FormaEPageses({
         <Text style={styles.shumaEuro}>€</Text>
       </View>
       {forma ? (
-        <Text style={styles.nen}>Sugjeruar: {euroNeTekst(shumaESugjeruar(forma.lloji, forma.g))}</Text>
+        <Text style={styles.nen}>Sugjeruar: {euroNeTekst(shumaESugjeruar(forma.lloji, forma.g, forma.vizita.cmimi))}</Text>
       ) : null}
 
       <Text style={styles.label}>Si u pagua</Text>

@@ -3,7 +3,17 @@ import { useCallback, useState } from "react";
 
 import type { IconName } from "@/components/UrezaIcon";
 
-import { AFATI_KUNDERSHTIMIT_ORE, CMIMI_TEKST, KOMISIONI_PERQIND, PJESA_E_MIKUT, PJESA_E_UREZES, RUAJTJA_DITE } from "./kushtet";
+import {
+  AFATI_KUNDERSHTIMIT_ORE,
+  CMIMI_EURO,
+  KOMISIONI_PERQIND,
+  PAKETAT,
+  PJESA_E_MIKUT,
+  PJESA_E_UREZES,
+  RUAJTJA_DITE,
+  ndarjaECmimit,
+  type LlojiIPaketes,
+} from "./kushtet";
 import { lexo } from "./lexo";
 import { useSesioni } from "./sesioni";
 import { supabase } from "./supabase";
@@ -211,7 +221,22 @@ export type DhenatEKontrates = {
   mikuNrb: string | null;
   mikuVerifikuarAt: string | null;
   kontrataPranuarAt: string | null;
+  // the price of this visit and its package (supabase/paketat.sql); the screens take them from
+  // the visit, since the contract function does not return them. Missing: a single 15 € visit.
+  cmimi?: number;
+  paketa?: LlojiIPaketes | null;
 };
+
+// "15 € për vizitën e kryer (12 € për Mikun, …)", or the same for a visit of a package.
+export function cmimiIKontrates(d: Pick<DhenatEKontrates, "cmimi" | "paketa">): {
+  cmimi: number;
+  tekst: string;
+  ndarja: string;
+} {
+  const cmimi = d.cmimi ?? CMIMI_EURO;
+  const paketa = d.paketa ? ` (paketa “${PAKETAT[d.paketa].emri}”)` : "";
+  return { cmimi, tekst: `${cmimi} €${paketa}`, ndarja: ndarjaECmimit(cmimi).tekst };
+}
 
 type NgaServeri = {
   vizita_id: string;
@@ -383,7 +408,7 @@ export function nenetEKontrates(d: DhenatEKontrates): NeniIKontrates[] {
     {
       titulli: "Neni 3 · Shërbimi",
       pikat: [
-        `3.1. Lloji: ${titulliIVizites(d.lloji)}. Lokacioni: “${d.pronaEmri}”, ${d.pronaVendi}. Data: ${dataEPlote(d.data)}, ndërmjet orës 08:00 dhe 20:00. Udhëzimet e Klientit: “${d.udhezime}”. Dëshmitë: GPS, fotografi nga kamera, shënim zanor dhe raport. Çmimi: ${CMIMI_TEKST}.`,
+        `3.1. Lloji: ${titulliIVizites(d.lloji)}. Lokacioni: “${d.pronaEmri}”, ${d.pronaVendi}. Data: ${dataEPlote(d.data)}, ndërmjet orës 08:00 dhe 20:00. Udhëzimet e Klientit: “${d.udhezime}”. Dëshmitë: GPS, fotografi nga kamera, shënim zanor dhe raport. Çmimi: ${cmimiIKontrates(d).tekst}.`,
         "3.2. Miku e realizon shërbimin sipas kërkesës së pranuar dhe e dorëzon raportin përfundimtar përmes aplikacionit.",
         "3.3. Raporti përmban vendndodhjen GPS, fotografitë, shënimin zanor, gjendjen e konstatuar dhe informacione të tjera relevante.",
         "3.4. Miku nuk ndërmerr veprime jashtë kërkesës, nuk bën riparime, nuk merr sende nga prona dhe nuk e ndryshon atë pa autorizim të veçantë.",
@@ -426,7 +451,9 @@ export function nenetEKontrates(d: DhenatEKontrates): NeniIKontrates[] {
       pikat: [
         "7.1. Çmimi caktohet paraprakisht dhe i tregohet Klientit para konfirmimit të porosisë.",
         "7.2. Pagesa bëhet përmes sistemit të pagesave të integruar në Urëza, nëpërmjet një ofruesi të autorizuar të shërbimeve të pagesave.",
-        `7.3–7.4. Pagesa ndahet sipas komisionit: çmimi ${CMIMI_TEKST}, komisioni i Urëzës ${KOMISIONI_PERQIND}% (${PJESA_E_UREZES} €), shuma bruto për Mikun ${PJESA_E_MIKUT} €.`,
+        (d.cmimi ?? CMIMI_EURO) === CMIMI_EURO
+          ? `7.3–7.4. Pagesa ndahet sipas komisionit: çmimi ${CMIMI_EURO} €, komisioni i Urëzës ${KOMISIONI_PERQIND}% (${PJESA_E_UREZES} €), shuma bruto për Mikun ${PJESA_E_MIKUT} €.`
+          : `7.3–7.4. Pagesa ndahet sipas komisionit: çmimi i kësaj vizite në paketë ${d.cmimi} €, shuma bruto për Mikun ${PJESA_E_MIKUT} €, komisioni i Urëzës ${ndarjaECmimit(d.cmimi ?? CMIMI_EURO).urezes} € (zbritja e paketës është nga komisioni i Urëzës).`,
         "7.5. Tarifat e procesimit dhe çdo kosto shtesë tregohen qartë para konfirmimit.",
         "7.6–7.7. Miku e autorizon transferimin e shumës së tij përmes mekanizmit të autorizuar, pas konfirmimit të përfundimit të shërbimit.",
         "7.8. Në rast kundërshtimi, rimbursimi ose kontesti, pagesa trajtohet sipas nenit 14 dhe kushteve të ofruesit të pagesave.",

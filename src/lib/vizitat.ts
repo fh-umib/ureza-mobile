@@ -1,5 +1,7 @@
 import type { IconName } from "@/components/UrezaIcon";
 
+import type { LlojiIPaketes } from "./kushtet";
+
 // Types, labels and date helpers for visits (see src/lib/dhenat.tsx for loading and saving).
 
 export type LlojiVizites = "inspektim" | "kujdes";
@@ -32,6 +34,11 @@ export type Vizita = {
   kontrataNr: number | null;
   pelqimiVizituarit: "po" | "jo" | null;
   pelqimiVizituaritAt: string | null;
+  // from supabase/paketat.sql: the price of this visit (15 €, or 14 € / 13 € in a package, set by
+  // the server) and the package it belongs to (null: a single visit)
+  cmimi: number;
+  paketaId: string | null;
+  paketaLloji: LlojiIPaketes | null;
 };
 
 // The outcomes of a dispute (art. 14.5 of the contract, supabase/kontrata.sql). "klienti" and

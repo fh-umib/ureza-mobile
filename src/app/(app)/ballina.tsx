@@ -7,7 +7,6 @@ import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { HapatEVizites } from "@/components/HapatEVizites";
 import { Ikona, type EmriIIkones } from "@/components/Ikona";
 import { FotoEPrones } from "@/components/FotoEPrones";
-import type { Ilustrim } from "@/components/PronaIlustrim";
 import { Seksioni } from "@/components/Seksioni";
 import { StatusiChip } from "@/components/StatusiChip";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
@@ -16,6 +15,7 @@ import { colors, font, hija } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
 import { CMIMI_TEKST } from "@/lib/kushtet";
 import { useProfili } from "@/lib/profili";
+import { SHERBIMET, type Sherbimi } from "@/lib/sherbimet";
 import type { Prona } from "@/lib/pronat";
 import { dataEPlote, dataNeTekst, dataShkurt, titulliIVizites, type LlojiVizites, type Vizita } from "@/lib/vizitat";
 
@@ -183,23 +183,10 @@ export default function Ballina() {
 
       <Hyrje i={3}>
         <Seksioni ikona="vizitat" titulli="Çka të kontrollojmë?" />
-        <View style={styles.veprimet}>
-          <KartaEVeprimit
-            ilustrim="shtepi"
-            ikona="shtepi"
-            titulli="Inspektim prone"
-            pikat={["Çati", "Ujë", "Rrymë", "Siguri"]}
-            ngjyra={colors.petrol}
-            onPress={() => kerko("inspektim")}
-          />
-          <KartaEVeprimit
-            ilustrim="prindert"
-            ikona="prindert"
-            titulli="Vizitë te prindërit"
-            pikat={["Shoqëri", "Ndihmë", "Me pëlqim"]}
-            ngjyra={colors.teal}
-            onPress={() => kerko("kujdes")}
-          />
+        <View style={styles.katalogu}>
+          {SHERBIMET.map((s) => (
+            <KartaESherbimit key={s.id} sherbimi={s} onPress={() => router.push({ pathname: "/sherbimi/[id]", params: { id: s.id } })} />
+          ))}
         </View>
       </Hyrje>
 
@@ -300,51 +287,29 @@ function Shifra({
   );
 }
 
-// A card that starts a new request of one kind: a picture of what the Miku will see, the kind
-// with its icon, what is checked as small tags, and one clear button.
-function KartaEVeprimit({
-  ilustrim,
-  ikona,
-  titulli,
-  pikat,
-  ngjyra,
-  onPress,
-}: {
-  ilustrim: Ilustrim;
-  ikona: EmriIIkones;
-  titulli: string;
-  pikat: string[];
-  ngjyra: string;
-  onPress: () => void;
-}) {
+// One service of the catalog (src/lib/sherbimet.ts), as on TaskRabbit's "Popular Projects": a
+// photo, the title and "nga X €". It opens the service page, not the form, so the client first
+// sees what is included and a sample report.
+function KartaESherbimit({ sherbimi, onPress }: { sherbimi: Sherbimi; onPress: () => void }) {
+  const ngjyra = sherbimi.lloji === "kujdes" ? colors.teal : colors.petrol;
   return (
     <Pressable
-      style={({ pressed }) => [styles.veprimi, pressed && styles.shtypur]}
+      style={({ pressed }) => [styles.sherbimi, pressed && styles.shtypur]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${titulli}: ${pikat.join(", ")}. Kërko një vizitë.`}
+      accessibilityLabel={`${sherbimi.titulli}, nga ${sherbimi.cmimiNga} euro. Shiko shërbimin.`}
     >
       <View style={styles.veprimiFoto}>
-        <FotoEPrones lloji={ilustrim} />
+        <FotoEPrones lloji={sherbimi.prona} />
         <View style={[styles.veprimiIkona, { backgroundColor: ngjyra }]}>
-          <Ikona emri={ikona} madhesia={18} ngjyra={colors.white} />
+          <UrezaIcon name={sherbimi.ikona} size={18} color={colors.white} strokeWidth={2.3} />
         </View>
       </View>
       <View style={styles.veprimiTrupi}>
         <Text style={styles.veprimiTitulli} numberOfLines={2}>
-          {titulli}
+          {sherbimi.titulli}
         </Text>
-        <View style={styles.veprimiPikat}>
-          {pikat.map((p) => (
-            <Text key={p} style={styles.veprimiPika}>
-              {p}
-            </Text>
-          ))}
-        </View>
-        <View style={[styles.veprimiButoni, { backgroundColor: ngjyra }]}>
-          <Text style={styles.veprimiButoniTeksti}>Kërko</Text>
-          <Ikona emri="shigjeta" madhesia={14} ngjyra={colors.white} />
-        </View>
+        <Text style={styles.sherbimiCmimi}>nga {sherbimi.cmimiNga} €</Text>
       </View>
     </Pressable>
   );
@@ -484,8 +449,9 @@ const styles = StyleSheet.create({
   kartaFundTeksti: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
   shigjeta: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
 
-  veprimet: { flexDirection: "row", gap: 12 },
-  veprimi: { flex: 1, backgroundColor: colors.white, borderRadius: 22, overflow: "hidden", ...hija.karta },
+  katalogu: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
+  sherbimi: { width: "48.5%", backgroundColor: colors.white, borderRadius: 22, overflow: "hidden", ...hija.karta },
+  sherbimiCmimi: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w700 },
   veprimiFoto: { height: 96 },
   veprimiIkona: {
     position: "absolute",
@@ -499,29 +465,8 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.white,
   },
-  veprimiTrupi: { paddingHorizontal: 12, paddingTop: 24, paddingBottom: 12, gap: 8, flex: 1 },
+  veprimiTrupi: { paddingHorizontal: 12, paddingTop: 24, paddingBottom: 12, gap: 4, flex: 1 },
   veprimiTitulli: { color: colors.ink, fontSize: 16, lineHeight: 21, fontFamily: font.w800 },
-  veprimiPikat: { flexDirection: "row", flexWrap: "wrap", gap: 4, flex: 1 },
-  veprimiPika: {
-    color: colors.textSecondary,
-    fontSize: 11,
-    fontFamily: font.w700,
-    backgroundColor: colors.background,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 8,
-    overflow: "hidden",
-  },
-  veprimiButoni: {
-    marginTop: 4,
-    height: 40,
-    borderRadius: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-  },
-  veprimiButoniTeksti: { color: colors.white, fontSize: 14, fontFamily: font.w800 },
 
   siKarta: { backgroundColor: colors.ikonaBg, borderRadius: 22, padding: 16, gap: 14 },
   siRreshti: { flexDirection: "row" },

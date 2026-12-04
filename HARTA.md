@@ -127,6 +127,7 @@ These may be explored later when appropriate; medical advice is not part of Urë
 | Admin panel: dashboard (key figures, 14-day chart, visits per step and kind), disputed cases (evidence, client's reason, decision with a note), Miku verification | Built | `src/app/(app)/admini.tsx`, `src/components/ShqyrtimiIRastit.tsx`, `supabase/admini.sql` |
 | Admin: payments made outside the app, recorded and cancelled with a reason; requests waiting for a Miku; the admin's map (disputed cases and towns with waiting requests) | Built | `src/app/pagesat.tsx`, `src/app/pritja.tsx`, `src/components/HartaEAdminit.tsx`, `supabase/pagesat.sql`, `supabase/pritja.sql` |
 | Admin: the people on the platform: active Mikus and clients, who never started, a Miku to talk to, accounts that asked to be deleted (numbers only) | Built | `src/app/(app)/njerezit.tsx`, `src/lib/njerezit.ts`, `supabase/njerezit.sql` |
+| Ideas from the competitors (batch 1): a service catalog on Ballina with a page per service, a sample report before paying, the monthly package (28 € / 52 €), the property's standing instructions (key, emergency contact, spending limit) | Built (plain look, design is Tringa's) | `src/lib/sherbimet.ts`, `src/app/sherbimi/[id].tsx`, `src/app/raporti-shembull.tsx`, `src/components/UdhezimetFleta.tsx`, `supabase/paketat.sql`, `supabase/udhezimet.sql` |
 
 Login now uses Supabase Auth, and Row Level Security limits every table by owner and role. One account can switch between Klient and Miku from the profile, to try both sides of the prototype; Admin is given only in SQL.
 

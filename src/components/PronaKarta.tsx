@@ -42,6 +42,7 @@ export function PronaKarta({
   onKerko,
   onHistoria,
   onFoto,
+  onUdhezime,
 }: {
   prona: Prona;
   vizita: number; // how many visits this property has had
@@ -50,6 +51,7 @@ export function PronaKarta({
   onKerko: () => void;
   onHistoria: () => void;
   onFoto?: () => void; // the owner adds or changes the property's own photo
+  onUdhezime?: () => void; // the owner writes the key, emergency contact and limit (supabase/udhezimet.sql)
 }) {
   const lloji = LLOJET_E_PRONES[prona.lloji];
 
@@ -118,6 +120,18 @@ export function PronaKarta({
           </Text>
         </View>
         {aktive ? <ChipiAktiv vizita={aktive} /> : <ChipiIFreskise dite={ditePara} />}
+        {onUdhezime ? (
+          <Pressable
+            style={({ pressed }) => [styles.meta, styles.udhezime, pressed && styles.shtypur]}
+            onPress={onUdhezime}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Udhëzimet e ${prona.emri}: çelësi dhe urgjenca`}
+          >
+            <UrezaIcon name="key" size={15} color={colors.petrol} strokeWidth={2.3} />
+            <Text style={styles.udhezimeTeksti}>Çelësi dhe urgjenca</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <View style={styles.fund}>
@@ -311,6 +325,8 @@ const styles = StyleSheet.create({
   trupi: { paddingHorizontal: 16, paddingTop: 14, gap: 6, alignItems: "flex-start" },
   emri: { color: colors.ink, fontSize: 19, lineHeight: 24, fontFamily: font.w800 },
   meta: { flexDirection: "row", alignItems: "center", gap: 4 },
+  udhezime: { paddingVertical: 4 },
+  udhezimeTeksti: { color: colors.petrol, fontSize: 14, fontFamily: font.w700 },
   metaTeksti: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600, flexShrink: 1 },
   chip: {
     flexDirection: "row",

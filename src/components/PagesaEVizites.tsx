@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors, font, hija, rrezja } from "@/constants/ureza";
-import { LLOJET_E_PAGESES, MENYRAT, euroNeTekst, usePagesatEMia, type LlojiIPageses } from "@/lib/pagesat";
+import { MENYRAT, euroNeTekst, usePagesatEMia, type LlojiIPageses } from "@/lib/pagesat";
 import { useProfili } from "@/lib/profili";
 import { dataShkurt } from "@/lib/vizitat";
 
@@ -17,7 +17,7 @@ const PAMJA: Record<LlojiIPageses, { ikona: IconName; bg: string; fg: string; kl
   rimbursim: { ikona: "back", bg: colors.kujdesBg, fg: colors.kujdes, klient: "T'u kthyen paratë", miku: "Rimbursim" },
 };
 
-export function PagesaEVizites({ vizitaId }: { vizitaId: string }) {
+export function PagesaEVizites({ vizitaId, cmimi }: { vizitaId: string; cmimi: number }) {
   const { pagesat } = usePagesatEMia();
   const { profili } = useProfili();
   const eMiku = profili?.roli === "miku";
@@ -59,7 +59,7 @@ export function PagesaEVizites({ vizitaId }: { vizitaId: string }) {
       })}
       <View style={styles.shenim}>
         <UrezaIcon name="shield" size={14} color={colors.textSecondary} strokeWidth={2.3} />
-        <Text style={styles.nen}>E shënuar nga Urëza ({LLOJET_E_PAGESES.klienti_pagoi.shumaZakonshme} € për vizitë). Në prototip pagesa bëhet jashtë aplikacionit.</Text>
+        <Text style={styles.nen}>E shënuar nga Urëza ({cmimi} € për këtë vizitë). Në prototip pagesa bëhet jashtë aplikacionit.</Text>
       </View>
     </View>
   );

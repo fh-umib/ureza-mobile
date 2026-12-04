@@ -10,7 +10,8 @@ import { UrezaIcon } from "@/components/UrezaIcon";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
-import { CMIMI_TEKST, NDARJA_TEKST } from "@/lib/kushtet";
+import { PAKETAT, cmimiIVizites, ndarjaECmimit, type LlojiIPaketes } from "@/lib/kushtet";
+import { datatEPaketes, gjejSherbimin } from "@/lib/sherbimet";
 import {
   LLOJET_E_VIZITES,
   dataEPlote,
@@ -20,8 +21,10 @@ import {
   type LlojiVizites,
 } from "@/lib/vizitat";
 
-// "Kërko një vizitë" (design: KrijoKerkese): choose the property, the kind of visit,
-// the day and what the Miku should look at, then send the request.
+// "Kërko një vizitë" (design: KrijoKerkese): choose the property, the kind of visit, how often
+// (one visit, or a monthly package), the day and what the Miku should look at, then send the
+// request. A service of the catalog (src/lib/sherbimet.ts) opens it with the kind and the
+// instructions already written.
 export default function KerkoVizite() {
   const router = useRouter();
 
@@ -37,14 +40,26 @@ export default function KerkoVizite() {
   );
 }
 
-type Derguar = { prona: string; lloji: LlojiVizites; data: string };
+type Derguar = { prona: string; lloji: LlojiVizites; datat: string[]; paketa: LlojiIPaketes | null };
+type Shpeshtesia = "nje" | LlojiIPaketes;
+
+const SHPESHTESITE: { vlera: Shpeshtesia; titulli: string; nentitulli: string }[] = [
+  { vlera: "nje", titulli: "Një vizitë", nentitulli: `${cmimiIVizites(null)} €` },
+  ...(Object.keys(PAKETAT) as LlojiIPaketes[]).map((k) => ({
+    vlera: k,
+    titulli: PAKETAT[k].emri,
+    nentitulli: `${PAKETAT[k].shkurt} · ${PAKETAT[k].cmimiGjithsej} € (${PAKETAT[k].cmimiVizites} € vizita)`,
+  })),
+];
 
 function Forma() {
   const router = useRouter();
   const revealSoon = useRevealOnFocus();
   const { pronat, burimiPronat, vizitat, kerkoVizite, rifresko } = useDhenat();
-  // Ballina can open this form with the kind of visit (and the property) already chosen.
-  const params = useLocalSearchParams<{ lloji?: string; pronaId?: string }>();
+  // Ballina and the service page open this form with the kind of visit (and the property, the
+  // service, the package) already chosen.
+  const params = useLocalSearchParams<{ lloji?: string; pronaId?: string; sherbimi?: string; paketa?: string }>();
+  const sherbimi = gjejSherbimin(params.sherbimi);
 
   const [pronaId, setPronaId] = useState<string | null>(params.pronaId ?? null);
   const [lloji, setLloji] = useState<LlojiVizites>(params.lloji === "kujdes" ? "kujdes" : "inspektim");
@@ -52,7 +67,13 @@ function Forma() {
     const sot = new Date();
     return dataNeTekst(new Date(sot.getFullYear(), sot.getMonth(), sot.getDate() + 1)); // tomorrow
   });
-  const [udhezime, setUdhezime] = useState("");
+  const [udhezime, setUdhezime] = useState(sherbimi?.udhezime ?? "");
+  const [shpeshtesia, setShpeshtesia] = useState<Shpeshtesia>(
+    params.paketa === "dy" || params.paketa === "kater" ? params.paketa : "nje",
+  );
+  const paketa = shpeshtesia === "nje" ? null : shpeshtesia;
+  const cmimi = cmimiIVizites(paketa);
+  const datat = paketa ? datatEPaketes(data, paketa) : [data];
   // written consent (supabase/besimi.sql refuses a request without it); the consent text depends
   // on the kind of visit, so it is asked again when the kind changes
   const [pelqimi, setPelqimi] = useState(false);
@@ -60,6 +81,11 @@ function Forma() {
   const zgjidhLlojin = (l: LlojiVizites) => {
     if (l !== lloji) setPelqimi(false);
     setLloji(l);
+  };
+  // the price in the terms box changes with the package, so it is asked again
+  const zgjidhShpeshtesine = (s: Shpeshtesia) => {
+    if (s !== shpeshtesia) setKushtet(false);
+    setShpeshtesia(s);
   };
   const [fokus, setFokus] = useState(false);
   const [duke, setDuke] = useState(false);
@@ -72,7 +98,7 @@ function Forma() {
   // days that already have a visit (shown in red in the calendar)
   const meVizita: Record<string, number> = {};
   for (const v of vizitat) meVizita[v.data] = (meVizita[v.data] ?? 0) + 1;
-  const vizitatEDites = vizitat.filter((v) => v.data === data);
+  const vizitatEDites = vizitat.filter((v) => datat.includes(v.data));
 
   async function dergo() {
     if (duke || !zgjedhurId) return;
@@ -87,13 +113,20 @@ function Forma() {
     }
     setDuke(true);
     setGabim(null);
-    const mesazh = await kerkoVizite({ pronaId: zgjedhurId, lloji, data, udhezime: tekst, pelqimiAt: new Date().toISOString() });
+    const mesazh = await kerkoVizite({
+      pronaId: zgjedhurId,
+      lloji,
+      data,
+      udhezime: tekst,
+      pelqimiAt: new Date().toISOString(),
+      ...(paketa ? { paketa } : {}),
+    });
     setDuke(false);
     if (mesazh) {
       setGabim(mesazh);
       return;
     }
-    setDerguar({ prona: pronat.find((p) => p.id === zgjedhurId)?.emri ?? "Prona", lloji, data });
+    setDerguar({ prona: pronat.find((p) => p.id === zgjedhurId)?.emri ?? "Prona", lloji, datat, paketa });
   }
 
   if (derguar) {
@@ -102,13 +135,18 @@ function Forma() {
         <View style={styles.suksesIkona}>
           <UrezaIcon name="check" size={30} color={colors.white} strokeWidth={2.6} />
         </View>
-        <Text style={styles.suksesTitulli}>Kërkesa u dërgua</Text>
+        <Text style={styles.suksesTitulli}>{derguar.paketa ? "Paketa u dërgua" : "Kërkesa u dërgua"}</Text>
         <Text style={styles.suksesTeksti}>
           {titulliIVizites(derguar.lloji)} · {derguar.prona}
+          {derguar.paketa ? ` · ${PAKETAT[derguar.paketa].emri}` : ""}
           {"\n"}
-          {dataEPlote(derguar.data)}
+          {derguar.datat.map(dataEPlote).join("\n")}
         </Text>
-        <Text style={styles.suksesTeksti}>Statusi: Kërkuar. Kur një Miku ta pranojë, do ta shohësh këtu.</Text>
+        <Text style={styles.suksesTeksti}>
+          {derguar.paketa
+            ? "Çdo vizitë është një kërkesë më vete, me kontratën e vet. Kur një Miku e pranon, e sheh në Odë."
+            : "Statusi: Kërkuar. Kur një Miku ta pranojë, do ta shohësh këtu."}
+        </Text>
         <Pressable style={styles.primary} onPress={() => router.dismissTo("/oda")} accessibilityRole="button">
           <Text style={styles.primaryText}>Shiko në Odë</Text>
         </Pressable>
@@ -147,6 +185,15 @@ function Forma() {
 
   return (
     <>
+      {sherbimi ? (
+        <View style={styles.sherbimi}>
+          <UrezaIcon name={sherbimi.ikona} size={20} color={colors.petrol} />
+          <Text style={styles.sherbimiTeksti}>
+            {sherbimi.titulli}: udhëzimet janë shkruar më poshtë, mund t&apos;i ndryshosh.
+          </Text>
+        </View>
+      ) : null}
+
       <View style={styles.seksion}>
         <Text style={styles.kicker}>1 · PRONA</Text>
         {pronat.map((p) => {
@@ -202,18 +249,60 @@ function Forma() {
       </View>
 
       <View style={styles.seksion}>
-        <Text style={styles.kicker}>3 · DATA DHE UDHËZIMET</Text>
+        <Text style={styles.kicker}>3 · SA SHPESH?</Text>
+        {SHPESHTESITE.map((sh) => {
+          const zgjedhur = sh.vlera === shpeshtesia;
+          return (
+            <Pressable
+              key={sh.vlera}
+              onPress={() => zgjidhShpeshtesine(sh.vlera)}
+              style={[styles.opsion, styles.opsionIUlet, zgjedhur && styles.opsionZgjedhur]}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: zgjedhur }}
+              accessibilityLabel={`${sh.titulli}, ${sh.nentitulli}`}
+            >
+              <View style={styles.opsionTekst}>
+                <Text style={styles.opsionTitulli}>{sh.titulli}</Text>
+                <Text style={styles.opsionNen}>{sh.nentitulli}</Text>
+              </View>
+              <Radio zgjedhur={zgjedhur} />
+            </Pressable>
+          );
+        })}
+        {paketa ? (
+          <Text style={styles.dataTeksti}>
+            Pa rinovim automatik. Çdo vizitë ka kontratën e vet dhe anulohet falas veç e veç derisa ta pranojë një Miku.
+          </Text>
+        ) : null}
+      </View>
 
-        <Text style={styles.label}>Data e vizitës</Text>
+      <View style={styles.seksion}>
+        <Text style={styles.kicker}>4 · DATA DHE UDHËZIMET</Text>
+
+        <Text style={styles.label}>{paketa ? "Dita e vizitës së parë" : "Data e vizitës"}</Text>
         <Kalendari zgjedhur={data} onZgjidh={setData} meVizita={meVizita} />
-        <Text style={styles.dataTeksti}>{dataEPlote(data)}</Text>
+        {paketa ? (
+          <View style={styles.datat}>
+            {datat.map((d, i) => (
+              <Text key={d} style={styles.dataTeksti}>
+                Vizita {i + 1}: {dataEPlote(d)}
+              </Text>
+            ))}
+          </View>
+        ) : (
+          <Text style={styles.dataTeksti}>{dataEPlote(data)}</Text>
+        )}
         {vizitatEDites.length > 0 ? (
           <View style={styles.paralajmerim}>
             <UrezaIcon name="warning" size={20} color={colors.vizita} />
             <Text style={styles.paralajmerimText}>
-              Ke tashmë {vizitatEDites.length === 1 ? "një vizitë" : `${vizitatEDites.length} vizita`} më {dataShkurt(data)}:{" "}
+              Ke tashmë {vizitatEDites.length === 1 ? "një vizitë" : `${vizitatEDites.length} vizita`}
+              {paketa ? " në këto ditë" : ` më ${dataShkurt(data)}`}:{" "}
               {vizitatEDites
-                .map((v) => `${titulliIVizites(v.lloji)} (${pronat.find((p) => p.id === v.pronaId)?.emri ?? "Prona"})`)
+                .map(
+                  (v) =>
+                    `${titulliIVizites(v.lloji)} (${pronat.find((p) => p.id === v.pronaId)?.emri ?? "Prona"}${paketa ? `, ${dataShkurt(v.data)}` : ""})`,
+                )
                 .join(", ")}
               . Mund të kërkosh edhe një.
             </Text>
@@ -240,12 +329,17 @@ function Forma() {
       </View>
 
       <View style={styles.seksion}>
-        <Text style={styles.kicker}>4 · ÇMIMI DHE PËLQIMI</Text>
+        <Text style={styles.kicker}>5 · ÇMIMI DHE PËLQIMI</Text>
         <View style={styles.cmimi}>
           <View style={styles.cmimiTekst}>
-            <Text style={styles.cmimiVlera}>{CMIMI_TEKST}</Text>
+            <Text style={styles.cmimiVlera}>{paketa ? `${PAKETAT[paketa].cmimiGjithsej} €` : `${cmimi} €`}</Text>
+            {paketa ? (
+              <Text style={styles.cmimiNen}>
+                {PAKETAT[paketa].vizita} × {cmimi} € në muaj
+              </Text>
+            ) : null}
             <Text style={styles.cmimiNen}>
-              {NDARJA_TEKST}. Paguhet vetëm për vizitën e kryer; anulimi falas derisa ta pranojë një Miku.
+              {ndarjaECmimit(cmimi).tekst}. Paguhet vetëm për vizitën e kryer; anulimi falas derisa ta pranojë një Miku.
             </Text>
           </View>
           <Pressable
@@ -271,7 +365,11 @@ function Forma() {
         <Kutia
           zgjedhur={kushtet}
           onPress={() => setKushtet((x) => !x)}
-          teksti={`Pranoj kushtet dhe kontratën trepalëshe me Mikun dhe Urëzën, kërkoj këtë vizitë dhe pajtohem me çmimin prej ${CMIMI_TEKST} dhe mënyrën e pagesës.`}
+          teksti={
+            paketa
+              ? `Pranoj kushtet dhe kontratën trepalëshe me Mikun dhe Urëzën për secilën vizitë, kërkoj ${PAKETAT[paketa].vizita} vizita (${PAKETAT[paketa].shkurt.toLowerCase()}) dhe pajtohem me çmimin prej ${cmimi} € për vizitë (${PAKETAT[paketa].cmimiGjithsej} € gjithsej) dhe mënyrën e pagesës.`
+              : `Pranoj kushtet dhe kontratën trepalëshe me Mikun dhe Urëzën, kërkoj këtë vizitë dhe pajtohem me çmimin prej ${cmimi} € dhe mënyrën e pagesës.`
+          }
         />
       </View>
 
@@ -287,7 +385,7 @@ function Forma() {
           <ActivityIndicator color={colors.white} />
         ) : (
           <>
-            <Text style={styles.primaryText}>Dërgo kërkesën</Text>
+            <Text style={styles.primaryText}>{paketa ? `Dërgo ${PAKETAT[paketa].vizita} kërkesat` : "Dërgo kërkesën"}</Text>
             <UrezaIcon name="arrow" size={22} color={colors.white} strokeWidth={2.3} />
           </>
         )}
@@ -320,6 +418,7 @@ const styles = StyleSheet.create({
     borderColor: "#E3EAF0",
     borderRadius: 18,
   },
+  opsionIUlet: { minHeight: 64, paddingLeft: 16 },
   opsionZgjedhur: { borderColor: colors.petrol },
   foto: { width: 64, height: 64, borderRadius: 14, overflow: "hidden" },
   ikonaPlote: { width: 56, height: 56, borderRadius: 17, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
@@ -367,6 +466,9 @@ const styles = StyleSheet.create({
     backgroundColor: "#FDECEA",
   },
   paralajmerimText: { flex: 1, color: "#7A1F1B", fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
+  datat: { gap: 2 },
+  sherbimi: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.ikonaBg },
+  sherbimiTeksti: { flex: 1, color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   dataTeksti: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   input: {
     minHeight: 104,

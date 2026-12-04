@@ -44,6 +44,7 @@ export type VizitaPerPagese = {
   klientiEmri: string | null;
   mikuId: string | null;
   mikuEmri: string | null;
+  cmimi: number; // 15 €, or the package price (supabase/paketat.sql)
 };
 
 export const LLOJET_E_PAGESES: Record<LlojiIPageses, { emri: string; ikona: IconName; shumaZakonshme: number }> = {
@@ -147,8 +148,10 @@ export function permbledhjaEPagesave(vizitat: VizitaPerPagese[], pagesat: Pagesa
 }
 
 // The amount the form suggests: the Miku's part, what the client paid for a refund, or the price.
-export function shumaESugjeruar(lloji: LlojiIPageses, g: PagesatEVizites): number {
-  if (lloji === "rimbursim") return g.klienti?.shuma ?? CMIMI_EURO;
+// `cmimi`: the price of this visit (15 €, or 14 € / 13 € in a package, supabase/paketat.sql).
+export function shumaESugjeruar(lloji: LlojiIPageses, g: PagesatEVizites, cmimi: number = CMIMI_EURO): number {
+  if (lloji === "klienti_pagoi") return cmimi;
+  if (lloji === "rimbursim") return g.klienti?.shuma ?? cmimi;
   return LLOJET_E_PAGESES[lloji].shumaZakonshme;
 }
 
@@ -197,6 +200,7 @@ type RreshtVizite = {
   klienti_emri: string | null;
   miku_id: string | null;
   miku_emri: string | null;
+  cmimi?: number | string | null; // after pagesat.sql is run again with paketat.sql
 };
 
 // Errors in words: the SQL file is missing, not an admin, or the server's own message (the
@@ -257,6 +261,7 @@ export function usePagesatEAdminit(aktiv = true) {
         klientiEmri: r.klienti_emri,
         mikuId: r.miku_id,
         mikuEmri: r.miku_emri,
+        cmimi: r.cmimi == null ? CMIMI_EURO : Number(r.cmimi),
       })),
     );
     setPagesat(rp.data.map(ngaRreshti));

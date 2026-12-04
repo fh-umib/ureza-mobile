@@ -6,13 +6,14 @@ import {
   KONTRATA_VERSIONI,
   LIGJET,
   PALA_UREZA,
+  cmimiIKontrates,
   nenetEKontrates,
   numriIKontrates,
   paleMiku,
   teDhenatEPales,
   type DhenatEKontrates,
 } from "./kontrata";
-import { CMIMI_TEKST, NDARJA_TEKST, PAGESA_NE_PROTOTIP } from "./kushtet";
+import { PAGESA_NE_PROTOTIP } from "./kushtet";
 import { dataEPlote, dataMeOre, titulliIVizites } from "./vizitat";
 
 // The three-party contract as an A4 PDF (expo-print turns this HTML into the file). The contract
@@ -70,7 +71,7 @@ export async function htmlIKontrates(
   const hyrja = HYRJET.find((h) => h.vlera === z.hyrja);
   const kushtet: [string, string][] = [
     ["Hyrja në pronë", `${hyrja?.emri ?? z.hyrja}: ${hyrja?.pershkrimi ?? ""}`],
-    ["Çmimi", `${CMIMI_TEKST} për vizitën e kryer (${NDARJA_TEKST})`],
+    ["Çmimi", `${cmimiIKontrates(d).tekst} për vizitën e kryer (${cmimiIKontrates(d).ndarja})`],
     ["Pagesa", PAGESA_NE_PROTOTIP],
     [
       "Gjendja para fillimit",

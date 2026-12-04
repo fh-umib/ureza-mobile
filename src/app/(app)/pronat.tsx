@@ -9,6 +9,7 @@ import { Ikona, type EmriIIkones } from "@/components/Ikona";
 import { FotoEPronesFleta } from "@/components/FotoEPronesFleta";
 import { ditePara, PronaKarta, ShifratEPronave } from "@/components/PronaKarta";
 import { Seksioni } from "@/components/Seksioni";
+import { UdhezimetFleta } from "@/components/UdhezimetFleta";
 import { VendndodhjaFusha } from "@/components/VendndodhjaFusha";
 import { Ditari } from "@/components/Ditari";
 import { useToast } from "@/components/ui/Toast";
@@ -36,6 +37,7 @@ export default function Pronat() {
   const { pronat, vizitat, burimiPronat: burimi, shtoPronen: shto, rifresko } = useDhenat();
   const [hapur, setHapur] = useState(false);
   const [fotoPer, setFotoPer] = useState<string | null>(null); // the property whose photo sheet is open
+  const [udhezimePer, setUdhezimePer] = useState<string | null>(null); // … and whose instructions sheet
 
   const meGps = pronat.filter((p) => p.koordinatat).length;
   const kerkojneKontroll = pronat.filter((p) => {
@@ -105,6 +107,7 @@ export default function Pronat() {
             onKerko={() => kerko(prona)}
             onHistoria={() => router.navigate("/oda")}
             onFoto={() => setFotoPer(prona.id)}
+            onUdhezime={() => setUdhezimePer(prona.id)}
           />
         </Hyrje>
       ))}
@@ -152,6 +155,7 @@ export default function Pronat() {
 
       <ShtoPronen hapur={hapur} mbyll={() => setHapur(false)} shto={shto} />
       <FotoEPronesFleta prona={pronat.find((p) => p.id === fotoPer) ?? null} mbyll={() => setFotoPer(null)} />
+      <UdhezimetFleta prona={pronat.find((p) => p.id === udhezimePer) ?? null} mbyll={() => setUdhezimePer(null)} />
     </EkraniMeHero>
   );
 }

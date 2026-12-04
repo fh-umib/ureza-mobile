@@ -4,7 +4,7 @@
 --
 -- In the prototype the money moves outside the app (cash or a bank transfer), until Urëza works
 -- with an authorised payment provider. So the admin writes down what happened:
---   klienti_pagoi   the client paid for the visit (15 €)
+--   klienti_pagoi   the client paid for the visit (15 €, or 14 € / 13 € in a package: paketat.sql)
 --   miku_u_pagua    the Miku received their part (12 €)
 --   rimbursim       the client got money back (after a dispute, or a visit that did not happen)
 -- A record is never changed or deleted: a wrong one is cancelled with a reason, and the history
@@ -68,9 +68,15 @@ create policy "miku reads own pay"
     and exists (select 1 from public.vizitat v where v.id = vizita_id and v.miku_id = (select auth.uid()))
   );
 
+-- The price of each visit (paketat.sql sets it; added here too, so this file works on its own).
+alter table public.vizitat add column if not exists cmimi numeric(6, 2) not null default 15;
+
 -- 2 · The visits to be paid, for the admin -----------------------------------------------------
--- Every visit a Miku has accepted, and any visit that already has a payment, newest first.
--- Errors: 42501 the caller is not an admin.
+-- Every visit a Miku has accepted, and any visit that already has a payment, newest first, with
+-- its price. Errors: 42501 the caller is not an admin.
+-- (Dropped first: the price column changed what it returns.)
+drop function if exists public.vizitat_per_pagesa();
+
 create or replace function public.vizitat_per_pagesa()
 returns table (
   vizita_id uuid,
@@ -83,7 +89,8 @@ returns table (
   shqyrtuar_at timestamptz,
   klienti_emri text,
   miku_id uuid,
-  miku_emri text
+  miku_emri text,
+  cmimi numeric
 )
 language plpgsql
 stable
@@ -96,7 +103,7 @@ begin
   end if;
   return query
     select v.id, v.kontrata_nr, v.created_at, v.lloji, v.data_vizites, v.statusi, v.vendimi_adminit, v.shqyrtuar_at,
-           k.emri, v.miku_id, coalesce(m.emri, v.miku_emri)
+           k.emri, v.miku_id, coalesce(m.emri, v.miku_emri), v.cmimi
       from public.vizitat v
       left join public.profiles k on k.id = v.pronari_id
       left join public.profiles m on m.id = v.miku_id
@@ -113,6 +120,7 @@ grant execute on function public.vizitat_per_pagesa() to authenticated;
 -- lloji: 'klienti_pagoi' | 'miku_u_pagua' | 'rimbursim'; menyra: 'cash' | 'banke' | 'tjeter'
 -- paguar_me: the day the money moved (not in the future).
 -- The rules:
+--   klienti_pagoi at most the price of the visit (15 €, or 14 € / 13 € in a package)
 --   miku_u_pagua  only once the Miku's pay is certain: the client approved the report, or the
 --                 admin closed the dispute with anything but a full refund; at most 12 €
 --   rimbursim     only after the client's payment is recorded, at most what the client paid, and
@@ -172,6 +180,9 @@ begin
   end if;
   if paguar_me < (v.created_at at time zone 'Europe/Belgrade')::date then
     raise exception 'Data e pagesës është para kërkesës së vizitës.' using errcode = '22023';
+  end if;
+  if lloji = 'klienti_pagoi' and shuma > v.cmimi then
+    raise exception 'Kjo vizitë kushton % €: pagesa e klientit nuk mund të jetë më shumë.', replace(v.cmimi::text, '.00', '') using errcode = '22023';
   end if;
 
   if lloji = 'miku_u_pagua' then
