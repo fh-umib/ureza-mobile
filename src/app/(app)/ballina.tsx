@@ -185,7 +185,7 @@ export default function Ballina() {
         <Seksioni ikona="vizitat" titulli="Çka të kontrollojmë?" />
         <View style={styles.veprimet}>
           <KartaEVeprimit
-            ilustrim="ceti"
+            ilustrim="shtepi"
             ikona="shtepi"
             titulli="Inspektim prone"
             pikat={["Çati", "Ujë", "Rrymë", "Siguri"]}

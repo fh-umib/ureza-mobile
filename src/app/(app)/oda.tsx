@@ -7,7 +7,6 @@ import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { Ikona, type EmriIIkones } from "@/components/Ikona";
 import { GrafikuIMuajve, ShiritiIStatuseve, type MuajiIGrafikut } from "@/components/OdaGrafiket";
 import { FotoEPrones } from "@/components/FotoEPrones";
-import { PronaIlustrim } from "@/components/PronaIlustrim";
 import { Seksioni } from "@/components/Seksioni";
 import { StatusiChip } from "@/components/StatusiChip";
 import { UrezaIcon } from "@/components/UrezaIcon";
@@ -182,7 +181,7 @@ export default function Oda() {
         <Hyrje i={0}>
           <View style={styles.bosh}>
             <View style={styles.boshFoto}>
-              <PronaIlustrim lloji="ceti" />
+              <FotoEPrones lloji="shtepi" />
             </View>
             <Text style={styles.boshTitle}>Oda është ende bosh</Text>
             <Text style={styles.boshText}>Çdo vizitë që kërkon shfaqet këtu: me foto, vendndodhje, zë dhe raport.</Text>

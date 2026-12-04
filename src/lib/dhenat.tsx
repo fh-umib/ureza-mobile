@@ -390,7 +390,12 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
         if (ngarkimi.error) {
           return mungon(undefined, ngarkimi.error.message) ? MUNGON_FOTOJA : "Fotoja nuk u ngarkua. Provo përsëri.";
         }
-        const { error } = await supabase.from("pronat_foto").upsert({ prona_id: pronaId, rruga }, { onConflict: "prona_id" });
+        // Not an upsert: that would also set prona_id, and the table lets the owner change only
+        // rruga (supabase/fotoja.sql). So change the row if there is one, else add it.
+        const ndryshimi = await supabase.from("pronat_foto").update({ rruga }).eq("prona_id", pronaId).select("prona_id");
+        const error =
+          ndryshimi.error ??
+          (ndryshimi.data.length === 0 ? (await supabase.from("pronat_foto").insert({ prona_id: pronaId, rruga })).error : null);
         if (error) {
           await supabase.storage.from(BUCKET_PRONAT).remove([rruga]); // no orphan file
           return mungon(error.code, error.message) ? MUNGON_FOTOJA : error.code ? error.message : PA_LIDHJE;
