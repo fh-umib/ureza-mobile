@@ -85,7 +85,7 @@ See [HARTA.md](HARTA.md) for the five-screen flow and scope decisions.
 **Implemented and tested on the phone (November 2026):**
 
 - Welcome screen, role choice ("Kush je ti?") and sign-in / account creation with Supabase Auth
-- A tab space per role: Klient (Ballina, Pronat, Harta, Oda, Profili), Miku (Kërkesat, Harta, Profili), Admin (Paneli, Harta, Profili)
+- A tab space per role: Klient (Ballina, Pronat, Harta, Oda, Profili), Miku (Kërkesat, Harta, Profili), Admin (Paneli, Njerëzit, Harta, Profili)
 - Properties with their exact position on a map of Kosovo
 - Visit requests: property, inspection or non-medical care visit, day and instructions
 - Miku accepts a request, starts the visit and records evidence: GPS, live camera photos (never the gallery) and a voice note, stored in a private Supabase Storage bucket

@@ -13,6 +13,7 @@ export type IconName =
   | "map"
   | "list"
   | "user"
+  | "users"
   | "plus"
   | "chevron"
   | "back"
@@ -116,6 +117,13 @@ export function UrezaIcon({
         <>
           <Circle cx="12" cy="8" r="3.5" />
           <Path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6" />
+        </>
+      )}
+      {name === "users" && (
+        <>
+          <Circle cx="9" cy="8.5" r="3.2" />
+          <Path d="M3 19.5c.7-3.6 3.1-5.5 6-5.5s5.3 1.9 6 5.5" />
+          <Path d="M15.5 5.6a3 3 0 1 1 1.2 5.8M17.5 14.3c1.9.6 3.1 2.3 3.5 5.2" />
         </>
       )}
       {name === "plus" && <Path d="M12 5v14M5 12h14" />}

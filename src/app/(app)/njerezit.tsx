@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -21,7 +20,7 @@ import {
 } from "@/lib/njerezit";
 import { dataNeTekst, dataShkurt } from "@/lib/vizitat";
 
-// "Njerëzit" (Admin only, opened from Paneli): every client and Miku with numbers only, so the team
+// "Njerëzit" (Admin only, its own tab, also opened from Paneli): every client and Miku with numbers only, so the team
 // sees who is active, who never started, which Miku needs a talk, and whose account to delete
 // (supabase/njerezit.sql). Never a property's place, a report, a photo or a client's phone.
 // A plain first look; the design can follow in Tringa's issue.
@@ -39,7 +38,6 @@ const NGJYRAT: Record<Gjendja, { bg: string; tekst: string }> = {
 };
 
 export default function Njerezit() {
-  const router = useRouter();
   const n = useNjerezit();
   const [roli, setRoli] = useState<Roli>("miku");
   const [filtri, setFiltri] = useState<Filtri>("aktive");
@@ -64,7 +62,6 @@ export default function Njerezit() {
       kicker="ADMIN · NJERËZIT"
       title="Njerëzit"
       subtitle={`Aktiv: diçka e hapur tani, ose punë në ${DITE_AKTIV} ditët e fundit.`}
-      kthehu={{ etiketa: "Mbrapa", onPress: () => router.back() }}
     >
       {n.burimi === "duke_ngarkuar" ? <SkeletiIListes rreshta={4} /> : null}
 
