@@ -114,6 +114,7 @@ export const PRIVATESIA: SeksioniIKushteve[] = [
       "Miku i përpunon të dhënat e vizitës vetëm për ta kryer atë, sipas udhëzimeve të Urëzës dhe të klientit.",
       "Të dhënat ruhen te Supabase (baza e të dhënave dhe skedarët), me qasje vetëm për palët e vizitës.",
       "Admini i Urëzës sheh, për pagesat, vetëm numrin e kontratës, datën, llojin dhe gjendjen e vizitës dhe emrat e klientit e të Mikut; kurrë raportin ose fotot. Për kërkesat që presin një Mik sheh vetëm llojin, qytetin dhe datën.",
+      "Për të ndjekur punën, admini sheh listën e klientëve dhe të Mikut: emrin, rolin, datën e regjistrimit, numrin e pronave e të vizitave, yjet mesatare të Mikut, ditën e aktivitetit të fundit dhe nëse ke kërkuar fshirjen. Jo vendin e pronës, raportet, fotot, komentet ose të dhënat e kontratës.",
     ],
   },
   {

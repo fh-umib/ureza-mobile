@@ -12,6 +12,7 @@ import { colors, font } from "@/constants/ureza";
 import { usePaneliIAdminit, type MikuPerAdminin } from "@/lib/admini";
 import { useShpenzimiAI, type ShpenzimiAI } from "@/lib/ai";
 import { useDhenat } from "@/lib/dhenat";
+import { MUNGON_NJEREZIT_SQL, permbledhjaENjerezve, useNjerezit } from "@/lib/njerezit";
 import { MUNGON_PAGESAT_SQL, euroNeTekst, permbledhjaEPagesave, usePagesatEAdminit } from "@/lib/pagesat";
 import { MUNGON_PRITJA_SQL, eshteUrgjente, useKerkesatPaMik } from "@/lib/pritja";
 import { useProfili } from "@/lib/profili";
@@ -32,7 +33,8 @@ import {
 //   1. the cases that wait for a decision (the one number that asks the admin to act);
 //   2. the key figures, the requests of the last 14 days, where the visits are, their kinds;
 //   3. the disputed reports (opening one shows the evidence and the decision form);
-//   4. the Mikus and their verification.
+//   4. the Mikus and their verification;
+//   5. the people: active Mikus and clients, deletion requests (/njerezit, supabase/njerezit.sql).
 // Every figure is a number from treguesit_e_panelit() (supabase/admini.sql): the admin never
 // reads a visit that was not disputed.
 
@@ -287,6 +289,10 @@ export default function Paneli() {
         <RreshtiIMikut key={m.id} miku={m} verifiko={paneli.verifikoMikun} />
       ))}
 
+      {/* 6 · The people: who is active, who never started, which Miku needs a talk, who asked to be deleted */}
+      <Text style={styles.seksioni}>Njerëzit</Text>
+      <KartaENjerezve />
+
       {gati && paneli.perditesuarAt ? (
         <View style={styles.fundi}>
           <Text style={styles.fundiText}>Përditësuar në {oraNeTekst(paneli.perditesuarAt)}</Text>
@@ -455,6 +461,45 @@ function KartaEPritjes() {
       </View>
       <View style={styles.rreshtiTekst}>
         <Text style={styles.rreshtiTitulli}>Kërkesat pa Mik</Text>
+        <Text style={styles.nen}>{teksti}</Text>
+      </View>
+      <View style={styles.shigjeta}>
+        <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
+      </View>
+    </Pressable>
+  );
+}
+
+// Active Mikus and clients in a line, and what needs the team (deletion requests, a Miku to talk
+// to); opens /njerezit.
+function KartaENjerezve() {
+  const router = useRouter();
+  const { lista, burimi, gabim } = useNjerezit();
+  const p = permbledhjaENjerezve(lista);
+  const per = p.fshirje > 0 || p.mikutPerVemendje > 0;
+
+  let teksti: string;
+  if (burimi === "duke_ngarkuar") teksti = "Duke u ngarkuar…";
+  else if (burimi === "mungon") teksti = gabim ?? MUNGON_NJEREZIT_SQL;
+  else if (burimi === "pa_lidhje") teksti = "Nuk u lidh me serverin.";
+  else {
+    teksti = `Mikë aktivë ${p.mikutAktive} nga ${p.mikut} · klientë aktivë ${p.klientetAktive} nga ${p.klientet}`;
+    if (p.mikutPerVemendje > 0) teksti += ` · ${p.mikutPerVemendje} Miku për vëmendje`;
+    if (p.fshirje > 0) teksti += ` · ${p.fshirje} ${p.fshirje === 1 ? "kërkesë" : "kërkesa"} për fshirje`;
+  }
+
+  return (
+    <Pressable
+      style={styles.rreshti}
+      onPress={() => router.push("/njerezit")}
+      accessibilityRole="button"
+      accessibilityLabel={`Njerëzit. ${teksti}`}
+    >
+      <View style={[styles.ikona, per && styles.ikonaRe]}>
+        <UrezaIcon name="user" size={24} color={per ? colors.kujdes : colors.petrol} />
+      </View>
+      <View style={styles.rreshtiTekst}>
+        <Text style={styles.rreshtiTitulli}>Mikët dhe klientët</Text>
         <Text style={styles.nen}>{teksti}</Text>
       </View>
       <View style={styles.shigjeta}>
