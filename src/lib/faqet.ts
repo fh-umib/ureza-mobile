@@ -22,6 +22,8 @@ export const ROLET_E_FAQES: Record<string, Roli[]> = {
   "/puna": ["miku"],
   "/admini": ["admin"],
   "/testimet": ["admin"],
+  "/pagesat": ["admin"],
+  "/pritja": ["admin"],
   "/harta": TE_GJITHE,
   "/profili": TE_GJITHE,
 };

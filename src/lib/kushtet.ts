@@ -5,7 +5,7 @@ import type { IconName } from "@/components/UrezaIcon";
 // draft of the three-party contract. Every request records the version the client agreed to
 // (vizitat.kushtet_versioni, supabase/besimi.sql), so change the version whenever the text changes.
 
-export const KUSHTET_VERSIONI = "2026-12-03";
+export const KUSHTET_VERSIONI = "2026-12-04";
 export const CMIMI_EURO = 15;
 export const CMIMI_TEKST = `${CMIMI_EURO} €`;
 
@@ -113,6 +113,7 @@ export const PRIVATESIA: SeksioniIKushteve[] = [
       "Kontrolluesi i të dhënave është Urëza, e administruar nga F&T Hyseni (Flutura Hyseni dhe Tringa Hyseni).",
       "Miku i përpunon të dhënat e vizitës vetëm për ta kryer atë, sipas udhëzimeve të Urëzës dhe të klientit.",
       "Të dhënat ruhen te Supabase (baza e të dhënave dhe skedarët), me qasje vetëm për palët e vizitës.",
+      "Admini i Urëzës sheh, për pagesat, vetëm numrin e kontratës, datën, llojin dhe gjendjen e vizitës dhe emrat e klientit e të Mikut; kurrë raportin ose fotot. Për kërkesat që presin një Mik sheh vetëm llojin, qytetin dhe datën.",
     ],
   },
   {
@@ -134,6 +135,7 @@ export const PRIVATESIA: SeksioniIKushteve[] = [
       "Emri i pronës, qyteti dhe, kur e vendos ti, pozicioni në hartë dhe një foto e pronës. Fotoja dhe pozicioni shihen vetëm nga ti, nga Miku që e pranon vizitën dhe nga admini kur ka kundërshtim.",
       "Gjatë vizitës: koordinatat GPS, fotot, shënimi zanor dhe raporti.",
       "Pëlqimet: i yti me kërkesën, i Mikut me kontratën, dhe i personit që vizitohet.",
+      "Pagesat: shuma, mënyra (cash, bankë) dhe data, të shënuara nga Urëza sepse në prototip paratë lëvizin jashtë aplikacionit. Klienti sheh pagesën dhe rimbursimin e vet, Miku pagesën e vet.",
     ],
   },
   {

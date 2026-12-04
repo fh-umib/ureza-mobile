@@ -31,8 +31,9 @@ export const PAGESAT: Record<GjendjaEPageses, { emri: string; ikona: IconName; n
   pa_pagese: { emri: "Pa pagesë (rimbursim)", ikona: "warning", ngjyra: "gabim" },
 };
 
-// null while the visit has no report yet (new or active).
-export function pagesaEVizites(v: Vizita): GjendjaEPageses | null {
+// null while the visit has no report yet (new or active). It needs only the status and the
+// admin's outcome, so the admin's payments list (src/lib/pagesat.ts) uses it too.
+export function pagesaEVizites(v: Pick<Vizita, "statusi" | "shqyrtuarAt" | "vendimiAdminit">): GjendjaEPageses | null {
   switch (v.statusi) {
     case "miratuar":
       return "fituar";
@@ -281,15 +282,23 @@ export type PermbledhjaEPunes = {
   kundershtime: { vizitaId: string; data: string; arsyeja: string | null; vendimi: Vizita["vendimiAdminit"]; pagesa: GjendjaEPageses | null }[];
   niveli: NiveliITanishem;
   keshillat: Keshilla[];
-  // every visit with a report, latest first, with its pay state (the list of payments)
-  pagesat: { vizita: Vizita; pagesa: GjendjaEPageses }[];
+  // every visit with a report, latest first, with its pay state (the list of payments) and the
+  // money the admin recorded as handed over (supabase/pagesat.sql), null while it is not
+  pagesat: { vizita: Vizita; pagesa: GjendjaEPageses; marre: Marrje | null }[];
+  marre: number; // euros the Miku has received, as the admin recorded them
+  paMarre: number; // euros earned (approved) but not handed over yet
 };
 
-// Everything the work page shows. `vleresimet` are the Miku's own ratings.
+// The Miku's pay as the admin recorded it after handing it over (outside the app, cash or bank).
+export type Marrje = { shuma: number; paguarMe: string };
+
+// Everything the work page shows. `vleresimet` are the Miku's own ratings; `marrjet` the pay the
+// admin recorded as handed over, by visit id.
 export function permbledhjaEPunes(
   vizitat: Vizita[],
   uid: string | null,
   vleresimet: { yjet: number; komenti: string | null }[],
+  marrjet: ReadonlyMap<string, Marrje> = new Map(),
   sot: Date = new Date(),
 ): PermbledhjaEPunes {
   const timet = vizitat.filter((v) => uid !== null && v.mikuId === uid);
@@ -395,6 +404,8 @@ export function permbledhjaEPunes(
     keshillat,
     pagesat: [...meRaport]
       .sort((a, b) => (b.derguarAt ?? b.data).localeCompare(a.derguarAt ?? a.data))
-      .map((v) => ({ vizita: v, pagesa: pagesaEVizites(v) ?? "ne_pritje" })),
+      .map((v) => ({ vizita: v, pagesa: pagesaEVizites(v) ?? "ne_pritje", marre: marrjet.get(v.id) ?? null })),
+    marre: meRaport.reduce((s, v) => s + (marrjet.get(v.id)?.shuma ?? 0), 0),
+    paMarre: meRaport.filter((v) => pagesaEVizites(v) === "fituar" && !marrjet.has(v.id)).length * PJESA_E_MIKUT,
   };
 }
