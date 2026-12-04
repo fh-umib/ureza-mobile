@@ -90,8 +90,8 @@ export function HartaReale({
               key={`rreth-${p.id}`}
               center={{ latitude: p.k.lat, longitude: p.k.lng }}
               radius={RREZJA_E_QYTETIT}
-              fillColor="rgba(242,196,107,0.14)"
-              strokeColor={colors.amber}
+              fillColor={p.shenja?.lloji === "numer" && p.shenja.urgjente ? "rgba(155,44,44,0.12)" : "rgba(242,196,107,0.14)"}
+              strokeColor={p.shenja?.lloji === "numer" && p.shenja.urgjente ? colors.error : colors.amber}
               strokeWidth={2}
               lineDashPattern={[8, 6]}
             />
@@ -110,7 +110,11 @@ export function HartaReale({
               zIndex={zgjedhurAktual ? 2 : 1}
               accessibilityLabel={`${p.emri}, ${p.vendi}`}
             >
-              <ShenjaEPrones emri={p.emri} zgjedhur={zgjedhurAktual} />
+              {p.shenja?.lloji === "numer" ? (
+                <ShenjaENumrit numri={p.shenja.numri} urgjente={p.shenja.urgjente} zgjedhur={zgjedhurAktual} />
+              ) : (
+                <ShenjaEPrones emri={p.emri} zgjedhur={zgjedhurAktual} />
+              )}
             </Marker>
           );
         })}
@@ -137,6 +141,22 @@ export function HartaReale({
           <Text style={styles.butonText}>{lloji === "hybrid" ? "Hartë" : "Satelit"}</Text>
         </Pressable>
       </View>
+    </View>
+  );
+}
+
+// A town with requests waiting for a Miku: a round bubble with the number, red when one of them is
+// urgent, so it never looks like a house (the exact place is never shown for these).
+function ShenjaENumrit({ numri, urgjente, zgjedhur }: { numri: number; urgjente: boolean; zgjedhur: boolean }) {
+  return (
+    <View
+      style={[
+        styles.flluska,
+        { backgroundColor: urgjente ? colors.error : colors.amber },
+        zgjedhur && styles.flluskaZgjedhur,
+      ]}
+    >
+      <Text style={[styles.flluskaTeksti, { color: urgjente ? colors.white : colors.ink }]}>{numri}</Text>
     </View>
   );
 }
@@ -192,6 +212,18 @@ const styles = StyleSheet.create({
   },
   butonText: { color: colors.white, fontSize: 14, fontFamily: font.w700 },
   zgjedhur: { width: 200, alignItems: "center", gap: 4 },
+  flluska: {
+    minWidth: 34,
+    height: 34,
+    paddingHorizontal: 8,
+    borderRadius: 17,
+    borderWidth: 3,
+    borderColor: colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  flluskaZgjedhur: { minWidth: 42, height: 42, borderRadius: 21, borderWidth: 4 },
+  flluskaTeksti: { fontSize: 15, fontFamily: font.w800 },
   emri: {
     maxWidth: 200,
     paddingHorizontal: 12,
