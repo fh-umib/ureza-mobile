@@ -1,6 +1,6 @@
 import type { IconName } from "@/components/UrezaIcon";
 
-import { PJESA_E_MIKUT } from "./kushtet";
+import { PJESA_E_MIKUT, pjesaEMikut } from "./kushtet";
 import { dataNeTekst, type Vizita } from "./vizitat";
 
 // The Miku's work, counted from the visits they hold: which phase each visit is in, what it means
@@ -30,6 +30,14 @@ export const PAGESAT: Record<GjendjaEPageses, { emri: string; ikona: IconName; n
   sipas_vendimit: { emri: "Sipas vendimit të adminit", ikona: "doc", ngjyra: "petrol" },
   pa_pagese: { emri: "Pa pagesë (rimbursim)", ikona: "warning", ngjyra: "gabim" },
 };
+
+// The pay state of one visit with its own amount (16 € on an urgent visit).
+export function pamjaEPageses(pagesa: GjendjaEPageses, v: { urgjente?: boolean }): (typeof PAGESAT)[GjendjaEPageses] {
+  const euro = pjesaEMikut(v);
+  if (pagesa === "fituar") return { ...PAGESAT.fituar, emri: `${euro} € të fituara` };
+  if (pagesa === "ne_pritje") return { ...PAGESAT.ne_pritje, emri: `${euro} € në pritje` };
+  return PAGESAT[pagesa];
+}
 
 // null while the visit has no report yet (new or active). It needs only the status and the
 // admin's outcome, so the admin's payments list (src/lib/pagesat.ts) uses it too.
@@ -96,10 +104,10 @@ export function statistikatEPunes(vizitat: Vizita[], uid: string | null, sot: Da
 
     const pagesa = pagesaEVizites(v);
     if (pagesa === "fituar") {
-      s.fituar += PJESA_E_MIKUT;
+      s.fituar += pjesaEMikut(v);
       const kur = kurUFitua(v);
-      if (kur && dataNeTekst(new Date(kur)).startsWith(muaji)) s.fituarKeteMuaj += PJESA_E_MIKUT;
-    } else if (pagesa === "ne_pritje") s.nePritje += PJESA_E_MIKUT;
+      if (kur && dataNeTekst(new Date(kur)).startsWith(muaji)) s.fituarKeteMuaj += pjesaEMikut(v);
+    } else if (pagesa === "ne_pritje") s.nePritje += pjesaEMikut(v);
     else if (pagesa === "sipas_vendimit") s.sipasVendimit++;
   }
   return s;
@@ -137,12 +145,13 @@ export function ditaRelative(data: string, sot: Date = new Date()): string {
   return `${-diff} ditë më parë`;
 }
 
-// The order of each list on Kërkesat: new requests and active tasks by the nearest day, done
-// visits with the latest first.
+// The order of each list on Kërkesat: new requests with the urgent ones first, then new requests
+// and active tasks by the nearest day; done visits with the latest first.
 export function renditSipasFazes(vizitat: Vizita[], faza: FazaEPunes): Vizita[] {
   const lista = [...vizitat];
   if (faza === "te_kryera") return lista.sort((a, b) => b.data.localeCompare(a.data) || b.krijuar.localeCompare(a.krijuar));
-  return lista.sort((a, b) => a.data.localeCompare(b.data) || a.krijuar.localeCompare(b.krijuar));
+  const urgjenca = (v: Vizita) => (faza === "te_reja" && v.urgjente ? 0 : 1);
+  return lista.sort((a, b) => urgjenca(a) - urgjenca(b) || a.data.localeCompare(b.data) || a.krijuar.localeCompare(b.krijuar));
 }
 
 // ── The Miku's work page (src/app/(app)/puna.tsx) ─────────────────────────────────────────────
@@ -176,7 +185,7 @@ export function punaSipasMuajve(vizitat: Vizita[], uid: string | null, sa = 6, s
     if (derguar) derguar.vizita++;
     if (pagesaEVizites(v) === "fituar") {
       const m = gjej(kurUFitua(v));
-      if (m) m.euro += PJESA_E_MIKUT;
+      if (m) m.euro += pjesaEMikut(v);
     }
   }
   return muajt;
@@ -279,7 +288,7 @@ export type PermbledhjaEPunes = {
   perpikmeria: Perpikmeria;
   kohet: { neTerrenMin: number | null; derisaDergohetOre: number | null };
   llojet: { inspektim: number; kujdes: number }; // reports sent, by kind
-  kundershtime: { vizitaId: string; data: string; arsyeja: string | null; vendimi: Vizita["vendimiAdminit"]; pagesa: GjendjaEPageses | null }[];
+  kundershtime: { vizitaId: string; data: string; arsyeja: string | null; vendimi: Vizita["vendimiAdminit"]; pagesa: GjendjaEPageses | null; urgjente: boolean }[];
   niveli: NiveliITanishem;
   keshillat: Keshilla[];
   // every visit with a report, latest first, with its pay state (the list of payments) and the
@@ -310,7 +319,7 @@ export function permbledhjaEPunes(
   const kundershtime = meRaport
     .filter((v) => v.statusi === "kundershtuar")
     .sort((a, b) => b.data.localeCompare(a.data))
-    .map((v) => ({ vizitaId: v.id, data: v.data, arsyeja: v.arsyeja, vendimi: v.vendimiAdminit, pagesa: pagesaEVizites(v) }));
+    .map((v) => ({ vizitaId: v.id, data: v.data, arsyeja: v.arsyeja, vendimi: v.vendimiAdminit, pagesa: pagesaEVizites(v), urgjente: v.urgjente }));
   const humbura = kundershtime.filter((k) => k.pagesa === "pa_pagese").length;
   const miratuara = meRaport.filter((v) => pagesaEVizites(v) === "fituar").length;
 
@@ -406,6 +415,6 @@ export function permbledhjaEPunes(
       .sort((a, b) => (b.derguarAt ?? b.data).localeCompare(a.derguarAt ?? a.data))
       .map((v) => ({ vizita: v, pagesa: pagesaEVizites(v) ?? "ne_pritje", marre: marrjet.get(v.id) ?? null })),
     marre: meRaport.reduce((s, v) => s + (marrjet.get(v.id)?.shuma ?? 0), 0),
-    paMarre: meRaport.filter((v) => pagesaEVizites(v) === "fituar" && !marrjet.has(v.id)).length * PJESA_E_MIKUT,
+    paMarre: meRaport.filter((v) => pagesaEVizites(v) === "fituar" && !marrjet.has(v.id)).reduce((s, v) => s + pjesaEMikut(v), 0),
   };
 }

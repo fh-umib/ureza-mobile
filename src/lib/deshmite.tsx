@@ -76,6 +76,35 @@ function rendit(lista: Deshmi[]): Deshmi[] {
   return [...lista].sort((a, b) => a.koha.localeCompare(b.koha));
 }
 
+// Fresh links to the photos of a visit (at most `sa`), for the report PDF: the links of the
+// screen may have expired. The bucket's own policies decide who may read them.
+export async function lidhjetEFotove(vizitaId: string, sa = 4): Promise<string[]> {
+  if (vizitaId.startsWith("lokal-")) {
+    return rendit(lokale.get(vizitaId) ?? [])
+      .filter((d) => d.lloji === "foto" && d.url)
+      .slice(0, sa)
+      .map((d) => d.url as string);
+  }
+  const r = await lexo<{ rruga: string | null }[]>(
+    supabase
+      .from("deshmite")
+      .select("rruga")
+      .eq("vizita_id", vizitaId)
+      .eq("lloji", "foto")
+      .order("regjistruar_at", { ascending: true })
+      .limit(sa),
+  );
+  if (r.tipi !== "ok") return [];
+  const rrugat = r.data.map((x) => x.rruga).filter((x): x is string => x !== null);
+  if (rrugat.length === 0) return [];
+  try {
+    const { data } = await supabase.storage.from(BUCKET).createSignedUrls(rrugat, 5 * 60);
+    return (data ?? []).map((l) => l.signedUrl).filter((u): u is string => !!u);
+  } catch {
+    return [];
+  }
+}
+
 export type PerdorimiIDeshmive = {
   deshmite: Deshmi[];
   burimi: Burimi;

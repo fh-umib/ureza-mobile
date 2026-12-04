@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from "react";
 
 import type { IconName } from "@/components/UrezaIcon";
 
-import { CMIMI_EURO, PJESA_E_MIKUT } from "./kushtet";
+import { CMIMI_EURO, PJESA_E_MIKUT, pjesaEMikut } from "./kushtet";
 import { PA_LIDHJE, lexo } from "./lexo";
 import { pagesaEVizites, type Marrje } from "./puna";
 import { supabase } from "./supabase";
@@ -44,7 +44,8 @@ export type VizitaPerPagese = {
   klientiEmri: string | null;
   mikuId: string | null;
   mikuEmri: string | null;
-  cmimi: number; // 15 €, or the package price (supabase/paketat.sql)
+  cmimi: number; // 15 €, the package price, or 20 € urgent (supabase/paketat.sql)
+  urgjente: boolean; // the Miku's part is 16 €
 };
 
 export const LLOJET_E_PAGESES: Record<LlojiIPageses, { emri: string; ikona: IconName; shumaZakonshme: number }> = {
@@ -68,7 +69,7 @@ export function euroNeTekst(n: number): string {
 
 // What still has to happen with the money of one visit, for the admin.
 //   pret_klientin   the client has not paid yet
-//   paguaj_mikun    the Miku's 12 € are certain and not handed over
+//   paguaj_mikun    the Miku's 12 € (16 € urgent) are certain and not handed over
 //   sipas_vendimit  the admin's outcome decides the Miku's part (repeat, partial refund, other)
 //   rimburso        the admin's outcome gives money back and no refund is recorded yet
 //   ne_rregull      nothing left to do
@@ -76,7 +77,7 @@ export type HapiIPageses = "pret_klientin" | "paguaj_mikun" | "sipas_vendimit" |
 
 export const HAPAT_E_PAGESES: Record<HapiIPageses, { emri: string; ngjyra: "kujdes" | "petrol" | "gabim" | "ok" }> = {
   pret_klientin: { emri: "Pret pagesën e klientit", ngjyra: "kujdes" },
-  paguaj_mikun: { emri: `Paguaj Mikun ${PJESA_E_MIKUT} €`, ngjyra: "petrol" },
+  paguaj_mikun: { emri: "Paguaj Mikun", ngjyra: "petrol" },
   sipas_vendimit: { emri: "Pjesa e Mikut sipas vendimit", ngjyra: "petrol" },
   rimburso: { emri: "Rimburso klientin", ngjyra: "gabim" },
   ne_rregull: { emri: "Në rregull", ngjyra: "ok" },
@@ -140,7 +141,7 @@ export function permbledhjaEPagesave(vizitat: VizitaPerPagese[], pagesat: Pagesa
   for (const v of vizitat) {
     const g = pagesatEVizites(v, aktive);
     if (g.klienti && !(g.rimbursimi && g.rimbursimi.shuma >= g.klienti.shuma)) p.vizitaTePaguara++;
-    if (g.hapat.includes("paguaj_mikun")) p.detyrimeMikut += PJESA_E_MIKUT;
+    if (g.hapat.includes("paguaj_mikun")) p.detyrimeMikut += pjesaEMikut(v);
     if (g.hapat.includes("rimburso")) p.rimbursimeNePritje++;
     if (g.hapat.includes("pret_klientin")) p.paPaguar++;
   }
@@ -148,11 +149,11 @@ export function permbledhjaEPagesave(vizitat: VizitaPerPagese[], pagesat: Pagesa
 }
 
 // The amount the form suggests: the Miku's part, what the client paid for a refund, or the price.
-// `cmimi`: the price of this visit (15 €, or 14 € / 13 € in a package, supabase/paketat.sql).
-export function shumaESugjeruar(lloji: LlojiIPageses, g: PagesatEVizites, cmimi: number = CMIMI_EURO): number {
+// `cmimi`: the price of this visit (15 €, 14 € / 13 € in a package, 20 € urgent: paketat.sql).
+export function shumaESugjeruar(lloji: LlojiIPageses, g: PagesatEVizites, cmimi: number = CMIMI_EURO, urgjente = false): number {
   if (lloji === "klienti_pagoi") return cmimi;
-  if (lloji === "rimbursim") return g.klienti?.shuma ?? cmimi;
-  return LLOJET_E_PAGESES[lloji].shumaZakonshme;
+  if (lloji === "miku_u_pagua") return pjesaEMikut({ urgjente });
+  return g.klienti?.shuma ?? cmimi; // rimbursim
 }
 
 type RreshtPagese = {
@@ -201,6 +202,7 @@ type RreshtVizite = {
   miku_id: string | null;
   miku_emri: string | null;
   cmimi?: number | string | null; // after pagesat.sql is run again with paketat.sql
+  urgjente?: boolean | null;
 };
 
 // Errors in words: the SQL file is missing, not an admin, or the server's own message (the
@@ -262,6 +264,7 @@ export function usePagesatEAdminit(aktiv = true) {
         mikuId: r.miku_id,
         mikuEmri: r.miku_emri,
         cmimi: r.cmimi == null ? CMIMI_EURO : Number(r.cmimi),
+        urgjente: r.urgjente ?? false,
       })),
     );
     setPagesat(rp.data.map(ngaRreshti));

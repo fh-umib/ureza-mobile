@@ -9,11 +9,11 @@ import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
-import { PJESA_E_MIKUT } from "@/lib/kushtet";
+import { PJESA_E_MIKUT, PJESA_E_MIKUT_URGJENT, pjesaEMikut } from "@/lib/kushtet";
 import { marrjetEMikut, usePagesatEMia } from "@/lib/pagesat";
 import {
   NIVELET,
-  PAGESAT,
+  pamjaEPageses,
   permbledhjaEPunes,
   shkallaEMiratimit,
   type Keshilla,
@@ -197,7 +197,7 @@ function KartaEFitimeve({
           {s.fituar}
           <Text style={styles.shumaEuro}> €</Text>
         </Text>
-        <Text style={styles.nen}>të fituara gjithsej · {PJESA_E_MIKUT} € për çdo vizitë të miratuar</Text>
+        <Text style={styles.nen}>të fituara gjithsej · {PJESA_E_MIKUT} € për çdo vizitë të miratuar, {PJESA_E_MIKUT_URGJENT} € për urgjente</Text>
       </View>
 
       {/* the money in hand: what the admin recorded as handed over, and what is earned but still to come */}
@@ -606,7 +606,7 @@ function SeksioniIKundershtimeve({ kundershtime }: { kundershtime: PermbledhjaEP
     <>
       <Text style={styles.seksioni}>Kundërshtimet</Text>
       {kundershtime.map((k) => {
-        const pamja = k.pagesa ? PAGESAT[k.pagesa] : null;
+        const pamja = k.pagesa ? pamjaEPageses(k.pagesa, k) : null;
         const ngjyra = pamja ? NGJYRAT_E_PAGESES[pamja.ngjyra] : NGJYRAT_E_PAGESES.kujdes;
         return (
           <Pressable
@@ -662,10 +662,10 @@ function SeksioniIPagesave({ pagesat }: { pagesat: PermbledhjaEPunes["pagesat"] 
       <Text style={styles.seksioni}>Pagesat</Text>
       <View style={styles.karta}>
         {pagesat.map(({ vizita, pagesa, marre }, i) => {
-          const pamja = PAGESAT[pagesa];
+          const pamja = pamjaEPageses(pagesa, vizita);
           const ngjyra = NGJYRAT_E_PAGESES[pamja.ngjyra];
           const shuma =
-            pagesa === "fituar" || pagesa === "ne_pritje" ? `${PJESA_E_MIKUT} €` : pagesa === "pa_pagese" ? "0 €" : "–";
+            pagesa === "fituar" || pagesa === "ne_pritje" ? `${pjesaEMikut(vizita)} €` : pagesa === "pa_pagese" ? "0 €" : "–";
           return (
             <Pressable
               key={vizita.id}

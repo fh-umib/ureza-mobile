@@ -1,10 +1,13 @@
+import * as Print from "expo-print";
+import * as Sharing from "expo-sharing";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
 import { AI_ETIKETA, useRaportiAI } from "@/lib/ai";
-import { useDeshmite } from "@/lib/deshmite";
+import { lidhjetEFotove, useDeshmite } from "@/lib/deshmite";
 import { useDhenat } from "@/lib/dhenat";
+import { numriIKontrates } from "@/lib/kontrata";
 import { GJUHET, useProfili, type Gjuha } from "@/lib/profili";
 import {
   FJALET,
@@ -15,8 +18,10 @@ import {
   type Perfundimi,
   type RaportiIShkruar,
 } from "@/lib/raporti";
+import { fotoSiDataUri, htmlIRaportit } from "@/lib/raportiPdf";
 import type { LlojiVizites, Vizita } from "@/lib/vizitat";
 
+import { Kutia } from "./Kutia";
 import { PerkthimiAI, PermbledhjaAI } from "./NdihmaAI";
 import { UrezaIcon } from "./UrezaIcon";
 
@@ -99,14 +104,109 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
   }
 
   return (
-    <TrupiIRaportit
-      shkruar={shkruar}
-      gjuha={gjuha}
-      onGjuha={setZgjedhur}
-      lloji={vizita.lloji}
-      pelqimiVizituarit={vizita.pelqimiVizituarit}
-      ai={ai}
-    />
+    <>
+      <TrupiIRaportit
+        shkruar={shkruar}
+        gjuha={gjuha}
+        onGjuha={setZgjedhur}
+        lloji={vizita.lloji}
+        pelqimiVizituarit={vizita.pelqimiVizituarit}
+        ai={ai}
+      />
+      {eKlient ? (
+        <NdajeRaportin
+          vizita={vizita}
+          shkruar={shkruar}
+          gjuha={gjuha}
+          pronaEmri={prona?.emri ?? "Prona"}
+          gps={d.gps ? { saktesia: d.gps.saktesia, koha: d.gps.koha } : null}
+          kaFoto={d.fotot.length > 0}
+          shenimi={r.raporti?.shenimi.trim() || null}
+        />
+      ) : null}
+    </>
+  );
+}
+
+// "Ndaje raportin": the report as a PDF in the chosen language, for Viber, WhatsApp or email
+// (src/lib/raportiPdf.ts). Photos only when the client keeps the box ticked; on a visit to the
+// parents the box starts empty, since the photos are of a person. A plain first look; the
+// design is Tringa's issue.
+function NdajeRaportin({
+  vizita,
+  shkruar,
+  gjuha,
+  pronaEmri,
+  gps,
+  kaFoto,
+  shenimi,
+}: {
+  vizita: Vizita;
+  shkruar: RaportiIShkruar;
+  gjuha: Gjuha;
+  pronaEmri: string;
+  gps: { saktesia: number | null; koha: string } | null;
+  kaFoto: boolean;
+  shenimi: string | null;
+}) {
+  const [meFoto, setMeFoto] = useState(vizita.lloji !== "kujdes");
+  const [duke, setDuke] = useState(false);
+  const [gabim, setGabim] = useState<string | null>(null);
+
+  async function ndaje() {
+    if (duke) return;
+    setDuke(true);
+    setGabim(null);
+    try {
+      const lidhjet = meFoto && kaFoto ? await lidhjetEFotove(vizita.id) : [];
+      const fotot = (await Promise.all(lidhjet.map(fotoSiDataUri))).filter((x): x is string => x !== null);
+      const { html } = await htmlIRaportit({
+        shkruar,
+        gjuha,
+        pronaEmri,
+        mikuEmri: vizita.mikuEmri ?? "Miku",
+        derguarAt: vizita.derguarAt,
+        kontrata: vizita.kontrataNr !== null ? `Ref.: ${numriIKontrates({ kontrataNr: vizita.kontrataNr, krijuarAt: vizita.krijuar, vizitaId: vizita.id })}` : null,
+        pelqimi:
+          vizita.lloji === "kujdes" && vizita.pelqimiVizituarit
+            ? vizita.pelqimiVizituarit === "po"
+              ? shkruar.fjalet.pelqimiPo
+              : shkruar.fjalet.pelqimiJo
+            : null,
+        gps,
+        fotot,
+        joMjekesore: vizita.lloji === "kujdes",
+        shenimiNeShqip: shenimi,
+      });
+      const rezultati = await Print.printToFileAsync({ html, width: 595, height: 842, margins: { top: 28, bottom: 28, left: 32, right: 32 } });
+      const uri = rezultati?.uri ?? null; // on web this opens the print dialog instead
+      if (uri && Platform.OS !== "web" && (await Sharing.isAvailableAsync())) {
+        await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: shkruar.titulli });
+      }
+    } catch {
+      setGabim("Raporti nuk u bë PDF. Provo përsëri.");
+    } finally {
+      setDuke(false);
+    }
+  }
+
+  return (
+    <View style={styles.karta}>
+      <Text style={styles.ndajeTitulli}>Ndaje me familjen</Text>
+      <Text style={styles.tekst}>Raporti si PDF në gjuhën e zgjedhur, për Viber, WhatsApp ose email. Vendndodhja e saktë nuk shfaqet.</Text>
+      {kaFoto ? <Kutia zgjedhur={meFoto} onPress={() => setMeFoto((x) => !x)} teksti="Përfshi fotot e vizitës" /> : null}
+      {gabim ? <Text style={styles.gabimPdf}>{gabim}</Text> : null}
+      <Pressable style={[styles.butoniPdf, duke && styles.joAktiv]} onPress={() => void ndaje()} disabled={duke} accessibilityRole="button">
+        {duke ? (
+          <ActivityIndicator color={colors.white} />
+        ) : (
+          <>
+            <UrezaIcon name="download" size={18} color={colors.white} strokeWidth={2.4} />
+            <Text style={styles.butoniPdfTeksti}>Ndaje raportin (PDF)</Text>
+          </>
+        )}
+      </Pressable>
+    </View>
   );
 }
 
@@ -270,6 +370,19 @@ function ZgjedhesiIGjuhes({ gjuha, onZgjidh }: { gjuha: Gjuha; onZgjidh: (g: Gju
 
 const styles = StyleSheet.create({
   karta: { backgroundColor: colors.white, borderRadius: 20, padding: 20, gap: 12 },
+  ndajeTitulli: { color: colors.ink, fontSize: 17, fontFamily: font.w800 },
+  gabimPdf: { color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
+  butoniPdf: {
+    minHeight: 52,
+    borderRadius: 26,
+    backgroundColor: colors.petrol,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  butoniPdfTeksti: { color: colors.white, fontSize: 16, fontFamily: font.w800 },
+  joAktiv: { opacity: 0.6 },
   krye: { flexDirection: "row", alignItems: "center", gap: 10 },
   kryeIkona: {
     width: 36,

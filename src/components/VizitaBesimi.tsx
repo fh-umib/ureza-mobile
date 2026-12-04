@@ -9,11 +9,14 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { colors, font, hija } from "@/constants/ureza";
+import { niveliNeTekst, type NiveliPerKlientin } from "@/lib/niveli";
+import { NIVELET } from "@/lib/puna";
 import type { Statusi } from "@/lib/vizitat";
 
 import { HapatEVizites } from "./HapatEVizites";
 import { Ikona, type EmriIIkones } from "./Ikona";
 import { StatusiChip } from "./StatusiChip";
+import { UrezaIcon } from "./UrezaIcon";
 
 // The top of a visit, in the order trust is built (like Papa, Honor, Uber): first WHO comes
 // (the Miku, verified or not), then WHAT is happening now (one live sentence and the steps),
@@ -26,7 +29,16 @@ function inicialet(emri: string): string {
 }
 
 // Who comes to the property. Before a Miku accepts, the card says that one is being looked for.
-export function KartaEMikut({ emri, verifikuar }: { emri: string | null; verifikuar: boolean | null }) {
+// `niveli`: the Miku's level, stars and approved visits (supabase/niveli.sql), when known.
+export function KartaEMikut({
+  emri,
+  verifikuar,
+  niveli = null,
+}: {
+  emri: string | null;
+  verifikuar: boolean | null;
+  niveli?: NiveliPerKlientin | null;
+}) {
   if (!emri) {
     return (
       <View style={styles.karta} accessible accessibilityLabel="Ende pa Miku. Kërkesa pret që një Miku ta pranojë.">
@@ -45,7 +57,7 @@ export function KartaEMikut({ emri, verifikuar }: { emri: string | null; verifik
     <View
       style={styles.karta}
       accessible
-      accessibilityLabel={`Miku: ${emri}${verifikuar ? ", i verifikuar nga Urëza" : ""}`}
+      accessibilityLabel={`Miku: ${emri}${verifikuar ? ", i verifikuar nga Urëza" : ""}${niveli ? `, ${niveliNeTekst(niveli)}` : ""}`}
     >
       <View style={styles.avatar}>
         <Text style={styles.avatarTeksti}>{inicialet(emri)}</Text>
@@ -64,6 +76,14 @@ export function KartaEMikut({ emri, verifikuar }: { emri: string | null; verifik
           <View style={styles.distinktiv}>
             <Ikona emri="miratuar" madhesia={13} ngjyra={colors.ok} />
             <Text style={styles.distinktivTeksti}>I verifikuar nga Urëza</Text>
+          </View>
+        ) : null}
+        {niveli ? (
+          <View style={[styles.distinktiv, styles.niveli]}>
+            <UrezaIcon name={NIVELET[niveli.niveli].ikona} size={13} color={colors.petrol} strokeWidth={2.4} />
+            <Text style={[styles.distinktivTeksti, styles.niveliTeksti]} numberOfLines={1}>
+              {niveliNeTekst(niveli)}
+            </Text>
           </View>
         ) : null}
       </View>
@@ -203,6 +223,8 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     backgroundColor: colors.okBg,
   },
+  niveli: { backgroundColor: colors.ikonaBg },
+  niveliTeksti: { color: colors.petrol },
   distinktivTeksti: { color: colors.ok, fontSize: 12, fontFamily: font.w800 },
 
   // live state

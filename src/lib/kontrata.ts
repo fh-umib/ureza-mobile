@@ -6,9 +6,11 @@ import type { IconName } from "@/components/UrezaIcon";
 import {
   AFATI_KUNDERSHTIMIT_ORE,
   CMIMI_EURO,
+  CMIMI_URGJENT,
   KOMISIONI_PERQIND,
   PAKETAT,
   PJESA_E_MIKUT,
+  PJESA_E_MIKUT_URGJENT,
   PJESA_E_UREZES,
   RUAJTJA_DITE,
   ndarjaECmimit,
@@ -234,7 +236,7 @@ export function cmimiIKontrates(d: Pick<DhenatEKontrates, "cmimi" | "paketa">): 
   ndarja: string;
 } {
   const cmimi = d.cmimi ?? CMIMI_EURO;
-  const paketa = d.paketa ? ` (paketa “${PAKETAT[d.paketa].emri}”)` : "";
+  const paketa = d.paketa ? ` (paketa “${PAKETAT[d.paketa].emri}”)` : cmimi === CMIMI_URGJENT ? " (vizitë urgjente)" : "";
   return { cmimi, tekst: `${cmimi} €${paketa}`, ndarja: ndarjaECmimit(cmimi).tekst };
 }
 
@@ -453,7 +455,9 @@ export function nenetEKontrates(d: DhenatEKontrates): NeniIKontrates[] {
         "7.2. Pagesa bëhet përmes sistemit të pagesave të integruar në Urëza, nëpërmjet një ofruesi të autorizuar të shërbimeve të pagesave.",
         (d.cmimi ?? CMIMI_EURO) === CMIMI_EURO
           ? `7.3–7.4. Pagesa ndahet sipas komisionit: çmimi ${CMIMI_EURO} €, komisioni i Urëzës ${KOMISIONI_PERQIND}% (${PJESA_E_UREZES} €), shuma bruto për Mikun ${PJESA_E_MIKUT} €.`
-          : `7.3–7.4. Pagesa ndahet sipas komisionit: çmimi i kësaj vizite në paketë ${d.cmimi} €, shuma bruto për Mikun ${PJESA_E_MIKUT} €, komisioni i Urëzës ${ndarjaECmimit(d.cmimi ?? CMIMI_EURO).urezes} € (zbritja e paketës është nga komisioni i Urëzës).`,
+          : d.cmimi === CMIMI_URGJENT
+            ? `7.3–7.4. Pagesa ndahet sipas komisionit: çmimi i vizitës urgjente (sot ose nesër) ${CMIMI_URGJENT} €, komisioni i Urëzës ${KOMISIONI_PERQIND}% (${CMIMI_URGJENT - PJESA_E_MIKUT_URGJENT} €), shuma bruto për Mikun ${PJESA_E_MIKUT_URGJENT} €.`
+            : `7.3–7.4. Pagesa ndahet sipas komisionit: çmimi i kësaj vizite në paketë ${d.cmimi} €, shuma bruto për Mikun ${PJESA_E_MIKUT} €, komisioni i Urëzës ${ndarjaECmimit(d.cmimi ?? CMIMI_EURO).urezes} € (zbritja e paketës është nga komisioni i Urëzës).`,
         "7.5. Tarifat e procesimit dhe çdo kosto shtesë tregohen qartë para konfirmimit.",
         "7.6–7.7. Miku e autorizon transferimin e shumës së tij përmes mekanizmit të autorizuar, pas konfirmimit të përfundimit të shërbimit.",
         "7.8. Në rast kundërshtimi, rimbursimi ose kontesti, pagesa trajtohet sipas nenit 14 dhe kushteve të ofruesit të pagesave.",

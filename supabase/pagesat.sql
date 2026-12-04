@@ -4,8 +4,9 @@
 --
 -- In the prototype the money moves outside the app (cash or a bank transfer), until Urëza works
 -- with an authorised payment provider. So the admin writes down what happened:
---   klienti_pagoi   the client paid for the visit (15 €, or 14 € / 13 € in a package: paketat.sql)
---   miku_u_pagua    the Miku received their part (12 €)
+--   klienti_pagoi   the client paid for the visit (15 €; 14 € / 13 € in a package, 20 € urgent:
+--                   paketat.sql)
+--   miku_u_pagua    the Miku received their part (12 €, or 16 € on an urgent visit)
 --   rimbursim       the client got money back (after a dispute, or a visit that did not happen)
 -- A record is never changed or deleted: a wrong one is cancelled with a reason, and the history
 -- stays. The admin sees, for the visits that have a Miku, only what paying needs: the contract
@@ -32,8 +33,14 @@ create table if not exists public.pagesat (
     (anuluar_at is null and anuluar_arsyeja is null)
     or (anuluar_at is not null and char_length(anuluar_arsyeja) between 10 and 200)
   ),
-  constraint pagesat_shuma_e_mikut check (lloji <> 'miku_u_pagua' or shuma <= 12)
+  constraint pagesat_shuma_e_mikut check (lloji <> 'miku_u_pagua' or shuma <= 16)
 );
+
+-- The urgent visit (paketat.sql) raised the highest amounts: 20 € a visit, 16 € to the Miku.
+alter table public.pagesat drop constraint if exists pagesat_shuma_check;
+alter table public.pagesat add constraint pagesat_shuma_check check (shuma > 0 and shuma <= 20);
+alter table public.pagesat drop constraint if exists pagesat_shuma_e_mikut;
+alter table public.pagesat add constraint pagesat_shuma_e_mikut check (lloji <> 'miku_u_pagua' or shuma <= 16);
 
 -- One record of each kind per visit (a cancelled one does not count).
 create unique index if not exists pagesat_nje_per_lloj
@@ -70,6 +77,7 @@ create policy "miku reads own pay"
 
 -- The price of each visit (paketat.sql sets it; added here too, so this file works on its own).
 alter table public.vizitat add column if not exists cmimi numeric(6, 2) not null default 15;
+alter table public.vizitat add column if not exists urgjente boolean not null default false;
 
 -- 2 · The visits to be paid, for the admin -----------------------------------------------------
 -- Every visit a Miku has accepted, and any visit that already has a payment, newest first, with
@@ -90,7 +98,8 @@ returns table (
   klienti_emri text,
   miku_id uuid,
   miku_emri text,
-  cmimi numeric
+  cmimi numeric,
+  urgjente boolean
 )
 language plpgsql
 stable
@@ -103,7 +112,7 @@ begin
   end if;
   return query
     select v.id, v.kontrata_nr, v.created_at, v.lloji, v.data_vizites, v.statusi, v.vendimi_adminit, v.shqyrtuar_at,
-           k.emri, v.miku_id, coalesce(m.emri, v.miku_emri), v.cmimi
+           k.emri, v.miku_id, coalesce(m.emri, v.miku_emri), v.cmimi, v.urgjente
       from public.vizitat v
       left join public.profiles k on k.id = v.pronari_id
       left join public.profiles m on m.id = v.miku_id
@@ -120,9 +129,10 @@ grant execute on function public.vizitat_per_pagesa() to authenticated;
 -- lloji: 'klienti_pagoi' | 'miku_u_pagua' | 'rimbursim'; menyra: 'cash' | 'banke' | 'tjeter'
 -- paguar_me: the day the money moved (not in the future).
 -- The rules:
---   klienti_pagoi at most the price of the visit (15 €, or 14 € / 13 € in a package)
+--   klienti_pagoi at most the price of the visit (15 €, 14 € / 13 € in a package, 20 € urgent)
 --   miku_u_pagua  only once the Miku's pay is certain: the client approved the report, or the
 --                 admin closed the dispute with anything but a full refund; at most 12 €
+--                 (16 € on an urgent visit)
 --   rimbursim     only after the client's payment is recorded, at most what the client paid, and
 --                 only when the admin's outcome gives money back, or the visit has not happened
 --                 yet (still waiting for, or accepted by, a Miku)
@@ -161,11 +171,8 @@ begin
   if menyra is null or menyra not in ('cash', 'banke', 'tjeter') then
     raise exception 'Zgjidh si u pagua: cash, bankë ose tjetër.' using errcode = '22023';
   end if;
-  if shuma is null or shuma <= 0 or shuma > 15 or shuma <> round(shuma, 2) then
-    raise exception 'Shuma duhet të jetë mes 0,01 € dhe 15 €.' using errcode = '22023';
-  end if;
-  if lloji = 'miku_u_pagua' and shuma > 12 then
-    raise exception 'Pjesa e Mikut është më së shumti 12 €.' using errcode = '22023';
+  if shuma is null or shuma <= 0 or shuma > 20 or shuma <> round(shuma, 2) then
+    raise exception 'Shuma duhet të jetë mes 0,01 € dhe 20 €.' using errcode = '22023';
   end if;
   if paguar_me is null or paguar_me > sot then
     raise exception 'Data e pagesës nuk mund të jetë në të ardhmen.' using errcode = '22023';
@@ -180,6 +187,10 @@ begin
   end if;
   if paguar_me < (v.created_at at time zone 'Europe/Belgrade')::date then
     raise exception 'Data e pagesës është para kërkesës së vizitës.' using errcode = '22023';
+  end if;
+  if lloji = 'miku_u_pagua' and shuma > (case when v.urgjente then 16 else 12 end) then
+    raise exception 'Pjesa e Mikut për këtë vizitë është më së shumti % €.', case when v.urgjente then 16 else 12 end
+      using errcode = '22023';
   end if;
   if lloji = 'klienti_pagoi' and shuma > v.cmimi then
     raise exception 'Kjo vizitë kushton % €: pagesa e klientit nuk mund të jetë më shumë.', replace(v.cmimi::text, '.00', '') using errcode = '22023';

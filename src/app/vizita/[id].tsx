@@ -23,8 +23,9 @@ import { SkeletiIFaqes } from "@/components/ui/Skeleti";
 import { useToast } from "@/components/ui/Toast";
 import { Kutia } from "@/components/Kutia";
 import { useMikuIVerifikuar } from "@/lib/admini";
+import { useNiveliIMikut } from "@/lib/niveli";
 import { DEKLARATA_E_MIKUT, useKontrata, useProfiliIPunes } from "@/lib/kontrata";
-import { PJESA_E_MIKUT } from "@/lib/kushtet";
+import { pjesaEMikut } from "@/lib/kushtet";
 import { useDhenat } from "@/lib/dhenat";
 import { ditaRelative } from "@/lib/puna";
 import { useProfili } from "@/lib/profili";
@@ -67,6 +68,7 @@ export default function DetajetEVizites() {
   const prona = vizita ? pronat.find((p) => p.id === vizita.pronaId) : undefined;
   // the client sees whether their Miku is verified (supabase/besimi.sql)
   const mikuVerifikuar = useMikuIVerifikuar(!eMiku && !eAdmin ? (vizita?.mikuId ?? null) : null);
+  const niveliIMikut = useNiveliIMikut(!eMiku ? (vizita?.mikuId ?? null) : null);
   const mbrapa = { etiketa: "Mbrapa", onPress: () => router.back() };
 
   if (!vizita) {
@@ -182,7 +184,7 @@ export default function DetajetEVizites() {
           ) : null}
 
           {/* trust, in order: who comes, what is happening now, then the proof */}
-          {!eMiku ? <KartaEMikut emri={vizita.mikuEmri} verifikuar={mikuVerifikuar} /> : null}
+          {!eMiku ? <KartaEMikut emri={vizita.mikuEmri} verifikuar={mikuVerifikuar} niveli={niveliIMikut} /> : null}
           <StatusiIGjalle statusi={vizita.statusi} teksti={tekstiIStatusit} />
 
           {/* the Miku's report in the reader's language, once the evidence is sent */}
@@ -195,6 +197,10 @@ export default function DetajetEVizites() {
             <Text style={styles.udhezime}>{vizita.udhezime}</Text>
             <Rresht etiketa="Lloji" vlera={titulliIVizites(vizita.lloji)} />
             <Rresht etiketa="Data" vlera={dataEPlote(vizita.data)} />
+            <Rresht
+              etiketa="Çmimi"
+              vlera={`${vizita.cmimi} €${vizita.urgjente ? " · urgjente" : vizita.paketaLloji ? " · paketë mujore" : ""}`}
+            />
             <Rresht etiketa="Prona" vlera={prona?.emri ?? "Prona"} fundit />
           </View>
 
@@ -343,8 +349,8 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
         <View style={styles.fitimiKrye}>
           <View style={styles.flex}>
             <Text style={styles.fitimiKicker}>FITON NGA KJO VIZITË</Text>
-            <Text style={styles.fitimiShuma} accessibilityLabel={`${PJESA_E_MIKUT} euro`}>
-              {PJESA_E_MIKUT}
+            <Text style={styles.fitimiShuma} accessibilityLabel={`${pjesaEMikut(vizita)} euro`}>
+              {pjesaEMikut(vizita)}
               <Text style={styles.fitimiEuro}> €</Text>
             </Text>
           </View>
@@ -352,7 +358,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
             <UrezaIcon name={ikonaELlojit} size={30} color={colors.white} />
           </View>
         </View>
-        <Text style={styles.fitimiNen}>Pasi klienti ta miratojë raportin. Klienti paguan {vizita.cmimi} €{vizita.paketaId ? " (paketë mujore)" : ""}.</Text>
+        <Text style={styles.fitimiNen}>Pasi klienti ta miratojë raportin. Klienti paguan {vizita.cmimi} €{vizita.paketaId ? " (paketë mujore)" : vizita.urgjente ? " (urgjente: shko sot ose nesër)" : ""}.</Text>
         <View style={styles.fitimiChipat}>
           <View style={[styles.fitimiChip, sot && styles.fitimiChipSot]}>
             <UrezaIcon name="clock" size={14} color={sot ? colors.ink : colors.white} strokeWidth={2.4} />
@@ -414,7 +420,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
           </View>
           <Text style={[styles.titulli, styles.flex]}>Kontrata trepalëshe</Text>
         </View>
-        <PikaEKontrates tekst={`Palët: ti, klienti dhe Urëza. Nga ${vizita.cmimi} € ti merr ${PJESA_E_MIKUT} €, pasi të konfirmohet vizita.`} />
+        <PikaEKontrates tekst={`Palët: ti, klienti dhe Urëza. Nga ${vizita.cmimi} € ti merr ${pjesaEMikut(vizita)} €, pasi të konfirmohet vizita.`} />
         <PikaEKontrates tekst="Dëm me faj gjatë vizitës: vendos ligji sipas rrethanave. Me qëllim ose nga pakujdesia e rëndë, përgjegjësia nuk përjashtohet." />
         <PikaEKontrates tekst="Punon i pavarur, jo si punonjës i Urëzës, 08:00–20:00, dhe mund ta refuzosh punën e rrezikshme." />
         <Pressable
@@ -446,12 +452,12 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
 
       {/* strong yes, quiet no: the Miku should never accept by accident or hunt for the way out */}
       <Butoni
-        etiketa={`Prano detyrën · ${PJESA_E_MIKUT} €`}
+        etiketa={`Prano detyrën · ${pjesaEMikut(vizita)} €`}
         ikonaMajtas="check"
         onPress={prano}
         duke={duke}
         style={(!kontrata || paProfil) && styles.disabled}
-        accessibilityLabel={`Prano detyrën, fiton ${PJESA_E_MIKUT} euro`}
+        accessibilityLabel={`Prano detyrën, fiton ${pjesaEMikut(vizita)} euro`}
       />
       <Butoni etiketa="Jo tani" varianti="i_lehte" onPress={() => router.back()} joAktiv={duke} />
     </EkraniMeHero>

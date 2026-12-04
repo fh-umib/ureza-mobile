@@ -42,6 +42,7 @@ export type KerkeseVizite = {
   udhezime: string;
   pelqimiAt: string;
   paketa?: LlojiIPaketes;
+  urgjente?: boolean; // a single visit for today or tomorrow (the server checks the day)
 };
 
 type Dhenat = {
@@ -127,7 +128,7 @@ const SHTYLLAT_ME_ADMININ = `${SHTYLLAT_ME_VENDIM}, shqyrtuar_at, vendimi_admini
 // the contract number and the visited person's consent, after supabase/kontrata.sql
 const SHTYLLAT_ME_KONTRATE = `${SHTYLLAT_ME_ADMININ}, kontrata_nr, pelqimi_vizituarit, pelqimi_vizituarit_at`;
 // the price and the package, after supabase/paketat.sql
-const SHTYLLAT_PLOTE = `${SHTYLLAT_ME_KONTRATE}, cmimi, paketa_id, paketa_lloji`;
+const SHTYLLAT_PLOTE = `${SHTYLLAT_ME_KONTRATE}, cmimi, paketa_id, paketa_lloji, urgjente`;
 const NIVELET_E_SHTYLLAVE = [
   SHTYLLAT_PLOTE,
   SHTYLLAT_ME_KONTRATE,
@@ -147,6 +148,7 @@ const NIVELI_MIKU = 5;
 const MUNGON_RAPORTI = "Për ta vendosur raportin duhet të ekzekutohet supabase/raporti.sql në Supabase.";
 const MUNGON_ADMINI = "Për ta shqyrtuar rastin duhet të ekzekutohet supabase/admini.sql në Supabase.";
 const MUNGON_KONTRATA = "Kjo kërkon supabase/kontrata.sql në Supabase (kontrata trepalëshe).";
+const MUNGON_URGJENTE = "Vizita urgjente kërkon supabase/paketat.sql në Supabase. Deri atëherë kërko një vizitë të zakonshme.";
 const MUNGON_PAKETA = "Paketa kërkon supabase/paketat.sql në Supabase. Deri atëherë kërko një vizitë të vetme.";
 
 type RreshtVizite = {
@@ -173,6 +175,7 @@ type RreshtVizite = {
   cmimi?: number | string | null; // numeric comes back as a number or a string
   paketa_id?: string | null;
   paketa_lloji?: LlojiIPaketes | null;
+  urgjente?: boolean | null;
 };
 
 // Typed as a plain string on purpose: which columns exist depends on which SQL files were run.
@@ -205,6 +208,7 @@ function ngaRreshti(r: RreshtVizite): Vizita {
     cmimi: r.cmimi == null ? CMIMI_EURO : Number(r.cmimi),
     paketaId: r.paketa_id ?? null,
     paketaLloji: r.paketa_lloji ?? null,
+    urgjente: r.urgjente ?? false,
   };
 }
 
@@ -491,9 +495,10 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           kontrataNr: null,
           pelqimiVizituarit: null,
           pelqimiVizituaritAt: null,
-          cmimi: cmimiIVizites(kerkesa.paketa ?? null),
+          cmimi: cmimiIVizites(kerkesa.paketa ?? null, !kerkesa.paketa && !!kerkesa.urgjente),
           paketaId,
           paketaLloji: kerkesa.paketa ?? null,
+          urgjente: !kerkesa.paketa && !!kerkesa.urgjente,
         }));
         vizitatLokale.current = [...vizitatLokale.current, ...tePara];
         setVizitat((v) => rendit([...v, ...tePara]));
@@ -523,12 +528,14 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           return PA_LIDHJE;
         }
       }
+      if (kerkesa.urgjente && niveliShtyllave.current > NIVELI_PAKETA) return MUNGON_URGJENTE;
       try {
-        const rreshti: Record<string, string> = {
+        const rreshti: Record<string, string | boolean> = {
           prona_id: kerkesa.pronaId,
           lloji: kerkesa.lloji,
           data_vizites: kerkesa.data,
           udhezime: kerkesa.udhezime,
+          ...(kerkesa.urgjente ? { urgjente: true } : {}),
         };
         const dergo = (mePelqim: boolean) =>
           supabase

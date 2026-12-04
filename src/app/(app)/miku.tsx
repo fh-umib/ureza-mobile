@@ -13,12 +13,12 @@ import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { useVerifikimiIm } from "@/lib/admini";
 import { useProfiliIPunes } from "@/lib/kontrata";
-import { PJESA_E_MIKUT } from "@/lib/kushtet";
+import { PJESA_E_MIKUT, PJESA_E_MIKUT_URGJENT, pjesaEMikut } from "@/lib/kushtet";
 import { useDhenat } from "@/lib/dhenat";
 import { useProfili } from "@/lib/profili";
 import type { Prona } from "@/lib/pronat";
 import {
-  PAGESAT,
+  pamjaEPageses,
   ditaRelative,
   fazaEVizites,
   pagesaEVizites,
@@ -282,7 +282,7 @@ function fitimetSipasMuajve(vizitat: Vizita[], uid: string | null, sot: Date = n
     if (!kur) continue;
     const d = new Date(kur);
     const m = muajt.find((x) => x.viti === d.getFullYear() && x.muaji === d.getMonth());
-    if (m) m.euro += PJESA_E_MIKUT;
+    if (m) m.euro += pjesaEMikut(v);
   }
   return muajt;
 }
@@ -358,7 +358,7 @@ function PunaIme({
           {s.fituar}
           <Text style={styles.punaEuro}> €</Text>
         </Text>
-        <Text style={styles.punaNen}>të fituara gjithsej · {PJESA_E_MIKUT} € për çdo vizitë të miratuar</Text>
+        <Text style={styles.punaNen}>të fituara gjithsej · {PJESA_E_MIKUT} € për çdo vizitë të miratuar, {PJESA_E_MIKUT_URGJENT} € për urgjente</Text>
       </View>
 
       {maks > 0 ? (
@@ -770,7 +770,7 @@ function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?:
   const router = useRouter();
   const ikona = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
   const pagesa = pagesaEVizites(vizita);
-  const pamja = pagesa ? PAGESAT[pagesa] : null;
+  const pamja = pagesa ? pamjaEPageses(pagesa, vizita) : null;
   const eKryer = fazaEVizites(vizita) === "te_kryera";
   const dita = eKryer ? null : ditaRelative(vizita.data);
   const afer = dita === "Sot" || dita === "Nesër";
@@ -809,6 +809,12 @@ function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?:
 
       <View style={styles.chipat}>
         <StatusiChip statusi={vizita.statusi} />
+        {vizita.urgjente && !eKryer ? (
+          <View style={[styles.pagesaChip, styles.urgjenteChip]}>
+            <UrezaIcon name="bolt" size={13} color={colors.error} strokeWidth={2.6} />
+            <Text style={[styles.pagesaChipText, { color: colors.error }]}>Urgjente · {pjesaEMikut(vizita)} €</Text>
+          </View>
+        ) : null}
         {pamja && pagesa ? (
           <View style={[styles.pagesaChip, { backgroundColor: NGJYRAT_E_PAGESES[pamja.ngjyra].bg }]}>
             <UrezaIcon name={pamja.ikona} size={13} color={NGJYRAT_E_PAGESES[pamja.ngjyra].fg} strokeWidth={2.6} />
@@ -1070,6 +1076,7 @@ const styles = StyleSheet.create({
   radhesButonText: { color: colors.petrol, fontSize: 17, fontFamily: font.w800 },
   radhesButonTextTerren: { color: colors.ink },
   chipat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  urgjenteChip: { backgroundColor: colors.errorBg },
   pagesaChip: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 8, borderRadius: 13 },
   pagesaChipText: { fontSize: 12, fontFamily: font.w800 },
   vleresimi: { gap: 4, padding: 10, borderRadius: 12, backgroundColor: colors.kujdesBg },

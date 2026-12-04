@@ -28,17 +28,34 @@ export const PAKETAT: Record<
   kater: { emri: "4 vizita në muaj", shkurt: "Çdo javë", vizita: 4, ditetMes: 7, cmimiVizites: 13, cmimiGjithsej: 52 },
 };
 
-// The price of one visit, alone or in a package.
-export function cmimiIVizites(paketa: LlojiIPaketes | null | undefined): number {
-  return paketa ? PAKETAT[paketa].cmimiVizites : CMIMI_EURO;
+// The urgent visit (supabase/paketat.sql, decided on December 4): today or tomorrow, 20 €, of
+// which 16 € to the Miku and 4 € to Urëza (the extra 5 € split 80/20 like the price). Never in a
+// package.
+export const CMIMI_URGJENT = 20;
+export const PJESA_E_MIKUT_URGJENT = 16;
+
+// The price of one visit: alone, urgent, or in a package.
+export function cmimiIVizites(paketa: LlojiIPaketes | null | undefined, urgjente = false): number {
+  if (paketa) return PAKETAT[paketa].cmimiVizites;
+  return urgjente ? CMIMI_URGJENT : CMIMI_EURO;
 }
 
-// "12 € për Mikun, 2 € për Urëzën" for a price (the Miku's part never changes).
+// The Miku's part of a visit: 12 €, or 16 € on an urgent one.
+export function pjesaEMikut(v: { urgjente?: boolean }): number {
+  return v.urgjente ? PJESA_E_MIKUT_URGJENT : PJESA_E_MIKUT;
+}
+
+// "12 € për Mikun, 2 € për Urëzën" for a price (only an urgent visit changes the Miku's part).
 export function ndarjaECmimit(cmimi: number): { miku: number; urezes: number; tekst: string } {
-  const urezes = Math.max(0, cmimi - PJESA_E_MIKUT);
+  const miku = cmimi === CMIMI_URGJENT ? PJESA_E_MIKUT_URGJENT : PJESA_E_MIKUT;
+  const urezes = Math.max(0, cmimi - miku);
   const tekst =
-    cmimi === CMIMI_EURO ? NDARJA_TEKST : `${PJESA_E_MIKUT} € për Mikun, ${urezes} € për Urëzën (zbritja e paketës është nga pjesa e Urëzës)`;
-  return { miku: PJESA_E_MIKUT, urezes, tekst };
+    cmimi === CMIMI_EURO
+      ? NDARJA_TEKST
+      : cmimi === CMIMI_URGJENT
+        ? `${miku} € për Mikun, ${urezes} € komision i Urëzës (vizitë urgjente)`
+        : `${miku} € për Mikun, ${urezes} € për Urëzën (zbritja e paketës është nga pjesa e Urëzës)`;
+  return { miku, urezes, tekst };
 }
 
 // The client objects to a report within this many hours of receiving it (art. 14.2).
@@ -71,6 +88,7 @@ export const KUSHTET: SeksioniIKushteve[] = [
       `Nga ${CMIMI_TEKST}: ${NDARJA_TEKST} (${KOMISIONI_PERQIND}%).`,
       "I njëjti çmim për inspektimin e pronës dhe për vizitën te prindërit.",
       `Paketa mujore: ${PAKETAT.dy.emri} për ${PAKETAT.dy.cmimiGjithsej} € (${PAKETAT.dy.cmimiVizites} € vizita), ose ${PAKETAT.kater.emri} për ${PAKETAT.kater.cmimiGjithsej} € (${PAKETAT.kater.cmimiVizites} € vizita). Miku merr gjithmonë ${PJESA_E_MIKUT} € për vizitë; zbritja është nga pjesa e Urëzës.`,
+      `Vizita urgjente, për sot ose nesër: ${CMIMI_URGJENT} € (${PJESA_E_MIKUT_URGJENT} € për Mikun, ${CMIMI_URGJENT - PJESA_E_MIKUT_URGJENT} € për Urëzën). Mikutë e shohin të parën. Nuk ka garanci që një Miku e pranon në kohë; deri atëherë anulohet falas.`,
       "Në paketë vizitat caktohen vetë nga dita e parë që zgjedh ti (çdo 2 javë ose çdo javë), për një muaj. Çdo vizitë ka kontratën e vet dhe anulohet falas veç e veç derisa ta pranojë një Miku. Paketa nuk rinovohet vetë.",
       "Kërkesa anulohet falas derisa ta pranojë një Miku. Nëse Miku nuk e kryen vizitën pa arsye, nuk paguan.",
       "Miku e merr pjesën e vet pasi të konfirmohet përfundimi i vizitës.",

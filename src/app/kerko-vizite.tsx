@@ -10,7 +10,7 @@ import { UrezaIcon } from "@/components/UrezaIcon";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
-import { PAKETAT, cmimiIVizites, ndarjaECmimit, type LlojiIPaketes } from "@/lib/kushtet";
+import { CMIMI_URGJENT, PAKETAT, PJESA_E_MIKUT_URGJENT, cmimiIVizites, ndarjaECmimit, type LlojiIPaketes } from "@/lib/kushtet";
 import { datatEPaketes, gjejSherbimin } from "@/lib/sherbimet";
 import {
   LLOJET_E_VIZITES,
@@ -40,7 +40,7 @@ export default function KerkoVizite() {
   );
 }
 
-type Derguar = { prona: string; lloji: LlojiVizites; datat: string[]; paketa: LlojiIPaketes | null };
+type Derguar = { prona: string; lloji: LlojiVizites; datat: string[]; paketa: LlojiIPaketes | null; urgjente: boolean };
 type Shpeshtesia = "nje" | LlojiIPaketes;
 
 const SHPESHTESITE: { vlera: Shpeshtesia; titulli: string; nentitulli: string }[] = [
@@ -72,20 +72,26 @@ function Forma() {
     params.paketa === "dy" || params.paketa === "kater" ? params.paketa : "nje",
   );
   const paketa = shpeshtesia === "nje" ? null : shpeshtesia;
-  const cmimi = cmimiIVizites(paketa);
+  // urgent: a single visit for today or tomorrow (on the phone's calendar; the server checks
+  // Kosovo's), 20 € so that a Miku takes it at once
+  const [urgjenteZgjedhur, setUrgjenteZgjedhur] = useState(false);
+  const sot = new Date();
+  const mundUrgjente =
+    !paketa &&
+    (data === dataNeTekst(sot) || data === dataNeTekst(new Date(sot.getFullYear(), sot.getMonth(), sot.getDate() + 1)));
+  const urgjente = mundUrgjente && urgjenteZgjedhur;
+  const cmimi = cmimiIVizites(paketa, urgjente);
   const datat = paketa ? datatEPaketes(data, paketa) : [data];
   // written consent (supabase/besimi.sql refuses a request without it); the consent text depends
   // on the kind of visit, so it is asked again when the kind changes
   const [pelqimi, setPelqimi] = useState(false);
-  const [kushtet, setKushtet] = useState(false);
+  // the terms box names the price, so it counts only for the price it was ticked at: a change of
+  // the package, the urgency or the day that changes the price asks for it again
+  const [kushtetPer, setKushtetPer] = useState<number | null>(null);
+  const kushtet = kushtetPer === cmimi;
   const zgjidhLlojin = (l: LlojiVizites) => {
     if (l !== lloji) setPelqimi(false);
     setLloji(l);
-  };
-  // the price in the terms box changes with the package, so it is asked again
-  const zgjidhShpeshtesine = (s: Shpeshtesia) => {
-    if (s !== shpeshtesia) setKushtet(false);
-    setShpeshtesia(s);
   };
   const [fokus, setFokus] = useState(false);
   const [duke, setDuke] = useState(false);
@@ -120,13 +126,14 @@ function Forma() {
       udhezime: tekst,
       pelqimiAt: new Date().toISOString(),
       ...(paketa ? { paketa } : {}),
+      ...(urgjente ? { urgjente: true } : {}),
     });
     setDuke(false);
     if (mesazh) {
       setGabim(mesazh);
       return;
     }
-    setDerguar({ prona: pronat.find((p) => p.id === zgjedhurId)?.emri ?? "Prona", lloji, datat, paketa });
+    setDerguar({ prona: pronat.find((p) => p.id === zgjedhurId)?.emri ?? "Prona", lloji, datat, paketa, urgjente });
   }
 
   if (derguar) {
@@ -135,7 +142,9 @@ function Forma() {
         <View style={styles.suksesIkona}>
           <UrezaIcon name="check" size={30} color={colors.white} strokeWidth={2.6} />
         </View>
-        <Text style={styles.suksesTitulli}>{derguar.paketa ? "Paketa u dërgua" : "Kërkesa u dërgua"}</Text>
+        <Text style={styles.suksesTitulli}>
+          {derguar.paketa ? "Paketa u dërgua" : derguar.urgjente ? "Kërkesa urgjente u dërgua" : "Kërkesa u dërgua"}
+        </Text>
         <Text style={styles.suksesTeksti}>
           {titulliIVizites(derguar.lloji)} · {derguar.prona}
           {derguar.paketa ? ` · ${PAKETAT[derguar.paketa].emri}` : ""}
@@ -255,7 +264,7 @@ function Forma() {
           return (
             <Pressable
               key={sh.vlera}
-              onPress={() => zgjidhShpeshtesine(sh.vlera)}
+              onPress={() => setShpeshtesia(sh.vlera)}
               style={[styles.opsion, styles.opsionIUlet, zgjedhur && styles.opsionZgjedhur]}
               accessibilityRole="radio"
               accessibilityState={{ selected: zgjedhur }}
@@ -292,6 +301,13 @@ function Forma() {
         ) : (
           <Text style={styles.dataTeksti}>{dataEPlote(data)}</Text>
         )}
+        {mundUrgjente ? (
+          <Kutia
+            zgjedhur={urgjenteZgjedhur}
+            onPress={() => setUrgjenteZgjedhur((x) => !x)}
+            teksti={`Urgjente · ${CMIMI_URGJENT} €: Mikutë e shohin të parën dhe Miku merr ${PJESA_E_MIKUT_URGJENT} €. Anulohet falas derisa ta pranojë një Miku.`}
+          />
+        ) : null}
         {vizitatEDites.length > 0 ? (
           <View style={styles.paralajmerim}>
             <UrezaIcon name="warning" size={20} color={colors.vizita} />
@@ -333,6 +349,7 @@ function Forma() {
         <View style={styles.cmimi}>
           <View style={styles.cmimiTekst}>
             <Text style={styles.cmimiVlera}>{paketa ? `${PAKETAT[paketa].cmimiGjithsej} €` : `${cmimi} €`}</Text>
+            {urgjente ? <Text style={styles.cmimiNen}>Vizitë urgjente, për {dataEPlote(data)}</Text> : null}
             {paketa ? (
               <Text style={styles.cmimiNen}>
                 {PAKETAT[paketa].vizita} × {cmimi} € në muaj
@@ -364,11 +381,11 @@ function Forma() {
         />
         <Kutia
           zgjedhur={kushtet}
-          onPress={() => setKushtet((x) => !x)}
+          onPress={() => setKushtetPer(kushtet ? null : cmimi)}
           teksti={
             paketa
               ? `Pranoj kushtet dhe kontratën trepalëshe me Mikun dhe Urëzën për secilën vizitë, kërkoj ${PAKETAT[paketa].vizita} vizita (${PAKETAT[paketa].shkurt.toLowerCase()}) dhe pajtohem me çmimin prej ${cmimi} € për vizitë (${PAKETAT[paketa].cmimiGjithsej} € gjithsej) dhe mënyrën e pagesës.`
-              : `Pranoj kushtet dhe kontratën trepalëshe me Mikun dhe Urëzën, kërkoj këtë vizitë dhe pajtohem me çmimin prej ${cmimi} € dhe mënyrën e pagesës.`
+              : `Pranoj kushtet dhe kontratën trepalëshe me Mikun dhe Urëzën, kërkoj këtë vizitë${urgjente ? " urgjente" : ""} dhe pajtohem me çmimin prej ${cmimi} € dhe mënyrën e pagesës.`
           }
         />
       </View>

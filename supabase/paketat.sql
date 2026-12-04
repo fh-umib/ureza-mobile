@@ -1,4 +1,4 @@
--- Urëza: the monthly package and the price of each visit.
+-- Urëza: the price of each visit: the monthly package and the urgent visit.
 -- Run once in Supabase: SQL Editor > New query > paste > Run. It is safe to run again.
 -- Run it any time after supabase/kontrata.sql, then run supabase/pagesat.sql again (it checks a
 -- client's payment against the price of the visit).
@@ -11,8 +11,18 @@
 -- consent and status, and any Miku may accept it; each can be cancelled on its own while no
 -- Miku has accepted it.
 --
--- The price is never sent by the app: a trigger sets it from the package, and a visit can be
--- part of a package only when it is made by kerko_paketen() below.
+-- The urgent visit (decided on December 4): the visit day is today or tomorrow (Kosovo time) and
+-- the client asks for it as urgent; it costs 20 €, 16 € to the Miku and 4 € to Urëza (the extra
+-- 5 € split like the price, 80/20), so a Miku has a reason to take it at once. A package visit is
+-- never urgent.
+--
+-- The price is never sent by the app: a trigger sets it from the package or the urgency, and a
+-- visit can be part of a package only when it is made by kerko_paketen() below. The app may send
+-- only `urgjente` (the trigger checks the day).
+
+-- 0 · Urgent ------------------------------------------------------------------------------------
+alter table public.vizitat add column if not exists urgjente boolean not null default false;
+grant insert (urgjente) on public.vizitat to authenticated;
 
 -- 1 · The columns ------------------------------------------------------------------------------
 alter table public.vizitat add column if not exists cmimi numeric(6, 2) not null default 15;
@@ -20,18 +30,19 @@ alter table public.vizitat add column if not exists paketa_id uuid;
 alter table public.vizitat add column if not exists paketa_lloji text;
 
 alter table public.vizitat drop constraint if exists vizitat_cmimi_check;
-alter table public.vizitat add constraint vizitat_cmimi_check check (cmimi in (13, 14, 15));
+alter table public.vizitat add constraint vizitat_cmimi_check check (cmimi in (13, 14, 15, 20));
 alter table public.vizitat drop constraint if exists vizitat_paketa_check;
 alter table public.vizitat add constraint vizitat_paketa_check check (
-  (paketa_id is null and paketa_lloji is null and cmimi = 15)
-  or (paketa_id is not null and paketa_lloji = 'dy' and cmimi = 14)
-  or (paketa_id is not null and paketa_lloji = 'kater' and cmimi = 13)
+  (paketa_id is null and paketa_lloji is null and not urgjente and cmimi = 15)
+  or (paketa_id is null and paketa_lloji is null and urgjente and cmimi = 20)
+  or (paketa_id is not null and paketa_lloji = 'dy' and not urgjente and cmimi = 14)
+  or (paketa_id is not null and paketa_lloji = 'kater' and not urgjente and cmimi = 13)
 );
 
 create index if not exists vizitat_paketa_idx on public.vizitat (paketa_id) where paketa_id is not null;
 
--- Nobody gets an insert or update grant on these columns (roli.sql and besimi.sql grant only the
--- request's own columns), so the app can never send a price or a package.
+-- Nobody gets an insert or update grant on the price or the package (roli.sql and besimi.sql
+-- grant only the request's own columns), so the app can never send them.
 
 -- 2 · The price is set by the server ------------------------------------------------------------
 create or replace function public.vizitat_cmimi()
@@ -39,11 +50,22 @@ returns trigger
 language plpgsql
 set search_path = ''
 as $$
+declare
+  sot date := (now() at time zone 'Europe/Belgrade')::date;  -- Kosovo's time zone
 begin
   if new.paketa_id is null and new.paketa_lloji is null then
-    new.cmimi := 15;
+    if coalesce(new.urgjente, false) then
+      if new.data_vizites is null or new.data_vizites < sot or new.data_vizites > sot + 1 then
+        raise exception 'Vizita urgjente është vetëm për sot ose nesër.' using errcode = '22023';
+      end if;
+      new.cmimi := 20;
+    else
+      new.urgjente := false;
+      new.cmimi := 15;
+    end if;
     return new;
   end if;
+  new.urgjente := false; -- a package visit is never urgent
   -- only kerko_paketen() marks its own transaction; a direct insert cannot set this
   if coalesce(current_setting('ureza.paketa', true), '') <> 'po' then
     raise exception 'Paketa kërkohet vetëm përmes kerko_paketen().' using errcode = '42501';

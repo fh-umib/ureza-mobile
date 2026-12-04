@@ -39,6 +39,7 @@ export type Vizita = {
   cmimi: number;
   paketaId: string | null;
   paketaLloji: LlojiIPaketes | null;
+  urgjente: boolean; // today or tomorrow, 20 € (16 € to the Miku)
 };
 
 // The outcomes of a dispute (art. 14.5 of the contract, supabase/kontrata.sql). "klienti" and
