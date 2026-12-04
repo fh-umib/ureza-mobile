@@ -8,6 +8,7 @@ import { Ecuria } from "@/components/Ecuria";
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { FotoEShtepise } from "@/components/FotoEPrones";
 import { ListaEKerkesesAI } from "@/components/NdihmaAI";
+import { PagesaEVizites } from "@/components/PagesaEVizites";
 import { PermbledhjaERaportit, VendimiIRaportit } from "@/components/RaportiVizites";
 import { RaportiNeGjuhen } from "@/components/RaportiNeGjuhen";
 import { ShqyrtimiIRastit } from "@/components/ShqyrtimiIRastit";
@@ -199,6 +200,8 @@ export default function DetajetEVizites() {
           {eMiku && ["kerkuar", "pranuar", "vizita"].includes(vizita.statusi) ? <ListaEKerkesesAI vizitaId={vizita.id} kerkesa={vizita.udhezime} /> : null}
 
           <KartaEKontrates vizitaId={vizita.id} />
+
+          <PagesaEVizites vizitaId={vizita.id} />
 
           {eMiku && vizita.statusi === "pranuar" ? (
             <View style={styles.anulim}>

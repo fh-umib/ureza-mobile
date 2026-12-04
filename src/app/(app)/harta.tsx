@@ -12,13 +12,12 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { EkraniMeHero } from "@/components/EkraniMeHero";
 import type { PikaNeHarte } from "@/components/HartaKosoves";
+import { HartaEAdminit } from "@/components/HartaEAdminit";
 import { HartaReale } from "@/components/HartaReale";
 import { FotoEPrones } from "@/components/FotoEPrones";
 import { ChipiIFreskise, ditePara } from "@/components/PronaKarta";
 import { RedaktoVendin } from "@/components/RedaktoVendin";
-import { SeShpejti } from "@/components/SeShpejti";
 import { StatusiChip } from "@/components/StatusiChip";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
@@ -38,18 +37,13 @@ function shumes(n: number, njejes: string, shumes: string): string {
 
 // The map tab (design: Harta). The client sees their properties on the map of Kosovo and the visits
 // of the selected one; a Miku sees the properties of the visits they can see (the exact position only
-// of the ones they have accepted); the admin's map comes in a later step (the panel is on Paneli).
+// of the ones they have accepted); the admin sees the disputed cases and the towns with requests
+// waiting for a Miku (src/components/HartaEAdminit.tsx).
 export default function Harta() {
   const { profili } = useProfili();
   const roli = profili?.roli ?? "klient";
 
-  if (roli === "admin") {
-    return (
-      <EkraniMeHero kicker="HARTA" title="Harta" subtitle="Rastet në një vend.">
-        <SeShpejti titulli="Harta e rasteve" teksti="Harta e rasteve të kundërshtuara vjen më vonë. Rastet dhe dëshmitë e tyre janë te Paneli." />
-      </EkraniMeHero>
-    );
-  }
+  if (roli === "admin") return <HartaEAdminit />;
   return <HartaEPronave eMiku={roli === "miku"} />;
 }
 

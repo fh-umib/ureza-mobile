@@ -12,6 +12,8 @@ import { colors, font } from "@/constants/ureza";
 import { usePaneliIAdminit, type MikuPerAdminin } from "@/lib/admini";
 import { useShpenzimiAI, type ShpenzimiAI } from "@/lib/ai";
 import { useDhenat } from "@/lib/dhenat";
+import { MUNGON_PAGESAT_SQL, euroNeTekst, permbledhjaEPagesave, usePagesatEAdminit } from "@/lib/pagesat";
+import { MUNGON_PRITJA_SQL, eshteUrgjente, useKerkesatPaMik } from "@/lib/pritja";
 import { useProfili } from "@/lib/profili";
 import { MUNGON_TESTIMET_SQL, useTestimet } from "@/lib/testimet";
 import {
@@ -237,10 +239,15 @@ export default function Paneli() {
         </>
       ) : null}
 
-      {/* 4 · What the testers told us (the record itself is on /testimet) */}
+      {/* Payments outside the app, and requests that wait for a Miku (each opens its own screen) */}
+      <Text style={styles.seksioni}>Pagesat dhe pritja</Text>
+      <KartaEPagesave />
+      <KartaEPritjes />
+
       <Text style={styles.seksioni}>AI sot</Text>
       <KartaEAI gjendja={ai.gjendja} vlera={ai.vlera} onProvo={() => void ai.rifresko()} />
 
+      {/* 4 · What the testers told us (the record itself is on /testimet) */}
       <Text style={styles.seksioni}>Feedback-u i testuesve</Text>
       <KartaETestimeve />
 
@@ -385,6 +392,75 @@ function KartaEAI({
         <Text style={styles.tekst}>AI-ja ndizet në ditën e demos. Deri atëherë asnjë thirrje nuk kushton.</Text>
       ) : null}
     </View>
+  );
+}
+
+// The money in a line (paid visits, owed to Mikus, refunds waiting); opens /pagesat.
+function KartaEPagesave() {
+  const router = useRouter();
+  const { vizitat, pagesat, burimi, gabim } = usePagesatEAdminit();
+  const p = permbledhjaEPagesave(vizitat, pagesat);
+  const per = p.detyrimeMikut > 0 || p.rimbursimeNePritje > 0;
+
+  let teksti: string;
+  if (burimi === "duke_ngarkuar") teksti = "Duke u ngarkuar…";
+  else if (burimi === "mungon") teksti = gabim ?? MUNGON_PAGESAT_SQL;
+  else if (burimi === "pa_lidhje") teksti = "Nuk u lidh me serverin.";
+  else
+    teksti = `${p.vizitaTePaguara} ${p.vizitaTePaguara === 1 ? "vizitë e paguar" : "vizita të paguara"} · Mikut i detyrohemi ${euroNeTekst(p.detyrimeMikut)} · ${p.rimbursimeNePritje} rimbursime në pritje`;
+
+  return (
+    <Pressable
+      style={styles.rreshti}
+      onPress={() => router.push("/pagesat")}
+      accessibilityRole="button"
+      accessibilityLabel={`Pagesat. ${teksti}`}
+    >
+      <View style={[styles.ikona, per && styles.ikonaRe]}>
+        <UrezaIcon name="doc" size={24} color={per ? colors.kujdes : colors.petrol} />
+      </View>
+      <View style={styles.rreshtiTekst}>
+        <Text style={styles.rreshtiTitulli}>Pagesat</Text>
+        <Text style={styles.nen}>{teksti}</Text>
+      </View>
+      <View style={styles.shigjeta}>
+        <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
+      </View>
+    </Pressable>
+  );
+}
+
+// How many requests wait for a Miku, and how many are urgent; opens /pritja.
+function KartaEPritjes() {
+  const router = useRouter();
+  const { lista, burimi, gabim } = useKerkesatPaMik();
+  const urgjente = lista.filter((k) => eshteUrgjente(k)).length;
+
+  let teksti: string;
+  if (burimi === "duke_ngarkuar") teksti = "Duke u ngarkuar…";
+  else if (burimi === "mungon") teksti = gabim ?? MUNGON_PRITJA_SQL;
+  else if (burimi === "pa_lidhje") teksti = "Nuk u lidh me serverin.";
+  else if (lista.length === 0) teksti = "Çdo kërkesë e ka një Mik.";
+  else teksti = `${lista.length} në pritje · ${urgjente} urgjente`;
+
+  return (
+    <Pressable
+      style={styles.rreshti}
+      onPress={() => router.push("/pritja")}
+      accessibilityRole="button"
+      accessibilityLabel={`Kërkesat pa Mik. ${teksti}`}
+    >
+      <View style={[styles.ikona, urgjente > 0 && styles.ikonaRe]}>
+        <UrezaIcon name="clock" size={24} color={urgjente > 0 ? colors.kujdes : colors.petrol} />
+      </View>
+      <View style={styles.rreshtiTekst}>
+        <Text style={styles.rreshtiTitulli}>Kërkesat pa Mik</Text>
+        <Text style={styles.nen}>{teksti}</Text>
+      </View>
+      <View style={styles.shigjeta}>
+        <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
+      </View>
+    </Pressable>
   );
 }
 

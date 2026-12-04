@@ -105,7 +105,7 @@ See [HARTA.md](HARTA.md) for the five-screen flow and scope decisions.
 - Supabase connection (`src/lib/supabase.ts`): the task list loads from a `tasks` table and falls back to local sample data when offline
 - A form that adds a new task from the phone and saves it to Supabase
 
-**Not yet implemented:** the admin's map, requiring verification before a Miku accepts a visit, and the AI report in the client's language (the report currently lists the evidence the Miku sent).
+**Not yet implemented:** payments inside the app (the admin records the payments made outside it on `/pagesat`) and the automatic 90-day deletion.
 
 The current data is synthetic. Urëza is not yet a live service.
 
@@ -118,7 +118,7 @@ npm install
 cp .env.example .env
 ```
 
-Open `.env` and fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your own Supabase project. The keys are never committed to Git. In the Supabase SQL Editor, run `supabase/tasks.sql`, `supabase/tasks_insert.sql` and `supabase/tasks_update.sql` to create the demo `tasks` table (synthetic data, Row Level Security enabled), then `supabase/j6-hyrja-rls.sql`. For the Urëza screens, run in this order: `pronat.sql`, `vizitat.sql`, `roli.sql`, `profili.sql`, `harta.sql`, `deshmia.sql`, `raporti.sql`, `admini.sql`. Each file is safe to run again; until a file is run, the app shows demo data and says so. Then start the app:
+Open `.env` and fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your own Supabase project. The keys are never committed to Git. In the Supabase SQL Editor, run `supabase/tasks.sql`, `supabase/tasks_insert.sql` and `supabase/tasks_update.sql` to create the demo `tasks` table (synthetic data, Row Level Security enabled), then `supabase/j6-hyrja-rls.sql`. For the Urëza screens, run in this order: `pronat.sql`, `vizitat.sql`, `roli.sql`, `profili.sql`, `harta.sql`, `deshmia.sql`, `raporti.sql`, `admini.sql` (the full order, with `pagesat.sql` and `pritja.sql`, is in AGENTS.md). Each file is safe to run again; until a file is run, the app shows demo data and says so. Then start the app:
 
 ```bash
 npx expo start -c

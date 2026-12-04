@@ -10,6 +10,7 @@ import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
 import { PJESA_E_MIKUT } from "@/lib/kushtet";
+import { marrjetEMikut, usePagesatEMia } from "@/lib/pagesat";
 import {
   NIVELET,
   PAGESAT,
@@ -36,7 +37,9 @@ export default function PunaIme() {
   const uid = perdoruesi?.id ?? null;
   const { vizitat, burimiVizitat, rifresko } = useDhenat();
   const vleresimet = useVleresimetEMia(burimiVizitat !== "demo");
-  const p = permbledhjaEPunes(vizitat, uid, vleresimet.lista);
+  // the pay the admin recorded as handed over (supabase/pagesat.sql)
+  const { pagesat: pagesatEMia } = usePagesatEMia(burimiVizitat !== "demo");
+  const p = permbledhjaEPunes(vizitat, uid, vleresimet.lista, marrjetEMikut(pagesatEMia));
   const s = p.statistikat;
   const niveli = NIVELET[p.niveli.niveli];
   // until the visits have arrived the numbers would all be zero ("Miku i ri", 0 €), which reads as
@@ -63,7 +66,7 @@ export default function PunaIme() {
         <>
           <KartaENivelit niveli={p.niveli} mesYjet={p.mesYjet} />
 
-          <KartaEFitimeve s={s} muajt={p.muajt} />
+          <KartaEFitimeve s={s} muajt={p.muajt} marre={p.marre} paMarre={p.paMarre} />
 
           <KartaEVizitave p={p} />
 
@@ -165,7 +168,17 @@ function KartaENivelit({ niveli: n, mesYjet }: { niveli: NiveliITanishem; mesYje
 // Earnings: the total as the screen's big number, this month as a badge, six months as bars
 // (euros, with the reports sent under each month), and what still waits.
 
-function KartaEFitimeve({ s, muajt }: { s: StatistikatEPunes; muajt: MuajiIPunes[] }) {
+function KartaEFitimeve({
+  s,
+  muajt,
+  marre = 0,
+  paMarre = 0,
+}: {
+  s: StatistikatEPunes;
+  muajt: MuajiIPunes[];
+  marre?: number;
+  paMarre?: number;
+}) {
   const maks = Math.max(...muajt.map((m) => m.euro), 1);
   const kaFitime = muajt.some((m) => m.euro > 0);
   return (
@@ -185,6 +198,12 @@ function KartaEFitimeve({ s, muajt }: { s: StatistikatEPunes; muajt: MuajiIPunes
           <Text style={styles.shumaEuro}> €</Text>
         </Text>
         <Text style={styles.nen}>të fituara gjithsej · {PJESA_E_MIKUT} € për çdo vizitë të miratuar</Text>
+        {/* plain first look: what the admin recorded as handed over, and what is still to come */}
+        {marre > 0 || paMarre > 0 ? (
+          <Text style={styles.nen}>
+            Marrë: {marre} € · Pa marrë ende: {paMarre} €
+          </Text>
+        ) : null}
       </View>
 
       <View
@@ -618,7 +637,7 @@ function SeksioniIPagesave({ pagesat }: { pagesat: PermbledhjaEPunes["pagesat"] 
     <>
       <Text style={styles.seksioni}>Pagesat</Text>
       <View style={styles.karta}>
-        {pagesat.map(({ vizita, pagesa }, i) => {
+        {pagesat.map(({ vizita, pagesa, marre }, i) => {
           const pamja = PAGESAT[pagesa];
           const ngjyra = NGJYRAT_E_PAGESES[pamja.ngjyra];
           const shuma =
@@ -648,6 +667,8 @@ function SeksioniIPagesave({ pagesat }: { pagesat: PermbledhjaEPunes["pagesat"] 
               <View style={styles.pagesaDjathtas}>
                 <Text style={[styles.pagesaShuma, pagesa === "pa_pagese" && { color: colors.error }]}>{shuma}</Text>
                 <Text style={styles.nen}>{dataShkurt(vizita.data)}</Text>
+                {/* plain first look: the money handed over, as the admin recorded it */}
+                {marre ? <Text style={[styles.nen, { color: colors.ok }]}>Marrë {dataShkurt(marre.paguarMe)}</Text> : null}
               </View>
               <UrezaIcon name="chevron" size={18} color={colors.petrol} strokeWidth={2.4} />
             </Pressable>

@@ -125,12 +125,13 @@ These may be explored later when appropriate; medical advice is not part of Urë
 | 5 — Oda / Visit History, grouped by month | Built | `src/app/(app)/oda.tsx` |
 | Profile: data, report language, notifications, data download, deletion request | Built | `src/app/(app)/profili.tsx` |
 | Admin panel: dashboard (key figures, 14-day chart, visits per step and kind), disputed cases (evidence, client's reason, decision with a note), Miku verification | Built | `src/app/(app)/admini.tsx`, `src/components/ShqyrtimiIRastit.tsx`, `supabase/admini.sql` |
+| Admin: payments made outside the app, recorded and cancelled with a reason; requests waiting for a Miku; the admin's map (disputed cases and towns with waiting requests) | Built | `src/app/pagesat.tsx`, `src/app/pritja.tsx`, `src/components/HartaEAdminit.tsx`, `supabase/pagesat.sql`, `supabase/pritja.sql` |
 
 Login now uses Supabase Auth, and Row Level Security limits every table by owner and role. One account can switch between Klient and Miku from the profile, to try both sides of the prototype; Admin is given only in SQL.
 
 The admin sees only disputed visits in full; the dashboard shows numbers only. A closed case keeps the status "Kundërshtuar", and the client and the Miku both read the admin's decision and note.
 
-**Not implemented yet:** the admin's map, verification as a requirement before a Miku can accept a visit, and the AI-generated report in the client's language: the report currently lists the evidence the Miku sent. All data is still synthetic.
+**Not implemented yet:** payments inside the app (the admin records the payments made outside it on `/pagesat`) and the automatic 90-day deletion. All data is still synthetic.
 
 ## 7. MVP Priority
 
