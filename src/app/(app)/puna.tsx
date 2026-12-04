@@ -198,13 +198,37 @@ function KartaEFitimeve({
           <Text style={styles.shumaEuro}> €</Text>
         </Text>
         <Text style={styles.nen}>të fituara gjithsej · {PJESA_E_MIKUT} € për çdo vizitë të miratuar</Text>
-        {/* plain first look: what the admin recorded as handed over, and what is still to come */}
-        {marre > 0 || paMarre > 0 ? (
-          <Text style={styles.nen}>
-            Marrë: {marre} € · Pa marrë ende: {paMarre} €
-          </Text>
-        ) : null}
       </View>
+
+      {/* the money in hand: what the admin recorded as handed over, and what is earned but still to come */}
+      {marre > 0 || paMarre > 0 ? (
+        <View
+          style={styles.marrja}
+          accessible
+          accessibilityLabel={`Marrë ${marre} euro. Pa marrë ende ${paMarre} euro.`}
+        >
+          <View style={styles.marrjaShirit}>
+            <View style={[styles.marrjaPlot, { flex: marre }]} />
+            <View style={{ flex: paMarre }} />
+          </View>
+          <View style={styles.rrjetaVogel}>
+            <View style={[styles.pllake, { backgroundColor: colors.okBg }]}>
+              <UrezaIcon name="check" size={18} color={colors.ok} strokeWidth={2.6} />
+              <View>
+                <Text style={styles.pllakeVlera}>{marre} €</Text>
+                <Text style={[styles.pllakeFjala, { color: colors.ok }]}>Marrë</Text>
+              </View>
+            </View>
+            <View style={[styles.pllake, { backgroundColor: paMarre > 0 ? colors.kujdesBg : colors.neutralBg }]}>
+              <UrezaIcon name="clock" size={18} color={paMarre > 0 ? colors.kujdes : colors.neutral} strokeWidth={2.4} />
+              <View>
+                <Text style={styles.pllakeVlera}>{paMarre} €</Text>
+                <Text style={[styles.pllakeFjala, { color: paMarre > 0 ? colors.kujdes : colors.neutral }]}>Pa marrë ende</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      ) : null}
 
       <View
         style={styles.grafik}
@@ -648,7 +672,7 @@ function SeksioniIPagesave({ pagesat }: { pagesat: PermbledhjaEPunes["pagesat"] 
               style={({ pressed }) => [styles.pagesa, i > 0 && styles.ndarje, pressed && styles.shtypur]}
               onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })}
               accessibilityRole="button"
-              accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${dataShkurt(vizita.data)}, ${pamja.emri}`}
+              accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${dataShkurt(vizita.data)}, ${pamja.emri}${marre ? `, marrë ${dataShkurt(marre.paguarMe)}` : ""}`}
             >
               <View style={[styles.treguesIkona, { backgroundColor: ngjyra.bg }]}>
                 <UrezaIcon name={vizita.lloji === "kujdes" ? "heart" : "home"} size={18} color={ngjyra.fg} strokeWidth={2.3} />
@@ -667,8 +691,18 @@ function SeksioniIPagesave({ pagesat }: { pagesat: PermbledhjaEPunes["pagesat"] 
               <View style={styles.pagesaDjathtas}>
                 <Text style={[styles.pagesaShuma, pagesa === "pa_pagese" && { color: colors.error }]}>{shuma}</Text>
                 <Text style={styles.nen}>{dataShkurt(vizita.data)}</Text>
-                {/* plain first look: the money handed over, as the admin recorded it */}
-                {marre ? <Text style={[styles.nen, { color: colors.ok }]}>Marrë {dataShkurt(marre.paguarMe)}</Text> : null}
+                {/* the money handed over, as the admin recorded it */}
+                {marre ? (
+                  <View style={[styles.distinktivVogel, { backgroundColor: colors.okBg }]}>
+                    <UrezaIcon name="check" size={11} color={colors.ok} strokeWidth={2.8} />
+                    <Text style={[styles.distinktivVogelTeksti, { color: colors.ok }]}>Marrë {dataShkurt(marre.paguarMe)}</Text>
+                  </View>
+                ) : pagesa === "fituar" ? (
+                  <View style={[styles.distinktivVogel, { backgroundColor: colors.kujdesBg }]}>
+                    <UrezaIcon name="clock" size={11} color={colors.kujdes} strokeWidth={2.6} />
+                    <Text style={[styles.distinktivVogelTeksti, { color: colors.kujdes }]}>Pa marrë ende</Text>
+                  </View>
+                ) : null}
               </View>
               <UrezaIcon name="chevron" size={18} color={colors.petrol} strokeWidth={2.4} />
             </Pressable>
@@ -748,6 +782,9 @@ const styles = StyleSheet.create({
   shtyllaEmri: { color: colors.textSecondary, fontSize: 12, lineHeight: 15, fontFamily: font.w700 },
   shtyllaEmriTani: { color: colors.petrol, fontFamily: font.w800 },
   shtyllaVizita: { color: colors.textSecondary, fontSize: 10, lineHeight: 12, fontFamily: font.w600 },
+  marrja: { gap: 8 },
+  marrjaShirit: { flexDirection: "row", height: 8, borderRadius: 4, overflow: "hidden", backgroundColor: colors.kujdesBg },
+  marrjaPlot: { backgroundColor: colors.ok, borderRadius: 4 },
   rrjetaVogel: { flexDirection: "row", gap: 10 },
   pllake: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: rrezja.kartaVogel },
   pllakeVlera: { color: colors.ink, fontSize: 16, lineHeight: 20, fontFamily: font.w800 },
