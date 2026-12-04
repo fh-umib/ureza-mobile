@@ -37,7 +37,8 @@ export function DistinktiviAI({ teksti = "AI", shembull = false }: { teksti?: st
 }
 
 // The one button that asks the AI (and may spend money): outlined, with the sparkle.
-function ButoniAI({ teksti, duke, onPress }: { teksti: string; duke: boolean; onPress: () => void }) {
+// The busy and retry words follow `gjuha` (the report's reader); the Miku's cards stay in Albanian.
+function ButoniAI({ teksti, duke, onPress, gjuha = "sq" }: { teksti: string; duke: boolean; onPress: () => void; gjuha?: Gjuha }) {
   return (
     <Pressable
       style={({ pressed }) => [styles.butoni, duke && styles.joAktiv, pressed && styles.shtypur]}
@@ -48,15 +49,15 @@ function ButoniAI({ teksti, duke, onPress }: { teksti: string; duke: boolean; on
       accessibilityState={{ busy: duke, disabled: duke }}
     >
       <UrezaIcon name="sparkle" size={18} color={colors.petrol} strokeWidth={2.4} />
-      <Text style={styles.butoniText}>{duke ? "AI po shkruan…" : teksti}</Text>
+      <Text style={styles.butoniText}>{duke ? AI_ETIKETA[gjuha].dukeShkruar : teksti}</Text>
     </Pressable>
   );
 }
 
 // While the AI writes: lines that pulse (they stop with "Reduce motion").
-function SkeletiAI({ rreshta = 3 }: { rreshta?: number }) {
+function SkeletiAI({ rreshta = 3, gjuha = "sq" }: { rreshta?: number; gjuha?: Gjuha }) {
   return (
-    <View style={styles.skeleti} accessible accessibilityLabel="AI po shkruan" accessibilityLiveRegion="polite">
+    <View style={styles.skeleti} accessible accessibilityLabel={AI_ETIKETA[gjuha].dukeShkruar} accessibilityLiveRegion="polite">
       {Array.from({ length: rreshta }, (_, i) => (
         <Skeleti key={i} gjeresia={i === rreshta - 1 ? "62%" : "100%"} lartesia={12} />
       ))}
@@ -64,14 +65,14 @@ function SkeletiAI({ rreshta = 3 }: { rreshta?: number }) {
   );
 }
 
-function GabimiAI({ teksti, onProvo }: { teksti: string; onProvo?: () => void }) {
+function GabimiAI({ teksti, onProvo, gjuha = "sq" }: { teksti: string; onProvo?: () => void; gjuha?: Gjuha }) {
   return (
     <View style={styles.gabimKuti} accessibilityRole="alert">
       <UrezaIcon name="warning" size={18} color={colors.error} strokeWidth={2.4} />
       <Text style={styles.gabimTeksti}>{teksti}</Text>
       {onProvo ? (
-        <Pressable style={styles.gabimProvo} onPress={onProvo} accessibilityRole="button" accessibilityLabel="Provo përsëri">
-          <Text style={styles.gabimProvoTeksti}>Provo</Text>
+        <Pressable style={styles.gabimProvo} onPress={onProvo} accessibilityRole="button" accessibilityLabel={AI_ETIKETA[gjuha].provoPerseri}>
+          <Text style={styles.gabimProvoTeksti}>{AI_ETIKETA[gjuha].provo}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -100,21 +101,17 @@ export function PermbledhjaAI({ ai, gjuha }: { ai: AIRaporti; gjuha: Gjuha }) {
       ) : ai.duke ? (
         <>
           <Text style={styles.titulli}>{e.permbledhja}</Text>
-          <SkeletiAI />
+          <SkeletiAI gjuha={gjuha} />
         </>
       ) : ai.gjendja === "pa_lidhje" ? (
-        <GabimiAI teksti="Përmbledhja nuk u ngarkua." onProvo={() => void ai.rifresko()} />
+        <GabimiAI teksti={e.nukUNgarkua} gjuha={gjuha} onProvo={() => void ai.rifresko()} />
       ) : (
         <>
-          <Text style={styles.tekstDyte}>
-            {gjuha === "sq"
-              ? "Një përmbledhje e shkurtër e raportit, e shkruar nga AI-ja."
-              : "Një përmbledhje dhe përkthimi i komenteve të Mikut në gjuhën tënde."}
-          </Text>
-          <ButoniAI teksti={e.butoni} duke={ai.duke} onPress={() => void ai.pyet()} />
+          <Text style={styles.tekstDyte}>{e.pershkrimi}</Text>
+          <ButoniAI teksti={e.butoni} duke={ai.duke} gjuha={gjuha} onPress={() => void ai.pyet()} />
         </>
       )}
-      {ai.gabim ? <GabimiAI teksti={ai.gabim} onProvo={() => void ai.pyet()} /> : null}
+      {ai.gabim ? <GabimiAI teksti={ai.gabim} gjuha={gjuha} onProvo={() => void ai.pyet()} /> : null}
     </View>
   );
 }

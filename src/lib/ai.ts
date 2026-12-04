@@ -15,27 +15,57 @@ import { supabase } from "./supabase";
 
 export type GjendjaAI = "duke_ngarkuar" | "mungon" | "pa_lidhje" | "bosh" | "gati";
 
-export const AI_ETIKETA: Record<Gjuha, { perkthyer: string; permbledhja: string; butoni: string; origjinali: string; shenim: string }> = {
+// The report's AI labels in the reader's language (the summary card sits above the Miku's report).
+export const AI_ETIKETA: Record<
+  Gjuha,
+  {
+    perkthyer: string;
+    permbledhja: string;
+    butoni: string;
+    origjinali: string;
+    shenim: string;
+    pershkrimi: string;
+    dukeShkruar: string;
+    nukUNgarkua: string;
+    provo: string;
+    provoPerseri: string;
+  }
+> = {
   sq: {
     perkthyer: "Shkruar me AI",
     permbledhja: "Përmbledhja",
     butoni: "Përmbledhje me AI",
     origjinali: "Origjinali (shqip)",
-    shenim: "Shkruar nga AI-ja vetëm nga raporti i Mikut. Raporti i Mikut më lart mbetet ai që vlen.",
+    shenim: "Shkruar nga AI-ja vetëm nga raporti i Mikut. Raporti i Mikut më poshtë mbetet ai që vlen.",
+    pershkrimi: "Një përmbledhje e shkurtër e raportit, e shkruar nga AI-ja.",
+    dukeShkruar: "AI po shkruan…",
+    nukUNgarkua: "Përmbledhja nuk u ngarkua.",
+    provo: "Provo",
+    provoPerseri: "Provo përsëri",
   },
   de: {
     perkthyer: "Mit KI übersetzt",
     permbledhja: "Zusammenfassung",
     butoni: "Mit KI zusammenfassen und übersetzen",
     origjinali: "Original (Albanisch)",
-    shenim: "Von einer KI nur aus dem Bericht des Miku erstellt. Es gilt der Bericht des Miku oben.",
+    shenim: "Von einer KI nur aus dem Bericht des Miku erstellt. Es gilt der Bericht des Miku unten.",
+    pershkrimi: "Eine kurze Zusammenfassung und die Kommentare des Miku in deiner Sprache.",
+    dukeShkruar: "Die KI schreibt…",
+    nukUNgarkua: "Die Zusammenfassung wurde nicht geladen.",
+    provo: "Erneut",
+    provoPerseri: "Erneut versuchen",
   },
   en: {
     perkthyer: "Translated with AI",
     permbledhja: "Summary",
     butoni: "Summarise and translate with AI",
     origjinali: "Original (Albanian)",
-    shenim: "Written by an AI from the Miku's report only. The Miku's report above is what counts.",
+    shenim: "Written by an AI from the Miku's report only. The Miku's report below is what counts.",
+    pershkrimi: "A short summary and the Miku's comments in your language.",
+    dukeShkruar: "The AI is writing…",
+    nukUNgarkua: "The summary did not load.",
+    provo: "Retry",
+    provoPerseri: "Try again",
   },
 };
 
