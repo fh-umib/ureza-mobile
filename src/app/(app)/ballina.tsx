@@ -13,7 +13,7 @@ import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { SkeletiIKartes } from "@/components/ui/Skeleti";
 import { colors, font, hija } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
-import { CMIMI_TEKST } from "@/lib/kushtet";
+import { CMIMI_EURO, CMIMI_TEKST } from "@/lib/kushtet";
 import { useProfili } from "@/lib/profili";
 import { SHERBIMET, type Sherbimi } from "@/lib/sherbimet";
 import type { Prona } from "@/lib/pronat";
@@ -288,19 +288,28 @@ function Shifra({
 }
 
 // One service of the catalog (src/lib/sherbimet.ts), as on TaskRabbit's "Popular Projects": a
-// photo, the title and "nga X €". It opens the service page, not the form, so the client first
-// sees what is included and a sample report.
+// photo with the service's icon, the title, one line of what it covers and "nga X €". The monthly
+// package carries a small "Kurseni" badge. It opens the service page, not the form, so the client
+// first sees what is included and a sample report.
 function KartaESherbimit({ sherbimi, onPress }: { sherbimi: Sherbimi; onPress: () => void }) {
   const ngjyra = sherbimi.lloji === "kujdes" ? colors.teal : colors.petrol;
+  const kursen = sherbimi.paketa ? CMIMI_EURO - sherbimi.cmimiNga : 0;
   return (
     <Pressable
       style={({ pressed }) => [styles.sherbimi, pressed && styles.shtypur]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${sherbimi.titulli}, nga ${sherbimi.cmimiNga} euro. Shiko shërbimin.`}
+      accessibilityLabel={`${sherbimi.titulli}. ${sherbimi.nentitulli}. Nga ${sherbimi.cmimiNga} euro${kursen > 0 ? `, kurseni deri ${kursen} euro për vizitë` : ""}. Shiko shërbimin.`}
     >
       <View style={styles.veprimiFoto}>
-        <FotoEPrones lloji={sherbimi.prona} />
+        {/* the service id picks the photo, so the six cards do not all show the same house */}
+        <FotoEPrones lloji={sherbimi.prona} pronaId={sherbimi.id} />
+        {kursen > 0 ? (
+          <View style={styles.kursen}>
+            <UrezaIcon name="sparkle" size={11} color={colors.ink} strokeWidth={2.6} />
+            <Text style={styles.kursenTeksti}>Kurseni</Text>
+          </View>
+        ) : null}
         <View style={[styles.veprimiIkona, { backgroundColor: ngjyra }]}>
           <UrezaIcon name={sherbimi.ikona} size={18} color={colors.white} strokeWidth={2.3} />
         </View>
@@ -309,7 +318,17 @@ function KartaESherbimit({ sherbimi, onPress }: { sherbimi: Sherbimi; onPress: (
         <Text style={styles.veprimiTitulli} numberOfLines={2}>
           {sherbimi.titulli}
         </Text>
-        <Text style={styles.sherbimiCmimi}>nga {sherbimi.cmimiNga} €</Text>
+        <Text style={styles.sherbimiNen} numberOfLines={2}>
+          {sherbimi.nentitulli}
+        </Text>
+        <View style={styles.sherbimiFund}>
+          <Text style={styles.sherbimiCmimi}>
+            nga <Text style={styles.sherbimiCmimiVlera}>{sherbimi.cmimiNga} €</Text>
+          </Text>
+          <View style={[styles.sherbimiShigjeta, { backgroundColor: ngjyra }]}>
+            <UrezaIcon name="arrow" size={13} color={colors.white} strokeWidth={2.8} />
+          </View>
+        </View>
       </View>
     </Pressable>
   );
@@ -451,8 +470,25 @@ const styles = StyleSheet.create({
 
   katalogu: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   sherbimi: { width: "48.5%", backgroundColor: colors.white, borderRadius: 22, overflow: "hidden", ...hija.karta },
-  sherbimiCmimi: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w700 },
-  veprimiFoto: { height: 96 },
+  sherbimiNen: { color: colors.textSecondary, fontSize: 12, lineHeight: 16, fontFamily: font.w500 },
+  sherbimiFund: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: "auto", paddingTop: 6 },
+  sherbimiCmimi: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w700 },
+  sherbimiCmimiVlera: { color: colors.ink, fontSize: 16, fontFamily: font.w800 },
+  sherbimiShigjeta: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  kursen: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    height: 24,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    backgroundColor: colors.amber,
+  },
+  kursenTeksti: { color: colors.ink, fontSize: 11, fontFamily: font.w800 },
+  veprimiFoto: { height: 104 },
   veprimiIkona: {
     position: "absolute",
     left: 12,

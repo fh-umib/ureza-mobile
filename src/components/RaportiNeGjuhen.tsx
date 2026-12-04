@@ -3,7 +3,7 @@ import * as Sharing from "expo-sharing";
 import { useState } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, font } from "@/constants/ureza";
+import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { AI_ETIKETA, useRaportiAI } from "@/lib/ai";
 import { lidhjetEFotove, useDeshmite } from "@/lib/deshmite";
 import { useDhenat } from "@/lib/dhenat";
@@ -130,8 +130,8 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
 
 // "Ndaje raportin": the report as a PDF in the chosen language, for Viber, WhatsApp or email
 // (src/lib/raportiPdf.ts). Photos only when the client keeps the box ticked; on a visit to the
-// parents the box starts empty, since the photos are of a person. A plain first look; the
-// design is Tringa's issue.
+// parents the box starts empty, since the photos are of a person. The card says up front what the
+// PDF will hold (the language, the photos or not, never the exact place), then one strong button.
 function NdajeRaportin({
   vizita,
   shkruar,
@@ -190,15 +190,61 @@ function NdajeRaportin({
     }
   }
 
+  const emriIGjuhes = GJUHET.find((g) => g.kodi === gjuha)?.emri ?? gjuha;
+  const fotoNePdf = kaFoto && meFoto;
   return (
-    <View style={styles.karta}>
-      <Text style={styles.ndajeTitulli}>Ndaje me familjen</Text>
-      <Text style={styles.tekst}>Raporti si PDF në gjuhën e zgjedhur, për Viber, WhatsApp ose email. Vendndodhja e saktë nuk shfaqet.</Text>
+    <View style={[styles.karta, styles.ndaje]}>
+      <View style={styles.ndajeKrye}>
+        <View style={styles.ndajeIkona}>
+          <UrezaIcon name="users" size={20} color={colors.white} strokeWidth={2.3} />
+        </View>
+        <View style={styles.kryeTekst}>
+          <Text style={styles.ndajeTitulli} accessibilityRole="header">
+            Ndaje me familjen
+          </Text>
+          <Text style={styles.ndajeNen}>Raporti si PDF, për Viber, WhatsApp ose email.</Text>
+        </View>
+      </View>
+
+      {/* what the PDF holds, before it is made */}
+      <View style={styles.ndajeChipat} accessible accessibilityLabel={`PDF në ${emriIGjuhes}, ${fotoNePdf ? "me fotot e vizitës" : "pa foto"}, pa vendndodhjen e saktë`}>
+        <View style={styles.ndajeChip}>
+          <UrezaIcon name="globe" size={13} color={colors.petrol} strokeWidth={2.4} />
+          <Text style={styles.ndajeChipTeksti}>{emriIGjuhes}</Text>
+        </View>
+        <View style={[styles.ndajeChip, !fotoNePdf && styles.ndajeChipFikur]}>
+          <UrezaIcon name="camera" size={13} color={fotoNePdf ? colors.petrol : colors.neutral} strokeWidth={2.4} />
+          <Text style={[styles.ndajeChipTeksti, !fotoNePdf && { color: colors.neutral }]}>{fotoNePdf ? "Me foto" : "Pa foto"}</Text>
+        </View>
+        <View style={styles.ndajeChip}>
+          <UrezaIcon name="shield" size={13} color={colors.petrol} strokeWidth={2.4} />
+          <Text style={styles.ndajeChipTeksti}>Pa vendin e saktë</Text>
+        </View>
+      </View>
+
       {kaFoto ? <Kutia zgjedhur={meFoto} onPress={() => setMeFoto((x) => !x)} teksti="Përfshi fotot e vizitës" /> : null}
-      {gabim ? <Text style={styles.gabimPdf}>{gabim}</Text> : null}
-      <Pressable style={[styles.butoniPdf, duke && styles.joAktiv]} onPress={() => void ndaje()} disabled={duke} accessibilityRole="button">
+      {kaFoto && vizita.lloji === "kujdes" ? (
+        <Text style={styles.ndajeShenim}>Te prindërit fotot nuk përfshihen vetë: shëno kutinë vetëm nëse familja duhet t&apos;i shohë.</Text>
+      ) : null}
+      {gabim ? (
+        <View style={styles.ndajeGabim} accessibilityRole="alert">
+          <UrezaIcon name="warning" size={16} color={colors.error} strokeWidth={2.4} />
+          <Text style={styles.gabimPdf}>{gabim}</Text>
+        </View>
+      ) : null}
+      <Pressable
+        style={({ pressed }) => [styles.butoniPdf, duke && styles.joAktiv, pressed && !duke && styles.joAktiv]}
+        onPress={() => void ndaje()}
+        disabled={duke}
+        accessibilityRole="button"
+        accessibilityLabel={`Ndaje raportin si PDF në ${emriIGjuhes}`}
+        accessibilityState={{ busy: duke, disabled: duke }}
+      >
         {duke ? (
-          <ActivityIndicator color={colors.white} />
+          <>
+            <ActivityIndicator color={colors.white} />
+            <Text style={styles.butoniPdfTeksti}>Po bëhet PDF…</Text>
+          </>
         ) : (
           <>
             <UrezaIcon name="download" size={18} color={colors.white} strokeWidth={2.4} />
@@ -370,8 +416,18 @@ function ZgjedhesiIGjuhes({ gjuha, onZgjidh }: { gjuha: Gjuha; onZgjidh: (g: Gju
 
 const styles = StyleSheet.create({
   karta: { backgroundColor: colors.white, borderRadius: 20, padding: 20, gap: 12 },
+  ndaje: { borderRadius: rrezja.karta, gap: 12, ...hija.karta },
+  ndajeKrye: { flexDirection: "row", alignItems: "center", gap: 12 },
+  ndajeIkona: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.teal, alignItems: "center", justifyContent: "center" },
   ndajeTitulli: { color: colors.ink, fontSize: 17, fontFamily: font.w800 },
-  gabimPdf: { color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
+  ndajeNen: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  ndajeChipat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  ndajeChip: { flexDirection: "row", alignItems: "center", gap: 5, height: 28, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.ikonaBg },
+  ndajeChipFikur: { backgroundColor: colors.neutralBg },
+  ndajeChipTeksti: { color: colors.petrol, fontSize: 12, fontFamily: font.w800 },
+  ndajeShenim: { color: colors.textSecondary, fontSize: 12, lineHeight: 17, fontFamily: font.w500 },
+  ndajeGabim: { flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: 12, backgroundColor: colors.errorBg },
+  gabimPdf: { flex: 1, color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   butoniPdf: {
     minHeight: 52,
     borderRadius: 26,

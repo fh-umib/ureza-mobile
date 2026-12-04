@@ -8,9 +8,17 @@ import { Kutia } from "@/components/Kutia";
 import { FotoEPrones } from "@/components/FotoEPrones";
 import { UrezaIcon } from "@/components/UrezaIcon";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
-import { colors, font } from "@/constants/ureza";
+import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
-import { CMIMI_URGJENT, PAKETAT, PJESA_E_MIKUT_URGJENT, cmimiIVizites, ndarjaECmimit, type LlojiIPaketes } from "@/lib/kushtet";
+import {
+  CMIMI_EURO,
+  CMIMI_URGJENT,
+  PAKETAT,
+  PJESA_E_MIKUT_URGJENT,
+  cmimiIVizites,
+  ndarjaECmimit,
+  type LlojiIPaketes,
+} from "@/lib/kushtet";
 import { datatEPaketes, gjejSherbimin } from "@/lib/sherbimet";
 import {
   LLOJET_E_VIZITES,
@@ -43,14 +51,47 @@ export default function KerkoVizite() {
 type Derguar = { prona: string; lloji: LlojiVizites; datat: string[]; paketa: LlojiIPaketes | null; urgjente: boolean };
 type Shpeshtesia = "nje" | LlojiIPaketes;
 
-const SHPESHTESITE: { vlera: Shpeshtesia; titulli: string; nentitulli: string }[] = [
-  { vlera: "nje", titulli: "Një vizitë", nentitulli: `${cmimiIVizites(null)} €` },
+// The three choices with their price and what a package saves on each visit (from src/lib/kushtet.ts).
+const SHPESHTESITE: {
+  vlera: Shpeshtesia;
+  titulli: string;
+  nentitulli: string;
+  cmimi: number; // what is paid: one visit, or the package for the month
+  vizites: number;
+  kursen: number; // per visit, against a single visit
+}[] = [
+  { vlera: "nje", titulli: "Një vizitë", nentitulli: "Vetëm kësaj radhe", cmimi: cmimiIVizites(null), vizites: cmimiIVizites(null), kursen: 0 },
   ...(Object.keys(PAKETAT) as LlojiIPaketes[]).map((k) => ({
     vlera: k,
     titulli: PAKETAT[k].emri,
-    nentitulli: `${PAKETAT[k].shkurt} · ${PAKETAT[k].cmimiGjithsej} € (${PAKETAT[k].cmimiVizites} € vizita)`,
+    nentitulli: PAKETAT[k].shkurt,
+    cmimi: PAKETAT[k].cmimiGjithsej,
+    vizites: PAKETAT[k].cmimiVizites,
+    kursen: CMIMI_EURO - PAKETAT[k].cmimiVizites,
   })),
 ];
+
+// The days of a package as a small timeline: a dot per visit, joined by a line.
+function VijaKohore({ datat, ngaEBardha = false }: { datat: string[]; ngaEBardha?: boolean }) {
+  return (
+    <View style={styles.vija} accessible accessibilityLabel={datat.map((d, i) => `Vizita ${i + 1}: ${dataEPlote(d)}`).join(". ")}>
+      {datat.map((d, i) => (
+        <View key={d} style={styles.vijaRresht}>
+          <View style={styles.vijaMajtas}>
+            <View style={[styles.vijaPika, i === 0 && styles.vijaPikaEPare]}>
+              <Text style={[styles.vijaNr, i === 0 && styles.vijaNrEPare]}>{i + 1}</Text>
+            </View>
+            {i < datat.length - 1 ? <View style={styles.vijaLinja} /> : null}
+          </View>
+          <View style={styles.vijaTrupi}>
+            <Text style={[styles.vijaEtiketa, ngaEBardha && { color: colors.textSecondary }]}>Vizita {i + 1}</Text>
+            <Text style={styles.vijaData}>{dataEPlote(d)}</Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
 
 function Forma() {
   const router = useRouter();
@@ -145,12 +186,18 @@ function Forma() {
         <Text style={styles.suksesTitulli}>
           {derguar.paketa ? "Paketa u dërgua" : derguar.urgjente ? "Kërkesa urgjente u dërgua" : "Kërkesa u dërgua"}
         </Text>
-        <Text style={styles.suksesTeksti}>
-          {titulliIVizites(derguar.lloji)} · {derguar.prona}
-          {derguar.paketa ? ` · ${PAKETAT[derguar.paketa].emri}` : ""}
-          {"\n"}
-          {derguar.datat.map(dataEPlote).join("\n")}
-        </Text>
+        <View style={styles.suksesChip}>
+          <UrezaIcon name={derguar.lloji === "kujdes" ? "heart" : "home"} size={14} color={colors.petrol} strokeWidth={2.4} />
+          <Text style={styles.suksesChipTeksti}>
+            {titulliIVizites(derguar.lloji)} · {derguar.prona}
+            {derguar.paketa ? ` · ${PAKETAT[derguar.paketa].emri}` : ""}
+          </Text>
+        </View>
+        {derguar.paketa ? (
+          <VijaKohore datat={derguar.datat} ngaEBardha />
+        ) : (
+          <Text style={styles.suksesData}>{dataEPlote(derguar.datat[0])}</Text>
+        )}
         <Text style={styles.suksesTeksti}>
           {derguar.paketa
             ? "Çdo vizitë është një kërkesë më vete, me kontratën e vet. Kur një Miku e pranon, e sheh në Odë."
@@ -195,11 +242,15 @@ function Forma() {
   return (
     <>
       {sherbimi ? (
-        <View style={styles.sherbimi}>
-          <UrezaIcon name={sherbimi.ikona} size={20} color={colors.petrol} />
-          <Text style={styles.sherbimiTeksti}>
-            {sherbimi.titulli}: udhëzimet janë shkruar më poshtë, mund t&apos;i ndryshosh.
-          </Text>
+        <View style={styles.sherbimi} accessible accessibilityLabel={`${sherbimi.titulli}: udhëzimet janë shkruar më poshtë, mund t'i ndryshosh.`}>
+          <View style={[styles.sherbimiIkona, { backgroundColor: sherbimi.lloji === "kujdes" ? colors.teal : colors.petrol }]}>
+            <UrezaIcon name={sherbimi.ikona} size={18} color={colors.white} strokeWidth={2.3} />
+          </View>
+          <View style={styles.flex}>
+            <Text style={styles.sherbimiTitulli}>{sherbimi.titulli}</Text>
+            <Text style={styles.sherbimiTeksti}>Udhëzimet janë shkruar më poshtë, mund t&apos;i ndryshosh.</Text>
+          </View>
+          <UrezaIcon name="sparkle" size={16} color={colors.petrol} strokeWidth={2.3} />
         </View>
       ) : null}
 
@@ -267,14 +318,24 @@ function Forma() {
               onPress={() => setShpeshtesia(sh.vlera)}
               style={[styles.opsion, styles.opsionIUlet, zgjedhur && styles.opsionZgjedhur]}
               accessibilityRole="radio"
-              accessibilityState={{ selected: zgjedhur }}
-              accessibilityLabel={`${sh.titulli}, ${sh.nentitulli}`}
+              accessibilityState={{ checked: zgjedhur }}
+              accessibilityLabel={`${sh.titulli}, ${sh.nentitulli}, ${sh.cmimi} euro${sh.kursen > 0 ? `, ${sh.vizites} euro vizita, kurseni ${sh.kursen} euro për vizitë` : ""}`}
             >
+              <Radio zgjedhur={zgjedhur} />
               <View style={styles.opsionTekst}>
                 <Text style={styles.opsionTitulli}>{sh.titulli}</Text>
                 <Text style={styles.opsionNen}>{sh.nentitulli}</Text>
+                {sh.kursen > 0 ? (
+                  <View style={styles.kursen}>
+                    <UrezaIcon name="sparkle" size={11} color={colors.ok} strokeWidth={2.6} />
+                    <Text style={styles.kursenTeksti}>Kurseni {sh.kursen} € për vizitë</Text>
+                  </View>
+                ) : null}
               </View>
-              <Radio zgjedhur={zgjedhur} />
+              <View style={styles.cmimiOpsionit}>
+                <Text style={[styles.cmimiOpsionitVlera, zgjedhur && { color: colors.petrol }]}>{sh.cmimi} €</Text>
+                <Text style={styles.opsionNen}>{sh.kursen > 0 ? `${sh.vizites} € vizita` : "për vizitë"}</Text>
+              </View>
             </Pressable>
           );
         })}
@@ -292,21 +353,36 @@ function Forma() {
         <Kalendari zgjedhur={data} onZgjidh={setData} meVizita={meVizita} />
         {paketa ? (
           <View style={styles.datat}>
-            {datat.map((d, i) => (
-              <Text key={d} style={styles.dataTeksti}>
-                Vizita {i + 1}: {dataEPlote(d)}
-              </Text>
-            ))}
+            <Text style={styles.label}>Datat e paketës</Text>
+            <VijaKohore datat={datat} />
           </View>
         ) : (
           <Text style={styles.dataTeksti}>{dataEPlote(data)}</Text>
         )}
+        {/* only for today or tomorrow: a calm amber choice with the bolt, never alarming red */}
         {mundUrgjente ? (
-          <Kutia
-            zgjedhur={urgjenteZgjedhur}
+          <Pressable
             onPress={() => setUrgjenteZgjedhur((x) => !x)}
-            teksti={`Urgjente · ${CMIMI_URGJENT} €: Mikutë e shohin të parën dhe Miku merr ${PJESA_E_MIKUT_URGJENT} €. Anulohet falas derisa ta pranojë një Miku.`}
-          />
+            style={({ pressed }) => [styles.urgjente, urgjenteZgjedhur && styles.urgjenteZgjedhur, pressed && styles.shtypur]}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: urgjenteZgjedhur }}
+            accessibilityLabel={`Urgjente, ${CMIMI_URGJENT} euro. Mikutë e shohin të parën dhe Miku merr ${PJESA_E_MIKUT_URGJENT} euro. Anulohet falas derisa ta pranojë një Miku.`}
+          >
+            <View style={[styles.urgjenteIkona, urgjenteZgjedhur && styles.urgjenteIkonaZgjedhur]}>
+              <UrezaIcon name="bolt" size={20} color={urgjenteZgjedhur ? colors.ink : colors.kujdes} strokeWidth={2.4} />
+            </View>
+            <View style={styles.flex}>
+              <Text style={styles.urgjenteTitulli}>
+                Urgjente · {CMIMI_URGJENT} €
+              </Text>
+              <Text style={styles.urgjenteTeksti}>
+                Mikutë e shohin të parën dhe Miku merr {PJESA_E_MIKUT_URGJENT} €. Anulohet falas derisa ta pranojë një Miku.
+              </Text>
+            </View>
+            <View style={[styles.urgjenteKutia, urgjenteZgjedhur && styles.urgjenteKutiaZgjedhur]}>
+              {urgjenteZgjedhur ? <UrezaIcon name="check" size={15} color={colors.ink} strokeWidth={3} /> : null}
+            </View>
+          </Pressable>
         ) : null}
         {vizitatEDites.length > 0 ? (
           <View style={styles.paralajmerim}>
@@ -349,7 +425,12 @@ function Forma() {
         <View style={styles.cmimi}>
           <View style={styles.cmimiTekst}>
             <Text style={styles.cmimiVlera}>{paketa ? `${PAKETAT[paketa].cmimiGjithsej} €` : `${cmimi} €`}</Text>
-            {urgjente ? <Text style={styles.cmimiNen}>Vizitë urgjente, për {dataEPlote(data)}</Text> : null}
+            {urgjente ? (
+              <View style={styles.urgjenteChip}>
+                <UrezaIcon name="bolt" size={12} color={colors.ink} strokeWidth={2.6} />
+                <Text style={styles.urgjenteChipTeksti}>Vizitë urgjente, për {dataEPlote(data)}</Text>
+              </View>
+            ) : null}
             {paketa ? (
               <Text style={styles.cmimiNen}>
                 {PAKETAT[paketa].vizita} × {cmimi} € në muaj
@@ -462,6 +543,44 @@ const styles = StyleSheet.create({
   },
   cmimiTekst: { flex: 1, gap: 2 },
   cmimiVlera: { color: colors.ink, fontSize: 26, lineHeight: 32, fontFamily: font.w800 },
+  shtypur: { opacity: 0.85 },
+  urgjente: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 64,
+    padding: 12,
+    borderRadius: rrezja.kartaVogel,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  urgjenteZgjedhur: { borderColor: colors.amber, backgroundColor: colors.kujdesBg },
+  urgjenteIkona: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.kujdesBg, alignItems: "center", justifyContent: "center" },
+  urgjenteIkonaZgjedhur: { backgroundColor: colors.amber },
+  urgjenteTitulli: { color: colors.ink, fontSize: 16, fontFamily: font.w800 },
+  urgjenteTeksti: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  urgjenteKutia: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: colors.inputBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  urgjenteKutiaZgjedhur: { backgroundColor: colors.amber, borderColor: colors.amber },
+  urgjenteChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 5,
+    minHeight: 26,
+    paddingHorizontal: 9,
+    borderRadius: 13,
+    backgroundColor: colors.amber,
+  },
+  urgjenteChipTeksti: { flexShrink: 1, color: colors.ink, fontSize: 12, fontFamily: font.w800 },
   cmimiNen: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
   kushtetLidhje: {
     flexDirection: "row",
@@ -483,9 +602,55 @@ const styles = StyleSheet.create({
     backgroundColor: "#FDECEA",
   },
   paralajmerimText: { flex: 1, color: "#7A1F1B", fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
-  datat: { gap: 2 },
-  sherbimi: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.ikonaBg },
-  sherbimiTeksti: { flex: 1, color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
+  datat: { gap: 8 },
+  flex: { flex: 1, minWidth: 0 },
+  sherbimi: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 12,
+    borderRadius: rrezja.kartaVogel,
+    backgroundColor: colors.zgjedhurBg,
+    borderWidth: 1.5,
+    borderColor: colors.ikonaBg,
+  },
+  sherbimiIkona: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  sherbimiTitulli: { color: colors.ink, fontSize: 15, fontFamily: font.w800 },
+  sherbimiTeksti: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w600 },
+  kursen: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 4,
+    height: 22,
+    paddingHorizontal: 8,
+    borderRadius: 11,
+    backgroundColor: colors.okBg,
+    marginTop: 4,
+  },
+  kursenTeksti: { color: colors.ok, fontSize: 11, fontFamily: font.w800 },
+  cmimiOpsionit: { alignItems: "flex-end" },
+  cmimiOpsionitVlera: { color: colors.ink, fontSize: 20, lineHeight: 24, fontFamily: font.w800 },
+  vija: { paddingLeft: 2 },
+  vijaRresht: { flexDirection: "row", gap: 12 },
+  vijaMajtas: { alignItems: "center", width: 26 },
+  vijaPika: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.petrol,
+  },
+  vijaPikaEPare: { backgroundColor: colors.petrol },
+  vijaNr: { color: colors.petrol, fontSize: 12, fontFamily: font.w800 },
+  vijaNrEPare: { color: colors.white },
+  vijaLinja: { flex: 1, width: 2, minHeight: 14, backgroundColor: colors.line },
+  vijaTrupi: { flex: 1, paddingBottom: 12 },
+  vijaEtiketa: { color: colors.textSecondary, fontSize: 11, letterSpacing: 0.4, fontFamily: font.w800 },
+  vijaData: { color: colors.ink, fontSize: 15, fontFamily: font.w700 },
   dataTeksti: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   input: {
     minHeight: 104,
@@ -519,7 +684,19 @@ const styles = StyleSheet.create({
   bosh: { backgroundColor: colors.white, borderRadius: 20, padding: 20, gap: 8, borderWidth: 1, borderColor: "#E3EAF0" },
   boshTitle: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
   boshText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
-  sukses: { backgroundColor: colors.white, borderRadius: 20, padding: 24, gap: 12, borderWidth: 1, borderColor: "#E3EAF0" },
+  sukses: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 24, gap: 14, ...hija.karta },
+  suksesChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 6,
+    minHeight: 30,
+    paddingHorizontal: 10,
+    borderRadius: 15,
+    backgroundColor: colors.ikonaBg,
+  },
+  suksesChipTeksti: { flexShrink: 1, color: colors.petrol, fontSize: 13, fontFamily: font.w800 },
+  suksesData: { color: colors.ink, fontSize: 17, fontFamily: font.w800 },
   suksesIkona: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.teal, alignItems: "center", justifyContent: "center" },
   suksesTitulli: { color: colors.ink, fontSize: 22, lineHeight: 28, fontFamily: font.w800 },
   suksesTeksti: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },

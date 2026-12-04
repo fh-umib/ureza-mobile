@@ -10,13 +10,14 @@ import Animated, {
 
 import { colors, font, hija } from "@/constants/ureza";
 import { niveliNeTekst, type NiveliPerKlientin } from "@/lib/niveli";
-import { NIVELET } from "@/lib/puna";
+import { NIVELET, type NiveliIMikut } from "@/lib/puna";
 import type { Statusi } from "@/lib/vizitat";
 
 import { HapatEVizites } from "./HapatEVizites";
 import { Ikona, type EmriIIkones } from "./Ikona";
 import { StatusiChip } from "./StatusiChip";
 import { UrezaIcon } from "./UrezaIcon";
+import { NGJYRA_E_YJEVE } from "./Yjet";
 
 // The top of a visit, in the order trust is built (like Papa, Honor, Uber): first WHO comes
 // (the Miku, verified or not), then WHAT is happening now (one live sentence and the steps),
@@ -30,6 +31,13 @@ function inicialet(emri: string): string {
 
 // Who comes to the property. Before a Miku accepts, the card says that one is being looked for.
 // `niveli`: the Miku's level, stars and approved visits (supabase/niveli.sql), when known.
+// One colour per level, the same order as the Miku's own ladder on Puna.
+const NGJYRAT_E_NIVELIT: Record<NiveliIMikut, { bg: string; fg: string }> = {
+  i_ri: { bg: colors.ikonaBg, fg: colors.petrol },
+  i_besuar: { bg: colors.okBg, fg: colors.ok },
+  i_shkelqyer: { bg: colors.kujdesBg, fg: colors.kujdes },
+};
+
 export function KartaEMikut({
   emri,
   verifikuar,
@@ -79,11 +87,32 @@ export function KartaEMikut({
           </View>
         ) : null}
         {niveli ? (
-          <View style={[styles.distinktiv, styles.niveli]}>
-            <UrezaIcon name={NIVELET[niveli.niveli].ikona} size={13} color={colors.petrol} strokeWidth={2.4} />
-            <Text style={[styles.distinktivTeksti, styles.niveliTeksti]} numberOfLines={1}>
-              {niveliNeTekst(niveli)}
-            </Text>
+          // the level as a coloured badge (icon + name), then the two numbers it rests on
+          <View style={styles.niveliRresht}>
+            <View style={[styles.distinktiv, styles.niveliDistinktiv, { backgroundColor: NGJYRAT_E_NIVELIT[niveli.niveli].bg }]}>
+              <UrezaIcon
+                name={NIVELET[niveli.niveli].ikona}
+                size={13}
+                color={NGJYRAT_E_NIVELIT[niveli.niveli].fg}
+                fill={niveli.niveli === "i_shkelqyer" ? NGJYRAT_E_NIVELIT[niveli.niveli].fg : undefined}
+                strokeWidth={2.4}
+              />
+              <Text style={[styles.distinktivTeksti, { color: NGJYRAT_E_NIVELIT[niveli.niveli].fg }]}>{niveli.emri}</Text>
+            </View>
+            {niveli.yjet !== null && niveli.vleresime > 0 ? (
+              <View style={styles.niveliNumri}>
+                <UrezaIcon name="star" size={12} color={NGJYRA_E_YJEVE} fill={NGJYRA_E_YJEVE} />
+                <Text style={styles.niveliNumriTeksti}>
+                  {niveli.yjet.toFixed(1).replace(".", ",")} ({niveli.vleresime})
+                </Text>
+              </View>
+            ) : null}
+            <View style={styles.niveliNumri}>
+              <UrezaIcon name="check" size={12} color={colors.ok} strokeWidth={2.8} />
+              <Text style={styles.niveliNumriTeksti}>
+                {niveli.miratuara} {niveli.miratuara === 1 ? "vizitë" : "vizita"}
+              </Text>
+            </View>
           </View>
         ) : null}
       </View>
@@ -223,8 +252,10 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     backgroundColor: colors.okBg,
   },
-  niveli: { backgroundColor: colors.ikonaBg },
-  niveliTeksti: { color: colors.petrol },
+  niveliRresht: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 2, marginTop: 4 },
+  niveliDistinktiv: { marginTop: 0 },
+  niveliNumri: { flexDirection: "row", alignItems: "center", gap: 3 },
+  niveliNumriTeksti: { color: colors.ink, fontSize: 12, fontFamily: font.w800 },
   distinktivTeksti: { color: colors.ok, fontSize: 12, fontFamily: font.w800 },
 
   // live state
