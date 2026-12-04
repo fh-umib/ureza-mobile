@@ -359,12 +359,30 @@ function Forma() {
         ) : (
           <Text style={styles.dataTeksti}>{dataEPlote(data)}</Text>
         )}
+        {/* only for today or tomorrow: a calm amber choice with the bolt, never alarming red */}
         {mundUrgjente ? (
-          <Kutia
-            zgjedhur={urgjenteZgjedhur}
+          <Pressable
             onPress={() => setUrgjenteZgjedhur((x) => !x)}
-            teksti={`Urgjente · ${CMIMI_URGJENT} €: Mikutë e shohin të parën dhe Miku merr ${PJESA_E_MIKUT_URGJENT} €. Anulohet falas derisa ta pranojë një Miku.`}
-          />
+            style={({ pressed }) => [styles.urgjente, urgjenteZgjedhur && styles.urgjenteZgjedhur, pressed && styles.shtypur]}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: urgjenteZgjedhur }}
+            accessibilityLabel={`Urgjente, ${CMIMI_URGJENT} euro. Mikutë e shohin të parën dhe Miku merr ${PJESA_E_MIKUT_URGJENT} euro. Anulohet falas derisa ta pranojë një Miku.`}
+          >
+            <View style={[styles.urgjenteIkona, urgjenteZgjedhur && styles.urgjenteIkonaZgjedhur]}>
+              <UrezaIcon name="bolt" size={20} color={urgjenteZgjedhur ? colors.ink : colors.kujdes} strokeWidth={2.4} />
+            </View>
+            <View style={styles.flex}>
+              <Text style={styles.urgjenteTitulli}>
+                Urgjente · {CMIMI_URGJENT} €
+              </Text>
+              <Text style={styles.urgjenteTeksti}>
+                Mikutë e shohin të parën dhe Miku merr {PJESA_E_MIKUT_URGJENT} €. Anulohet falas derisa ta pranojë një Miku.
+              </Text>
+            </View>
+            <View style={[styles.urgjenteKutia, urgjenteZgjedhur && styles.urgjenteKutiaZgjedhur]}>
+              {urgjenteZgjedhur ? <UrezaIcon name="check" size={15} color={colors.ink} strokeWidth={3} /> : null}
+            </View>
+          </Pressable>
         ) : null}
         {vizitatEDites.length > 0 ? (
           <View style={styles.paralajmerim}>
@@ -407,7 +425,12 @@ function Forma() {
         <View style={styles.cmimi}>
           <View style={styles.cmimiTekst}>
             <Text style={styles.cmimiVlera}>{paketa ? `${PAKETAT[paketa].cmimiGjithsej} €` : `${cmimi} €`}</Text>
-            {urgjente ? <Text style={styles.cmimiNen}>Vizitë urgjente, për {dataEPlote(data)}</Text> : null}
+            {urgjente ? (
+              <View style={styles.urgjenteChip}>
+                <UrezaIcon name="bolt" size={12} color={colors.ink} strokeWidth={2.6} />
+                <Text style={styles.urgjenteChipTeksti}>Vizitë urgjente, për {dataEPlote(data)}</Text>
+              </View>
+            ) : null}
             {paketa ? (
               <Text style={styles.cmimiNen}>
                 {PAKETAT[paketa].vizita} × {cmimi} € në muaj
@@ -520,6 +543,44 @@ const styles = StyleSheet.create({
   },
   cmimiTekst: { flex: 1, gap: 2 },
   cmimiVlera: { color: colors.ink, fontSize: 26, lineHeight: 32, fontFamily: font.w800 },
+  shtypur: { opacity: 0.85 },
+  urgjente: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 64,
+    padding: 12,
+    borderRadius: rrezja.kartaVogel,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  urgjenteZgjedhur: { borderColor: colors.amber, backgroundColor: colors.kujdesBg },
+  urgjenteIkona: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.kujdesBg, alignItems: "center", justifyContent: "center" },
+  urgjenteIkonaZgjedhur: { backgroundColor: colors.amber },
+  urgjenteTitulli: { color: colors.ink, fontSize: 16, fontFamily: font.w800 },
+  urgjenteTeksti: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  urgjenteKutia: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: colors.inputBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  urgjenteKutiaZgjedhur: { backgroundColor: colors.amber, borderColor: colors.amber },
+  urgjenteChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 5,
+    minHeight: 26,
+    paddingHorizontal: 9,
+    borderRadius: 13,
+    backgroundColor: colors.amber,
+  },
+  urgjenteChipTeksti: { flexShrink: 1, color: colors.ink, fontSize: 12, fontFamily: font.w800 },
   cmimiNen: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
   kushtetLidhje: {
     flexDirection: "row",
