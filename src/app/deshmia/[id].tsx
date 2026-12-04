@@ -169,7 +169,7 @@ export default function Deshmia() {
       ) : (
         <>
           <ProgresiIHapave hapat={hapat} tani={tani} />
-          <ListaEKerkesesAI vizitaId={vizita.id} />
+          <ListaEKerkesesAI vizitaId={vizita.id} kerkesa={vizita.udhezime} />
 
           {raporti.burimi === "mungon" ? (
             <View style={styles.shenim}>
@@ -212,7 +212,10 @@ export default function Deshmia() {
                 <>
                   <KartaFoto nr={nr("foto")} tani={tani === "foto"} d={d} lloji={vizita.lloji} />
                   {vizita.lloji === "inspektim" && d.burimi === "supabase" && d.fotot.length > 0 ? (
-                    <KontrolliIFotoveAI vizitaId={vizita.id} rruget={d.fotot.flatMap((f) => (f.rruga ? [f.rruga] : []))} />
+                    <KontrolliIFotoveAI
+                      vizitaId={vizita.id}
+                      fotot={d.fotot.flatMap((f) => (f.rruga ? [{ rruga: f.rruga, url: f.url }] : []))}
+                    />
                   ) : null}
                   <KartaZeri nr={nr("ze")} tani={tani === "ze"} d={d} />
                 </>

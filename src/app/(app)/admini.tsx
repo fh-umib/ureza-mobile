@@ -10,6 +10,7 @@ import { SkeletiIKartes } from "@/components/ui/Skeleti";
 import { useToast } from "@/components/ui/Toast";
 import { colors, font } from "@/constants/ureza";
 import { usePaneliIAdminit, type MikuPerAdminin } from "@/lib/admini";
+import { useShpenzimiAI, type ShpenzimiAI } from "@/lib/ai";
 import { useDhenat } from "@/lib/dhenat";
 import { useProfili } from "@/lib/profili";
 import { MUNGON_TESTIMET_SQL, useTestimet } from "@/lib/testimet";
@@ -49,6 +50,8 @@ export default function Paneli() {
   const router = useRouter();
   const { profili } = useProfili();
   const paneli = usePaneliIAdminit();
+  // today's AI spend (numbers only, supabase/ai.sql)
+  const ai = useShpenzimiAI(profili?.roli === "admin");
   const { vizitat, pronat, burimiVizitat, rifresko: rifreskoVizitat } = useDhenat();
   const [filtriMikut, setFiltriMikut] = useState<"pritje" | "te_gjithe">("pritje");
 
@@ -61,6 +64,7 @@ export default function Paneli() {
 
   function rifreskoKrejt() {
     void paneli.rifresko();
+    void ai.rifresko();
     void rifreskoVizitat();
   }
 
@@ -234,6 +238,9 @@ export default function Paneli() {
       ) : null}
 
       {/* 4 · What the testers told us (the record itself is on /testimet) */}
+      <Text style={styles.seksioni}>AI sot</Text>
+      <KartaEAI gjendja={ai.gjendja} vlera={ai.vlera} onProvo={() => void ai.rifresko()} />
+
       <Text style={styles.seksioni}>Feedback-u i testuesve</Text>
       <KartaETestimeve />
 
@@ -282,6 +289,102 @@ export default function Paneli() {
         </View>
       ) : null}
     </EkraniMeHero>
+  );
+}
+
+// "AI sot": how much of the daily AI budget is spent (a bar, green → amber → red as it fills),
+// how many calls were made, and whether the AI is on. Numbers only, from useShpenzimiAI().
+function euro(n: number): string {
+  return `${n.toFixed(2).replace(".", ",")} €`;
+}
+
+function KartaEAI({
+  gjendja,
+  vlera,
+  onProvo,
+}: {
+  gjendja: string;
+  vlera: ShpenzimiAI | null;
+  onProvo: () => void;
+}) {
+  if (gjendja === "duke_ngarkuar") return <SkeletiIKartes />;
+  if (gjendja === "pa_lidhje" || gjendja === "mungon" || !vlera) {
+    return (
+      <View style={styles.karta}>
+        <View style={styles.rreshtIkone}>
+          <UrezaIcon name="sparkle" size={20} color={colors.petrol} strokeWidth={2.2} />
+          <Text style={[styles.tekst, styles.flex1]}>
+            {gjendja === "pa_lidhje"
+              ? "Shpenzimi i AI-së nuk u ngarkua."
+              : "Shpenzimi i AI-së shfaqet pasi të ekzekutohet supabase/ai.sql."}
+          </Text>
+        </View>
+        {gjendja === "pa_lidhje" ? (
+          <Pressable style={styles.dytesor} onPress={onProvo} accessibilityRole="button">
+            <Text style={styles.dytesorText}>Provo përsëri</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    );
+  }
+  const pjesa = vlera.limitiEuro > 0 ? Math.min(1, vlera.shpenzuarEuro / vlera.limitiEuro) : 0;
+  const ngjyra = pjesa >= 0.9 ? colors.error : pjesa >= 0.6 ? colors.kujdes : colors.ok;
+  const mbeten = Math.max(0, vlera.limitiEuro - vlera.shpenzuarEuro);
+  return (
+    <View style={styles.karta}>
+      <View style={styles.aiKrye}>
+        <View style={styles.aiIkona}>
+          <UrezaIcon name="sparkle" size={20} color={colors.petrol} strokeWidth={2.3} />
+        </View>
+        <Text style={[styles.kartaTitulli, styles.flex1]}>Buxheti ditor i AI-së</Text>
+        <View style={[styles.aiGjendja, { backgroundColor: vlera.aktiv ? colors.okBg : colors.neutralBg }]}>
+          <UrezaIcon
+            name={vlera.aktiv ? "check" : "moon"}
+            size={13}
+            color={vlera.aktiv ? colors.ok : colors.neutral}
+            strokeWidth={2.6}
+          />
+          <Text style={[styles.aiGjendjaTeksti, { color: vlera.aktiv ? colors.ok : colors.neutral }]}>
+            {vlera.aktiv ? "Aktive" : "E fikur"}
+          </Text>
+        </View>
+      </View>
+
+      <Text style={styles.aiShuma}>
+        {euro(vlera.shpenzuarEuro)}
+        <Text style={styles.aiNga}> nga {euro(vlera.limitiEuro)}</Text>
+      </Text>
+      <View
+        style={styles.aiShirit}
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel="Shpenzimi i AI-së sot"
+        accessibilityValue={{
+          min: 0,
+          max: 100,
+          now: Math.round(pjesa * 100),
+          text: `${euro(vlera.shpenzuarEuro)} nga ${euro(vlera.limitiEuro)}`,
+        }}
+      >
+        <View style={[styles.aiShiritPlot, { width: `${pjesa * 100}%`, backgroundColor: ngjyra }]} />
+      </View>
+
+      <View style={styles.aiRresht}>
+        <View style={styles.aiFakt}>
+          <UrezaIcon name="bolt" size={15} color={colors.petrol} strokeWidth={2.4} />
+          <Text style={styles.nen}>
+            {vlera.thirrje} thirrje sot
+          </Text>
+        </View>
+        <View style={styles.aiFakt}>
+          <UrezaIcon name={pjesa >= 0.9 ? "warning" : "clock"} size={15} color={ngjyra} strokeWidth={2.4} />
+          <Text style={[styles.nen, { color: ngjyra }]}>Mbeten {euro(mbeten)}</Text>
+        </View>
+      </View>
+      {!vlera.aktiv ? (
+        <Text style={styles.tekst}>AI-ja ndizet në ditën e demos. Deri atëherë asnjë thirrje nuk kushton.</Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -454,6 +557,17 @@ const styles = StyleSheet.create({
   nenSeksioni: { color: colors.textSecondary, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
   karta: { backgroundColor: colors.white, borderRadius: 20, padding: 18, gap: 8, borderWidth: 1, borderColor: "#E3EAF0" },
   kartaTitulli: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
+  flex1: { flex: 1, minWidth: 0 },
+  aiKrye: { flexDirection: "row", alignItems: "center", gap: 10 },
+  aiIkona: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
+  aiGjendja: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 9, borderRadius: 13 },
+  aiGjendjaTeksti: { fontSize: 12, fontFamily: font.w800 },
+  aiShuma: { color: colors.ink, fontSize: 30, lineHeight: 36, fontFamily: font.w800, marginTop: 4 },
+  aiNga: { color: colors.textSecondary, fontSize: 16, fontFamily: font.w700 },
+  aiShirit: { height: 10, borderRadius: 5, backgroundColor: colors.neutralBg, overflow: "hidden" },
+  aiShiritPlot: { height: 10, borderRadius: 5 },
+  aiRresht: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 },
+  aiFakt: { flexDirection: "row", alignItems: "center", gap: 6 },
   tekst: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   shenim: { flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 14, borderRadius: 16, backgroundColor: colors.ikonaBg },
   shenimText: { flex: 1, color: colors.petrol, fontSize: 15, lineHeight: 22, fontFamily: font.w600 },
