@@ -1,3 +1,5 @@
+import { BlurView } from "expo-blur";
+import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
@@ -70,15 +72,37 @@ export function PronaKarta({
             <Text style={[styles.distinktivTeksti, { color: colors.mint }]}>GPS</Text>
           </View>
         ) : null}
-        {onFoto ? (
+        {/* the owner's photo: a small frosted "Ndrysho" in the corner when there is one, so the
+            photo stays visible; without one, a soft invitation along the bottom of the picture */}
+        {onFoto && prona.foto ? (
           <Pressable
-            style={({ pressed }) => [styles.fotoButon, pressed && styles.shtypur]}
+            style={({ pressed }) => [styles.ndryshoKuti, pressed && styles.shtypur]}
+            onPress={onFoto}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel={`Ndrysho foton e ${prona.emri}`}
+          >
+            <BlurView intensity={40} tint="dark" style={styles.ndrysho}>
+              <UrezaIcon name="camera" size={15} color={colors.white} strokeWidth={2.3} />
+              <Text style={styles.distinktivTeksti}>Ndrysho</Text>
+            </BlurView>
+          </Pressable>
+        ) : null}
+        {onFoto && !prona.foto ? (
+          <Pressable
+            style={({ pressed }) => [styles.ftesa, pressed && styles.ftesaShtypur]}
             onPress={onFoto}
             accessibilityRole="button"
-            accessibilityLabel={prona.foto ? `Ndrysho foton e ${prona.emri}` : `Shto foto të ${prona.emri}`}
+            accessibilityLabel={`Shto foton e shtëpisë tënde për ${prona.emri}`}
           >
-            <UrezaIcon name="camera" size={16} color={colors.white} strokeWidth={2.3} />
-            <Text style={styles.distinktivTeksti}>{prona.foto ? "Ndrysho" : "Shto foto"}</Text>
+            <LinearGradient colors={["rgba(11,37,48,0)", "rgba(11,37,48,0.78)"]} style={styles.ftesaSfondi} />
+            <View style={styles.ftesaIkona}>
+              <UrezaIcon name="plus" size={16} color={colors.ink} strokeWidth={2.8} />
+            </View>
+            <View style={styles.ftesaTekst}>
+              <Text style={styles.ftesaTitulli}>Shto foton e shtëpisë tënde</Text>
+              <Text style={styles.ftesaNen}>Tani shfaqet një foto e përgjithshme</Text>
+            </View>
           </Pressable>
         ) : null}
       </View>
@@ -248,18 +272,41 @@ const styles = StyleSheet.create({
   },
   distinktivMajtas: { left: 12 },
   distinktivDjathtas: { right: 12 },
-  fotoButon: {
-    position: "absolute",
-    right: 12,
-    bottom: 12,
+  ndryshoKuti: { position: "absolute", right: 10, bottom: 10, borderRadius: 19, overflow: "hidden" },
+  ndrysho: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    minHeight: 44,
-    paddingHorizontal: 14,
-    borderRadius: 22,
-    backgroundColor: "rgba(14,47,60,0.72)",
+    height: 38,
+    paddingHorizontal: 12,
+    backgroundColor: "rgba(14,47,60,0.35)",
   },
+  ftesa: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    minHeight: 64,
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingBottom: 10,
+    paddingTop: 22,
+  },
+  ftesaShtypur: { opacity: 0.9 },
+  ftesaSfondi: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  ftesaIkona: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: colors.amber,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ftesaTekst: { flex: 1, minWidth: 0 },
+  ftesaTitulli: { color: colors.white, fontSize: 14, lineHeight: 18, fontFamily: font.w800 },
+  ftesaNen: { color: "rgba(255,255,255,0.82)", fontSize: 12, lineHeight: 16, fontFamily: font.w600 },
   distinktivTeksti: { color: colors.white, fontSize: 12, fontFamily: font.w800, letterSpacing: 0.3 },
   trupi: { paddingHorizontal: 16, paddingTop: 14, gap: 6, alignItems: "flex-start" },
   emri: { color: colors.ink, fontSize: 19, lineHeight: 24, fontFamily: font.w800 },
