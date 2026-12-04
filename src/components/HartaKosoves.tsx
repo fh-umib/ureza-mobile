@@ -22,6 +22,9 @@ export type PikaNeHarte = {
   vendi: string; // the town, shown next to the other dots
   k: Koordinata;
   sakte: boolean; // false: only the town is known, the point is drawn as a ring
+  // how the real map draws it (HartaReale.tsx); a house when left out. The admin's map uses a
+  // number bubble for a town with requests waiting for a Miku (red when one is urgent).
+  shenja?: { lloji: "shtepi" } | { lloji: "numer"; numri: number; urgjente: boolean };
 };
 
 type Vendosur = PikaNeHarte & { x: number; y: number };

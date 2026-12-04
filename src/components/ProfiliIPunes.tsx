@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: colors.white,
   },
-  llojiZgjedhur: { borderColor: colors.petrol, backgroundColor: "#F2F8FA" },
+  llojiZgjedhur: { borderColor: colors.petrol, backgroundColor: colors.zgjedhurBg },
   llojiIkona: {
     width: 36,
     height: 36,

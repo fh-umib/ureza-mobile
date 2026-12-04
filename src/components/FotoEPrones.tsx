@@ -66,20 +66,32 @@ export function FotoEPrones({ lloji, pronaId, uri }: { lloji: Ilustrim; pronaId?
 // The house as a wide picture with a small label that says honestly whose photo it is: the
 // owner's own, or a general one (so a Miku never takes a stock photo for the real house).
 // `prona.foto` already comes filtered by the server (owner, the visit's Miku, the admin).
+// The small label on a property photo, shared by the photo sheet and FotoEShtepise: green with a
+// mark when it is the owner's own photo, dark when it is a general one.
+export function EtiketaEFotos({ eVerteta, teksti, pershkrimi }: { eVerteta: boolean; teksti: string; pershkrimi: string }) {
+  return (
+    <View
+      style={[styles.etiketa, eVerteta ? styles.etiketaEVerteta : styles.etiketaPergjithshme]}
+      accessible
+      accessibilityLabel={pershkrimi}
+    >
+      <UrezaIcon name={eVerteta ? "home" : "eye"} size={13} color={colors.white} strokeWidth={2.5} />
+      <Text style={styles.etiketaTeksti}>{teksti}</Text>
+    </View>
+  );
+}
+
 export function FotoEShtepise({ prona, lartesia = 150 }: { prona?: Prona; lartesia?: number }) {
   if (!prona) return null;
   const eVerteta = !!prona.foto;
   return (
     <View style={[styles.banderola, { height: lartesia }]}>
       <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto} />
-      <View
-        style={[styles.etiketa, eVerteta ? styles.etiketaEVerteta : styles.etiketaPergjithshme]}
-        accessible
-        accessibilityLabel={eVerteta ? `Fotoja e ${prona.emri} nga pronari` : "Foto e përgjithshme, jo e kësaj shtëpie"}
-      >
-        <UrezaIcon name={eVerteta ? "home" : "eye"} size={13} color={colors.white} strokeWidth={2.5} />
-        <Text style={styles.etiketaTeksti}>{eVerteta ? "Fotoja nga pronari" : "Foto e përgjithshme"}</Text>
-      </View>
+      <EtiketaEFotos
+        eVerteta={eVerteta}
+        teksti={eVerteta ? "Fotoja nga pronari" : "Foto e përgjithshme"}
+        pershkrimi={eVerteta ? `Fotoja e ${prona.emri} nga pronari` : "Foto e përgjithshme, jo e kësaj shtëpie"}
+      />
     </View>
   );
 }

@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 14,
     borderRadius: rrezja.kartaVogel,
-    backgroundColor: "#F2F8FA",
+    backgroundColor: colors.zgjedhurBg,
     borderWidth: 1.5,
     borderColor: colors.ikonaBg,
   },

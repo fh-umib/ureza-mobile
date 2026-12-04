@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: colors.white,
   },
-  kutiaZgjedhur: { borderColor: colors.petrol, backgroundColor: "#F2F8FA" },
+  kutiaZgjedhur: { borderColor: colors.petrol, backgroundColor: colors.zgjedhurBg },
   kutiaShenja: {
     width: 24,
     height: 24,

@@ -18,6 +18,8 @@ export const colors = {
   errorLine: "#EBC8C5",
   // the light tint behind small icons on cards
   ikonaBg: "#E8F5F3",
+  // the pale petrol behind something chosen or highlighted (a selected option, the AI summary)
+  zgjedhurBg: "#F2F8FA",
   // states shown with colour + icon + words (freshness, map position): good, needs care, unknown
   okBg: "#E4F6EB",
   ok: "#1E6B3E",
