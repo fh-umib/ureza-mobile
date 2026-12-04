@@ -33,7 +33,12 @@ export function Ditari({ onShikoTeGjitha }: { onShikoTeGjitha?: () => void }) {
                 <Text style={styles.muaji}>{MUAJT_SHKURT[data.getMonth()]}</Text>
               </View>
               <View style={styles.thumb}>
-                <FotoEPrones lloji={v.lloji === "inspektim" ? "ceti" : (prona?.lloji ?? "prindert")} pronaId={prona?.id} uri={prona?.foto} />
+                {/* the property's photo for both kinds of visit, so the diary looks the same throughout */}
+                <FotoEPrones
+                  lloji={prona?.lloji ?? (v.lloji === "kujdes" ? "prindert" : "shtepi")}
+                  pronaId={prona?.id}
+                  uri={prona?.foto}
+                />
               </View>
               <View style={styles.tekst}>
                 <Text style={styles.rreshtTitulli}>{titulliIVizites(v.lloji)}</Text>

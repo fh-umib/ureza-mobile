@@ -39,9 +39,16 @@ export default function PunaIme() {
   const p = permbledhjaEPunes(vizitat, uid, vleresimet.lista);
   const s = p.statistikat;
   const niveli = NIVELET[p.niveli.niveli];
+  // until the visits have arrived the numbers would all be zero ("Miku i ri", 0 €), which reads as
+  // a fact; so the cards wait for the data, and the loading or error state stands alone
+  const gati = burimiVizitat !== "duke_ngarkuar" && burimiVizitat !== "pa_lidhje";
 
   return (
-    <EkraniMeHero kicker="MIKU" title="Puna ime" subtitle={`${niveli.emri} · ${s.fituar} € të fituara`}>
+    <EkraniMeHero
+      kicker="MIKU"
+      title="Puna ime"
+      subtitle={gati ? `${niveli.emri} · ${s.fituar} € të fituara` : "Niveli, fitimet dhe vlerësimet e tua."}
+    >
       {burimiVizitat === "duke_ngarkuar" ? <SkeletiIListes rreshta={3} /> : null}
       {burimiVizitat === "pa_lidhje" ? (
         <GjendjaBosh
@@ -52,17 +59,21 @@ export default function PunaIme() {
         />
       ) : null}
 
-      <KartaENivelit niveli={p.niveli} mesYjet={p.mesYjet} />
+      {gati ? (
+        <>
+          <KartaENivelit niveli={p.niveli} mesYjet={p.mesYjet} />
 
-      <KartaEFitimeve s={s} muajt={p.muajt} />
+          <KartaEFitimeve s={s} muajt={p.muajt} />
 
-      <KartaEVizitave p={p} />
+          <KartaEVizitave p={p} />
 
-      <KartaEVleresimit p={p} vleresimet={vleresimet.lista} burimi={vleresimet.burimi} />
+          <KartaEVleresimit p={p} vleresimet={vleresimet.lista} burimi={vleresimet.burimi} />
 
-      <SeksioniIKeshillave keshillat={p.keshillat} />
-      <SeksioniIKundershtimeve kundershtime={p.kundershtime} />
-      <SeksioniIPagesave pagesat={p.pagesat} />
+          <SeksioniIKeshillave keshillat={p.keshillat} />
+          <SeksioniIKundershtimeve kundershtime={p.kundershtime} />
+          <SeksioniIPagesave pagesat={p.pagesat} />
+        </>
+      ) : null}
     </EkraniMeHero>
   );
 }
@@ -230,13 +241,20 @@ function KartaEFitimeve({ s, muajt }: { s: StatistikatEPunes; muajt: MuajiIPunes
 
 const RRETHI = { madhesia: 108, trashesia: 13 };
 
+// One colour per state, shared by the ring and its legend, so each part matches its word.
+const NGJYRAT_E_PERPIKMERISE = {
+  neDate: { unaza: colors.ok, ikona: colors.white, numri: colors.ok },
+  para: { unaza: colors.amber, ikona: colors.ink, numri: colors.kujdes },
+  pas: { unaza: colors.error, ikona: colors.white, numri: colors.error },
+};
+
 function UnazaEPerpikmerise({ p }: { p: PermbledhjaEPunes["perpikmeria"] }) {
   const r = (RRETHI.madhesia - RRETHI.trashesia) / 2;
   const perimetri = 2 * Math.PI * r;
   const pjeset = [
-    { vlera: p.neDate, ngjyra: colors.ok },
-    { vlera: p.para, ngjyra: colors.amber },
-    { vlera: p.pas, ngjyra: colors.error },
+    { vlera: p.neDate, ngjyra: NGJYRAT_E_PERPIKMERISE.neDate.unaza },
+    { vlera: p.para, ngjyra: NGJYRAT_E_PERPIKMERISE.para.unaza },
+    { vlera: p.pas, ngjyra: NGJYRAT_E_PERPIKMERISE.pas.unaza },
   ];
   let kaluar = 0;
   const perqindja = p.gjithsej ? Math.round((p.neDate / p.gjithsej) * 100) : null;
@@ -288,9 +306,9 @@ function KartaEVizitave({ p }: { p: PermbledhjaEPunes }) {
   const s = p.statistikat;
   const pp = p.perpikmeria;
   const legjenda = [
-    { ikona: "check" as const, fjala: "Në datën e kërkuar", n: pp.neDate, fg: colors.ok, bg: colors.okBg },
-    { ikona: "clock" as const, fjala: "Para datës", n: pp.para, fg: colors.kujdes, bg: colors.kujdesBg },
-    { ikona: "warning" as const, fjala: "Me vonesë", n: pp.pas, fg: colors.error, bg: colors.errorBg },
+    { ikona: "check" as const, fjala: "Në datën e kërkuar", n: pp.neDate, ngjyra: NGJYRAT_E_PERPIKMERISE.neDate },
+    { ikona: "clock" as const, fjala: "Para datës", n: pp.para, ngjyra: NGJYRAT_E_PERPIKMERISE.para },
+    { ikona: "warning" as const, fjala: "Me vonesë", n: pp.pas, ngjyra: NGJYRAT_E_PERPIKMERISE.pas },
   ];
   const gjithsejLlojet = p.llojet.inspektim + p.llojet.kujdes;
   return (
@@ -311,13 +329,13 @@ function KartaEVizitave({ p }: { p: PermbledhjaEPunes }) {
             <Text style={styles.titulli}>A shkon në kohë?</Text>
             {legjenda.map((l) => (
               <View key={l.fjala} style={styles.legjendaRresht}>
-                <View style={[styles.legjendaIkona, { backgroundColor: l.bg }]}>
-                  <UrezaIcon name={l.ikona} size={12} color={l.fg} strokeWidth={2.8} />
+                <View style={[styles.legjendaIkona, { backgroundColor: l.ngjyra.unaza }]}>
+                  <UrezaIcon name={l.ikona} size={12} color={l.ngjyra.ikona} strokeWidth={2.8} />
                 </View>
                 <Text style={styles.legjendaFjala} numberOfLines={1}>
                   {l.fjala}
                 </Text>
-                <Text style={[styles.legjendaNumri, { color: l.fg }]}>{l.n}</Text>
+                <Text style={[styles.legjendaNumri, { color: l.ngjyra.numri }]}>{l.n}</Text>
               </View>
             ))}
           </View>
