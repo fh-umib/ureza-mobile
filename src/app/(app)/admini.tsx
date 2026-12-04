@@ -539,34 +539,32 @@ function KartaENjerezve() {
   const p = permbledhjaENjerezve(lista);
   const per = p.fshirje > 0 || p.mikutPerVemendje > 0;
 
-  let teksti: string;
-  if (burimi === "duke_ngarkuar") teksti = "Duke u ngarkuar…";
-  else if (burimi === "mungon") teksti = gabim ?? MUNGON_NJEREZIT_SQL;
-  else if (burimi === "pa_lidhje") teksti = "Nuk u lidh me serverin.";
-  else {
-    teksti = `Mikë aktivë ${p.mikutAktive} nga ${p.mikut} · klientë aktivë ${p.klientetAktive} nga ${p.klientet}`;
-    if (p.mikutPerVemendje > 0) teksti += ` · ${p.mikutPerVemendje} Miku për vëmendje`;
-    if (p.fshirje > 0) teksti += ` · ${p.fshirje} ${p.fshirje === 1 ? "kërkesë" : "kërkesa"} për fshirje`;
-  }
+  const teksti =
+    burimi === "duke_ngarkuar"
+      ? "Duke u ngarkuar…"
+      : burimi === "mungon"
+        ? (gabim ?? MUNGON_NJEREZIT_SQL)
+        : burimi === "pa_lidhje"
+          ? "Nuk u lidh me serverin."
+          : null;
+  const treguesit: Treguesi[] = [
+    { ikona: "compass", teksti: `Mikë ${p.mikutAktive}/${p.mikut} aktivë`, toni: "neutral" },
+    { ikona: "user", teksti: `Klientë ${p.klientetAktive}/${p.klientet} aktivë`, toni: "neutral" },
+    ...(p.mikutPerVemendje > 0
+      ? [{ ikona: "phone" as const, teksti: `${p.mikutPerVemendje} për një bisedë`, toni: "kujdes" as const }]
+      : []),
+    ...(p.fshirje > 0 ? [{ ikona: "trash" as const, teksti: `${p.fshirje} për fshirje`, toni: "gabim" as const }] : []),
+  ];
 
   return (
-    <Pressable
-      style={styles.rreshti}
+    <RreshtiMeTregues
+      ikona="users"
+      titulli="Mikët dhe klientët"
+      per={per}
+      teksti={teksti}
+      treguesit={treguesit}
       onPress={() => router.push("/njerezit")}
-      accessibilityRole="button"
-      accessibilityLabel={`Njerëzit. ${teksti}`}
-    >
-      <View style={[styles.ikona, per && styles.ikonaRe]}>
-        <UrezaIcon name="user" size={24} color={per ? colors.kujdes : colors.petrol} />
-      </View>
-      <View style={styles.rreshtiTekst}>
-        <Text style={styles.rreshtiTitulli}>Mikët dhe klientët</Text>
-        <Text style={styles.nen}>{teksti}</Text>
-      </View>
-      <View style={styles.shigjeta}>
-        <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
-      </View>
-    </Pressable>
+    />
   );
 }
 
