@@ -7,7 +7,7 @@ import { zgjidhFotonEPrones } from "@/lib/kapja";
 import type { Prona } from "@/lib/pronat";
 
 import { FletaModale } from "./FletaModale";
-import { FotoEPrones } from "./FotoEPrones";
+import { EtiketaEFotos, FotoEPrones } from "./FotoEPrones";
 import { UrezaIcon, type IconName } from "./UrezaIcon";
 import { useToast } from "./ui/Toast";
 
@@ -68,14 +68,11 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
           <View style={styles.pamja}>
             <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto} />
             {/* whose photo this is: the owner's own, or a general one until they add theirs */}
-            <View
-              style={[styles.etiketa, prona.foto ? styles.etiketaImja : styles.etiketaPergjithshme]}
-              accessible
-              accessibilityLabel={prona.foto ? "Fotoja jote e pronës" : "Foto e përgjithshme, jo e pronës sate"}
-            >
-              <UrezaIcon name={prona.foto ? "check" : "eye"} size={13} color={colors.white} strokeWidth={2.6} />
-              <Text style={styles.etiketaTeksti}>{prona.foto ? "Fotoja jote" : "Foto e përgjithshme"}</Text>
-            </View>
+            <EtiketaEFotos
+              eVerteta={!!prona.foto}
+              teksti={prona.foto ? "Fotoja jote" : "Foto e përgjithshme"}
+              pershkrimi={prona.foto ? "Fotoja jote e pronës" : "Foto e përgjithshme, jo e pronës sate"}
+            />
           </View>
           <Text style={styles.tekst}>
             Një foto e {prona.emri} të ndihmon ta njohësh pronën, dhe Mikun ta gjejë kur e pranon vizitën.
@@ -195,20 +192,6 @@ function Pllaka({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   pamja: { height: 220, borderRadius: rrezja.karta, overflow: "hidden", backgroundColor: colors.ikonaBg },
-  etiketa: {
-    position: "absolute",
-    left: 10,
-    bottom: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    height: 28,
-    paddingHorizontal: 10,
-    borderRadius: 14,
-  },
-  etiketaImja: { backgroundColor: "rgba(30,107,62,0.88)" },
-  etiketaPergjithshme: { backgroundColor: "rgba(14,47,60,0.72)" },
-  etiketaTeksti: { color: colors.white, fontSize: 12, fontFamily: font.w800 },
   tekst: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
   burimet: { flexDirection: "row", gap: 10 },
   pllaka: {
