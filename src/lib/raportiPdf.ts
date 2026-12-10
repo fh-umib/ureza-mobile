@@ -1,5 +1,6 @@
 import { CryptoDigestAlgorithm, digestStringAsync } from "expo-crypto";
 
+import { KOKA_CSS, markaHtml } from "./markaPdf";
 import type { Gjuha } from "./profili";
 import type { Gjendja, RaportiIShkruar } from "./raporti";
 import { dataMeOre } from "./vizitat";
@@ -123,17 +124,15 @@ export async function htmlIRaportit(d: TeDhenatERaportitPdf, kur: Date = new Dat
   * { box-sizing: border-box; }
   html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #173C48; font-size: 11.5px; line-height: 1.5; margin: 0; }
-  .krye { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #175568; padding-bottom: 10px; }
-  .marka { font-size: 20px; font-weight: 800; color: #173F4E; }
-  .moto { font-size: 9px; letter-spacing: 1.6px; color: #17695A; font-weight: 700; }
-  h1 { font-size: 18px; margin: 12px 0 2px; }
+${KOKA_CSS}
+  h1 { font-size: 20px; margin: 14px 0 2px; }
   .lloji { color: #4A626E; margin: 0 0 10px; }
   table { width: 100%; border-collapse: collapse; margin: 4px 0 12px; }
   td { padding: 5px 8px; border-bottom: 1px solid #E3EAF0; vertical-align: top; }
   td.e { width: 26%; color: #4A626E; font-weight: 600; }
   .perfundimi { padding: 10px 12px; border-radius: 10px; margin: 8px 0 12px; }
   .perfundimi b { display: block; font-size: 13px; }
-  .seksion { font-size: 10px; letter-spacing: 1.5px; font-weight: 800; color: #17695A; margin: 14px 0 6px; text-transform: uppercase; }
+  .seksion { font-size: 10px; letter-spacing: 1.5px; font-weight: 800; color: #175568; margin: 14px 0 6px; text-transform: uppercase; }
   .pika { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid #EEF2F5; page-break-inside: avoid; }
   .pikaEmri { flex: 1; font-weight: 600; }
   .gjendja { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
@@ -145,7 +144,7 @@ export async function htmlIRaportit(d: TeDhenatERaportitPdf, kur: Date = new Dat
   .kodi { font-family: Menlo, Courier, monospace; font-size: 9px; word-break: break-all; }
 </style></head><body>
   <div class="krye">
-    <div><div class="marka">Urëza</div><div class="moto">KOSOVË · DIASPORË</div></div>
+    ${markaHtml("KOSOVË · DIASPORË")}
     <div class="moto">${esc(s.titulli.toUpperCase())}</div>
   </div>
   <h1>${esc(s.titulli)}</h1>

@@ -14,6 +14,7 @@ import {
   type DhenatEKontrates,
 } from "./kontrata";
 import { PAGESA_NE_PROTOTIP } from "./kushtet";
+import { KOKA_CSS, markaHtml } from "./markaPdf";
 import { dataEPlote, dataMeOre, titulliIVizites } from "./vizitat";
 
 // The three-party contract as an A4 PDF (expo-print turns this HTML into the file). The contract
@@ -122,11 +123,7 @@ export async function htmlIKontrates(
   * { box-sizing: border-box; }
   html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #173C48; font-size: 11px; line-height: 1.5; margin: 0; }
-  .krye { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #175568; padding-bottom: 12px; }
-  .marka { display: flex; align-items: center; gap: 10px; }
-  .logo { width: 38px; height: 38px; border-radius: 10px; background: #173F4E; display: flex; align-items: center; justify-content: center; }
-  .emriMarkes { font-size: 20px; font-weight: 800; color: #173F4E; }
-  .moto { font-size: 9px; letter-spacing: 1.6px; color: #17695A; font-weight: 700; }
+${KOKA_CSS}
   .nr { text-align: right; font-size: 10px; color: #4A626E; }
   .nr b { display: block; font-size: 13px; color: #173C48; }
   .baza { font-size: 9.5px; color: #4A626E; margin: 12px 0 0; }
@@ -135,13 +132,13 @@ export async function htmlIKontrates(
   table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
   td { padding: 5px 8px; border-bottom: 1px solid #E3EAF0; vertical-align: top; }
   td.e { width: 28%; color: #4A626E; font-weight: 600; }
-  .seksion { font-size: 10px; letter-spacing: 1.5px; font-weight: 800; color: #17695A; margin-top: 12px; }
+  .seksion { font-size: 10px; letter-spacing: 1.5px; font-weight: 800; color: #175568; margin-top: 12px; }
   .neni { margin: 8px 0 0; page-break-inside: avoid; }
   .neni h3 { font-size: 12px; margin: 0 0 2px; }
   .neni p { margin: 1px 0; }
   .nenshkrimet { display: flex; gap: 12px; margin-top: 16px; page-break-inside: avoid; }
   .nenshkrim { flex: 1; border: 1px solid #D3DEE4; border-radius: 10px; padding: 10px; }
-  .nenshkrimRoli { font-size: 9px; letter-spacing: 1.4px; font-weight: 800; color: #17695A; }
+  .nenshkrimRoli { font-size: 9px; letter-spacing: 1.4px; font-weight: 800; color: #175568; }
   .nenshkrimEmri { font-weight: 700; margin-bottom: 4px; font-size: 10.5px; }
   .deklarata { font-size: 9px; color: #4A626E; font-style: italic; margin-bottom: 6px; }
   .firma { font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", cursive; font-size: 22px; color: #175568; min-height: 30px; }
@@ -154,12 +151,7 @@ export async function htmlIKontrates(
 </style></head>
 <body>
   <div class="krye">
-    <div class="marka">
-      <div class="logo">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8CE0CB" stroke-width="2" stroke-linecap="round"><path d="M3 17c3-6 15-6 18 0"/><path d="M7 13v6M12 11v8M17 13v6M2 19h20"/></svg>
-      </div>
-      <div><div class="emriMarkes">Urëza</div><div class="moto">AFËR, EDHE KUR JE LARG</div></div>
-    </div>
+    ${markaHtml("AFËR, EDHE KUR JE LARG")}
     <div class="nr">NUMRI I KONTRATËS<b>Ref.: ${esc(numri)}</b>Data e lidhjes: ${esc(dataEPlote((d.krijuarAt ?? n.kur.toISOString()).slice(0, 10)))}<br/>Versioni: online, ${esc(dataEPlote(KONTRATA_VERSIONI))}</div>
   </div>
 
