@@ -72,9 +72,9 @@ export const PAGESA_NE_PROTOTIP =
 // scripts/faqja.mts), for Google Play, Google sign-in and anyone without the app.
 export const FAQJA_PUBLIKE = "https://fh-umib.github.io/ureza-mobile/";
 export const FAQJA_E_PRIVATESISE = `${FAQJA_PUBLIKE}privatesia/`;
-// Where people write about their data. Empty until the team picks the address; then the notice
-// shows it.
-export const EMAIL_I_KONTAKTIT = "";
+// Where people write about their data (decided on 10 Dec 2026, until Urëza has its own address).
+// Empty hides the line.
+export const EMAIL_I_KONTAKTIT = "flutura.hyseni@umib.net";
 
 export type SeksioniIKushteve = { ikona: IconName; titulli: string; pikat: string[] };
 
