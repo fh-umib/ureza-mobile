@@ -138,7 +138,7 @@ npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --environ
 npx eas-cli@latest build -p android --profile preview
 ```
 
-For "Vazhdo me Google", turn on the Google provider in Supabase (Authentication → Sign In / Providers) with a Google Cloud OAuth client, and add `urezamobile://**` and `exp://**` to Authentication → URL Configuration → Redirect URLs. In Expo Go, test Google with `npx expo start --tunnel`: Supabase refuses a return address with a local IP (`exp://192.168.…`) and sends the browser to the Site URL instead, while the tunnel address (`exp://….exp.direct`) is accepted.
+For "Vazhdo me Google", turn on the Google provider in Supabase (Authentication → Sign In / Providers) with a Google Cloud OAuth client, and add `urezamobile://**`, `exp://**` and `exps://**` to Authentication → URL Configuration → Redirect URLs. In Expo Go, test Google with `npx expo start --tunnel`: Supabase refuses a return address with a local IP (`exp://192.168.…`) and sends the browser to the Site URL instead. Through the tunnel (https) Expo Go returns to `exps://….exp.direct`, hence the third entry.
 
 ## 8. Documentation
 
