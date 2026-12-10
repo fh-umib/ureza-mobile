@@ -96,11 +96,11 @@ export function VleresoMikun({ vizita }: { vizita: Vizita }) {
 
 const styles = StyleSheet.create({
   karta: { backgroundColor: colors.white, borderRadius: 20, padding: 18, gap: 10, borderWidth: 1, borderColor: "#E3EAF0" },
-  titulli: { color: colors.ink, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
+  titulli: { color: colors.ink, fontSize: 20, lineHeight: 24, fontFamily: font.w800 },
   rresht: { flexDirection: "row", alignItems: "center", gap: 10 },
-  fjala: { color: colors.ink, fontSize: 15, fontFamily: font.w700 },
-  komenti: { color: colors.ink, fontSize: 15, lineHeight: 22, fontFamily: font.w500i },
-  ndihme: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  fjala: { color: colors.ink, fontSize: 16, fontFamily: font.w700 },
+  komenti: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w500i },
+  ndihme: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w500 },
   input: {
     minHeight: 88,
     borderWidth: 1,

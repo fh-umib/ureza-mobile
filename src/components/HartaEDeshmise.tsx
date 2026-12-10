@@ -69,8 +69,8 @@ export function HartaEDeshmise({
         <Circle
           center={{ latitude: prona.lat, longitude: prona.lng }}
           radius={RREZJA_E_PRONES}
-          fillColor="rgba(140,224,203,0.22)"
-          strokeColor={colors.mint}
+          fillColor="rgba(245,241,232,0.22)"
+          strokeColor={colors.letra}
           strokeWidth={2}
         />
         {saktesia ? (
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   },
   pika: { flexDirection: "row", alignItems: "center", gap: 6 },
   shenja: { width: 12, height: 12, borderRadius: 6 },
-  legjendaText: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w600 },
+  legjendaText: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w600 },
   lidhje: { minHeight: 44, marginLeft: "auto", justifyContent: "center" },
   lidhjeText: { color: colors.petrol, fontSize: 14, fontFamily: font.w800 },
 });

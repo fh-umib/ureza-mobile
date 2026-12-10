@@ -56,5 +56,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
   },
-  text: { fontSize: 13, fontFamily: font.w700, flexShrink: 1 },
+  text: { fontSize: 14, fontFamily: font.w700, flexShrink: 1 },
 });

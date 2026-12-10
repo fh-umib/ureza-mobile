@@ -14,7 +14,6 @@ import {
   MUNGON_RAPORTET,
   shkruajRaportin,
   useRaporti,
-  type Gjendja,
   type Perfundimi,
   type RaportiIShkruar,
 } from "@/lib/raporti";
@@ -23,17 +22,13 @@ import type { LlojiVizites, Vizita } from "@/lib/vizitat";
 
 import { Kutia } from "./Kutia";
 import { PerkthimiAI, PermbledhjaAI } from "./NdihmaAI";
+import { ChipiIGjendjes } from "./ui/ChipiIGjendjes";
+import { Rreshti } from "./ui/Rreshti";
 import { UrezaIcon } from "./UrezaIcon";
 
 // The Miku's report in the reader's language (Shqip, Deutsch, English). A client starts in the
 // language chosen on Profili ("Gjuha e raporteve"); the Miku and the admin start in Albanian.
 // Everyone can switch. Every state is shown with colour + icon + word.
-
-const NGJYRAT_E_GJENDJES: Record<Gjendja, { bg: string; fg: string }> = {
-  mire: { bg: colors.okBg, fg: colors.ok },
-  problem: { bg: colors.kujdesBg, fg: colors.kujdes },
-  pa_kontrolluar: { bg: colors.neutralBg, fg: colors.neutral },
-};
 
 const NGJYRAT_E_PERFUNDIMIT: Record<Perfundimi, { bg: string; fg: string }> = {
   mire: { bg: colors.okBg, fg: colors.ok },
@@ -112,6 +107,7 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
         lloji={vizita.lloji}
         pelqimiVizituarit={vizita.pelqimiVizituarit}
         ai={ai}
+        pergjigja={{ mikuEmri: vizita.mikuEmri ?? "Miku", koha: vizita.derguarAt ?? r.shkruarAt ?? null }}
       />
       {eKlient ? (
         <NdajeRaportin
@@ -259,6 +255,21 @@ function NdajeRaportin({
 // The written report itself (the language switch, the conclusion, the points, the note and the
 // evidence line), without loading anything: the visit screen passes the Miku's report, and the
 // sample report (/raporti-shembull) a fictional one. The AI parts show only when `ai` is given.
+// The answer first (the professor's brand proposal): "report ready", who went and when, in the
+// reader's language; the evidence and the points follow. Dates as numbers, so no language is wrong.
+const RAPORTI_GATI: Record<Gjuha, { gati: string; shkoi: string }> = {
+  sq: { gati: "Raporti gati", shkoi: "Shkoi" },
+  de: { gati: "Bericht fertig", shkoi: "Vor Ort" },
+  en: { gati: "Report ready", shkoi: "Visited by" },
+};
+
+function dataDheOra(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const dy = (n: number) => String(n).padStart(2, "0");
+  return `${dy(d.getDate())}.${dy(d.getMonth() + 1)}.${d.getFullYear()} · ${dy(d.getHours())}:${dy(d.getMinutes())}`;
+}
+
 export function TrupiIRaportit({
   shkruar,
   gjuha,
@@ -266,6 +277,7 @@ export function TrupiIRaportit({
   lloji,
   pelqimiVizituarit,
   ai,
+  pergjigja,
 }: {
   shkruar: RaportiIShkruar;
   gjuha: Gjuha;
@@ -273,13 +285,39 @@ export function TrupiIRaportit({
   lloji: LlojiVizites;
   pelqimiVizituarit: "po" | "jo" | null;
   ai?: ReturnType<typeof useRaportiAI>;
+  pergjigja?: { mikuEmri: string; koha: string | null }; // who went and when, shown first
 }) {
   const zgjedhesi = <ZgjedhesiIGjuhes gjuha={gjuha} onZgjidh={onGjuha} />;
   const perkthimi = (id: string) => (ai && gjuha !== "sq" ? ai.vlera?.komentet.find((k) => k.id === id)?.teksti : undefined);
   const ngjyra = NGJYRAT_E_PERFUNDIMIT[shkruar.perfundimi.vlera];
 
   return (
-    <View style={styles.karta} accessibilityLanguage={gjuha}>
+    <View style={styles.dokument} accessibilityLanguage={gjuha}>
+      {pergjigja ? (
+        <View
+          style={styles.pergjigja}
+          accessible
+          accessibilityLabel={`${RAPORTI_GATI[gjuha].gati}. ${RAPORTI_GATI[gjuha].shkoi}: ${pergjigja.mikuEmri}${pergjigja.koha ? `, ${dataDheOra(pergjigja.koha)}` : ""}`}
+        >
+          <View style={styles.gatiChip}>
+            <UrezaIcon name="check" size={14} color={colors.ok} strokeWidth={2.8} />
+            <Text style={styles.gatiChipTeksti}>{RAPORTI_GATI[gjuha].gati}</Text>
+          </View>
+          <View style={styles.pergjigjaRresht}>
+            <UrezaIcon name="user" size={14} color={colors.textSecondary} strokeWidth={2.4} />
+            <Text style={styles.pergjigjaTeksti}>
+              {RAPORTI_GATI[gjuha].shkoi}: <Text style={styles.pergjigjaEmri}>{pergjigja.mikuEmri}</Text>
+            </Text>
+          </View>
+          {pergjigja.koha ? (
+            <View style={styles.pergjigjaRresht}>
+              <UrezaIcon name="clock" size={14} color={colors.textSecondary} strokeWidth={2.4} />
+              <Text style={styles.pergjigjaTeksti}>{dataDheOra(pergjigja.koha)}</Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+
       <View style={styles.krye}>
         <View style={styles.kryeIkona}>
           <UrezaIcon name="doc" size={20} color={colors.petrol} strokeWidth={2.2} />
@@ -328,24 +366,18 @@ export function TrupiIRaportit({
 
       <View style={styles.pikat}>
         {shkruar.pikat.map((p, i) => {
-          const ng = NGJYRAT_E_GJENDJES[p.gjendja];
           return (
             <View key={p.id} style={[styles.pika, i > 0 && styles.ndarje]}>
-              <View style={styles.pikaRresht}>
-                <View style={styles.pikaIkona}>
-                  <UrezaIcon name={p.ikona} size={18} color={colors.petrol} strokeWidth={2.2} />
-                </View>
-                <Text style={styles.pikaEmri}>{p.emri}</Text>
-                <View style={[styles.chip, { backgroundColor: ng.bg }]}>
-                  <UrezaIcon
-                    name={p.gjendja === "mire" ? "check" : p.gjendja === "problem" ? "warning" : "close"}
-                    size={14}
-                    color={ng.fg}
-                    strokeWidth={2.6}
+              <Rreshti
+                ikona={p.ikona}
+                titulli={p.emri}
+                djathtas={
+                  <ChipiIGjendjes
+                    toni={p.gjendja === "mire" ? "gati" : p.gjendja === "problem" ? "problem" : "neutral"}
+                    teksti={p.gjendjaEmri}
                   />
-                  <Text style={[styles.chipText, { color: ng.fg }]}>{p.gjendjaEmri}</Text>
-                </View>
-              </View>
+                }
+              />
               {p.koment ? (
                 <View style={styles.koment}>
                   <Text style={styles.komentEtiketa}>
@@ -416,11 +448,19 @@ function ZgjedhesiIGjuhes({ gjuha, onZgjidh }: { gjuha: Gjuha; onZgjidh: (g: Gju
 
 const styles = StyleSheet.create({
   karta: { backgroundColor: colors.white, borderRadius: 20, padding: 20, gap: 12 },
+  // the report itself reads like a document: on paper
+  dokument: { backgroundColor: colors.letra, borderRadius: 20, padding: 20, gap: 12, borderWidth: 1, borderColor: "#E6DFCF" },
+  pergjigja: { gap: 6, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: "#E6DFCF" },
+  gatiChip: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 5, height: 28, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.okBg },
+  gatiChipTeksti: { color: colors.ok, fontSize: 14, fontFamily: font.w800 },
+  pergjigjaRresht: { flexDirection: "row", alignItems: "center", gap: 6 },
+  pergjigjaTeksti: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600 },
+  pergjigjaEmri: { color: colors.ink, fontFamily: font.w800 },
   ndaje: { borderRadius: rrezja.karta, gap: 12, ...hija.karta },
   ndajeKrye: { flexDirection: "row", alignItems: "center", gap: 12 },
   ndajeIkona: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.teal, alignItems: "center", justifyContent: "center" },
-  ndajeTitulli: { color: colors.ink, fontSize: 17, fontFamily: font.w800 },
-  ndajeNen: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  ndajeTitulli: { color: colors.ink, fontSize: 16, fontFamily: font.w800 },
+  ndajeNen: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w500 },
   ndajeChipat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   ndajeChip: { flexDirection: "row", alignItems: "center", gap: 5, height: 28, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.ikonaBg },
   ndajeChipFikur: { backgroundColor: colors.neutralBg },
@@ -449,10 +489,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   kryeTekst: { flex: 1, minWidth: 0 },
-  titulli: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
+  titulli: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.serif700 },
   lloji: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600 },
-  tekst: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
-  hyrja: { color: colors.ink, fontSize: 16, lineHeight: 24, fontFamily: font.w500 },
+  tekst: { color: colors.textSecondary, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },
+  hyrja: { color: colors.ink, fontSize: 16, lineHeight: 24, fontFamily: font.serif400 },
   gjuhet: {
     flexDirection: "row",
     alignItems: "center",
@@ -468,7 +508,7 @@ const styles = StyleSheet.create({
   gjuhaText: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w700 },
   gjuhaTextAktive: { color: colors.petrol, fontFamily: font.w800 },
   perfundimi: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16 },
-  perfundimiEmri: { fontSize: 17, lineHeight: 23, fontFamily: font.w800 },
+  perfundimiEmri: { fontSize: 16, lineHeight: 22, fontFamily: font.serif700 },
   perfundimiTekst: { fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   pikat: { borderRadius: 16, borderWidth: 1, borderColor: "#EDF1F4", paddingHorizontal: 12 },
   pika: { paddingVertical: 10, gap: 6 },
@@ -482,16 +522,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  pikaEmri: { flex: 1, color: colors.ink, fontSize: 15, lineHeight: 21, fontFamily: font.w700 },
+  pikaEmri: { flex: 1, color: colors.ink, fontSize: 16, lineHeight: 21, fontFamily: font.w700 },
   chip: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, height: 28, borderRadius: 14 },
-  chipText: { fontSize: 13, fontFamily: font.w800 },
+  chipText: { fontSize: 14, fontFamily: font.w800 },
   koment: { backgroundColor: "#F4F7F9", borderRadius: 12, padding: 10, gap: 2 },
   komentEtiketa: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w800, letterSpacing: 0.3 },
-  komentTekst: { color: colors.ink, fontSize: 15, lineHeight: 21, fontFamily: font.w500i },
+  komentTekst: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.serif400i },
   deshmite: { flexDirection: "row", gap: 8, alignItems: "flex-start" },
   deshmiteTekst: { flex: 1, color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   deshmiteEtiketa: { fontFamily: font.w800 },
-  fundi: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  fundi: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w500 },
   lidhje: { minHeight: 44, justifyContent: "center" },
   lidhjeText: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
   shenim: {
@@ -502,5 +542,5 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: colors.ikonaBg,
   },
-  shenimText: { flex: 1, color: colors.petrol, fontSize: 15, lineHeight: 22, fontFamily: font.w600 },
+  shenimText: { flex: 1, color: colors.petrol, fontSize: 16, lineHeight: 22, fontFamily: font.w600 },
 });

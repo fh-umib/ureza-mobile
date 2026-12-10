@@ -52,7 +52,10 @@ export default function RaportiShembull() {
           {fotot.map((f, i) => (
             <View key={i} style={styles.foto}>
               <FotoEPrones lloji={f} pronaId={`shembull-${i}`} />
-              <Text style={styles.fotoOra}>{ora(konteksti.koha, i)}</Text>
+              <View style={styles.fotoOra}>
+                <UrezaIcon name="clock" size={11} color={colors.white} strokeWidth={2.6} />
+                <Text style={styles.fotoOraTeksti}>{ora(konteksti.koha, i)}</Text>
+              </View>
             </View>
           ))}
         </View>
@@ -80,6 +83,7 @@ export default function RaportiShembull() {
           onGjuha={setGjuha}
           lloji={lloji}
           pelqimiVizituarit={lloji === "kujdes" ? "po" : null}
+          pergjigja={{ mikuEmri: konteksti.mikuEmri, koha: konteksti.koha }}
         />
       </View>
 
@@ -128,7 +132,7 @@ function Shembull({ teksti }: { teksti: string }) {
 function Prova({ ikona, teksti }: { ikona: IconName; teksti: string }) {
   return (
     <View style={styles.prova}>
-      <UrezaIcon name={ikona} size={14} color={colors.mint} strokeWidth={2.4} />
+      <UrezaIcon name={ikona} size={14} color={colors.letra} strokeWidth={2.4} />
       <Text style={styles.provaTeksti}>{teksti}</Text>
     </View>
   );
@@ -149,7 +153,7 @@ const styles = StyleSheet.create({
   shenimTeksti: { flex: 1, color: colors.kujdes, fontSize: 14, lineHeight: 19, fontFamily: font.w700 },
   shiriti: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 14, gap: 12, ...hija.karta },
   shiritiKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  shiritiKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
+  shiritiKicker: { color: colors.letra, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
   shiritiNen: { color: colors.onHeroText, fontSize: 12, lineHeight: 17, fontFamily: font.w500 },
   vula: {
     paddingHorizontal: 8,
@@ -160,22 +164,23 @@ const styles = StyleSheet.create({
     borderColor: colors.amber,
     transform: [{ rotate: "-4deg" }],
   },
-  vulaTeksti: { color: colors.amber, fontSize: 11, letterSpacing: 1.5, fontFamily: font.w800 },
+  vulaTeksti: { color: colors.amber, fontSize: 12, letterSpacing: 1.5, fontFamily: font.w800 },
   fotot: { flexDirection: "row", gap: 8 },
   foto: { flex: 1, height: 90, borderRadius: 12, overflow: "hidden" },
+  // the time of the photo as a band along its bottom edge, as in the report
   fotoOra: {
     position: "absolute",
-    left: 6,
-    bottom: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: 6,
-    overflow: "hidden",
-    backgroundColor: "rgba(11,37,48,0.72)",
-    color: colors.white,
-    fontSize: 11,
-    fontFamily: font.w800,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    backgroundColor: "rgba(16,48,59,0.80)",
   },
+  fotoOraTeksti: { color: colors.white, fontSize: 12, fontFamily: font.w800 },
   provat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   prova: {
     flexDirection: "row",
@@ -205,6 +210,6 @@ const styles = StyleSheet.create({
   },
   kornizaEtiketaTeksti: { color: colors.kujdes, fontSize: 12, fontFamily: font.w800 },
   karta: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 16, gap: 10, ...hija.karta },
-  titulli: { color: colors.ink, fontSize: 17, fontFamily: font.w800 },
+  titulli: { color: colors.ink, fontSize: 16, fontFamily: font.w800 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
 });

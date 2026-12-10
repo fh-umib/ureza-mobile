@@ -48,8 +48,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  titulli: { flex: 1, color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
+  titulli: { flex: 1, color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
   pika: { flexDirection: "row", gap: 10, paddingLeft: 4 },
   pikaShenja: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.teal, marginTop: 8 },
-  pikaTeksti: { flex: 1, color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
+  pikaTeksti: { flex: 1, color: colors.textSecondary, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },
 });

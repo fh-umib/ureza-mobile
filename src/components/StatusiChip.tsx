@@ -1,30 +1,19 @@
-import { StyleSheet, Text, View } from "react-native";
-
 import { STATUSET, type Statusi } from "@/lib/vizitat";
 
-import { UrezaIcon } from "./UrezaIcon";
-import { font } from "@/constants/ureza";
+import { ChipiIGjendjes, type ToniIGjendjes } from "./ui/ChipiIGjendjes";
 
-// The status of a visit as a small coloured chip (icon + word, never colour alone).
+// The status of a visit, drawn with the state chip (icon + word, never colour alone). The words
+// and icons come from STATUSET; the tone says what the status means for the reader.
+const TONI: Record<Statusi, ToniIGjendjes> = {
+  kerkuar: "pret",
+  pranuar: "info",
+  vizita: "info",
+  raporti_gati: "gati",
+  miratuar: "gati",
+  kundershtuar: "problem",
+};
+
 export function StatusiChip({ statusi }: { statusi: Statusi }) {
   const s = STATUSET[statusi] ?? STATUSET.kerkuar;
-  return (
-    <View style={[styles.chip, { backgroundColor: s.bg }]}>
-      <UrezaIcon name={s.icon} size={16} color={s.fg} strokeWidth={2.4} />
-      <Text style={[styles.text, { color: s.fg }]}>{s.emri}</Text>
-    </View>
-  );
+  return <ChipiIGjendjes toni={TONI[statusi] ?? "pret"} teksti={s.emri} ikona={s.icon} madhesia="e_madhe" />;
 }
-
-const styles = StyleSheet.create({
-  chip: {
-    alignSelf: "flex-start",
-    height: 32,
-    paddingHorizontal: 12,
-    borderRadius: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  text: { fontSize: 13, fontFamily: font.w700 },
-});

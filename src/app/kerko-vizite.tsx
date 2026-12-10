@@ -1,12 +1,13 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero, useRevealOnFocus } from "@/components/EkraniMeHero";
 import { Kalendari } from "@/components/Kalendari";
 import { Kutia } from "@/components/Kutia";
 import { FotoEPrones } from "@/components/FotoEPrones";
 import { UrezaIcon } from "@/components/UrezaIcon";
+import { Fusha } from "@/components/ui/Fusha";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
@@ -139,7 +140,6 @@ function Forma() {
     if (l !== lloji) setPelqimi(false);
     setLloji(l);
   };
-  const [fokus, setFokus] = useState(false);
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
   const [derguar, setDerguar] = useState<Derguar | null>(null);
@@ -411,22 +411,16 @@ function Forma() {
           </View>
         ) : null}
 
-        <Text style={styles.label}>Udhëzime për Mikun</Text>
-        <TextInput
-          style={[styles.input, fokus && styles.inputFokus]}
+        <Fusha
+          etiketa="Udhëzime për Mikun"
+          ikona="list"
+          shumeRreshta
           value={udhezime}
           onChangeText={setUdhezime}
-          onFocus={() => {
-            setFokus(true);
-            revealSoon();
-          }}
-          onBlur={() => setFokus(false)}
+          onFocus={revealSoon}
           placeholder="p.sh. Shiko çatinë nga jashtë dhe kontrollo a ka pllaka të lëvizura ose shenja uji. Bëj foto nga çdo anë."
-          placeholderTextColor="#8FA3AC"
-          multiline
           maxLength={500}
-          textAlignVertical="top"
-          accessibilityLabel="Udhëzime për Mikun"
+          ndihme={`${udhezime.length}/500 · Miku i lexon para se ta pranojë vizitën.`}
         />
       </View>
 
@@ -531,7 +525,7 @@ const styles = StyleSheet.create({
   foto: { width: 64, height: 64, borderRadius: 14, overflow: "hidden" },
   ikonaPlote: { width: 56, height: 56, borderRadius: 17, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
   opsionTekst: { flex: 1, gap: 2 },
-  opsionTitulli: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
+  opsionTitulli: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
   opsionNen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   radio: {
     width: 26,
@@ -569,7 +563,7 @@ const styles = StyleSheet.create({
   urgjenteIkona: { width: 40, height: 40, borderRadius: 13, backgroundColor: colors.kujdesBg, alignItems: "center", justifyContent: "center" },
   urgjenteIkonaZgjedhur: { backgroundColor: colors.amber },
   urgjenteTitulli: { color: colors.ink, fontSize: 16, fontFamily: font.w800 },
-  urgjenteTeksti: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  urgjenteTeksti: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w500 },
   urgjenteKutia: {
     width: 26,
     height: 26,
@@ -591,7 +585,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.amber,
   },
   urgjenteChipTeksti: { flexShrink: 1, color: colors.ink, fontSize: 12, fontFamily: font.w800 },
-  cmimiNen: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  cmimiNen: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w500 },
   kushtetLidhje: {
     flexDirection: "row",
     alignItems: "center",
@@ -601,8 +595,8 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     backgroundColor: colors.white,
   },
-  kushtetLidhjeTeksti: { color: colors.petrol, fontSize: 15, fontFamily: font.w800 },
-  label: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w700, marginTop: 4 },
+  kushtetLidhjeTeksti: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
+  label: { color: colors.ink, fontSize: 16, lineHeight: 20, fontFamily: font.w700, marginTop: 4 },
   paralajmerim: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -625,8 +619,8 @@ const styles = StyleSheet.create({
     borderColor: colors.ikonaBg,
   },
   sherbimiIkona: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  sherbimiTitulli: { color: colors.ink, fontSize: 15, fontFamily: font.w800 },
-  sherbimiTeksti: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w600 },
+  sherbimiTitulli: { color: colors.ink, fontSize: 16, fontFamily: font.w800 },
+  sherbimiTeksti: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w600 },
   kursen: {
     flexDirection: "row",
     alignItems: "center",
@@ -638,7 +632,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.okBg,
     marginTop: 4,
   },
-  kursenTeksti: { color: colors.ok, fontSize: 11, fontFamily: font.w800 },
+  kursenTeksti: { color: colors.ok, fontSize: 12, fontFamily: font.w800 },
   cmimiOpsionit: { alignItems: "flex-end" },
   cmimiOpsionitVlera: { color: colors.ink, fontSize: 20, lineHeight: 24, fontFamily: font.w800 },
   vija: { paddingLeft: 2 },
@@ -659,8 +653,8 @@ const styles = StyleSheet.create({
   vijaNrEPare: { color: colors.white },
   vijaLinja: { flex: 1, width: 2, minHeight: 14, backgroundColor: colors.line },
   vijaTrupi: { flex: 1, paddingBottom: 12 },
-  vijaEtiketa: { color: colors.textSecondary, fontSize: 11, letterSpacing: 0.4, fontFamily: font.w800 },
-  vijaData: { color: colors.ink, fontSize: 15, fontFamily: font.w700 },
+  vijaEtiketa: { color: colors.textSecondary, fontSize: 12, letterSpacing: 0.4, fontFamily: font.w800 },
+  vijaData: { color: colors.ink, fontSize: 16, fontFamily: font.w700 },
   dataTeksti: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   input: {
     minHeight: 104,
@@ -687,12 +681,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  primaryText: { color: colors.white, fontSize: 17, fontFamily: font.w700 },
+  primaryText: { color: colors.white, fontSize: 16, fontFamily: font.w700 },
   disabled: { opacity: 0.6 },
   dytesor: { minHeight: 48, alignItems: "center", justifyContent: "center" },
   dytesorText: { color: colors.petrol, fontSize: 16, fontFamily: font.w700 },
   bosh: { backgroundColor: colors.white, borderRadius: 20, padding: 20, gap: 8, borderWidth: 1, borderColor: "#E3EAF0" },
-  boshTitle: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
+  boshTitle: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
   boshText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   sukses: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 24, gap: 14, ...hija.karta },
   suksesChip: {
@@ -705,9 +699,9 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     backgroundColor: colors.ikonaBg,
   },
-  suksesChipTeksti: { flexShrink: 1, color: colors.petrol, fontSize: 13, fontFamily: font.w800 },
-  suksesData: { color: colors.ink, fontSize: 17, fontFamily: font.w800 },
+  suksesChipTeksti: { flexShrink: 1, color: colors.petrol, fontSize: 14, fontFamily: font.w800 },
+  suksesData: { color: colors.ink, fontSize: 16, fontFamily: font.w800 },
   suksesIkona: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.teal, alignItems: "center", justifyContent: "center" },
-  suksesTitulli: { color: colors.ink, fontSize: 22, lineHeight: 28, fontFamily: font.w800 },
-  suksesTeksti: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
+  suksesTitulli: { color: colors.ink, fontSize: 20, lineHeight: 28, fontFamily: font.w800 },
+  suksesTeksti: { color: colors.textSecondary, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },
 });

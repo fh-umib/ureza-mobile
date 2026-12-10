@@ -41,7 +41,7 @@ export default function Privatesia() {
 }
 
 const styles = StyleSheet.create({
-  versioni: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, textAlign: "center", fontFamily: font.w400 },
+  versioni: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, textAlign: "center", fontFamily: font.w400 },
   lidhja: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  lidhjaTeksti: { color: colors.petrol, fontSize: 15, fontFamily: font.w700, textDecorationLine: "underline" },
+  lidhjaTeksti: { color: colors.petrol, fontSize: 16, fontFamily: font.w700, textDecorationLine: "underline" },
 });

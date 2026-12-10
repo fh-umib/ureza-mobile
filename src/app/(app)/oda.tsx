@@ -511,12 +511,12 @@ const styles = StyleSheet.create({
     gap: 8,
     alignSelf: "stretch",
   },
-  primaryText: { color: colors.white, fontSize: 17, fontFamily: font.w700 },
+  primaryText: { color: colors.white, fontSize: 16, fontFamily: font.w700 },
 
   bosh: { backgroundColor: colors.white, borderRadius: 22, padding: 16, gap: 8, ...hija.karta },
   boshFoto: { height: 140, borderRadius: 16, overflow: "hidden", marginBottom: 6 },
   boshTitle: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
-  boshText: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, fontFamily: font.w500, marginBottom: 8 },
+  boshText: { color: colors.textSecondary, fontSize: 16, lineHeight: 21, fontFamily: font.w500, marginBottom: 8 },
 
   // waiting for a decision
   vemendja: { backgroundColor: colors.white, borderRadius: 22, padding: 16, gap: 10, ...hija.karta },
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   vemendjaTitulli: { color: colors.ink, fontSize: 16, lineHeight: 21, fontFamily: font.w800 },
-  vemendjaTeksti: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
+  vemendjaTeksti: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w500 },
   vemendjaRresht: {
     minHeight: 48,
     flexDirection: "row",
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 6,
   },
-  shifraVlera: { color: colors.ink, fontSize: 22, lineHeight: 28, fontFamily: font.w800 },
+  shifraVlera: { color: colors.ink, fontSize: 20, lineHeight: 28, fontFamily: font.w800 },
   shifraEtiketa: { color: colors.textSecondary, fontSize: 12, lineHeight: 16, fontFamily: font.w600 },
 
   // cards
@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: colors.petrol,
   },
-  pronaVeprimTeksti: { color: colors.white, fontSize: 13, fontFamily: font.w800 },
+  pronaVeprimTeksti: { color: colors.white, fontSize: 14, fontFamily: font.w800 },
   pronaHap: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 
   // history
@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
   filtriNumriAktiv: { backgroundColor: "rgba(255,255,255,0.2)" },
   filtriNumriTeksti: { color: colors.petrol, fontSize: 12, fontFamily: font.w800 },
   filtriNumriTekstiAktiv: { color: colors.white },
-  asnje: { color: colors.textSecondary, fontSize: 15, textAlign: "center", paddingVertical: 16, fontFamily: font.w400 },
+  asnje: { color: colors.textSecondary, fontSize: 16, textAlign: "center", paddingVertical: 16, fontFamily: font.w400 },
 
   grupi: { gap: 0 },
   muajiRresht: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
@@ -642,8 +642,8 @@ const styles = StyleSheet.create({
 
   koha: { flexDirection: "row", gap: 10 },
   dita: { width: 38, alignItems: "center", paddingTop: 12 },
-  ditaNumri: { color: colors.ink, fontSize: 22, lineHeight: 26, fontFamily: font.w800 },
-  ditaEmri: { color: colors.textSecondary, fontSize: 11, fontFamily: font.w800, letterSpacing: 0.5 },
+  ditaNumri: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
+  ditaEmri: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w800, letterSpacing: 0.5 },
   boshti: { width: 22, alignItems: "center", paddingTop: 16 },
   nyja: {
     width: 22,
@@ -669,5 +669,5 @@ const styles = StyleSheet.create({
   vizitaNen: { color: colors.textSecondary, fontSize: 14, lineHeight: 19, fontFamily: font.w500 },
   vizitaFund: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   miku: { flexDirection: "row", alignItems: "center", gap: 5, flexShrink: 1 },
-  mikuTeksti: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w600, flexShrink: 1 },
+  mikuTeksti: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600, flexShrink: 1 },
 });

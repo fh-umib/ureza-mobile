@@ -145,9 +145,9 @@ const styles = StyleSheet.create({
   mbyllur: { backgroundColor: colors.ikonaBg },
   rreshtIkone: { flexDirection: "row", alignItems: "center", gap: 10 },
   titulli: { flex: 1, color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
-  tekst: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
+  tekst: { color: colors.textSecondary, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },
   shenimi: { color: colors.ink, fontSize: 16, lineHeight: 24, fontFamily: font.w500i },
-  koha: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w600 },
+  koha: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600 },
   zgjedhjet: { gap: 10 },
   zgjedhja: {
     flexDirection: "row",
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   pika: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.petrol },
   zgjedhjaTekst: { flex: 1, gap: 2 },
   zgjedhjaTitulli: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
-  etiketa: { color: colors.ink, fontSize: 15, fontFamily: font.w700, marginTop: 4 },
+  etiketa: { color: colors.ink, fontSize: 16, fontFamily: font.w700, marginTop: 4 },
   input: {
     minHeight: 110,
     borderRadius: 16,
@@ -188,9 +188,9 @@ const styles = StyleSheet.create({
     fontFamily: font.w500,
   },
   inputFokus: { borderColor: colors.petrol, borderWidth: 2 },
-  numrues: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w600, textAlign: "right" },
+  numrues: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600, textAlign: "right" },
   gabim: { color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   primary: { height: 56, borderRadius: 16, backgroundColor: colors.petrol, alignItems: "center", justifyContent: "center" },
-  primaryText: { color: colors.white, fontSize: 17, fontFamily: font.w700 },
+  primaryText: { color: colors.white, fontSize: 16, fontFamily: font.w700 },
   disabled: { opacity: 0.6 },
 });

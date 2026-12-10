@@ -104,7 +104,10 @@ export function DeshmiteVizites({ vizita }: { vizita: Vizita }) {
                 ) : (
                   <View style={styles.foto} />
                 )}
-                <Text style={styles.fotoOra}>{oraNeTekst(foto.koha)}</Text>
+                <View style={styles.fotoOra}>
+                  <UrezaIcon name="clock" size={12} color={colors.white} strokeWidth={2.6} />
+                  <Text style={styles.fotoOraTeksti}>{oraNeTekst(foto.koha)}</Text>
+                </View>
               </View>
             ))}
           </View>
@@ -136,27 +139,28 @@ export function DeshmiteVizites({ vizita }: { vizita: Vizita }) {
 const styles = StyleSheet.create({
   karta: { backgroundColor: colors.white, borderRadius: 20, padding: 20, gap: 10 },
   titulli: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
-  tekst: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
+  tekst: { color: colors.textSecondary, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },
   rresht: { flexDirection: "row", alignItems: "center", gap: 10 },
-  vlera: { color: colors.ink, fontSize: 17, fontFamily: font.w700 },
+  vlera: { color: colors.ink, fontSize: 16, fontFamily: font.w700 },
   dytesor: { minHeight: 44, alignItems: "flex-start", justifyContent: "center" },
   dytesorText: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
   rrjeta: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   miniatura: { width: "48%", aspectRatio: 1, borderRadius: 14, overflow: "hidden", backgroundColor: "#E3EAF0" },
   foto: { width: "100%", height: "100%" },
+  // the time of the photo as a band along its bottom edge, as in the report
   fotoOra: {
     position: "absolute",
-    left: 8,
-    bottom: 8,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
     paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    overflow: "hidden",
-    backgroundColor: "rgba(11,37,48,0.72)",
-    color: colors.white,
-    fontSize: 13,
-    fontFamily: font.w700,
+    paddingVertical: 4,
+    backgroundColor: "rgba(16,48,59,0.80)",
   },
+  fotoOraTeksti: { color: colors.white, fontSize: 12, fontFamily: font.w800 },
   pill: { alignSelf: "flex-start", backgroundColor: "#FCEFD2", borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3 },
   pillText: { color: "#7A4A06", fontSize: 12, fontFamily: font.w700 },
 });

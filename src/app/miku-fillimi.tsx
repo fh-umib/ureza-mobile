@@ -492,14 +492,14 @@ const styles = StyleSheet.create({
   },
   treguesPikaAktive: { borderColor: colors.petrol, borderWidth: 3 },
   treguesPikaBere: { backgroundColor: colors.petrol, borderColor: colors.petrol },
-  treguesNumri: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w700 },
+  treguesNumri: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w700 },
   treguesNumriAktiv: { color: colors.petrol, fontFamily: font.w800 },
-  treguesEmri: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w600 },
+  treguesEmri: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600 },
   treguesEmriAktiv: { color: colors.petrol, fontFamily: font.w800 },
 
   // fields
   fusha: { gap: 6 },
-  label: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w700 },
+  label: { color: colors.ink, fontSize: 16, lineHeight: 20, fontFamily: font.w700 },
   fushaIkona: { position: "absolute", left: 16, top: 17, zIndex: 1 },
   input: {
     height: 56,

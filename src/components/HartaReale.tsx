@@ -81,8 +81,8 @@ export function HartaReale({
               key={`rreth-${p.id}`}
               center={{ latitude: p.k.lat, longitude: p.k.lng }}
               radius={RREZJA_E_PRONES}
-              fillColor={zgjedhurAktual ? "rgba(140,224,203,0.30)" : "rgba(140,224,203,0.16)"}
-              strokeColor={colors.mint}
+              fillColor={zgjedhurAktual ? "rgba(245,241,232,0.30)" : "rgba(245,241,232,0.16)"}
+              strokeColor={colors.letra}
               strokeWidth={zgjedhurAktual ? 3 : 2}
             />
           ) : (
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   flluskaZgjedhur: { minWidth: 42, height: 42, borderRadius: 21, borderWidth: 4 },
-  flluskaTeksti: { fontSize: 15, fontFamily: font.w800 },
+  flluskaTeksti: { fontSize: 16, fontFamily: font.w800 },
   emri: {
     maxWidth: 200,
     paddingHorizontal: 12,

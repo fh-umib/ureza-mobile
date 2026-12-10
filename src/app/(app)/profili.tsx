@@ -930,13 +930,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.kujdesBg,
   },
   kokaYjetNumri: { flexDirection: "row", alignItems: "center", gap: 6 },
-  kokaYjetVlera: { color: colors.ink, fontSize: 28, lineHeight: 32, fontFamily: font.w800 },
-  kokaYjetTeksti: { color: colors.kujdes, fontSize: 13, lineHeight: 18, fontFamily: font.w700 },
+  kokaYjetVlera: { color: colors.ink, fontSize: 26, lineHeight: 32, fontFamily: font.w800 },
+  kokaYjetTeksti: { color: colors.kujdes, fontSize: 14, lineHeight: 18, fontFamily: font.w700 },
   komenti: { gap: 6, paddingVertical: 4 },
   komentiNdarje: { borderTopWidth: 1, borderTopColor: colors.background, paddingTop: 12 },
   komentiKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   komentiData: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w600 },
-  komentiTeksti: { color: colors.ink, fontSize: 15, lineHeight: 22, fontFamily: font.w500i },
+  komentiTeksti: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w500i },
   avatar: {
     width: 72,
     height: 72,
@@ -948,7 +948,7 @@ const styles = StyleSheet.create({
   avatarText: { color: colors.white, fontSize: 26, fontFamily: font.w800 },
   kryeTekst: { flex: 1, minWidth: 0 },
   emri: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
-  email: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, fontFamily: font.w500 },
+  email: { color: colors.textSecondary, fontSize: 16, lineHeight: 21, fontFamily: font.w500 },
   distinktivet: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
   distinktivPuna: { maxWidth: "100%", flexShrink: 1 },
   distinktiv: {
@@ -959,20 +959,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 5,
   },
-  distinktivText: { fontSize: 13, fontFamily: font.w800 },
+  distinktivText: { fontSize: 14, fontFamily: font.w800 },
 
   // completeness
   progresi: { flexDirection: "row", alignItems: "center", gap: 16 },
-  progresiTitulli: { color: colors.ink, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
+  progresiTitulli: { color: colors.ink, fontSize: 20, lineHeight: 24, fontFamily: font.w800 },
   unazaMes: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
-  unazaNumri: { color: colors.ink, fontSize: 18, fontFamily: font.w800 },
+  unazaNumri: { color: colors.ink, fontSize: 20, fontFamily: font.w800 },
   ndihme: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   ndihmeMadhe: { color: colors.textSecondary, fontSize: 16, lineHeight: 24, fontFamily: font.w500 },
 
   // form
   forma: { gap: 14, marginTop: 4 },
   fusha: { gap: 6 },
-  label: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w700 },
+  label: { color: colors.ink, fontSize: 16, lineHeight: 20, fontFamily: font.w700 },
   ikona: { position: "absolute", left: 16, top: 17, zIndex: 1 },
   input: {
     height: 56,
@@ -1011,7 +1011,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   gjuhaAktive: { backgroundColor: colors.ikonaBg },
-  gjuhaText: { color: colors.textSecondary, fontSize: 15, fontFamily: font.w600 },
+  gjuhaText: { color: colors.textSecondary, fontSize: 16, fontFamily: font.w600 },
   gjuhaTextAktive: { color: colors.petrol, fontFamily: font.w800 },
   primary: {
     height: 56,
@@ -1022,7 +1022,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  primaryText: { color: colors.white, fontSize: 17, fontFamily: font.w700 },
+  primaryText: { color: colors.white, fontSize: 16, fontFamily: font.w700 },
   rrezik: {
     height: 56,
     borderRadius: 16,
@@ -1042,7 +1042,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: colors.ikonaBg,
   },
-  shenimText: { flex: 1, color: colors.petrol, fontSize: 15, lineHeight: 22, fontFamily: font.w600 },
+  shenimText: { flex: 1, color: colors.petrol, fontSize: 16, lineHeight: 22, fontFamily: font.w600 },
 
   // groups and rows
   listaNdezesish: { marginTop: 2 },
@@ -1070,7 +1070,7 @@ const styles = StyleSheet.create({
   lidhjaTekst: { flex: 1, minWidth: 0 },
   kerkesa: { gap: 6, padding: 14, borderRadius: 16, backgroundColor: colors.kujdesBg },
   kerkesaTitulli: { color: colors.kujdes, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
-  kerkesaText: { color: colors.kujdes, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
+  kerkesaText: { color: colors.kujdes, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },
 
   // one row: icon on the left, the text, an arrow on the right when it opens something
   rreshti: {
@@ -1105,5 +1105,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  dilText: { color: colors.error, fontSize: 17, fontFamily: font.w800 },
+  dilText: { color: colors.error, fontSize: 16, fontFamily: font.w800 },
 });

@@ -7,6 +7,12 @@ import {
   Figtree_800ExtraBold,
   useFonts,
 } from "@expo-google-fonts/figtree";
+import {
+  SourceSerif4_400Regular,
+  SourceSerif4_400Regular_Italic,
+  SourceSerif4_600SemiBold,
+  SourceSerif4_700Bold,
+} from "@expo-google-fonts/source-serif-4";
 import { Stack, usePathname, useRootNavigationState, useRouter, type Href } from "expo-router";
 import { useEffect } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
@@ -78,7 +84,7 @@ function Rrugat() {
       </Stack>
       {/* covers the task list while the profile loads and for the moment it takes to move on */}
       {dukeLexuarProfilin || drejto ? (
-        <View style={styles.mbulese}>{dukeLexuarProfilin ? <ActivityIndicator color={colors.mint} size="large" /> : null}</View>
+        <View style={styles.mbulese}>{dukeLexuarProfilin ? <ActivityIndicator color={colors.letra} size="large" /> : null}</View>
       ) : null}
     </>
   );
@@ -93,6 +99,10 @@ export default function RootLayout() {
     Figtree_600SemiBold,
     Figtree_700Bold,
     Figtree_800ExtraBold,
+    SourceSerif4_400Regular,
+    SourceSerif4_400Regular_Italic,
+    SourceSerif4_600SemiBold,
+    SourceSerif4_700Bold,
   });
   if (!fontetGati && !gabimIFontit) return <View style={styles.mbulese} />;
 

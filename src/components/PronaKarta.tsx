@@ -70,8 +70,8 @@ export function PronaKarta({
             accessible
             accessibilityLabel="Ka vendndodhje të saktë GPS"
           >
-            <Ikona emri="gps" madhesia={13} ngjyra={colors.mint} />
-            <Text style={[styles.distinktivTeksti, { color: colors.mint }]}>GPS</Text>
+            <Ikona emri="gps" madhesia={13} ngjyra={colors.letra} />
+            <Text style={[styles.distinktivTeksti, { color: colors.letra }]}>GPS</Text>
           </View>
         ) : null}
         {/* the owner's photo: a small frosted "Ndrysho" in the corner when there is one, so the
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 6,
   },
-  shifraVlera: { color: colors.ink, fontSize: 24, lineHeight: 28, fontFamily: font.w800 },
+  shifraVlera: { color: colors.ink, fontSize: 26, lineHeight: 34, fontFamily: font.w800 },
   shifraEtiketa: { color: colors.textSecondary, fontSize: 12, lineHeight: 16, fontFamily: font.w600 },
   shtypur: { opacity: 0.85, transform: [{ scale: 0.97 }] },
   karta: {
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
   ftesaNen: { color: "rgba(255,255,255,0.82)", fontSize: 12, lineHeight: 16, fontFamily: font.w600 },
   distinktivTeksti: { color: colors.white, fontSize: 12, fontFamily: font.w800, letterSpacing: 0.3 },
   trupi: { paddingHorizontal: 16, paddingTop: 14, gap: 6, alignItems: "flex-start" },
-  emri: { color: colors.ink, fontSize: 19, lineHeight: 24, fontFamily: font.w800 },
+  emri: { color: colors.ink, fontSize: 20, lineHeight: 24, fontFamily: font.w800 },
   meta: { flexDirection: "row", alignItems: "center", gap: 4 },
   udhezime: {
     minHeight: 36,
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   udhezimeIkona: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
-  udhezimeTeksti: { color: colors.petrol, fontSize: 13, fontFamily: font.w800 },
+  udhezimeTeksti: { color: colors.petrol, fontSize: 14, fontFamily: font.w800 },
   metaTeksti: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600, flexShrink: 1 },
   chip: {
     flexDirection: "row",

@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   gjilpera: { position: "absolute", left: "50%", top: "50%", marginLeft: -20, marginTop: -50, pointerEvents: "none" },
   siper: { position: "absolute", left: 12, right: 12, flexDirection: "row", gap: 8, alignItems: "flex-start" },
   udhezim: { flex: 1, padding: 12, borderRadius: 16, backgroundColor: "rgba(23,63,78,0.9)", gap: 2 },
-  titulli: { color: colors.white, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
+  titulli: { color: colors.white, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
   tekst: { color: colors.onHeroText, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   mbyll: {
     width: 48,
@@ -153,6 +153,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  konfirmoText: { color: colors.white, fontSize: 17, fontFamily: font.w700 },
+  konfirmoText: { color: colors.white, fontSize: 16, fontFamily: font.w700 },
   disabled: { opacity: 0.45 },
 });

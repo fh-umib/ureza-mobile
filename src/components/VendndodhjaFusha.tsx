@@ -142,7 +142,7 @@ export function VendndodhjaFusha({
 
 const styles = StyleSheet.create({
   fusha: { gap: 6 },
-  label: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w700 },
+  label: { color: colors.ink, fontSize: 16, lineHeight: 20, fontFamily: font.w700 },
   ndihme: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   input: {
     height: 56,
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   inputFokus: { borderColor: colors.petrol },
   inputGabim: { borderColor: colors.error },
   rresht: { flexDirection: "row", alignItems: "center", gap: 8 },
-  ok: { color: colors.ok, fontSize: 15, lineHeight: 20, fontFamily: font.w700 },
+  ok: { color: colors.ok, fontSize: 16, lineHeight: 20, fontFamily: font.w700 },
   gabim: { color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   telefoni: {
     minHeight: 48,

@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 4,
   },
-  titulli: { color: colors.ink, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
-  teksti: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
+  titulli: { color: colors.ink, fontSize: 20, lineHeight: 24, fontFamily: font.w800 },
+  teksti: { color: colors.textSecondary, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },
   butoni: { marginTop: 6 },
 });

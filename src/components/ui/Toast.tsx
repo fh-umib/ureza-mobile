@@ -112,5 +112,5 @@ const styles = StyleSheet.create({
     ...hija.larte,
   },
   ikona: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
-  teksti: { flex: 1, color: colors.ink, fontSize: 15, lineHeight: 21, fontFamily: font.w700 },
+  teksti: { flex: 1, color: colors.ink, fontSize: 16, lineHeight: 21, fontFamily: font.w700 },
 });
