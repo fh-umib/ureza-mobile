@@ -17,7 +17,6 @@ import Svg, { Path, Rect } from "react-native-svg";
 
 import { UrezaIcon } from "@/components/UrezaIcon";
 import { UrezaLogo } from "@/components/UrezaLogo";
-import { UrezaScene } from "@/components/UrezaScene";
 import { colors, font } from "@/constants/ureza";
 import { useKeyboardReveal } from "@/hooks/use-keyboard-reveal";
 import { EMRAT_E_ROLEVE, useProfili } from "@/lib/profili";
@@ -25,6 +24,9 @@ import { hyr, hyrMeGoogle, krijoLlogari } from "@/lib/sesioni";
 
 // Screen 1 of the design: sign in / create account with Supabase Auth, for the role chosen on
 // the previous screen (kush-je.tsx). After signing in, the guard in _layout.tsx moves the app on.
+// The header is on paper like the welcome screen (#27): the mark with the name, a serif title and
+// one line, low enough that the fields and "Vazhdo me Google" fit on a small phone. No night sky
+// and no bridge with towers.
 
 type Mode = "hyrje" | "krijim";
 type Message = { kind: "error" | "info"; text: string };
@@ -193,7 +195,7 @@ export default function Hyrja() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <ScrollView
         ref={scrollRef}
         onScroll={trackScroll}
@@ -204,24 +206,18 @@ export default function Hyrja() {
         contentContainerStyle={[styles.scroll, { paddingBottom: keyboardHeight }]}
         showsVerticalScrollIndicator={false}
       >
-          <View style={styles.hero}>
-            <View style={StyleSheet.absoluteFill}>
-              <UrezaScene />
+          <View style={[styles.hero, { paddingTop: Math.max(insets.top, 24) + 12 }]}>
+            <View style={styles.brand}>
+              <UrezaLogo size={40} />
+              <Text style={styles.brandName}>Urëza</Text>
             </View>
-            <View style={[styles.heroContent, { paddingTop: Math.max(insets.top, 44) }]}>
-              <View style={styles.brand}>
-                <UrezaLogo size={60} />
-                <Text style={styles.brandName}>Urëza</Text>
-              </View>
-              <View style={styles.heroText}>
-                <Text style={styles.kicker}>AFËR, EDHE KUR JE LARG</Text>
-                <Text style={styles.title} accessibilityRole="header">
-                  {creating ? "Mirë se vjen." : "Mirë se u ktheve."}
-                </Text>
-                <Text style={styles.subtitle}>
-                  {creating ? "Krijo llogarinë tënde." : "Hyr për të ndjekur vizitat."}
-                </Text>
-              </View>
+            <View style={styles.heroText}>
+              <Text style={styles.title} accessibilityRole="header">
+                {creating ? "Mirë se vjen." : "Mirë se u ktheve."}
+              </Text>
+              <Text style={styles.subtitle}>
+                {creating ? "Krijo llogarinë tënde." : "Hyr për të ndjekur vizitat."}
+              </Text>
             </View>
           </View>
 
@@ -348,16 +344,14 @@ export default function Hyrja() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
+  root: { flex: 1, backgroundColor: colors.letra },
   scroll: { flexGrow: 1 },
-  hero: { height: 440, backgroundColor: colors.hero },
-  heroContent: { paddingHorizontal: 24 },
-  brand: { flexDirection: "row", alignItems: "center", gap: 14 },
-  brandName: { color: colors.white, fontSize: 34, lineHeight: 44, fontFamily: font.w800 },
-  heroText: { marginTop: 46 },
-  kicker: { color: colors.letra, fontSize: 12, lineHeight: 16, fontFamily: font.w700, letterSpacing: 1.5 },
-  title: { marginTop: 6, color: colors.white, fontSize: 34, lineHeight: 44, fontFamily: font.w800 },
-  subtitle: { marginTop: 6, color: colors.onHeroText, fontSize: 16, lineHeight: 24, fontFamily: font.w500 },
+  hero: { backgroundColor: colors.letra, paddingHorizontal: 24, paddingBottom: 44 },
+  brand: { flexDirection: "row", alignItems: "center", gap: 10 },
+  brandName: { color: colors.ink, fontSize: 20, fontFamily: font.w800, letterSpacing: 0.3 },
+  heroText: { marginTop: 24 },
+  title: { color: colors.ink, fontSize: 34, lineHeight: 40, fontFamily: font.serif700, letterSpacing: -0.3 },
+  subtitle: { marginTop: 6, color: colors.textSecondary, fontSize: 16, lineHeight: 24, fontFamily: font.w500 },
   sheet: {
     flexGrow: 1,
     marginTop: -24,
@@ -369,10 +363,10 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
     gap: 16,
     shadowColor: "#0B2530",
-    shadowOffset: { width: 0, height: -6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 20,
-    elevation: 8,
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 4,
   },
   sheetTitle: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
   field: { gap: 6 },
