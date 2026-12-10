@@ -72,6 +72,7 @@ Nga 12 klientët e parë (testuesit), **vetëm 1 paguan, 11 janë falas**.
   - Miku merr **6 €**, Urëza **4 €**;
   - aplikacioni dhe kontrata e tregojnë vetë këtë çmim: vizita e parë e çdo klienti kushton 10 €.
 - **11 testuesit e tjerë (U3–U12):** vizita është falas, edhe pse aplikacioni tregon 10 €. Ua themi paraprakisht. Aty nuk shënohet asnjë pagesë.
+  - Edhe Miku i bën këto 11 vizita falas. Te **Puna** aplikacioni i tregon "6 € të fituara" edhe për to, por këto para nuk paguhen. Paguhet vetëm vizita e U2.
 - **Pas këtyre 12 klientëve, çdo klient paguan:** 10 € për vizitën e parë, pastaj 15 € (ose çmimin e paketës ose të vizitës urgjente).
 
 ## 6. Çka na tregon secili testues
