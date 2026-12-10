@@ -8,7 +8,7 @@ import { FotoEPrones } from "@/components/FotoEPrones";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { UrezaLogo } from "@/components/UrezaLogo";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
-import { CMIMI_TEKST } from "@/lib/kushtet";
+import { CMIMI_I_PARE, CMIMI_TEKST, VIZITA_E_PARE_TEKST } from "@/lib/kushtet";
 
 // Welcome screen (the professor's brand proposal, 9 Dec 2026): on paper, like a document. The
 // mark with the name, the promise in one line, a house, the three proofs a Miku brings, and the
@@ -62,10 +62,17 @@ export default function Miresevini() {
         entering={FadeInUp.delay(380).duration(600)}
         style={[styles.fundi, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}
       >
-        {/* the price before the button: no surprise later */}
-        <View style={styles.cmimi} accessible accessibilityLabel={`Një vizitë kushton ${CMIMI_TEKST}. Paguhet vetëm vizita e kryer.`}>
-          <Text style={styles.cmimiVlera}>{CMIMI_TEKST}</Text>
-          <Text style={styles.cmimiTeksti}>për vizitë · paguhet vetëm vizita e kryer</Text>
+        {/* the price before the button: the first visit, then the usual price, so no surprise later */}
+        <View
+          style={styles.cmimi}
+          accessible
+          accessibilityLabel={`${VIZITA_E_PARE_TEKST}, pastaj ${CMIMI_TEKST} për vizitë. Paguhet vetëm vizita e kryer.`}
+        >
+          <View style={styles.cmimiKrye}>
+            <Text style={styles.cmimiVlera}>{CMIMI_I_PARE} €</Text>
+            <Text style={styles.cmimiEtiketa}>vizita e parë</Text>
+          </View>
+          <Text style={styles.cmimiTeksti}>pastaj {CMIMI_TEKST} për vizitë · paguhet vetëm vizita e kryer</Text>
         </View>
         <Pressable
           style={({ pressed }) => [styles.butoni, pressed && styles.shtypur]}
@@ -101,7 +108,9 @@ const styles = StyleSheet.create({
   },
   deshmiaTeksti: { color: colors.ink, fontSize: 14, fontFamily: font.w700 },
   fundi: { paddingHorizontal: 24, paddingTop: 12, gap: 12, backgroundColor: colors.letra },
-  cmimi: { flexDirection: "row", alignItems: "baseline", gap: 8 },
+  cmimi: { gap: 2 },
+  cmimiKrye: { flexDirection: "row", alignItems: "baseline", gap: 8 },
+  cmimiEtiketa: { color: colors.ink, fontSize: 16, fontFamily: font.w700 },
   cmimiVlera: { color: colors.ink, fontSize: 26, fontFamily: font.w800 },
   cmimiTeksti: { flexShrink: 1, color: colors.textSecondary, fontSize: 14, fontFamily: font.w600 },
   butoni: {
