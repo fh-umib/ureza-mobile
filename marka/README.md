@@ -10,6 +10,11 @@ Ky dosje nuk hyn në aplikacion; është për faqen e Play Store dhe për ndrysh
 - `svg/`: origjinalet e ikonës (ndrysho këto, jo PNG-të). Logoja brenda aplikacionit
   (`src/components/UrezaLogo.tsx`) përdor të njëjtat koordinata si `svg/icon.svg`.
 
+Brenda aplikacionit:
+
+- `assets/images/ilustrimi-shtepia.jpg`: ilustrimi i shtëpisë në ekranin e mirëseardhjes, nga kiti
+  (`brand/ilustrimi-shtepia.png`, 1536 × 1024). U zvogëlua në 1200 × 800 dhe u ruajt si JPEG (108 KB).
+
 Pamjet e ekranit për Play Store (5 copë, 1080 × 1920) bëhen nga APK-ja e parë, me të dhëna sintetike:
 Ballina me katalogun, kërkesa për vizitë, raporti, Oda dhe Puna e Mikut. Pamjet e kitit janë ilustrime.
 
