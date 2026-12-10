@@ -1,0 +1,16 @@
+# Marka e Urëzës për Google Play
+
+Nga kiti i markës i profesorit ("Urëza: marka dhe klientët e parë", 9 dhjetor 2026, koncepti C).
+Ky dosje nuk hyn në aplikacion; është për faqen e Play Store dhe për ndryshimet e ardhshme.
+
+- `store/feature-graphic-1024x500.png`: grafika e Play Store. Teksti i vogël u ndryshua (issue #23):
+  "brenda 24 orëve" u bë "Raporti me foto live, GPS dhe zë, sapo Miku të kryejë vizitën.",
+  sepse aplikacioni nuk e premton afatin 24 orë. Shkronja: Figtree Regular 20 px, ngjyra #CFE0E6.
+- `store/play-store-icon-512.png`: ikona 512 × 512 për listimin (Google e rrumbullakon vetë).
+- `svg/`: origjinalet e ikonës (ndrysho këto, jo PNG-të). Logoja brenda aplikacionit
+  (`src/components/UrezaLogo.tsx`) përdor të njëjtat koordinata si `svg/icon.svg`.
+
+Pamjet e ekranit për Play Store (5 copë, 1080 × 1920) bëhen nga APK-ja e parë, me të dhëna sintetike:
+Ballina me katalogun, kërkesa për vizitë, raporti, Oda dhe Puna e Mikut. Pamjet e kitit janë ilustrime.
+
+Ngjyrat: petrol #175568 · boja #173C48 · letra #F5F1E8 · drita (vetëm logo) #E0A84A.
