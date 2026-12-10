@@ -5,11 +5,14 @@ import Svg, { Path, Rect } from "react-native-svg";
 
 import { colors, font } from "@/constants/ureza";
 import { RREZJA_E_PRONES } from "@/lib/gjeo";
+import { KA_HARTE_REALE } from "@/lib/harta";
 
+import { HartaEVizatuar } from "./HartaEVizatuar";
 import type { PikaNeHarte } from "./HartaKosoves";
 import { UrezaIcon } from "./UrezaIcon";
 
-// The real map (Apple Maps on the iPhone, no key needed): satellite with labels, so the houses show
+// The real map (Apple Maps on the iPhone, no key needed; Google Maps on Android only with our key,
+// otherwise the drawn map, see src/lib/harta.ts): satellite with labels, so the houses show
 // as they are. Each property is a house with a circle of 150 m around it (the radius inside which the
 // GPS of a visit counts as "inside the property"); a property known only by its town gets a big dashed
 // circle instead. The web version is in HartaReale.web.tsx.
@@ -24,21 +27,27 @@ function regjioniNe(p: PikaNeHarte): Region {
   return { latitude: p.k.lat, longitude: p.k.lng, latitudeDelta: delta, longitudeDelta: delta };
 }
 
-export function HartaReale({
-  pikat,
-  zgjedhurId,
-  onZgjidh,
-  gjeresia,
-  lartesia,
-  siper,
-}: {
+type Props = {
   pikat: PikaNeHarte[];
   zgjedhurId: string | null;
   onZgjidh: (id: string) => void;
   gjeresia: number;
   lartesia: number;
   siper: number; // the space at the top taken by the title, so a point never hides behind it
-}) {
+};
+
+export function HartaReale(props: Props) {
+  return KA_HARTE_REALE ? <HartaGoogle {...props} /> : <HartaEVizatuar {...props} />;
+}
+
+function HartaGoogle({
+  pikat,
+  zgjedhurId,
+  onZgjidh,
+  gjeresia,
+  lartesia,
+  siper,
+}: Props) {
   const hartaRef = useRef<MapView>(null);
   const [gati, setGati] = useState(false);
   const [lloji, setLloji] = useState<MapType>("hybrid");

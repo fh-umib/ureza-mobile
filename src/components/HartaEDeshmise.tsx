@@ -4,12 +4,14 @@ import Svg, { Circle as SvgCircle, Path, Rect } from "react-native-svg";
 
 import { colors, font } from "@/constants/ureza";
 import { RREZJA_E_PRONES, krahaso, lidhjaEHartes, type GjendjaEGps, type Koordinata } from "@/lib/gjeo";
+import { KA_HARTE_REALE } from "@/lib/harta";
 
 // A small satellite map for the GPS evidence of a visit (design: Detajet, "Dëshmi"): the property with
 // its circle of 150 m, and the GPS position where the Miku was, with the circle of its accuracy. The
 // colour of the GPS point says the same as the chip above it: green inside, amber near, red far.
 // It only shows the picture (no panning), so it never fights with the scrolling of the page.
-// The web version (nothing) is in HartaEDeshmise.web.tsx.
+// The web version (nothing) is in HartaEDeshmise.web.tsx; an Android APK without a Google Maps key
+// shows nothing either (src/lib/harta.ts), the chip and the link to Google Maps are enough.
 
 const NGJYRAT: Record<GjendjaEGps, string> = { brenda: colors.ok, afer: "#C98A1B", larg: "#B3261E" };
 const METRA_NE_GRADE = 111320; // metres in one degree of latitude
@@ -44,6 +46,21 @@ export function HartaEDeshmise({
   gps: Koordinata;
   saktesia: number | null;
   lartesia?: number;
+}) {
+  if (!KA_HARTE_REALE) return null;
+  return <Harta prona={prona} gps={gps} saktesia={saktesia} lartesia={lartesia} />;
+}
+
+function Harta({
+  prona,
+  gps,
+  saktesia,
+  lartesia,
+}: {
+  prona: Koordinata;
+  gps: Koordinata;
+  saktesia: number | null;
+  lartesia: number;
 }) {
   const { gjendja } = krahaso({ ...gps, saktesia }, prona);
   const ngjyra = NGJYRAT[gjendja];

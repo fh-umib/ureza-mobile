@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
 import { gabimiIKoordinatave, koordinataNeTekst, lexoKoordinatat, type Koordinata } from "@/lib/gjeo";
+import { KA_HARTE_REALE } from "@/lib/harta";
 import { merrVendndodhjen } from "@/lib/kapja";
 
 import { UrezaIcon } from "./UrezaIcon";
@@ -74,10 +75,11 @@ export function VendndodhjaFusha({
     <View style={styles.fusha}>
       <Text style={styles.label}>Vendndodhja e saktë (jo e detyrueshme)</Text>
       <Text style={styles.ndihme}>
-        Me të, harta të tregon pronën aty ku është dhe aplikacioni e krahason GPS-in e Mikut me të. Shëno shtëpinë në
-        hartën satelitore, ose shkruaj koordinatat (në Google Maps shtyp gjatë mbi shtëpinë dhe kopjo numrat).
+        Me të, harta të tregon pronën aty ku është dhe aplikacioni e krahason GPS-in e Mikut me të.{" "}
+        {KA_HARTE_REALE ? "Shëno shtëpinë në hartën satelitore, ose shkruaj" : "Shkruaj"} koordinatat (në Google Maps
+        shtyp gjatë mbi shtëpinë dhe kopjo numrat).
       </Text>
-      {Platform.OS !== "web" ? (
+      {KA_HARTE_REALE ? (
         <Pressable
           style={styles.telefoni}
           onPress={() => setHarta(true)}
