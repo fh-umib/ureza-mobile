@@ -128,7 +128,7 @@ function Shembull({ teksti }: { teksti: string }) {
 function Prova({ ikona, teksti }: { ikona: IconName; teksti: string }) {
   return (
     <View style={styles.prova}>
-      <UrezaIcon name={ikona} size={14} color={colors.mint} strokeWidth={2.4} />
+      <UrezaIcon name={ikona} size={14} color={colors.letra} strokeWidth={2.4} />
       <Text style={styles.provaTeksti}>{teksti}</Text>
     </View>
   );
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   shenimTeksti: { flex: 1, color: colors.kujdes, fontSize: 14, lineHeight: 19, fontFamily: font.w700 },
   shiriti: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 14, gap: 12, ...hija.karta },
   shiritiKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  shiritiKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
+  shiritiKicker: { color: colors.letra, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
   shiritiNen: { color: colors.onHeroText, fontSize: 12, lineHeight: 17, fontFamily: font.w500 },
   vula: {
     paddingHorizontal: 8,

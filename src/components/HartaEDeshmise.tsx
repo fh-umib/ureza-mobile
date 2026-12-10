@@ -69,8 +69,8 @@ export function HartaEDeshmise({
         <Circle
           center={{ latitude: prona.lat, longitude: prona.lng }}
           radius={RREZJA_E_PRONES}
-          fillColor="rgba(140,224,203,0.22)"
-          strokeColor={colors.mint}
+          fillColor="rgba(245,241,232,0.22)"
+          strokeColor={colors.letra}
           strokeWidth={2}
         />
         {saktesia ? (

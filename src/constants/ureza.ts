@@ -1,13 +1,21 @@
-// Colors of the Urëza design system (petrol blue). Body text #173C48, secondary
-// text #4A626E. Mint is only used on dark backgrounds.
+// Colors of the Urëza brand (the professor's brand kit, 9 Dec 2026): petrol for the brand, ink
+// for text, paper for the report and the welcome, one light (drita) only for the logo's dot and a
+// small accent, and night for dark surfaces. No mint and no Expo blue. Text on drita or amber is
+// always ink, never a light colour (1.9:1 would not read).
 export const colors = {
   ink: "#173C48",
   textSecondary: "#4A626E",
   petrol: "#175568",
   hero: "#173F4E",
   teal: "#17695A",
-  mint: "#8CE0CB",
-  amber: "#F2C46B",
+  // the paper of a document: the report, the welcome, and accents on dark surfaces
+  letra: "#F5F1E8",
+  // the light of the logo: its dot and one small accent (always with ink text on it)
+  drita: "#E0A84A",
+  // dark surfaces (the header, the Play Store graphics)
+  nata: "#10303B",
+  // the small warm accent (urgent, "today"): the brand's light, with ink text on it
+  amber: "#E0A84A",
   line: "#D3DEE4",
   inputBorder: "#7C949F",
   background: "#F5F8FA",
@@ -16,8 +24,8 @@ export const colors = {
   error: "#9B2C2C",
   errorBg: "#FBEFEE",
   errorLine: "#EBC8C5",
-  // the light tint behind small icons on cards
-  ikonaBg: "#E8F5F3",
+  // the light tint behind small icons on cards (a pale petrol, no longer mint)
+  ikonaBg: "#E6EEF1",
   // the pale petrol behind something chosen or highlighted (a selected option, the AI summary)
   zgjedhurBg: "#F2F8FA",
   // states shown with colour + icon + words (freshness, map position): good, needs care, unknown

@@ -70,8 +70,8 @@ export function PronaKarta({
             accessible
             accessibilityLabel="Ka vendndodhje të saktë GPS"
           >
-            <Ikona emri="gps" madhesia={13} ngjyra={colors.mint} />
-            <Text style={[styles.distinktivTeksti, { color: colors.mint }]}>GPS</Text>
+            <Ikona emri="gps" madhesia={13} ngjyra={colors.letra} />
+            <Text style={[styles.distinktivTeksti, { color: colors.letra }]}>GPS</Text>
           </View>
         ) : null}
         {/* the owner's photo: a small frosted "Ndrysho" in the corner when there is one, so the

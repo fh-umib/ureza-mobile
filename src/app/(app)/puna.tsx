@@ -140,7 +140,7 @@ function KartaENivelit({ niveli: n, mesYjet }: { niveli: NiveliITanishem; mesYje
           </View>
           <View style={styles.kushtet}>
             <View style={styles.kushti}>
-              <UrezaIcon name={bere >= t.synimi ? "check" : "doc"} size={14} color={colors.mint} strokeWidth={2.6} />
+              <UrezaIcon name={bere >= t.synimi ? "check" : "doc"} size={14} color={colors.letra} strokeWidth={2.6} />
               <Text style={styles.kushtiTeksti}>
                 {bere} nga {t.synimi} vizita të miratuara
               </Text>
@@ -748,7 +748,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  niveliKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
+  niveliKicker: { color: colors.letra, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
   niveliEmri: { color: colors.white, fontSize: 20, lineHeight: 25, fontFamily: font.w800 },
   niveliTeksti: { color: colors.onHeroText, fontSize: 13, lineHeight: 18, fontFamily: font.w500 },
   shkalla: { flexDirection: "row", justifyContent: "space-between", gap: 6 },
@@ -761,14 +761,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.12)",
   },
-  shkallaPikaBere: { backgroundColor: colors.mint },
+  shkallaPikaBere: { backgroundColor: colors.letra },
   shkallaPikaTani: { backgroundColor: colors.amber, borderWidth: 3, borderColor: "rgba(255,255,255,0.35)" },
   shkallaEmri: { color: colors.onHeroText, fontSize: 12, fontFamily: font.w600 },
   shkallaEmriTani: { color: colors.white, fontFamily: font.w800 },
   tjetri: { gap: 6, padding: 10, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.08)" },
   tjetriTitulli: { color: colors.white, fontSize: 14, fontFamily: font.w800 },
   niveliShirit: { height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.14)", overflow: "hidden" },
-  niveliShiritPlot: { height: 8, borderRadius: 4, backgroundColor: colors.mint },
+  niveliShiritPlot: { height: 8, borderRadius: 4, backgroundColor: colors.letra },
   kushtet: { gap: 4 },
   kushti: { flexDirection: "row", alignItems: "center", gap: 6 },
   kushtiTeksti: { color: colors.onHeroText, fontSize: 13, lineHeight: 18, fontFamily: font.w600 },
@@ -777,7 +777,7 @@ const styles = StyleSheet.create({
   shtyllaVlera: { color: colors.textSecondary, fontSize: 11, lineHeight: 14, fontFamily: font.w700 },
   shtyllaVleraTani: { color: colors.petrol, fontFamily: font.w800 },
   shtyllaHapesira: { flex: 1, width: "100%", maxWidth: 26, justifyContent: "flex-end", borderRadius: 8, backgroundColor: colors.background },
-  shtyllaPlot: { width: "100%", borderRadius: 8, backgroundColor: "#A9D9CD" },
+  shtyllaPlot: { width: "100%", borderRadius: 8, backgroundColor: "#B8CCD4" },
   shtyllaPlotTani: { backgroundColor: colors.teal },
   shtyllaEmri: { color: colors.textSecondary, fontSize: 12, lineHeight: 15, fontFamily: font.w700 },
   shtyllaEmriTani: { color: colors.petrol, fontFamily: font.w800 },

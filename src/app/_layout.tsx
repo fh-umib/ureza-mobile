@@ -78,7 +78,7 @@ function Rrugat() {
       </Stack>
       {/* covers the task list while the profile loads and for the moment it takes to move on */}
       {dukeLexuarProfilin || drejto ? (
-        <View style={styles.mbulese}>{dukeLexuarProfilin ? <ActivityIndicator color={colors.mint} size="large" /> : null}</View>
+        <View style={styles.mbulese}>{dukeLexuarProfilin ? <ActivityIndicator color={colors.letra} size="large" /> : null}</View>
       ) : null}
     </>
   );

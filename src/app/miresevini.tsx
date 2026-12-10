@@ -70,7 +70,7 @@ export default function Miresevini() {
         >
           {DESHMITE.map((d) => (
             <View key={d.emri} style={styles.deshmia}>
-              <UrezaIcon name={d.ikona} size={16} color={colors.mint} strokeWidth={2.3} />
+              <UrezaIcon name={d.ikona} size={16} color={colors.letra} strokeWidth={2.3} />
               <Text style={styles.deshmiaTeksti}>{d.emri}</Text>
             </View>
           ))}
@@ -111,11 +111,11 @@ const styles = StyleSheet.create({
     height: 34,
     paddingHorizontal: 14,
     borderRadius: 17,
-    backgroundColor: "rgba(140,224,203,0.10)",
+    backgroundColor: "rgba(245,241,232,0.10)",
     borderWidth: 1,
-    borderColor: "rgba(140,224,203,0.25)",
+    borderColor: "rgba(245,241,232,0.25)",
   },
-  deshmiaTeksti: { color: colors.mint, fontSize: 14, fontFamily: font.w700 },
+  deshmiaTeksti: { color: colors.letra, fontSize: 14, fontFamily: font.w700 },
   butoni: {
     height: 58,
     borderRadius: 16,

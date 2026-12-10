@@ -459,7 +459,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  kodiText: { color: colors.mint, fontSize: 16, fontFamily: font.w800 },
+  kodiText: { color: colors.letra, fontSize: 16, fontFamily: font.w800 },
   kryeTekst: { flex: 1, gap: 2 },
   titulli: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },

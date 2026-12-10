@@ -56,7 +56,7 @@ export default function Kushtet() {
 function Pika({ tekst }: { tekst: string }) {
   return (
     <View style={styles.cmimiPika}>
-      <UrezaIcon name="check" size={14} color={colors.mint} strokeWidth={2.8} />
+      <UrezaIcon name="check" size={14} color={colors.letra} strokeWidth={2.8} />
       <Text style={styles.cmimiPikaTeksti}>{tekst}</Text>
     </View>
   );
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 12,
   },
-  cmimiKicker: { color: colors.mint, fontSize: 11, fontFamily: font.w800, letterSpacing: 1.4 },
+  cmimiKicker: { color: colors.letra, fontSize: 11, fontFamily: font.w800, letterSpacing: 1.4 },
   cmimiVlera: { color: colors.white, fontSize: 40, lineHeight: 46, fontFamily: font.w800 },
   cmimiNdarja: { color: colors.onHeroText, fontSize: 12, lineHeight: 16, fontFamily: font.w600, maxWidth: 150 },
   cmimiPikat: { gap: 6, flexShrink: 1 },

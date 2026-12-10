@@ -479,7 +479,7 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
   return (
     <View style={[styles.radhes, neTerren && styles.radhesTerren]}>
       <View style={styles.radhesKrye}>
-        {neTerren ? <PikaEGjalle /> : <UrezaIcon name="clock" size={15} color={colors.mint} strokeWidth={2.4} />}
+        {neTerren ? <PikaEGjalle /> : <UrezaIcon name="clock" size={15} color={colors.letra} strokeWidth={2.4} />}
         <Text style={[styles.radhesKicker, neTerren && styles.radhesKickerTerren]}>
           {neTerren ? "JE NË TERREN · TANI" : "VIZITA E RADHËS"}
         </Text>
@@ -992,7 +992,7 @@ const styles = StyleSheet.create({
   grafikuVlera: { color: colors.textSecondary, fontSize: 11, lineHeight: 14, fontFamily: font.w700 },
   grafikuVleraAktive: { color: colors.petrol, fontFamily: font.w800 },
   grafikuGjurma: { flex: 1, width: "100%", maxWidth: 30, justifyContent: "flex-end", borderRadius: 8, backgroundColor: colors.background },
-  grafikuShtylla: { width: "100%", borderRadius: 8, backgroundColor: "#A9D9CD" },
+  grafikuShtylla: { width: "100%", borderRadius: 8, backgroundColor: "#B8CCD4" },
   grafikuShtyllaAktive: { backgroundColor: colors.teal },
   grafikuMuaji: { color: colors.textSecondary, fontSize: 11, lineHeight: 14, fontFamily: font.w600 },
   grafikuMuajiAktiv: { color: colors.petrol, fontFamily: font.w800 },
@@ -1027,7 +1027,7 @@ const styles = StyleSheet.create({
   radhes: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 18, gap: 14, ...hija.karta },
   radhesTerren: { backgroundColor: colors.teal },
   radhesKrye: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 30 },
-  radhesKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
+  radhesKicker: { color: colors.letra, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
   radhesKickerTerren: { color: colors.amber },
   radhesDita: {
     height: 30,

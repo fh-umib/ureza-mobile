@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
   brand: { flexDirection: "row", alignItems: "center", gap: 14 },
   brandName: { color: colors.white, fontSize: 30, lineHeight: 36, fontFamily: font.w800 },
   heroText: { marginTop: 46 },
-  kicker: { color: colors.mint, fontSize: 12, lineHeight: 16, fontFamily: font.w700, letterSpacing: 1.5 },
+  kicker: { color: colors.letra, fontSize: 12, lineHeight: 16, fontFamily: font.w700, letterSpacing: 1.5 },
   title: { marginTop: 6, color: colors.white, fontSize: 32, lineHeight: 38, fontFamily: font.w800 },
   subtitle: { marginTop: 6, color: colors.onHeroText, fontSize: 16, lineHeight: 24, fontFamily: font.w500 },
   sheet: {

@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   scrim: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 10, backgroundColor: colors.hero },
   hero: { backgroundColor: colors.hero },
   heroText: { paddingHorizontal: 20 },
-  kicker: { color: colors.mint, fontSize: 12, lineHeight: 16, fontFamily: font.w700, letterSpacing: 1.5 },
+  kicker: { color: colors.letra, fontSize: 12, lineHeight: 16, fontFamily: font.w700, letterSpacing: 1.5 },
   title: { marginTop: 2, color: colors.white, fontSize: 28, lineHeight: 34, fontFamily: font.w800 },
   subtitle: { marginTop: 2, color: colors.onHeroText, fontSize: 15, lineHeight: 21, fontFamily: font.w500 },
   kthehu: {

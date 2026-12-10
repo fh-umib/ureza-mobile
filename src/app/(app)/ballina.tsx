@@ -508,7 +508,7 @@ const styles = StyleSheet.create({
   siRreshti: { flexDirection: "row" },
   siHapi: { flex: 1, alignItems: "center", gap: 4 },
   siIkonaRreshti: { flexDirection: "row", alignItems: "center", width: "100%", marginBottom: 4 },
-  siVija: { flex: 1, height: 2, backgroundColor: "#9FCFC4" },
+  siVija: { flex: 1, height: 2, backgroundColor: "#B8CCD4" },
   siIkona: {
     width: 48,
     height: 48,

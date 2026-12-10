@@ -166,7 +166,7 @@ function Forma({ d, roli, emriIProfilit }: { d: DhenatEKontrates; roli: "klient"
       <View style={styles.palet}>
         <Pala ikona="home" roli="KLIENTI" emri={d.klientiEmri ?? "Klienti i Urëzës"} pranoi={d.pelqimiAt} />
         <View style={styles.lidhja}>
-          <UrezaIcon name="doc" size={18} color={colors.mint} strokeWidth={2.2} />
+          <UrezaIcon name="doc" size={18} color={colors.letra} strokeWidth={2.2} />
         </View>
         <Pala ikona="shield" roli="MIKU" emri={paleMiku(d)} pranoi={d.kontrataPranuarAt} />
       </View>
@@ -337,7 +337,7 @@ function Pala({
 }) {
   return (
     <View style={styles.pala}>
-      <UrezaIcon name={ikona} size={20} color={colors.mint} strokeWidth={2.2} />
+      <UrezaIcon name={ikona} size={20} color={colors.letra} strokeWidth={2.2} />
       <Text style={styles.palaRoli}>{roli}</Text>
       <Text style={styles.palaEmri}>{emri}</Text>
       <Text style={styles.palaPranoi}>{pranoi ? `✓ pranoi ${dataMeOre(pranoi)}` : "pret pranimin"}</Text>
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
   shtypur: { opacity: 0.85 },
   palet: { flexDirection: "row", alignItems: "stretch", gap: 8, backgroundColor: colors.hero, borderRadius: 22, padding: 14 },
   pala: { flex: 1, gap: 4, padding: 6 },
-  palaRoli: { color: colors.mint, fontSize: 11, fontFamily: font.w800, letterSpacing: 1.2, marginTop: 4 },
+  palaRoli: { color: colors.letra, fontSize: 11, fontFamily: font.w800, letterSpacing: 1.2, marginTop: 4 },
   palaEmri: { color: colors.white, fontSize: 15, lineHeight: 20, fontFamily: font.w800 },
   palaPranoi: { color: colors.onHeroText, fontSize: 12, fontFamily: font.w600 },
   lidhja: { justifyContent: "center" },

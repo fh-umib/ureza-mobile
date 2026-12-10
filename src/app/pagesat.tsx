@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
   shenim: { flexDirection: "row", gap: 10, padding: 14, borderRadius: 16, backgroundColor: colors.ikonaBg },
   shenimText: { flex: 1, color: colors.petrol, fontSize: 15, lineHeight: 22, fontFamily: font.w600 },
   permbledhja: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 16, gap: 14, ...hija.karta },
-  permbledhjaKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
+  permbledhjaKicker: { color: colors.letra, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
   permbledhjaShuma: { color: colors.white, fontSize: 36, lineHeight: 42, letterSpacing: -0.5, fontFamily: font.w800 },
   permbledhjaNen: { color: colors.onHeroText, fontSize: 13, fontFamily: font.w600 },
   permbledhjaShenim: { color: colors.onHeroText, fontSize: 12, lineHeight: 17, fontFamily: font.w500 },

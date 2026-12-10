@@ -75,7 +75,7 @@ export function HartaKosoves({
           <Path
             d={KONTURA}
             fill="#1F5365"
-            stroke={colors.mint}
+            stroke={colors.letra}
             strokeOpacity={0.55}
             strokeWidth={1.2}
             strokeLinejoin="round"
@@ -83,11 +83,11 @@ export function HartaKosoves({
         </G>
         {tjeret.map((p) => (
           <G key={p.id}>
-            <Circle cx={p.x} cy={p.y} r={14} fill={colors.mint} fillOpacity={0.15} />
+            <Circle cx={p.x} cy={p.y} r={14} fill={colors.letra} fillOpacity={0.15} />
             {p.sakte ? (
-              <Circle cx={p.x} cy={p.y} r={7} fill={colors.mint} fillOpacity={0.9} />
+              <Circle cx={p.x} cy={p.y} r={7} fill={colors.letra} fillOpacity={0.9} />
             ) : (
-              <Circle cx={p.x} cy={p.y} r={6} fill="none" stroke={colors.mint} strokeWidth={2} strokeDasharray="3 2" />
+              <Circle cx={p.x} cy={p.y} r={6} fill="none" stroke={colors.letra} strokeWidth={2} strokeDasharray="3 2" />
             )}
           </G>
         ))}

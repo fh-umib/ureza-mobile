@@ -687,9 +687,9 @@ const styles = StyleSheet.create({
   numriDeshmiveTeksti: { color: colors.petrol, fontSize: 14, fontFamily: font.w800 },
   fitimi: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 20, gap: 10, ...hija.karta },
   fitimiKrye: { flexDirection: "row", alignItems: "center", gap: 12 },
-  fitimiKicker: { color: colors.mint, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
+  fitimiKicker: { color: colors.letra, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
   fitimiShuma: { color: colors.white, fontSize: 52, lineHeight: 58, letterSpacing: -1, fontFamily: font.w800 },
-  fitimiEuro: { color: colors.mint, fontSize: 32, fontFamily: font.w800 },
+  fitimiEuro: { color: colors.letra, fontSize: 32, fontFamily: font.w800 },
   fitimiIkona: {
     width: 60,
     height: 60,
