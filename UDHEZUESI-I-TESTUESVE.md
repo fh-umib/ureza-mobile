@@ -66,11 +66,13 @@ Për iPhone ende nuk kemi aplikacion në App Store ose TestFlight. Testi bëhet 
 
 ## 5. Pagesa
 Pagesa **nuk bëhet në aplikacion**. Paratë lëvizin jashtë tij dhe Flutura i shënon si admin te **Paneli → Pagesat**.
-- **Testuesi që paguan (vizita e parë):**
+Nga 12 klientët e parë (testuesit), **vetëm 1 paguan, 11 janë falas**.
+- **Testuesi që paguan (U2):**
   - paguan **10 €**, me transfer ose me para në dorë përmes një të afërmi në Kosovë;
   - Miku merr **6 €**, Urëza **4 €**;
-  - aplikacioni dhe kontrata tregojnë ende çmimin e plotë prej 15 €, prandaj ia themi paraprakisht që në këtë test paguan 10 €.
-- **11 testuesit e tjerë:** vizita është falas. Aty nuk shënohet asnjë pagesë.
+  - aplikacioni dhe kontrata e tregojnë vetë këtë çmim: vizita e parë e çdo klienti kushton 10 €.
+- **11 testuesit e tjerë (U3–U12):** vizita është falas, edhe pse aplikacioni tregon 10 €. Ua themi paraprakisht. Aty nuk shënohet asnjë pagesë.
+- **Pas këtyre 12 klientëve, çdo klient paguan:** 10 € për vizitën e parë, pastaj 15 € (ose çmimin e paketës ose të vizitës urgjente).
 
 ## 6. Çka na tregon secili testues
 Dërgoja Flutures ose Mikut, me fjalët e tua:
