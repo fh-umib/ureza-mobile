@@ -1,12 +1,13 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero, useRevealOnFocus } from "@/components/EkraniMeHero";
 import { Kalendari } from "@/components/Kalendari";
 import { Kutia } from "@/components/Kutia";
 import { FotoEPrones } from "@/components/FotoEPrones";
 import { UrezaIcon } from "@/components/UrezaIcon";
+import { Fusha } from "@/components/ui/Fusha";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
@@ -134,7 +135,6 @@ function Forma() {
     if (l !== lloji) setPelqimi(false);
     setLloji(l);
   };
-  const [fokus, setFokus] = useState(false);
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
   const [derguar, setDerguar] = useState<Derguar | null>(null);
@@ -401,22 +401,16 @@ function Forma() {
           </View>
         ) : null}
 
-        <Text style={styles.label}>Udhëzime për Mikun</Text>
-        <TextInput
-          style={[styles.input, fokus && styles.inputFokus]}
+        <Fusha
+          etiketa="Udhëzime për Mikun"
+          ikona="list"
+          shumeRreshta
           value={udhezime}
           onChangeText={setUdhezime}
-          onFocus={() => {
-            setFokus(true);
-            revealSoon();
-          }}
-          onBlur={() => setFokus(false)}
+          onFocus={revealSoon}
           placeholder="p.sh. Shiko çatinë nga jashtë dhe kontrollo a ka pllaka të lëvizura ose shenja uji. Bëj foto nga çdo anë."
-          placeholderTextColor="#8FA3AC"
-          multiline
           maxLength={500}
-          textAlignVertical="top"
-          accessibilityLabel="Udhëzime për Mikun"
+          ndihme={`${udhezime.length}/500 · Miku i lexon para se ta pranojë vizitën.`}
         />
       </View>
 

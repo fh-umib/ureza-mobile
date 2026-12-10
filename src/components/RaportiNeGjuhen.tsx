@@ -14,7 +14,6 @@ import {
   MUNGON_RAPORTET,
   shkruajRaportin,
   useRaporti,
-  type Gjendja,
   type Perfundimi,
   type RaportiIShkruar,
 } from "@/lib/raporti";
@@ -23,17 +22,13 @@ import type { LlojiVizites, Vizita } from "@/lib/vizitat";
 
 import { Kutia } from "./Kutia";
 import { PerkthimiAI, PermbledhjaAI } from "./NdihmaAI";
+import { ChipiIGjendjes } from "./ui/ChipiIGjendjes";
+import { Rreshti } from "./ui/Rreshti";
 import { UrezaIcon } from "./UrezaIcon";
 
 // The Miku's report in the reader's language (Shqip, Deutsch, English). A client starts in the
 // language chosen on Profili ("Gjuha e raporteve"); the Miku and the admin start in Albanian.
 // Everyone can switch. Every state is shown with colour + icon + word.
-
-const NGJYRAT_E_GJENDJES: Record<Gjendja, { bg: string; fg: string }> = {
-  mire: { bg: colors.okBg, fg: colors.ok },
-  problem: { bg: colors.kujdesBg, fg: colors.kujdes },
-  pa_kontrolluar: { bg: colors.neutralBg, fg: colors.neutral },
-};
 
 const NGJYRAT_E_PERFUNDIMIT: Record<Perfundimi, { bg: string; fg: string }> = {
   mire: { bg: colors.okBg, fg: colors.ok },
@@ -371,24 +366,18 @@ export function TrupiIRaportit({
 
       <View style={styles.pikat}>
         {shkruar.pikat.map((p, i) => {
-          const ng = NGJYRAT_E_GJENDJES[p.gjendja];
           return (
             <View key={p.id} style={[styles.pika, i > 0 && styles.ndarje]}>
-              <View style={styles.pikaRresht}>
-                <View style={styles.pikaIkona}>
-                  <UrezaIcon name={p.ikona} size={18} color={colors.petrol} strokeWidth={2.2} />
-                </View>
-                <Text style={styles.pikaEmri}>{p.emri}</Text>
-                <View style={[styles.chip, { backgroundColor: ng.bg }]}>
-                  <UrezaIcon
-                    name={p.gjendja === "mire" ? "check" : p.gjendja === "problem" ? "warning" : "close"}
-                    size={14}
-                    color={ng.fg}
-                    strokeWidth={2.6}
+              <Rreshti
+                ikona={p.ikona}
+                titulli={p.emri}
+                djathtas={
+                  <ChipiIGjendjes
+                    toni={p.gjendja === "mire" ? "gati" : p.gjendja === "problem" ? "problem" : "neutral"}
+                    teksti={p.gjendjaEmri}
                   />
-                  <Text style={[styles.chipText, { color: ng.fg }]}>{p.gjendjaEmri}</Text>
-                </View>
-              </View>
+                }
+              />
               {p.koment ? (
                 <View style={styles.koment}>
                   <Text style={styles.komentEtiketa}>
