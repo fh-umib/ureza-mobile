@@ -1,9 +1,9 @@
 # Urëza: udhëzuesi për testuesit (testi i mbyllur, nga 16 dhjetori 2026)
 
-Ky udhëzues është për 12 testuesit e Urëzës. Flutura ose Albatriti ua dërgojnë në WhatsApp ose Viber pjesën që u përket.
+Ky udhëzues është për 12 testuesit e Urëzës. Flutura ose Miku ua dërgojnë në WhatsApp ose Viber pjesën që u përket.
 
 - **Klientët** janë familje që jetojnë jashtë Kosovës. Ata kërkojnë një vizitë te shtëpia, toka ose prindërit e tyre në Kosovë.
-- **Albatriti** është Miku: e kryen vizitën dhe sjell raportin.
+- **Miku** është bashkëpunëtori ynë në Kosovë: e kryen vizitën dhe sjell raportin.
 
 Testuesit shënohen vetëm me kod (U2, U3, …), si në [TESTIMET.md](TESTIMET.md). Emrat dhe numrat e tyre nuk shkruhen në repo: lista me emra mbetet vetëm te Flutura.
 
@@ -24,7 +24,7 @@ Për iPhone ende nuk kemi aplikacion në App Store ose TestFlight. Testi bëhet 
 3. Urëza hapet brenda Expo Go. Punon vetëm kur Flutura e ka të ndezur serverin. Nëse nuk hapet, shkruaji Flutures.
 
 ## 2. Hyrja
-1. Te **Kush je ti?** zgjidh **Klient**. Albatriti zgjedh **Mik**.
+1. Te **Kush je ti?** zgjidh **Klient**. Miku zgjedh **Mik**.
 2. Shtyp **Vazhdo me Google** dhe zgjidh Gmail-in tënd. Mund të krijosh llogari edhe me email dhe fjalëkalim.
 3. Kur e hap Urëzën herën e parë, pranoji lejet për vendndodhjen dhe kamerën vetëm kur t'i kërkojë. Klienti nuk ka nevojë për to; Miku i përdor gjatë vizitës.
 
@@ -40,16 +40,16 @@ Për iPhone ende nuk kemi aplikacion në App Store ose TestFlight. Testi bëhet 
    - lexoje faqen e shërbimit dhe shtyp **Kërko këtë vizitë**;
    - zgjidh pronën, ditën dhe shkruaj çka të kontrollojë Miku;
    - lexo dhe prano kushtet, pastaj **Dërgo**.
-5. Prit sa ta pranojë Albatriti. Te **Oda** dhe te vizita e sheh kur pranohet dhe kontratën.
+5. Prit sa ta pranojë Miku. Te **Oda** dhe te vizita e sheh kur pranohet dhe kontratën.
 6. Pas vizitës vjen raporti me foto, GPS dhe zë:
    - **Mirato** raportin nëse është në rregull, ose **kundërshtoje brenda 48 orëve** me arsyen;
    - jepi Mikut 1–5 yje;
    - nëse do, ndaje raportin si PDF me familjen (**Ndaje me familjen**).
 7. Na shkruaj çka të pëlqeu, ku ngece dhe çka nuk e kuptove (shih pjesën 6).
 
-**Vizitë te prindërit:** paraprakisht njofto prindin që do ta vizitojë Albatriti. Miku e pyet vetë prindin para fotove dhe zërit. Nëse prindi thotë jo, raporti vjen pa foto dhe pa zë.
+**Vizitë te prindërit:** paraprakisht njofto prindin që do ta vizitojë Miku. Ai e pyet vetë prindin para fotove dhe zërit. Nëse prindi thotë jo, raporti vjen pa foto dhe pa zë.
 
-## 4. Albatriti (Miku), hap pas hapi
+## 4. Miku, hap pas hapi
 1. Krijo llogarinë si **Mik** dhe plotëso te **Profili → Si punon si Miku** (individ, student…).
 2. Takohu me Fluturën me letërnjoftim. Ajo të verifikon si admin në aplikacion. Pa verifikim nuk i sheh kërkesat.
 3. Para vizitës së parë lexo dhe prano **kontratën**.
@@ -68,12 +68,12 @@ Për iPhone ende nuk kemi aplikacion në App Store ose TestFlight. Testi bëhet 
 Pagesa **nuk bëhet në aplikacion**. Paratë lëvizin jashtë tij dhe Flutura i shënon si admin te **Paneli → Pagesat**.
 - **Testuesi që paguan (vizita e parë):**
   - paguan **10 €**, me transfer ose me para në dorë përmes një të afërmi në Kosovë;
-  - Albatriti merr **6 €**, Urëza **4 €**;
+  - Miku merr **6 €**, Urëza **4 €**;
   - aplikacioni dhe kontrata tregojnë ende çmimin e plotë prej 15 €, prandaj ia themi paraprakisht që në këtë test paguan 10 €.
 - **11 testuesit e tjerë:** vizita është falas. Aty nuk shënohet asnjë pagesë.
 
 ## 6. Çka na tregon secili testues
-Dërgoja Flutures ose Albatritit, me fjalët e tua:
+Dërgoja Flutures ose Mikut, me fjalët e tua:
 1. Ku ngece ose çka nuk e kuptove?
 2. A e kuptove raportin? A të duhej diçka tjetër në të?
 3. A do të paguaje 15 € për një vizitë të tillë? Pse po ose pse jo? Profesori kërkon që deri më 23.12 të paktën një klient ta shkruajë këtë.
@@ -87,7 +87,7 @@ Flutura e shënon secilin feedback te **Paneli → Feedback-u i testuesve**, me 
 
 | Kodi | Roli | Ku jeton | Telefoni | Gmail në listën e Google-it | Shërbimi | Data | Paguan | Feedback |
 |---|---|---|---|---|---|---|---|---|
-| Albatriti | Mik | Kosovë | | ☐ | | | merr pagesë | |
+| M1 | Mik | Kosovë | | ☐ | | | merr pagesë | |
 | U2 | Klient | | | ☐ | | | po, 10 € | |
 | U3 | Klient | | | ☐ | | | jo | |
 | U4 | Klient | | | ☐ | | | jo | |
@@ -105,7 +105,7 @@ Kontrolli i Flutures për çdo rast:
 - hyrja me Google;
 - prona me vendin;
 - kërkesa me pëlqimin;
-- pranimi nga Albatriti;
+- pranimi nga Miku;
 - raporti me foto, GPS dhe zë, në gjuhën e klientit;
 - miratimi ose kundërshtimi;
 - vlerësimi;
