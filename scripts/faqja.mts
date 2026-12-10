@@ -92,7 +92,7 @@ const ballina = faqe(
   "Një Mik i verifikuar e viziton shtëpinë, tokën ose prindërit tuaj në Kosovë dhe ju sjell një raport me foto, GPS dhe zë.",
   `<h1>Shtëpia jote, e vizituar dhe e dokumentuar.</h1>
 <p class="nen">Ti je larg. Miku është afër.</p>
-<p>Urëza i lidh familjet që jetojnë jashtë Kosovës me një Mik të verifikuar në Kosovë. Miku e viziton shtëpinë, tokën ose prindërit (pa shërbim mjekësor) dhe ta dërgon raportin në aplikacion: foto të bëra aty nga kamera, vendndodhjen GPS te prona dhe një shënim zanor. Raportin e lexon në shqip, gjermanisht ose anglisht.</p>
+<p>Urëza i lidh familjet që jetojnë jashtë Kosovës me një Mik të verifikuar në Kosovë. Miku e viziton shtëpinë, tokën ose prindërit (pa shërbim mjekësor) dhe ta dërgon raportin në aplikacion: foto të bëra aty nga kamera, vendndodhjen GPS te prona dhe, kur duhet, një shënim zanor. Raportin e lexon në shqip, gjermanisht ose anglisht.</p>
 <p>Vizita e parë kushton ${CMIMI_I_PARE} €. Çdo vizitë tjetër kushton ${esc(CMIMI_TEKST)} (${esc(NDARJA_TEKST)}). Raportin e miraton ose e kundërshton brenda 48 orëve.</p>
 <p>Urëza është ende në testim me një grup të vogël përdoruesish.</p>
 <section class="karte"><h2>Dokumentet</h2><ul>

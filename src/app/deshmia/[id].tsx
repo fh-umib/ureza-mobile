@@ -91,7 +91,8 @@ export default function Deshmia() {
   // the consent step exists once supabase/kontrata.sql is run (the visit then has a number)
   const kerkonPelqim = vizita.lloji === "kujdes" && (vizita.kontrataNr !== null || vizita.id.startsWith("lokal-"));
   const pelqimi = kerkonPelqim ? vizita.pelqimiVizituarit : "po";
-  const gatshme = d.gps !== null && (pelqimi === "jo" || (pelqimi === "po" && d.fotot.length > 0 && d.zeri !== null));
+  // the voice note is optional (decided on 11 Dec 2026): GPS and at least one photo are enough
+  const gatshme = d.gps !== null && (pelqimi === "jo" || (pelqimi === "po" && d.fotot.length > 0));
   const mundetTeDergoje = gatshme && konfirmuar && !duke;
   // the report is required where it can be saved; before supabase/raportet.sql it is skipped
   const meRaport = raporti.burimi === "supabase" || raporti.burimi === "lokal";
@@ -99,7 +100,8 @@ export default function Deshmia() {
   const raportiPlote = kontrolli !== null && "raporti" in kontrolli;
 
   // the steps in their fixed order (consent → GPS → photo → voice → checklist → send); the first
-  // one not done yet is "now", so on site the Miku always sees the one thing to do next
+  // required one not done yet is "now", so on site the Miku always sees the one thing to do next.
+  // The voice note is optional: it is shown in the row but never blocks the next step.
   const hapat: HapiIDeshmise[] = [
     ...(kerkonPelqim ? [{ id: "pelqimi" as const, emri: "Pëlqimi", ikona: "user" as const, gati: pelqimi !== null }] : []),
     { id: "gps", emri: "GPS", ikona: "pin", gati: d.gps !== null },
@@ -107,12 +109,12 @@ export default function Deshmia() {
       ? []
       : [
           { id: "foto" as const, emri: "Foto", ikona: "camera" as const, gati: d.fotot.length > 0 },
-          { id: "ze" as const, emri: "Zë", ikona: "mic" as const, gati: d.zeri !== null },
+          { id: "ze" as const, emri: "Zë", ikona: "mic" as const, gati: d.zeri !== null, opsional: true },
         ]),
     ...(meRaport ? [{ id: "raporti" as const, emri: "Raporti", ikona: "list" as const, gati: raportiPlote }] : []),
     { id: "dergo", emri: "Dërgo", ikona: "arrow", gati: false },
   ];
-  const tani = hapat.find((h) => !h.gati)?.id ?? "dergo";
+  const tani = hapat.find((h) => !h.gati && !h.opsional)?.id ?? "dergo";
   const nr = (id: IdEHapit) => hapat.findIndex((h) => h.id === id) + 1;
 
   async function dergo() {
@@ -263,8 +265,8 @@ export default function Deshmia() {
                     : pelqimi === "jo"
                       ? "Merr vendndodhjen GPS dhe plotëso raportin para dërgimit."
                       : meRaport
-                    ? "Duhen GPS, të paktën një foto, shënimi zanor dhe raporti para dërgimit."
-                    : "Duhen GPS, të paktën një foto dhe shënimi zanor para dërgimit."}
+                    ? "Duhen GPS, të paktën një foto dhe raporti para dërgimit. Shënimi zanor nuk është i detyrueshëm."
+                    : "Duhen GPS dhe të paktën një foto para dërgimit. Shënimi zanor nuk është i detyrueshëm."}
                 </Text>
               ) : meRaport && !raportiPlote ? (
                 <Text style={styles.ndihme}>Plotëso raportin për klientin: gjendjen e çdo pike dhe përfundimin.</Text>
@@ -378,11 +380,13 @@ function KartaEPelqimit({
 }
 
 type IdEHapit = "pelqimi" | "gps" | "foto" | "ze" | "raporti" | "dergo";
-type HapiIDeshmise = { id: IdEHapit; emri: string; ikona: IconName; gati: boolean };
+type HapiIDeshmise = { id: IdEHapit; emri: string; ikona: IconName; gati: boolean; opsional?: boolean };
 
 // The steps as a visible progress at the top: a bar, then a circle per step (green ✓ when done,
 // a petrol ring on the one to do now) with its name underneath.
-function ProgresiIHapave({ hapat, tani }: { hapat: HapiIDeshmise[]; tani: IdEHapit }) {
+function ProgresiIHapave({ hapat: teGjithe, tani }: { hapat: HapiIDeshmise[]; tani: IdEHapit }) {
+  // the count and the bar follow the required steps only; the optional voice note keeps its circle
+  const hapat = teGjithe.filter((h) => !h.opsional);
   const bere = hapat.filter((h) => h.gati).length;
   const iTani = hapat.find((h) => h.id === tani);
   return (
@@ -410,7 +414,7 @@ function ProgresiIHapave({ hapat, tani }: { hapat: HapiIDeshmise[]; tani: IdEHap
         <View style={[styles.progresiMbushja, { width: `${(bere / hapat.length) * 100}%` }]} />
       </View>
       <View style={styles.progresiHapat}>
-        {hapat.map((h) => {
+        {teGjithe.map((h) => {
           const iTaniKy = h.id === tani;
           return (
             <View key={h.id} style={styles.progresiHapi}>
@@ -720,7 +724,7 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
     <View style={[styles.karta, (tani || regjistron) && styles.kartaTani]}>
       <KokaEKartes
         nr={nr}
-        titulli="Shënim zanor"
+        titulli="Shënim zanor (jo i detyrueshëm)"
         gati={d.zeri !== null && !regjistron}
         gjendja={regjistron ? "Po regjistron" : d.zeri ? kohezgjatjaNeTekst(d.zeri.kohezgjatja ?? 0) : "Pa u regjistruar"}
       />
@@ -735,7 +739,9 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
       ) : d.zeri?.url ? (
         <LojtariZanor key={d.zeri.id} url={d.zeri.url} kohezgjatja={d.zeri.kohezgjatja} />
       ) : (
-        <Text style={styles.tekst}>Thuaj me fjalët e tua çka pe: çatia, uji, rryma, gjendja e shtëpisë.</Text>
+        <Text style={styles.tekst}>
+          Nëse do, thuaj me fjalët e tua çka pe: çatia, uji, rryma, gjendja e shtëpisë. Vizita dërgohet edhe pa të.
+        </Text>
       )}
 
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}

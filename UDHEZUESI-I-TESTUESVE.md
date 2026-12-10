@@ -58,7 +58,7 @@ Për iPhone ende nuk kemi aplikacion në App Store ose TestFlight. Testi bëhet 
    - **GPS** te prona;
    - te prindërit: **pëlqimi** i prindit (po ose jo);
    - **fotot** vetëm nga kamera: vendi, jo personi;
-   - **shënimi zanor**;
+   - **shënimi zanor** (jo i detyrueshëm);
    - **lista e kontrollit:** në rregull, problem ose pa u kontrolluar, me koment;
    - **përfundimi**.
 6. Shtyp **Dërgo raportin**. Klienti ka 48 orë për ta miratuar ose kundërshtuar.

@@ -691,7 +691,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
         "raporti_gati",
         "derguar_at",
         "derguarAt",
-        "Dëshmitë nuk janë të plota: duhet GPS, të paktën një foto dhe shënimi zanor.",
+        "Dëshmitë nuk janë të plota: duhet GPS dhe të paktën një foto.",
       ),
     [kaloStatusin],
   );

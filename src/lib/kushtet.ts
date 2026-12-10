@@ -5,7 +5,7 @@ import type { IconName } from "@/components/UrezaIcon";
 // draft of the three-party contract. Every request records the version the client agreed to
 // (vizitat.kushtet_versioni, supabase/besimi.sql), so change the version whenever the text changes.
 
-export const KUSHTET_VERSIONI = "2026-12-10";
+export const KUSHTET_VERSIONI = "2026-12-11";
 export const CMIMI_EURO = 15;
 export const CMIMI_TEKST = `${CMIMI_EURO} €`;
 
@@ -98,7 +98,7 @@ export const KUSHTET: SeksioniIKushteve[] = [
     pikat: [
       "Një Miku i verifikuar nga ekipi i Urëzës shkon te prona në ditën e zgjedhur.",
       "Kontrollon atë që shkruan te udhëzimet: çatinë, ujin, rrymën, dyert dhe dritaret, ose si janë prindërit.",
-      "Sjell dëshmi: vendndodhjen GPS te prona, foto të drejtpërdrejta nga kamera dhe një shënim zanor.",
+      "Sjell dëshmi: vendndodhjen GPS te prona dhe foto të drejtpërdrejta nga kamera; një shënim zanor kur ka diçka për të shpjeguar.",
       "Vizita nuk është ekspertizë teknike, vlerësim i strukturës, certifikim i pronës ose shërbim mjekësor.",
     ],
   },

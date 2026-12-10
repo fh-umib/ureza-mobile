@@ -104,7 +104,7 @@ create policy "miku adds deshmite"
   );
 
 -- Enough evidence to send the visit:
---   * a property inspection: GPS, a photo and a voice note (as before);
+--   * a property inspection: GPS and a photo (the voice note is optional since 11 Dec 2026);
 --   * a visit to a parent who agreed: the same;
 --   * a visit to a parent who refused: the GPS only (the Miku was there and stopped).
 create or replace function public.deshmia_mjafton(vid uuid)

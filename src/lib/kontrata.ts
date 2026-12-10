@@ -412,9 +412,9 @@ export function nenetEKontrates(d: DhenatEKontrates): NeniIKontrates[] {
     {
       titulli: "Neni 3 · Shërbimi",
       pikat: [
-        `3.1. Lloji: ${titulliIVizites(d.lloji)}. Lokacioni: “${d.pronaEmri}”, ${d.pronaVendi}. Data: ${dataEPlote(d.data)}, ndërmjet orës 08:00 dhe 20:00. Udhëzimet e Klientit: “${d.udhezime}”. Dëshmitë: GPS, fotografi nga kamera, shënim zanor dhe raport. Çmimi: ${cmimiIKontrates(d).tekst}.`,
+        `3.1. Lloji: ${titulliIVizites(d.lloji)}. Lokacioni: “${d.pronaEmri}”, ${d.pronaVendi}. Data: ${dataEPlote(d.data)}, ndërmjet orës 08:00 dhe 20:00. Udhëzimet e Klientit: “${d.udhezime}”. Dëshmitë: GPS, fotografi nga kamera dhe raport; shënim zanor kur Miku e regjistron. Çmimi: ${cmimiIKontrates(d).tekst}.`,
         "3.2. Miku e realizon shërbimin sipas kërkesës së pranuar dhe e dorëzon raportin përfundimtar përmes aplikacionit.",
-        "3.3. Raporti përmban vendndodhjen GPS, fotografitë, shënimin zanor, gjendjen e konstatuar dhe informacione të tjera relevante.",
+        "3.3. Raporti përmban vendndodhjen GPS, fotografitë, gjendjen e konstatuar, shënimin zanor kur ka të tillë dhe informacione të tjera relevante.",
         "3.4. Miku nuk ndërmerr veprime jashtë kërkesës, nuk bën riparime, nuk merr sende nga prona dhe nuk e ndryshon atë pa autorizim të veçantë.",
         "3.5. Vizita dhe dokumentimi nuk janë ekspertizë teknike, vlerësim profesional i strukturës, shërbim mjekësor ose certifikim i gjendjes së pronës.",
       ],

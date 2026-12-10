@@ -45,7 +45,7 @@ export const SHERBIMET: Sherbimi[] = [
     perfshin: [
       "Kontroll i çatisë nga toka, i ujit, i rrymës, i dyerve dhe i dritareve",
       "Shenja hyrjeje me forcë ose dikush që banon pa leje",
-      "Foto të drejtpërdrejta, GPS te prona dhe shënim zanor",
+      "Foto të drejtpërdrejta dhe GPS te prona, me shënim zanor kur duhet",
       "Raport me listë kontrolli, në gjuhën tënde",
     ],
     nukPerfshin: NUK_PERFSHIN_PRONA,
@@ -64,7 +64,7 @@ export const SHERBIMET: Sherbimi[] = [
     perfshin: [
       "Shikim i kufijve dhe i rrethojës",
       "A e punon ose e përdor dikush pa leje, mbeturina ose ndërtime",
-      "Foto nga çdo anë, GPS te toka dhe shënim zanor",
+      "Foto nga çdo anë dhe GPS te toka, me shënim zanor kur duhet",
       "Raport me listë kontrolli, në gjuhën tënde",
     ],
     nukPerfshin: ["Matje gjeodezike ose caktim i kufijve", "Pastrim ose punë në tokë", "Vlerësim i çmimit të tokës"],

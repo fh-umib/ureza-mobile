@@ -77,7 +77,8 @@ create policy "miku removes deshmite"
   );
 
 -- 3 · Starting and sending a visit -----------------------------------------------------
--- true when the visit has a GPS position, at least one photo and a voice note.
+-- true when the visit has a GPS position and at least one photo. The voice note is optional
+-- (decided on 11 Dec 2026); before that it was required too.
 -- (security definer: it counts the rows without going through the policies again)
 create or replace function public.deshmia_e_plote(vid uuid)
 returns boolean
@@ -89,7 +90,6 @@ as $$
   select
     exists (select 1 from public.deshmite where vizita_id = vid and lloji = 'gps')
     and exists (select 1 from public.deshmite where vizita_id = vid and lloji = 'foto')
-    and exists (select 1 from public.deshmite where vizita_id = vid and lloji = 'zeri')
 $$;
 
 revoke all on function public.deshmia_e_plote(uuid) from public, anon;

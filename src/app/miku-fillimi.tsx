@@ -419,7 +419,7 @@ function HapiMePas({ onGati }: { onGati: () => void }) {
           ngjyra={colors.teal}
           sfondi={colors.ikonaBg}
           titulli="Dëshmi në çdo vizitë"
-          teksti="GPS, foto nga kamera dhe një shënim zanor. Pa to raporti nuk dërgohet."
+          teksti="GPS dhe foto nga kamera; shënimi zanor nëse do. Pa GPS dhe foto raporti nuk dërgohet."
           fundit
         />
       </View>
