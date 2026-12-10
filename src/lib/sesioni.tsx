@@ -11,7 +11,7 @@ const burimi: typeof Supabase =
       require("./hyrja");
 
 export type { Perdoruesi } from "./hyrja";
-export const { hyr, krijoLlogari, dil } = burimi;
+export const { hyr, krijoLlogari, hyrMeGoogle, dil } = burimi;
 
 type Sesioni = { perdoruesi: Supabase.Perdoruesi | null; dukeLexuar: boolean };
 
