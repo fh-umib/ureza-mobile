@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/figtree": "^0.4.1",
+    "@expo-google-fonts/source-serif-4": "^0.4.2",
     "@expo/ui": "~58.0.30",
     "@shopify/flash-list": "~2.3.2",
     "@supabase/supabase-js": "^2.118.0",

@@ -49,7 +49,16 @@ export const font = {
   w800: "Figtree_800ExtraBold",
   // quoted words (a reason, a note), in italics
   w500i: "Figtree_500Medium_Italic",
+  // Source Serif 4 (the professor's brand kit): titles and the report, so a report reads like a
+  // document you could keep; Figtree stays for the interface
+  serif400: "SourceSerif4_400Regular",
+  serif400i: "SourceSerif4_400Regular_Italic",
+  serif600: "SourceSerif4_600SemiBold",
+  serif700: "SourceSerif4_700Bold",
 } as const;
+
+// The six type sizes of the brand: nothing else.
+export const madhesia = { xs: 12, s: 14, m: 16, l: 20, xl: 26, xxl: 34 } as const;
 
 // Shared shape tokens, so every card, button and chip uses the same radius and shadow.
 export const rrezja = { karta: 22, kartaVogel: 18, butoni: 16, chip: 14, ikona: 12 } as const;

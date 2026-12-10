@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   permbajtja: { paddingHorizontal: 24, paddingBottom: 16, gap: 14 },
   marka: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
   markaEmri: { color: colors.ink, fontSize: 20, fontFamily: font.w800, letterSpacing: 0.3 },
-  titulli: { color: colors.ink, fontSize: 34, lineHeight: 40, fontFamily: font.w800, letterSpacing: -0.5 },
+  titulli: { color: colors.ink, fontSize: 34, lineHeight: 40, fontFamily: font.serif700, letterSpacing: -0.3 },
   nentitulli: { color: colors.textSecondary, fontSize: 16, lineHeight: 24, fontFamily: font.w500 },
   foto: { height: 240, borderRadius: rrezja.karta, overflow: "hidden", marginTop: 6, ...hija.karta },
   deshmite: { position: "absolute", left: 12, right: 12, bottom: 12, flexDirection: "row", gap: 8 },

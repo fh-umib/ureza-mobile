@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   hero: { backgroundColor: colors.petrol, paddingHorizontal: 20, paddingBottom: 44, gap: 12 },
   heroText: { gap: 2 },
   kicker: { color: colors.letra, fontSize: 12, lineHeight: 16, fontFamily: font.w700, letterSpacing: 1.5 },
-  title: { color: colors.white, fontSize: 26, lineHeight: 32, fontFamily: font.w800 },
+  title: { color: colors.white, fontSize: 26, lineHeight: 32, fontFamily: font.serif700 },
   subtitle: { color: colors.onHeroText, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   shtypur: { opacity: 0.85 },
   kthehu: {
