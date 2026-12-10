@@ -180,6 +180,7 @@ export const PRIVATESIA: SeksioniIKushteve[] = [
     titulli: "Cilat të dhëna",
     pikat: [
       "Emri, roli dhe kontakti i llogarisë; për Mikun edhe lloji i punës dhe, kur ka, numri i biznesit.",
+      "Kur hyn me Google: Google na jep emrin, email-in dhe foton e profilit, dhe i ruan Supabase te llogaria. Aplikacioni përdor vetëm emrin dhe email-in. Fjalëkalimi i Google-it nuk vjen kurrë te Urëza.",
       "Opsionale, për kontratën: shteti i vendbanimit, adresa dhe numri personal. I sheh vetëm pala tjetër e vizitës.",
       "Emri i pronës, qyteti dhe, kur e vendos ti, pozicioni në hartë dhe një foto e pronës. Fotoja dhe pozicioni shihen vetëm nga ti, nga Miku që e pranon vizitën dhe nga admini kur ka kundërshtim.",
       "Udhëzimet e pronës, kur i shkruan: kush e ka çelësin, një kontakt për urgjencë (emri dhe telefoni), shuma që lejon për urgjencë dhe shënimet. I shohin të njëjtët njerëz si pozicionin.",

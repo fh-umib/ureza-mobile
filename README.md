@@ -84,7 +84,7 @@ See [HARTA.md](HARTA.md) for the five-screen flow and scope decisions.
 
 **Implemented and tested on the phone (November 2026):**
 
-- Welcome screen, role choice ("Kush je ti?") and sign-in / account creation with Supabase Auth
+- Welcome screen, role choice ("Kush je ti?") and sign-in / account creation with Supabase Auth, by email or with "Vazhdo me Google" (December 2026)
 - A tab space per role: Klient (Ballina, Pronat, Harta, Oda, Profili), Miku (Kërkesat, Harta, Profili), Admin (Paneli, Njerëzit, Harta, Profili)
 - Properties with their exact position on a map of Kosovo
 - Visit requests: property, inspection or non-medical care visit, day and instructions
@@ -127,6 +127,18 @@ npx expo start -c
 Without a `.env` file the app stops with a message that the variables are missing.
 
 Scan the Expo QR code on the phone. The phone and computer should normally be on the same Wi-Fi network.
+
+### Builds for testers
+
+`eas.json` has a `preview` profile that makes an APK testers install directly on Android, and a `production` profile for Google Play. A cloud build does not read `.env`, so the two `EXPO_PUBLIC_SUPABASE_*` values are first saved in the Expo project (the publishable key only, never a `service_role` key):
+
+```bash
+npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_URL --environment preview --environment production --visibility plaintext
+npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --environment preview --environment production --visibility plaintext
+npx eas-cli@latest build -p android --profile preview
+```
+
+For "Vazhdo me Google", turn on the Google provider in Supabase (Authentication → Sign In / Providers) with a Google Cloud OAuth client, and add `urezamobile://**` and `exp://**` to Authentication → URL Configuration → Redirect URLs.
 
 ## 8. Documentation
 

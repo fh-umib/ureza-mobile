@@ -26,6 +26,10 @@ export async function krijoLlogari(email: string, fjalekalimi: string): Promise<
   return "hyri";
 }
 
+export async function hyrMeGoogle(): Promise<{ emri: string | null } | null> {
+  throw new Error("Hyrja me Google nuk punon në modalitetin pa internet.");
+}
+
 export async function dil(): Promise<void> {
   aktuali = null;
   njofto();
