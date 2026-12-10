@@ -199,8 +199,22 @@ export default function DetajetEVizites() {
             <Rresht etiketa="Data" vlera={dataEPlote(vizita.data)} />
             <Rresht
               etiketa="Çmimi"
-              vlera={`${vizita.cmimi} €${vizita.urgjente ? " · urgjente" : vizita.paketaLloji ? " · paketë mujore" : ""}`}
+              vlera={`${vizita.cmimi} €`}
+              shenja={
+                vizita.urgjente
+                  ? { ikona: "bolt", teksti: "Urgjente", bg: colors.amber, fg: colors.ink }
+                  : vizita.paketaLloji
+                    ? { ikona: "clock", teksti: "Paketë mujore", bg: colors.ikonaBg, fg: colors.petrol }
+                    : undefined
+              }
             />
+            {eMiku ? (
+              <Rresht
+                etiketa="Fiton nga kjo vizitë"
+                vlera={`${pjesaEMikut(vizita)} €`}
+                shenja={{ ikona: "star", teksti: "Pas miratimit", bg: colors.okBg, fg: colors.ok }}
+              />
+            ) : null}
             <Rresht etiketa="Prona" vlera={prona?.emri ?? "Prona"} fundit />
           </View>
 
@@ -370,6 +384,12 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
             <UrezaIcon name={ikonaELlojit} size={14} color={colors.white} strokeWidth={2.4} />
             <Text style={styles.fitimiChipTeksti}>{titulliIVizites(vizita.lloji)}</Text>
           </View>
+          {vizita.urgjente ? (
+            <View style={[styles.fitimiChip, styles.fitimiChipSot]}>
+              <UrezaIcon name="bolt" size={14} color={colors.ink} strokeWidth={2.4} />
+              <Text style={[styles.fitimiChipTeksti, styles.fitimiChipTekstiSot]}>Urgjente</Text>
+            </View>
+          ) : null}
         </View>
       </View>
 
@@ -532,11 +552,13 @@ function Rresht({
   vlera,
   fundit,
   distinktiv,
+  shenja,
 }: {
   etiketa: string;
   vlera: string;
   fundit?: boolean;
   distinktiv?: string; // a small green badge under the value (e.g. a verified Miku)
+  shenja?: { ikona: IconName; teksti: string; bg: string; fg: string }; // any other badge (urgent, package)
 }) {
   return (
     <View style={[styles.rreshti, !fundit && styles.ndarje]}>
@@ -547,6 +569,12 @@ function Rresht({
           <View style={styles.distinktiv}>
             <UrezaIcon name="shield" size={14} color={colors.ok} strokeWidth={2.4} />
             <Text style={styles.distinktivTeksti}>{distinktiv}</Text>
+          </View>
+        ) : null}
+        {shenja ? (
+          <View style={[styles.distinktiv, { backgroundColor: shenja.bg }]}>
+            <UrezaIcon name={shenja.ikona} size={13} color={shenja.fg} strokeWidth={2.5} />
+            <Text style={[styles.distinktivTeksti, { color: shenja.fg }]}>{shenja.teksti}</Text>
           </View>
         ) : null}
       </View>
