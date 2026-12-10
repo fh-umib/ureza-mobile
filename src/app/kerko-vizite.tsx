@@ -13,6 +13,8 @@ import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
 import {
   CMIMI_EURO,
+  CMIMI_I_PARE,
+  VIZITA_E_PARE_TEKST,
   CMIMI_URGJENT,
   PAKETAT,
   PJESA_E_MIKUT_URGJENT,
@@ -122,7 +124,10 @@ function Forma() {
     !paketa &&
     (data === dataNeTekst(sot) || data === dataNeTekst(new Date(sot.getFullYear(), sot.getMonth(), sot.getDate() + 1)));
   const urgjente = mundUrgjente && urgjenteZgjedhur;
-  const cmimi = cmimiIVizites(paketa, urgjente);
+  // the client's first visit (no visit yet) costs 10 € when single and not urgent; the server
+  // decides it again on sending
+  const ePara = vizitat.length === 0;
+  const cmimi = cmimiIVizites(paketa, urgjente, ePara);
   const datat = paketa ? datatEPaketes(data, paketa) : [data];
   // written consent (supabase/besimi.sql refuses a request without it); the consent text depends
   // on the kind of visit, so it is asked again when the kind changes
@@ -310,7 +315,12 @@ function Forma() {
 
       <View style={styles.seksion}>
         <Text style={styles.kicker}>3 · SA SHPESH?</Text>
-        {SHPESHTESITE.map((sh) => {
+        {SHPESHTESITE.map((sh0) => {
+          // a client's first single visit costs 10 € (the server sets it; src/lib/kushtet.ts)
+          const sh =
+            sh0.vlera === "nje" && ePara
+              ? { ...sh0, nentitulli: VIZITA_E_PARE_TEKST, cmimi: CMIMI_I_PARE, vizites: CMIMI_I_PARE }
+              : sh0;
           const zgjedhur = sh.vlera === shpeshtesia;
           return (
             <Pressable

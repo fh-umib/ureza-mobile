@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/Toast";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { useVerifikimiIm } from "@/lib/admini";
 import { LLOJET_E_MIKUT, useProfiliIPunes, type LlojiIMikut } from "@/lib/kontrata";
-import { CMIMI_TEKST, PJESA_E_MIKUT } from "@/lib/kushtet";
+import { CMIMI_I_PARE, CMIMI_TEKST, PJESA_E_MIKUT, PJESA_E_MIKUT_E_PARE } from "@/lib/kushtet";
 import { useProfili } from "@/lib/profili";
 import { gabimiITelefonit, pastroTelefonin, TELEFONI_MAX } from "@/lib/telefoni";
 
@@ -412,7 +412,7 @@ function HapiMePas({ onGati }: { onGati: () => void }) {
           ngjyra={colors.petrol}
           sfondi={colors.ikonaBg}
           titulli="Kontratë për çdo vizitë"
-          teksti={`Kontratë trepalëshe me klientin dhe Urëzën. Nga ${CMIMI_TEKST} ti merr ${PJESA_E_MIKUT} €. Për dëm me faj vendos ligji. E pranon para se ta marrësh vizitën.`}
+          teksti={`Kontratë trepalëshe me klientin dhe Urëzën. Nga ${CMIMI_TEKST} ti merr ${PJESA_E_MIKUT} € (nga vizita e parë e një klienti, ${CMIMI_I_PARE} €, merr ${PJESA_E_MIKUT_E_PARE} €). Për dëm me faj vendos ligji. E pranon para se ta marrësh vizitën.`}
         />
         <RreshtiPas
           ikona="check"

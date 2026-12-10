@@ -13,7 +13,7 @@ import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { SkeletiIKartes } from "@/components/ui/Skeleti";
 import { colors, font, hija } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
-import { CMIMI_EURO, CMIMI_TEKST } from "@/lib/kushtet";
+import { CMIMI_EURO, CMIMI_TEKST, VIZITA_E_PARE_TEKST } from "@/lib/kushtet";
 import { useProfili } from "@/lib/profili";
 import { SHERBIMET, type Sherbimi } from "@/lib/sherbimet";
 import type { Prona } from "@/lib/pronat";
@@ -239,7 +239,7 @@ export default function Ballina() {
             <Ikona emri="miratuar" madhesia={20} ngjyra={colors.ok} />
           </View>
           <View style={styles.flex}>
-            <Text style={styles.besimiTitulli}>Miku i verifikuar · {CMIMI_TEKST} për vizitë</Text>
+            <Text style={styles.besimiTitulli}>Miku i verifikuar · {vizitat.length === 0 ? VIZITA_E_PARE_TEKST : `${CMIMI_TEKST} për vizitë`}</Text>
             <Text style={styles.besimiTeksti}>GPS, foto të drejtpërdrejta dhe zë. Lexo kushtet dhe pëlqimin.</Text>
           </View>
           <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />

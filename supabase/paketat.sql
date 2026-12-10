@@ -6,6 +6,10 @@
 -- A package is one request that becomes several visits, one month long, with no automatic renewal:
 --   'dy'     2 visits, every 2 weeks from the first day, 28 € (14 € a visit)
 --   'kater'  4 visits, every week from the first day,    52 € (13 € a visit)
+-- The first visit (decided on 10 Dec 2026): a client's first visit, when it is single and not
+-- urgent, costs 10 €, 6 € to the Miku and 4 € to Urëza. It is the first when the client has no
+-- other visit (a cancelled request is deleted, so it does not count).
+--
 -- A single visit stays 15 €. The Miku gets 12 € for every visit, in a package too: the discount
 -- comes out of Urëza's part (src/lib/kushtet.ts). Every visit keeps its own contract number,
 -- consent and status, and any Miku may accept it; each can be cancelled on its own while no
@@ -30,10 +34,10 @@ alter table public.vizitat add column if not exists paketa_id uuid;
 alter table public.vizitat add column if not exists paketa_lloji text;
 
 alter table public.vizitat drop constraint if exists vizitat_cmimi_check;
-alter table public.vizitat add constraint vizitat_cmimi_check check (cmimi in (13, 14, 15, 20));
+alter table public.vizitat add constraint vizitat_cmimi_check check (cmimi in (10, 13, 14, 15, 20));
 alter table public.vizitat drop constraint if exists vizitat_paketa_check;
 alter table public.vizitat add constraint vizitat_paketa_check check (
-  (paketa_id is null and paketa_lloji is null and not urgjente and cmimi = 15)
+  (paketa_id is null and paketa_lloji is null and not urgjente and cmimi in (10, 15))
   or (paketa_id is null and paketa_lloji is null and urgjente and cmimi = 20)
   or (paketa_id is not null and paketa_lloji = 'dy' and not urgjente and cmimi = 14)
   or (paketa_id is not null and paketa_lloji = 'kater' and not urgjente and cmimi = 13)
@@ -61,7 +65,12 @@ begin
       new.cmimi := 20;
     else
       new.urgjente := false;
-      new.cmimi := 15;
+      -- one request at a time per client, so two requests sent together cannot both be the first
+      perform pg_advisory_xact_lock(hashtext('ureza.vizita_e_pare:' || new.pronari_id::text));
+      new.cmimi := case
+        when exists (select 1 from public.vizitat v where v.pronari_id = new.pronari_id) then 15
+        else 10
+      end;
     end if;
     return new;
   end if;

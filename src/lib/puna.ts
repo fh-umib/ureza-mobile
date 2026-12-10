@@ -31,8 +31,8 @@ export const PAGESAT: Record<GjendjaEPageses, { emri: string; ikona: IconName; n
   pa_pagese: { emri: "Pa pagesë (rimbursim)", ikona: "warning", ngjyra: "gabim" },
 };
 
-// The pay state of one visit with its own amount (16 € on an urgent visit).
-export function pamjaEPageses(pagesa: GjendjaEPageses, v: { urgjente?: boolean }): (typeof PAGESAT)[GjendjaEPageses] {
+// The pay state of one visit with its own amount (16 € on an urgent visit, 6 € on a first visit).
+export function pamjaEPageses(pagesa: GjendjaEPageses, v: { urgjente?: boolean; cmimi?: number }): (typeof PAGESAT)[GjendjaEPageses] {
   const euro = pjesaEMikut(v);
   if (pagesa === "fituar") return { ...PAGESAT.fituar, emri: `${euro} € të fituara` };
   if (pagesa === "ne_pritje") return { ...PAGESAT.ne_pritje, emri: `${euro} € në pritje` };
