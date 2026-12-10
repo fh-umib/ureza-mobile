@@ -5,7 +5,7 @@ import type { IconName } from "@/components/UrezaIcon";
 // draft of the three-party contract. Every request records the version the client agreed to
 // (vizitat.kushtet_versioni, supabase/besimi.sql), so change the version whenever the text changes.
 
-export const KUSHTET_VERSIONI = "2026-12-04";
+export const KUSHTET_VERSIONI = "2026-12-10";
 export const CMIMI_EURO = 15;
 export const CMIMI_TEKST = `${CMIMI_EURO} €`;
 
@@ -67,6 +67,14 @@ export const RUAJTJA_DITE = 90;
 // provider (art. 7.2 and 7.9).
 export const PAGESA_NE_PROTOTIP =
   "Në prototip pagesa bëhet ende jashtë aplikacionit, deri sa Urëza të lidhet me një ofrues të autorizuar pagesash.";
+
+// The public copy of the privacy notice and the terms (GitHub Pages, built from this file by
+// scripts/faqja.mts), for Google Play, Google sign-in and anyone without the app.
+export const FAQJA_PUBLIKE = "https://fh-umib.github.io/ureza-mobile/";
+export const FAQJA_E_PRIVATESISE = `${FAQJA_PUBLIKE}privatesia/`;
+// Where people write about their data. Empty until the team picks the address; then the notice
+// shows it.
+export const EMAIL_I_KONTAKTIT = "";
 
 export type SeksioniIKushteve = { ikona: IconName; titulli: string; pikat: string[] };
 
@@ -160,7 +168,7 @@ export const PRIVATESIA: SeksioniIKushteve[] = [
     pikat: [
       "Kontrolluesi i të dhënave është Urëza, e administruar nga F&T Hyseni (Flutura Hyseni dhe Tringa Hyseni).",
       "Miku i përpunon të dhënat e vizitës vetëm për ta kryer atë, sipas udhëzimeve të Urëzës dhe të klientit.",
-      "Të dhënat ruhen te Supabase (baza e të dhënave dhe skedarët), me qasje vetëm për palët e vizitës.",
+      "Të dhënat ruhen te Supabase (baza e të dhënave dhe skedarët), në një qendër të dhënash në Irlandë (Bashkimi Evropian), me qasje vetëm për palët e vizitës.",
       "Admini i Urëzës sheh, për pagesat, vetëm numrin e kontratës, datën, llojin dhe gjendjen e vizitës dhe emrat e klientit e të Mikut; kurrë raportin ose fotot. Për kërkesat që presin një Mik sheh vetëm llojin, qytetin dhe datën.",
       "Për të ndjekur punën, admini sheh listën e klientëve dhe të Mikut: emrin, rolin, datën e regjistrimit, numrin e pronave e të vizitave, yjet mesatare të Mikut, ditën e aktivitetit të fundit dhe nëse ke kërkuar fshirjen. Jo vendin e pronës, raportet, fotot, komentet ose të dhënat e kontratës.",
     ],
@@ -217,6 +225,10 @@ export const PRIVATESIA: SeksioniIKushteve[] = [
       "Korrigjim: emrin dhe të dhënat e punës i ndryshon vetë te Profili.",
       "Ta tërheqësh pëlqimin për fotot dhe zërin, për vizitat e ardhshme.",
       "Të ankohesh te Agjencia për Informim dhe Privatësi e Kosovës.",
+      "Nëse jeton në Bashkimin Evropian, ke edhe të drejtat e GDPR-së (Rregullorja e BE-së 2016/679): qasje, korrigjim, fshirje, kufizim, transferim të të dhënave dhe kundërshtim. Mund të ankohesh edhe te autoriteti për mbrojtjen e të dhënave në shtetin ku jeton.",
+      ...(EMAIL_I_KONTAKTIT
+        ? [`Për çdo pyetje ose kërkesë për të dhënat e tua shkruaj në ${EMAIL_I_KONTAKTIT}. Përgjigjemi brenda 30 ditëve.`]
+        : []),
     ],
   },
 ];

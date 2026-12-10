@@ -47,3 +47,6 @@ example
 
 # files Claude sends to the project folder (not part of the app)
 Claude outputs/
+
+# the public pages, built by `npm run faqja` and published on the gh-pages branch
+/faqja

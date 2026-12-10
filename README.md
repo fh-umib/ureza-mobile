@@ -128,6 +128,10 @@ Without a `.env` file the app stops with a message that the variables are missin
 
 Scan the Expo QR code on the phone. The phone and computer should normally be on the same Wi-Fi network.
 
+### Public pages (privacy notice and terms)
+
+`npm run faqja` builds a home page, the privacy notice and the terms into `faqja/` from the same text the app shows (`src/lib/kushtet.ts`), with no outside fonts or trackers. They are published on the `gh-pages` branch at https://fh-umib.github.io/ureza-mobile/ (the privacy notice at `/privatesia/`), the address Google Play and the Google sign-in screen link to.
+
 ### Builds for testers
 
 `eas.json` has a `preview` profile that makes an APK testers install directly on Android, and a `production` profile for Google Play. A cloud build does not read `.env`, so the two `EXPO_PUBLIC_SUPABASE_*` values are first saved in the Expo project (the publishable key only, never a `service_role` key):
