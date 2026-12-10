@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   kapsulaAktive: { backgroundColor: colors.ikonaBg },
-  label: { color: colors.textSecondary, fontSize: 11, fontFamily: font.w600 },
+  label: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w600 },
   labelActive: { color: colors.petrol, fontFamily: font.w800 },
   numri: {
     position: "absolute",
@@ -122,5 +122,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  numriTeksti: { color: colors.ink, fontSize: 10, lineHeight: 12, fontFamily: font.w800 },
+  numriTeksti: { color: colors.ink, fontSize: 12, lineHeight: 16, fontFamily: font.w800 },
 });

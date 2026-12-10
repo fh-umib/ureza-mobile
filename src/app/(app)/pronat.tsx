@@ -290,12 +290,12 @@ function ShtoPronen({
 }
 
 const styles = StyleSheet.create({
-  demoNote: { color: "#7A4A06", backgroundColor: "#FCEFD2", borderRadius: 14, padding: 12, fontSize: 13, lineHeight: 18, fontFamily: font.w600 },
+  demoNote: { color: "#7A4A06", backgroundColor: "#FCEFD2", borderRadius: 14, padding: 12, fontSize: 14, lineHeight: 18, fontFamily: font.w600 },
   bosh: { backgroundColor: colors.white, borderRadius: 20, padding: 20, gap: 4, borderWidth: 1, borderColor: "#E3EAF0" },
-  boshTitle: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
+  boshTitle: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
   boshText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   riprovo: { marginTop: 10, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 14, borderWidth: 1.5, borderColor: colors.petrol },
-  riprovoText: { color: colors.petrol, fontSize: 15, fontFamily: font.w700 },
+  riprovoText: { color: colors.petrol, fontSize: 16, fontFamily: font.w700 },
   flex: { flex: 1 },
   shtypur: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   shtoKarta: {
@@ -341,11 +341,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   detyratTekst: { flex: 1, gap: 2 },
-  detyratTitulli: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
+  detyratTitulli: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
   detyratNen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
-  shtoText: { color: colors.petrol, fontSize: 17, fontFamily: font.w800 },
+  shtoText: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
   fusha: { gap: 6 },
-  label: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w700 },
+  label: { color: colors.ink, fontSize: 16, lineHeight: 20, fontFamily: font.w700 },
   input: {
     height: 56,
     paddingHorizontal: 16,
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   chipZgjedhur: { backgroundColor: colors.petrol, borderColor: colors.petrol },
-  chipText: { color: colors.ink, fontSize: 15, fontFamily: font.w700 },
+  chipText: { color: colors.ink, fontSize: 16, fontFamily: font.w700 },
   chipTextZgjedhur: { color: colors.white },
   gabim: { color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   ruaj: {
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  ruajText: { color: colors.white, fontSize: 17, fontFamily: font.w700 },
+  ruajText: { color: colors.white, fontSize: 16, fontFamily: font.w700 },
   disabled: { opacity: 0.6 },
   anulo: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   anuloText: { color: colors.textSecondary, fontSize: 16, fontFamily: font.w700 },

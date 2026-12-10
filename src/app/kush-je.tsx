@@ -47,5 +47,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  primaryText: { color: colors.white, fontSize: 17, fontFamily: font.w700 },
+  primaryText: { color: colors.white, fontSize: 16, fontFamily: font.w700 },
 });

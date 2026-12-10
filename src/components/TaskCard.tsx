@@ -125,12 +125,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 18,
+    fontSize: 20,
     fontFamily: font.w700,
     color: "#173C48",
   },
   location: {
-    fontSize: 13,
+    fontSize: 14,
     color: "#738493",
     marginTop: 5,
     fontFamily: font.w400,
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   },
   secondaryText: {
     color: "#315966",
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: font.w600,
   },
   primaryButton: {

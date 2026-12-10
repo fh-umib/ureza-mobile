@@ -410,8 +410,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 6,
   },
-  shifraVlera: { color: colors.ink, fontSize: 24, lineHeight: 28, fontFamily: font.w800 },
-  shifraEtiketa: { color: colors.textSecondary, fontSize: 13, lineHeight: 17, fontFamily: font.w600 },
+  shifraVlera: { color: colors.ink, fontSize: 26, lineHeight: 34, fontFamily: font.w800 },
+  shifraEtiketa: { color: colors.textSecondary, fontSize: 14, lineHeight: 17, fontFamily: font.w600 },
 
   njoftim: {
     flexDirection: "row",
@@ -449,12 +449,12 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: "rgba(14,47,60,0.72)",
   },
-  vizitaEtiketaTeksti: { color: colors.white, fontSize: 11, fontFamily: font.w800, letterSpacing: 0.8 },
+  vizitaEtiketaTeksti: { color: colors.white, fontSize: 12, fontFamily: font.w800, letterSpacing: 0.8 },
   vizitaTrupi: { padding: 16, gap: 10 },
   vizitaTitujt: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   kicker: { color: colors.teal, fontSize: 12, lineHeight: 16, fontFamily: font.w700, letterSpacing: 1.5 },
   titulli: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
-  nen: { color: colors.textSecondary, fontSize: 15, lineHeight: 21, fontFamily: font.w500 },
+  nen: { color: colors.textSecondary, fontSize: 16, lineHeight: 21, fontFamily: font.w500 },
   hapat: { marginVertical: 4 },
   kartaFund: {
     marginTop: 4,
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: colors.amber,
   },
-  kursenTeksti: { color: colors.ink, fontSize: 11, fontFamily: font.w800 },
+  kursenTeksti: { color: colors.ink, fontSize: 12, fontFamily: font.w800 },
   veprimiFoto: { height: 104 },
   veprimiIkona: {
     position: "absolute",
@@ -530,9 +530,9 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.ikonaBg,
   },
-  siNumriTeksti: { color: colors.ink, fontSize: 11, fontFamily: font.w800 },
-  siTitulli: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w800, textAlign: "center" },
-  siTeksti: { color: colors.textSecondary, fontSize: 13, lineHeight: 17, fontFamily: font.w500, textAlign: "center" },
+  siNumriTeksti: { color: colors.ink, fontSize: 12, fontFamily: font.w800 },
+  siTitulli: { color: colors.ink, fontSize: 16, lineHeight: 20, fontFamily: font.w800, textAlign: "center" },
+  siTeksti: { color: colors.textSecondary, fontSize: 14, lineHeight: 17, fontFamily: font.w500, textAlign: "center" },
 
   rrjedha: { marginHorizontal: -20 },
   rrjedhaBrenda: { paddingHorizontal: 20, paddingBottom: 12, gap: 12 },
@@ -575,7 +575,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   shtoTeksti: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
-  shtoNen: { color: colors.textSecondary, fontSize: 13, textAlign: "center", fontFamily: font.w400 },
+  shtoNen: { color: colors.textSecondary, fontSize: 14, textAlign: "center", fontFamily: font.w400 },
 
   besimi: {
     flexDirection: "row",
@@ -595,6 +595,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  besimiTitulli: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w800 },
+  besimiTitulli: { color: colors.ink, fontSize: 16, lineHeight: 20, fontFamily: font.w800 },
   besimiTeksti: { flex: 1, color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
 });

@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
   },
   pika: { flexDirection: "row", alignItems: "center", gap: 6 },
   shenja: { width: 12, height: 12, borderRadius: 6 },
-  legjendaText: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w600 },
+  legjendaText: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w600 },
   lidhje: { minHeight: 44, marginLeft: "auto", justifyContent: "center" },
   lidhjeText: { color: colors.petrol, fontSize: 14, fontFamily: font.w800 },
 });

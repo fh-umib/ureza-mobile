@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     maxWidth: 140,
     pointerEvents: "none",
     color: colors.onHeroText,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 20,
     fontFamily: font.w700,
   },

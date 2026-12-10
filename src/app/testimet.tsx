@@ -418,7 +418,7 @@ function Zgjedhja<T extends string>({
 const styles = StyleSheet.create({
   hyrje: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   shenim: { gap: 4, padding: 14, borderRadius: 16, backgroundColor: colors.ikonaBg },
-  shenimText: { flex: 1, color: colors.petrol, fontSize: 15, lineHeight: 22, fontFamily: font.w600 },
+  shenimText: { flex: 1, color: colors.petrol, fontSize: 16, lineHeight: 22, fontFamily: font.w600 },
   rreshtIkone: { flexDirection: "row", alignItems: "center", gap: 8 },
 
   primary: {
@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
   filtrat: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 16, backgroundColor: "#E3EAF0" },
   filtri: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   filtriAktiv: { backgroundColor: colors.white },
-  filtriText: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w700, textAlign: "center" },
+  filtriText: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w700, textAlign: "center" },
   filtriTextAktiv: { color: colors.petrol, fontFamily: font.w800 },
 
   karta: { backgroundColor: colors.white, borderRadius: 20, padding: 18, gap: 10, borderWidth: 1, borderColor: "#E3EAF0" },
@@ -461,16 +461,16 @@ const styles = StyleSheet.create({
   },
   kodiText: { color: colors.letra, fontSize: 16, fontFamily: font.w800 },
   kryeTekst: { flex: 1, gap: 2 },
-  titulli: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
+  titulli: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   chip: { height: 30, paddingHorizontal: 10, borderRadius: 15, flexDirection: "row", alignItems: "center", gap: 5 },
-  chipText: { fontSize: 13, fontFamily: font.w700 },
+  chipText: { fontSize: 14, fontFamily: font.w700 },
 
-  teksti: { color: colors.ink, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
+  teksti: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },
   lidhja: { minHeight: 40, justifyContent: "center", alignSelf: "flex-start" },
 
   shenimiKuti: { gap: 6, padding: 12, borderRadius: 14, backgroundColor: colors.background },
-  etiketa: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w700 },
+  etiketa: { color: colors.ink, fontSize: 16, lineHeight: 20, fontFamily: font.w700 },
   shenimiText: { color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   input: {
     minHeight: 96,

@@ -192,7 +192,7 @@ function Pllaka({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   pamja: { height: 220, borderRadius: rrezja.karta, overflow: "hidden", backgroundColor: colors.ikonaBg },
-  tekst: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
+  tekst: { color: colors.textSecondary, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },
   burimet: { flexDirection: "row", gap: 10 },
   pllaka: {
     flex: 1,
@@ -221,12 +221,12 @@ const styles = StyleSheet.create({
   joAktiv: { opacity: 0.5 },
   shtypur: { opacity: 0.85 },
   shenim: { flexDirection: "row", gap: 10, padding: 12, borderRadius: 14, backgroundColor: colors.ikonaBg },
-  shenimTekst: { flex: 1, color: colors.petrol, fontSize: 13, lineHeight: 19, fontFamily: font.w600 },
+  shenimTekst: { flex: 1, color: colors.petrol, fontSize: 14, lineHeight: 19, fontFamily: font.w600 },
   gabimKuti: { flexDirection: "row", alignItems: "center", gap: 8, padding: 10, borderRadius: 12, backgroundColor: colors.errorBg },
   gabim: { flex: 1, color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   fundi: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   hiq: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 4 },
-  hiqTeksti: { color: colors.error, fontSize: 15, fontFamily: font.w700 },
+  hiqTeksti: { color: colors.error, fontSize: 16, fontFamily: font.w700 },
   anulo: { minHeight: 44, minWidth: 64, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
   anuloText: { color: colors.textSecondary, fontSize: 16, fontFamily: font.w700 },
 });

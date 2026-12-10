@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   shtypur: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   joAktiv: { opacity: 0.45 },
   brenda: { flexDirection: "row", alignItems: "center", gap: 8 },
-  teksti: { fontSize: 17, fontFamily: font.w800 },
-  tekstiVogel: { fontSize: 15 },
+  teksti: { fontSize: 16, fontFamily: font.w800 },
+  tekstiVogel: { fontSize: 16 },
   rreshti: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
 });

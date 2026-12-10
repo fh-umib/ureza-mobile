@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
     borderColor: colors.amber,
     transform: [{ rotate: "-4deg" }],
   },
-  vulaTeksti: { color: colors.amber, fontSize: 11, letterSpacing: 1.5, fontFamily: font.w800 },
+  vulaTeksti: { color: colors.amber, fontSize: 12, letterSpacing: 1.5, fontFamily: font.w800 },
   fotot: { flexDirection: "row", gap: 8 },
   foto: { flex: 1, height: 90, borderRadius: 12, overflow: "hidden" },
   // the time of the photo as a band along its bottom edge, as in the report
@@ -210,6 +210,6 @@ const styles = StyleSheet.create({
   },
   kornizaEtiketaTeksti: { color: colors.kujdes, fontSize: 12, fontFamily: font.w800 },
   karta: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 16, gap: 10, ...hija.karta },
-  titulli: { color: colors.ink, fontSize: 17, fontFamily: font.w800 },
+  titulli: { color: colors.ink, fontSize: 16, fontFamily: font.w800 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
 });

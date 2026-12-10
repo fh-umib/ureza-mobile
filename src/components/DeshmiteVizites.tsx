@@ -139,9 +139,9 @@ export function DeshmiteVizites({ vizita }: { vizita: Vizita }) {
 const styles = StyleSheet.create({
   karta: { backgroundColor: colors.white, borderRadius: 20, padding: 20, gap: 10 },
   titulli: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
-  tekst: { color: colors.textSecondary, fontSize: 15, lineHeight: 22, fontFamily: font.w500 },
+  tekst: { color: colors.textSecondary, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },
   rresht: { flexDirection: "row", alignItems: "center", gap: 10 },
-  vlera: { color: colors.ink, fontSize: 17, fontFamily: font.w700 },
+  vlera: { color: colors.ink, fontSize: 16, fontFamily: font.w700 },
   dytesor: { minHeight: 44, alignItems: "flex-start", justifyContent: "center" },
   dytesorText: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
   rrjeta: { flexDirection: "row", flexWrap: "wrap", gap: 10 },

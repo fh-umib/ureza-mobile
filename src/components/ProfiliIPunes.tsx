@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
   permbledhjaNdarje: { borderTopWidth: 1, borderTopColor: colors.white },
   permbledhjaIkona: { width: 32, height: 32, borderRadius: 10, backgroundColor: colors.ikonaBg, alignItems: "center", justifyContent: "center" },
   permbledhjaEtiketa: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600 },
-  permbledhjaVlera: { flex: 1, textAlign: "right", color: colors.ink, fontSize: 15, fontFamily: font.w800 },
+  permbledhjaVlera: { flex: 1, textAlign: "right", color: colors.ink, fontSize: 16, fontFamily: font.w800 },
   ndryshoButon: {
     minHeight: 48,
     borderRadius: rrezja.butoni,
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   llojiEmri: { color: colors.ink, fontSize: 16, fontFamily: font.w800 },
   llojiPershkrimi: { color: colors.textSecondary, fontSize: 12, lineHeight: 16, fontFamily: font.w500 },
   fusha: { gap: 6 },
-  label: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w700 },
+  label: { color: colors.ink, fontSize: 16, lineHeight: 20, fontFamily: font.w700 },
   input: {
     height: 52,
     paddingHorizontal: 16,

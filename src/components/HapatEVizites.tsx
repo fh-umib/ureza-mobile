@@ -47,6 +47,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   rrethiArritur: { backgroundColor: colors.petrol, borderColor: colors.petrol },
-  emri: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w600 },
+  emri: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w600 },
   emriAktiv: { color: colors.petrol, fontFamily: font.w800 },
 });

@@ -154,7 +154,7 @@ function Forma({ eParia }: { eParia: boolean }) {
 
 const styles = StyleSheet.create({
   fusha: { gap: 8 },
-  label: { color: colors.ink, fontSize: 15, lineHeight: 20, fontFamily: font.w700 },
+  label: { color: colors.ink, fontSize: 16, lineHeight: 20, fontFamily: font.w700 },
   input: {
     height: 56,
     paddingHorizontal: 16,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: colors.ikonaBg,
   },
-  shenimText: { flex: 1, color: colors.petrol, fontSize: 15, lineHeight: 22, fontFamily: font.w600 },
+  shenimText: { flex: 1, color: colors.petrol, fontSize: 16, lineHeight: 22, fontFamily: font.w600 },
   gabim: { color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   primary: {
     height: 56,
@@ -186,12 +186,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  primaryText: { color: colors.white, fontSize: 17, fontFamily: font.w700 },
+  primaryText: { color: colors.white, fontSize: 16, fontFamily: font.w700 },
   disabled: { opacity: 0.6 },
   dytesor: { minHeight: 48, alignItems: "center", justifyContent: "center" },
   dytesorText: { color: colors.petrol, fontSize: 16, fontFamily: font.w700 },
   dilText: { color: colors.textSecondary, fontSize: 16, fontFamily: font.w700 },
   bosh: { backgroundColor: colors.white, borderRadius: 20, padding: 20, gap: 4, borderWidth: 1, borderColor: "#E3EAF0" },
-  boshTitle: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w800 },
+  boshTitle: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
   boshText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
 });

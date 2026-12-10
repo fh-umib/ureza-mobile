@@ -128,7 +128,7 @@ export function Kalendari({
 const styles = StyleSheet.create({
   karta: { backgroundColor: colors.white, borderRadius: 18, borderWidth: 1.5, borderColor: colors.inputBorder, padding: 12, gap: 2 },
   krye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 },
-  muaji: { color: colors.ink, fontSize: 18, lineHeight: 24, fontFamily: font.w800 },
+  muaji: { color: colors.ink, fontSize: 20, lineHeight: 24, fontFamily: font.w800 },
   shigjeta: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: colors.ikonaBg },
   shigjetaOff: { opacity: 0.35 },
   rreshti: { flexDirection: "row" },
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   rrethi: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   rrethiZgjedhur: { backgroundColor: colors.petrol },
   rrethiSot: { borderWidth: 1.5, borderColor: colors.inputBorder },
-  numri: { color: colors.ink, fontSize: 17, lineHeight: 22, fontFamily: font.w600 },
+  numri: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w600 },
   numriOff: { color: "#B7C4CB" },
   numriMeVizite: { color: colors.vizita, fontFamily: font.w800 },
   numriZgjedhur: { color: colors.white, fontFamily: font.w800 },
@@ -153,5 +153,5 @@ const styles = StyleSheet.create({
   },
   legjenda: { flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 8, paddingLeft: 4 },
   pika2: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.vizita },
-  legjendaText: { color: colors.textSecondary, fontSize: 13, lineHeight: 18, fontFamily: font.w600 },
+  legjendaText: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w600 },
 });

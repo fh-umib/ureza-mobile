@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  ruajText: { color: colors.white, fontSize: 17, fontFamily: font.w700 },
+  ruajText: { color: colors.white, fontSize: 16, fontFamily: font.w700 },
   disabled: { opacity: 0.6 },
   hiq: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   hiqText: { color: colors.error, fontSize: 16, fontFamily: font.w700 },

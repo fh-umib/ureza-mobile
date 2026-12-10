@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   flluskaZgjedhur: { minWidth: 42, height: 42, borderRadius: 21, borderWidth: 4 },
-  flluskaTeksti: { fontSize: 15, fontFamily: font.w800 },
+  flluskaTeksti: { fontSize: 16, fontFamily: font.w800 },
   emri: {
     maxWidth: 200,
     paddingHorizontal: 12,

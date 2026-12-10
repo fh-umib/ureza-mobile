@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  miratoText: { color: colors.white, fontSize: 17, fontFamily: font.w700 },
+  miratoText: { color: colors.white, fontSize: 16, fontFamily: font.w700 },
   kundershtoButon: {
     height: 52,
     borderRadius: 16,
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  kundershtoText: { color: KUNDERSHTO, fontSize: 17, fontFamily: font.w700 },
+  kundershtoText: { color: KUNDERSHTO, fontSize: 16, fontFamily: font.w700 },
   ndihme: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500, textAlign: "center" },
   disabled: { opacity: 0.6 },
 
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     fontFamily: font.w500,
   },
   inputFokus: { borderColor: colors.petrol, borderWidth: 2 },
-  numrues: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w600, textAlign: "right" },
+  numrues: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600, textAlign: "right" },
   kundershtoPlote: {
     height: 56,
     borderRadius: 16,
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  kundershtoPloteText: { color: colors.white, fontSize: 17, fontFamily: font.w700 },
+  kundershtoPloteText: { color: colors.white, fontSize: 16, fontFamily: font.w700 },
   jo: { minHeight: 48, alignItems: "center", justifyContent: "center" },
   joText: { color: colors.petrol, fontSize: 16, fontFamily: font.w700 },
 
@@ -303,6 +303,6 @@ const styles = StyleSheet.create({
   miratuarTekst: { color: colors.ok, fontSize: 16, lineHeight: 24, fontFamily: font.w600 },
   kundershtuar: { backgroundColor: "#FBE9E9" },
   kundershtuarTitulli: { color: "#7A1F1B" },
-  kundershtuarTekst: { color: "#7A1F1B", fontSize: 15, lineHeight: 22, fontFamily: font.w600 },
+  kundershtuarTekst: { color: "#7A1F1B", fontSize: 16, lineHeight: 22, fontFamily: font.w600 },
   arsyeja: { color: colors.ink, fontSize: 16, lineHeight: 24, fontFamily: font.w500i },
 });
