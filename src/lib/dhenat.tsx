@@ -495,7 +495,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           kontrataNr: null,
           pelqimiVizituarit: null,
           pelqimiVizituaritAt: null,
-          cmimi: cmimiIVizites(kerkesa.paketa ?? null, !kerkesa.paketa && !!kerkesa.urgjente),
+          cmimi: cmimiIVizites(kerkesa.paketa ?? null, !kerkesa.paketa && !!kerkesa.urgjente, vizitat.length === 0),
           paketaId,
           paketaLloji: kerkesa.paketa ?? null,
           urgjente: !kerkesa.paketa && !!kerkesa.urgjente,
@@ -559,7 +559,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
         return PA_LIDHJE;
       }
     },
-    [burimiVizitat, rifresko],
+    [burimiVizitat, rifresko, vizitat.length],
   );
 
   // Cancels a request that no Miku has accepted yet (the database enforces this too).

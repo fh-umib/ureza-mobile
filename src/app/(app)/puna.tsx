@@ -9,7 +9,7 @@ import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
-import { PJESA_E_MIKUT, PJESA_E_MIKUT_URGJENT, pjesaEMikut } from "@/lib/kushtet";
+import { PJESA_E_MIKUT, PJESA_E_MIKUT_E_PARE, PJESA_E_MIKUT_URGJENT, pjesaEMikut } from "@/lib/kushtet";
 import { marrjetEMikut, usePagesatEMia } from "@/lib/pagesat";
 import {
   NIVELET,
@@ -197,7 +197,7 @@ function KartaEFitimeve({
           {s.fituar}
           <Text style={styles.shumaEuro}> €</Text>
         </Text>
-        <Text style={styles.nen}>të fituara gjithsej · {PJESA_E_MIKUT} € për çdo vizitë të miratuar, {PJESA_E_MIKUT_URGJENT} € për urgjente</Text>
+        <Text style={styles.nen}>të fituara gjithsej · {PJESA_E_MIKUT} € për çdo vizitë të miratuar, {PJESA_E_MIKUT_URGJENT} € për urgjente, {PJESA_E_MIKUT_E_PARE} € për vizitën e parë të një klienti</Text>
       </View>
 
       {/* the money in hand: what the admin recorded as handed over, and what is earned but still to come */}

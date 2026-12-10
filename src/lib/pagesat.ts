@@ -149,10 +149,11 @@ export function permbledhjaEPagesave(vizitat: VizitaPerPagese[], pagesat: Pagesa
 }
 
 // The amount the form suggests: the Miku's part, what the client paid for a refund, or the price.
-// `cmimi`: the price of this visit (15 €, 14 € / 13 € in a package, 20 € urgent: paketat.sql).
+// `cmimi`: the price of this visit (15 €, 10 € a first visit, 14 € / 13 € in a package, 20 € urgent:
+// paketat.sql).
 export function shumaESugjeruar(lloji: LlojiIPageses, g: PagesatEVizites, cmimi: number = CMIMI_EURO, urgjente = false): number {
   if (lloji === "klienti_pagoi") return cmimi;
-  if (lloji === "miku_u_pagua") return pjesaEMikut({ urgjente });
+  if (lloji === "miku_u_pagua") return pjesaEMikut({ urgjente, cmimi });
   return g.klienti?.shuma ?? cmimi; // rimbursim
 }
 

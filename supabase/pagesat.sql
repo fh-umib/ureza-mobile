@@ -6,7 +6,8 @@
 -- with an authorised payment provider. So the admin writes down what happened:
 --   klienti_pagoi   the client paid for the visit (15 €; 14 € / 13 € in a package, 20 € urgent:
 --                   paketat.sql)
---   miku_u_pagua    the Miku received their part (12 €, or 16 € on an urgent visit)
+--   miku_u_pagua    the Miku received their part (12 €, 16 € on an urgent visit, 6 € on a
+--                   client's first visit of 10 €)
 --   rimbursim       the client got money back (after a dispute, or a visit that did not happen)
 -- A record is never changed or deleted: a wrong one is cancelled with a reason, and the history
 -- stays. The admin sees, for the visits that have a Miku, only what paying needs: the contract
@@ -188,8 +189,8 @@ begin
   if paguar_me < (v.created_at at time zone 'Europe/Belgrade')::date then
     raise exception 'Data e pagesës është para kërkesës së vizitës.' using errcode = '22023';
   end if;
-  if lloji = 'miku_u_pagua' and shuma > (case when v.urgjente then 16 else 12 end) then
-    raise exception 'Pjesa e Mikut për këtë vizitë është më së shumti % €.', case when v.urgjente then 16 else 12 end
+  if lloji = 'miku_u_pagua' and shuma > (case when v.urgjente then 16 when v.cmimi = 10 then 6 else 12 end) then
+    raise exception 'Pjesa e Mikut për këtë vizitë është më së shumti % €.', case when v.urgjente then 16 when v.cmimi = 10 then 6 else 12 end
       using errcode = '22023';
   end if;
   if lloji = 'klienti_pagoi' and shuma > v.cmimi then

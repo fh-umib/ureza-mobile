@@ -34,27 +34,40 @@ export const PAKETAT: Record<
 export const CMIMI_URGJENT = 20;
 export const PJESA_E_MIKUT_URGJENT = 16;
 
-// The price of one visit: alone, urgent, or in a package.
-export function cmimiIVizites(paketa: LlojiIPaketes | null | undefined, urgjente = false): number {
+// The first visit (decided on 10 Dec 2026): a client's first visit, when it is a single visit and
+// not urgent, costs 10 €, of which 6 € to the Miku and 4 € to Urëza; every later one the usual
+// price. The server decides which visit is the first (supabase/paketat.sql): the client has no
+// other visit. A package or an urgent visit keeps its own price and does not use the offer.
+export const CMIMI_I_PARE = 10;
+export const PJESA_E_MIKUT_E_PARE = 6;
+export const VIZITA_E_PARE_TEKST = `Vizita e parë ${CMIMI_I_PARE} €`;
+
+// The price of one visit: alone, urgent, or in a package. `ePara`: the client has no visit yet.
+export function cmimiIVizites(paketa: LlojiIPaketes | null | undefined, urgjente = false, ePara = false): number {
   if (paketa) return PAKETAT[paketa].cmimiVizites;
-  return urgjente ? CMIMI_URGJENT : CMIMI_EURO;
+  if (urgjente) return CMIMI_URGJENT;
+  return ePara ? CMIMI_I_PARE : CMIMI_EURO;
 }
 
-// The Miku's part of a visit: 12 €, or 16 € on an urgent one.
-export function pjesaEMikut(v: { urgjente?: boolean }): number {
-  return v.urgjente ? PJESA_E_MIKUT_URGJENT : PJESA_E_MIKUT;
+// The Miku's part of a visit: 12 €, 16 € on an urgent one, 6 € on a client's first visit (10 €).
+export function pjesaEMikut(v: { urgjente?: boolean; cmimi?: number }): number {
+  if (v.urgjente) return PJESA_E_MIKUT_URGJENT;
+  return v.cmimi === CMIMI_I_PARE ? PJESA_E_MIKUT_E_PARE : PJESA_E_MIKUT;
 }
 
-// "12 € për Mikun, 2 € për Urëzën" for a price (only an urgent visit changes the Miku's part).
+// "12 € për Mikun, 2 € për Urëzën" for a price (an urgent or a first visit changes the Miku's part).
 export function ndarjaECmimit(cmimi: number): { miku: number; urezes: number; tekst: string } {
-  const miku = cmimi === CMIMI_URGJENT ? PJESA_E_MIKUT_URGJENT : PJESA_E_MIKUT;
+  const miku =
+    cmimi === CMIMI_URGJENT ? PJESA_E_MIKUT_URGJENT : cmimi === CMIMI_I_PARE ? PJESA_E_MIKUT_E_PARE : PJESA_E_MIKUT;
   const urezes = Math.max(0, cmimi - miku);
   const tekst =
     cmimi === CMIMI_EURO
       ? NDARJA_TEKST
       : cmimi === CMIMI_URGJENT
         ? `${miku} € për Mikun, ${urezes} € komision i Urëzës (vizitë urgjente)`
-        : `${miku} € për Mikun, ${urezes} € për Urëzën (zbritja e paketës është nga pjesa e Urëzës)`;
+        : cmimi === CMIMI_I_PARE
+          ? `${miku} € për Mikun, ${urezes} € për Urëzën (vizita e parë)`
+          : `${miku} € për Mikun, ${urezes} € për Urëzën (zbritja e paketës është nga pjesa e Urëzës)`;
   return { miku, urezes, tekst };
 }
 
@@ -94,8 +107,9 @@ export const KUSHTET: SeksioniIKushteve[] = [
     titulli: `Çmimi: ${CMIMI_TEKST} për vizitë`,
     pikat: [
       `Nga ${CMIMI_TEKST}: ${NDARJA_TEKST} (${KOMISIONI_PERQIND}%).`,
+      `Vizita e parë e çdo klienti, kur është e vetme dhe jo urgjente: ${CMIMI_I_PARE} € (${PJESA_E_MIKUT_E_PARE} € për Mikun, ${CMIMI_I_PARE - PJESA_E_MIKUT_E_PARE} € për Urëzën). Çdo vizitë tjetër kushton ${CMIMI_TEKST}.`,
       "I njëjti çmim për inspektimin e pronës dhe për vizitën te prindërit.",
-      `Paketa mujore: ${PAKETAT.dy.emri} për ${PAKETAT.dy.cmimiGjithsej} € (${PAKETAT.dy.cmimiVizites} € vizita), ose ${PAKETAT.kater.emri} për ${PAKETAT.kater.cmimiGjithsej} € (${PAKETAT.kater.cmimiVizites} € vizita). Miku merr gjithmonë ${PJESA_E_MIKUT} € për vizitë; zbritja është nga pjesa e Urëzës.`,
+      `Paketa mujore: ${PAKETAT.dy.emri} për ${PAKETAT.dy.cmimiGjithsej} € (${PAKETAT.dy.cmimiVizites} € vizita), ose ${PAKETAT.kater.emri} për ${PAKETAT.kater.cmimiGjithsej} € (${PAKETAT.kater.cmimiVizites} € vizita). Në paketë Miku merr ${PJESA_E_MIKUT} € për vizitë; zbritja është nga pjesa e Urëzës.`,
       `Vizita urgjente, për sot ose nesër: ${CMIMI_URGJENT} € (${PJESA_E_MIKUT_URGJENT} € për Mikun, ${CMIMI_URGJENT - PJESA_E_MIKUT_URGJENT} € për Urëzën). Mikutë e shohin të parën. Nuk ka garanci që një Miku e pranon në kohë; deri atëherë anulohet falas.`,
       "Në paketë vizitat caktohen vetë nga dita e parë që zgjedh ti (çdo 2 javë ose çdo javë), për një muaj. Çdo vizitë ka kontratën e vet dhe anulohet falas veç e veç derisa ta pranojë një Miku. Paketa nuk rinovohet vetë.",
       "Kërkesa anulohet falas derisa ta pranojë një Miku. Nëse Miku nuk e kryen vizitën pa arsye, nuk paguan.",
