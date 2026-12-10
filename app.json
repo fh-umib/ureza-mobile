@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ureza-mobile",
+    "name": "Urëza",
     "slug": "ureza-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,8 @@
     "scheme": "urezamobile",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "eu.ureza.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +18,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "eu.ureza.app"
     },
     "web": {
       "output": "server",
@@ -64,6 +66,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "51766d41-f444-4932-86f1-bdaeff01d114"
+      }
+    },
+    "owner": "flutura-hyseni"
   }
 }
