@@ -112,6 +112,7 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
         lloji={vizita.lloji}
         pelqimiVizituarit={vizita.pelqimiVizituarit}
         ai={ai}
+        pergjigja={{ mikuEmri: vizita.mikuEmri ?? "Miku", koha: vizita.derguarAt ?? r.shkruarAt ?? null }}
       />
       {eKlient ? (
         <NdajeRaportin
@@ -259,6 +260,21 @@ function NdajeRaportin({
 // The written report itself (the language switch, the conclusion, the points, the note and the
 // evidence line), without loading anything: the visit screen passes the Miku's report, and the
 // sample report (/raporti-shembull) a fictional one. The AI parts show only when `ai` is given.
+// The answer first (the professor's brand proposal): "report ready", who went and when, in the
+// reader's language; the evidence and the points follow. Dates as numbers, so no language is wrong.
+const RAPORTI_GATI: Record<Gjuha, { gati: string; shkoi: string }> = {
+  sq: { gati: "Raporti gati", shkoi: "Shkoi" },
+  de: { gati: "Bericht fertig", shkoi: "Vor Ort" },
+  en: { gati: "Report ready", shkoi: "Visited by" },
+};
+
+function dataDheOra(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const dy = (n: number) => String(n).padStart(2, "0");
+  return `${dy(d.getDate())}.${dy(d.getMonth() + 1)}.${d.getFullYear()} · ${dy(d.getHours())}:${dy(d.getMinutes())}`;
+}
+
 export function TrupiIRaportit({
   shkruar,
   gjuha,
@@ -266,6 +282,7 @@ export function TrupiIRaportit({
   lloji,
   pelqimiVizituarit,
   ai,
+  pergjigja,
 }: {
   shkruar: RaportiIShkruar;
   gjuha: Gjuha;
@@ -273,13 +290,39 @@ export function TrupiIRaportit({
   lloji: LlojiVizites;
   pelqimiVizituarit: "po" | "jo" | null;
   ai?: ReturnType<typeof useRaportiAI>;
+  pergjigja?: { mikuEmri: string; koha: string | null }; // who went and when, shown first
 }) {
   const zgjedhesi = <ZgjedhesiIGjuhes gjuha={gjuha} onZgjidh={onGjuha} />;
   const perkthimi = (id: string) => (ai && gjuha !== "sq" ? ai.vlera?.komentet.find((k) => k.id === id)?.teksti : undefined);
   const ngjyra = NGJYRAT_E_PERFUNDIMIT[shkruar.perfundimi.vlera];
 
   return (
-    <View style={styles.karta} accessibilityLanguage={gjuha}>
+    <View style={styles.dokument} accessibilityLanguage={gjuha}>
+      {pergjigja ? (
+        <View
+          style={styles.pergjigja}
+          accessible
+          accessibilityLabel={`${RAPORTI_GATI[gjuha].gati}. ${RAPORTI_GATI[gjuha].shkoi}: ${pergjigja.mikuEmri}${pergjigja.koha ? `, ${dataDheOra(pergjigja.koha)}` : ""}`}
+        >
+          <View style={styles.gatiChip}>
+            <UrezaIcon name="check" size={14} color={colors.ok} strokeWidth={2.8} />
+            <Text style={styles.gatiChipTeksti}>{RAPORTI_GATI[gjuha].gati}</Text>
+          </View>
+          <View style={styles.pergjigjaRresht}>
+            <UrezaIcon name="user" size={14} color={colors.textSecondary} strokeWidth={2.4} />
+            <Text style={styles.pergjigjaTeksti}>
+              {RAPORTI_GATI[gjuha].shkoi}: <Text style={styles.pergjigjaEmri}>{pergjigja.mikuEmri}</Text>
+            </Text>
+          </View>
+          {pergjigja.koha ? (
+            <View style={styles.pergjigjaRresht}>
+              <UrezaIcon name="clock" size={14} color={colors.textSecondary} strokeWidth={2.4} />
+              <Text style={styles.pergjigjaTeksti}>{dataDheOra(pergjigja.koha)}</Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+
       <View style={styles.krye}>
         <View style={styles.kryeIkona}>
           <UrezaIcon name="doc" size={20} color={colors.petrol} strokeWidth={2.2} />
@@ -416,6 +459,14 @@ function ZgjedhesiIGjuhes({ gjuha, onZgjidh }: { gjuha: Gjuha; onZgjidh: (g: Gju
 
 const styles = StyleSheet.create({
   karta: { backgroundColor: colors.white, borderRadius: 20, padding: 20, gap: 12 },
+  // the report itself reads like a document: on paper
+  dokument: { backgroundColor: colors.letra, borderRadius: 20, padding: 20, gap: 12, borderWidth: 1, borderColor: "#E6DFCF" },
+  pergjigja: { gap: 6, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: "#E6DFCF" },
+  gatiChip: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 5, height: 28, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.okBg },
+  gatiChipTeksti: { color: colors.ok, fontSize: 14, fontFamily: font.w800 },
+  pergjigjaRresht: { flexDirection: "row", alignItems: "center", gap: 6 },
+  pergjigjaTeksti: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600 },
+  pergjigjaEmri: { color: colors.ink, fontFamily: font.w800 },
   ndaje: { borderRadius: rrezja.karta, gap: 12, ...hija.karta },
   ndajeKrye: { flexDirection: "row", alignItems: "center", gap: 12 },
   ndajeIkona: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.teal, alignItems: "center", justifyContent: "center" },

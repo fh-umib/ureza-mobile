@@ -52,7 +52,10 @@ export default function RaportiShembull() {
           {fotot.map((f, i) => (
             <View key={i} style={styles.foto}>
               <FotoEPrones lloji={f} pronaId={`shembull-${i}`} />
-              <Text style={styles.fotoOra}>{ora(konteksti.koha, i)}</Text>
+              <View style={styles.fotoOra}>
+                <UrezaIcon name="clock" size={11} color={colors.white} strokeWidth={2.6} />
+                <Text style={styles.fotoOraTeksti}>{ora(konteksti.koha, i)}</Text>
+              </View>
             </View>
           ))}
         </View>
@@ -80,6 +83,7 @@ export default function RaportiShembull() {
           onGjuha={setGjuha}
           lloji={lloji}
           pelqimiVizituarit={lloji === "kujdes" ? "po" : null}
+          pergjigja={{ mikuEmri: konteksti.mikuEmri, koha: konteksti.koha }}
         />
       </View>
 
@@ -163,19 +167,20 @@ const styles = StyleSheet.create({
   vulaTeksti: { color: colors.amber, fontSize: 11, letterSpacing: 1.5, fontFamily: font.w800 },
   fotot: { flexDirection: "row", gap: 8 },
   foto: { flex: 1, height: 90, borderRadius: 12, overflow: "hidden" },
+  // the time of the photo as a band along its bottom edge, as in the report
   fotoOra: {
     position: "absolute",
-    left: 6,
-    bottom: 6,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: 6,
-    overflow: "hidden",
-    backgroundColor: "rgba(11,37,48,0.72)",
-    color: colors.white,
-    fontSize: 11,
-    fontFamily: font.w800,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    backgroundColor: "rgba(16,48,59,0.80)",
   },
+  fotoOraTeksti: { color: colors.white, fontSize: 12, fontFamily: font.w800 },
   provat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   prova: {
     flexDirection: "row",
