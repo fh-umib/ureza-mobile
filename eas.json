@@ -7,6 +7,7 @@
     "preview": {
       "distribution": "internal",
       "environment": "preview",
+      "channel": "testuesit",
       "android": {
         "buildType": "apk"
       }
