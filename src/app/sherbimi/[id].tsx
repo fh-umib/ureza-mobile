@@ -49,7 +49,7 @@ export default function FaqjaESherbimit() {
   return (
     <EkraniMeHero kicker="SHËRBIMI" title={s.titulli} subtitle={s.nentitulli} kthehu={mbrapa}>
       <View style={styles.foto}>
-        <FotoEPrones lloji={s.prona} pronaId={s.id} />
+        <FotoEPrones lloji={s.prona} sherbimi={s.id} />
         <View style={[styles.fotoIkona, { backgroundColor: ngjyra }]}>
           <UrezaIcon name={s.ikona} size={22} color={colors.white} strokeWidth={2.3} />
         </View>

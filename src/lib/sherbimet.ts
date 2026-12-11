@@ -18,7 +18,7 @@ export type Sherbimi = {
   titulli: string;
   nentitulli: string; // one line on the card
   lloji: LlojiVizites;
-  prona: Lloji; // the stock photo, and which property fits best
+  prona: Lloji; // which property fits best (and its drawing)
   ikona: IconName;
   cmimiNga: number; // "nga 15 €"; for the package, the price of one visit in the cheaper package
   perfshin: string[];

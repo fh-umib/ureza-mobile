@@ -103,7 +103,7 @@ export function PronaKarta({
             </View>
             <View style={styles.ftesaTekst}>
               <Text style={styles.ftesaTitulli}>Shto foton e shtëpisë tënde</Text>
-              <Text style={styles.ftesaNen}>Tani shfaqet një foto e përgjithshme</Text>
+              <Text style={styles.ftesaNen}>Tani shfaqet një ilustrim</Text>
             </View>
           </Pressable>
         ) : null}

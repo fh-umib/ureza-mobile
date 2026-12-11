@@ -4,34 +4,47 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { colors, font, rrezja } from "@/constants/ureza";
 import type { Prona } from "@/lib/pronat";
+import type { IdESherbimit } from "@/lib/sherbimet";
 
 import { PronaIlustrim, type Ilustrim } from "./PronaIlustrim";
 import { UrezaIcon } from "./UrezaIcon";
 
-// The picture of a property: a real photo (free licence, see assets/images/pronat/BURIMET.md)
-// instead of a drawing, so the client recognises a house, not a sketch. A property always gets
-// the same photo, picked from its id, so it does not change between screens or visits. Without an
-// id (a general tile) the first photo of the kind is used. "ceti" (a care visit with no
-// property) and a photo that fails to load fall back to the drawing.
-// The owner's own photo (issue #7, step 2, supabase/fotoja.sql) comes first when there is one; if
-// it fails to load (e.g. its signed link has expired), the stock photo is shown instead.
+// The picture of a property or a service. Real photos come only from the people of the visit: the
+// owner's own photo (issue #7, step 2, supabase/fotoja.sql) comes first when there is one. Without
+// it (or if its signed link has expired) a drawing in the style of the welcome screen is shown,
+// never a stock photo, so nobody takes a general picture for the real house (decided by Flutura on
+// 11 Dec 2026, #29). The drawings come from marka/ilustrimet/vizato.py and the welcome house.
+// A service card passes `sherbimi`, so the winter, storm and package cards get their own scene.
+// "ceti" (a care visit with no property) and a drawing that fails to load fall back to the icon.
 
 type LlojiIFotos = Exclude<Ilustrim, "ceti">;
 
-const FOTOT: Record<LlojiIFotos, number[]> = {
-  shtepi: [require("@/assets/images/pronat/shtepi-1.jpg"), require("@/assets/images/pronat/shtepi-2.jpg")],
-  prindert: [require("@/assets/images/pronat/prindert-1.jpg"), require("@/assets/images/pronat/prindert-2.jpg")],
-  toke: [require("@/assets/images/pronat/toke-1.jpg"), require("@/assets/images/pronat/toke-2.jpg")],
+const ILUSTRIMET: Record<LlojiIFotos, number> = {
+  shtepi: require("@/assets/images/ilustrimi-shtepia.jpg"),
+  prindert: require("@/assets/images/ilustrimi-prindert.jpg"),
+  toke: require("@/assets/images/ilustrimi-toka.jpg"),
 };
 
-// A small, stable number from the id (the same id always gives the same photo).
-function indeksi(id: string, sa: number): number {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-  return h % sa;
-}
+const ILUSTRIMET_E_SHERBIMEVE: Record<IdESherbimit, number> = {
+  shtepia: require("@/assets/images/ilustrimi-shtepia.jpg"),
+  toka: require("@/assets/images/ilustrimi-toka.jpg"),
+  prindert: require("@/assets/images/ilustrimi-prindert.jpg"),
+  dimri: require("@/assets/images/ilustrimi-dimri.jpg"),
+  stuhia: require("@/assets/images/ilustrimi-stuhia.jpg"),
+  paketa: require("@/assets/images/ilustrimi-paketa.jpg"),
+};
 
-export function FotoEPrones({ lloji, pronaId, uri }: { lloji: Ilustrim; pronaId?: string; uri?: string | null }) {
+// `pronaId` is still accepted from the screens; with one drawing per kind it no longer picks one.
+export function FotoEPrones({
+  lloji,
+  uri,
+  sherbimi,
+}: {
+  lloji: Ilustrim;
+  pronaId?: string;
+  uri?: string | null;
+  sherbimi?: IdESherbimit;
+}) {
   const [deshtoi, setDeshtoi] = useState(false);
   const [eSajaDeshtoi, setESajaDeshtoi] = useState<string | null>(null);
   if (uri && eSajaDeshtoi !== uri) {
@@ -47,9 +60,8 @@ export function FotoEPrones({ lloji, pronaId, uri }: { lloji: Ilustrim; pronaId?
       />
     );
   }
-  if (lloji === "ceti" || deshtoi) return <PronaIlustrim lloji={lloji} />;
-  const lista = FOTOT[lloji];
-  const foto = lista[pronaId ? indeksi(pronaId, lista.length) : 0];
+  if (deshtoi || (lloji === "ceti" && !sherbimi)) return <PronaIlustrim lloji={lloji} />;
+  const foto = sherbimi ? ILUSTRIMET_E_SHERBIMEVE[sherbimi] : ILUSTRIMET[lloji as LlojiIFotos];
   return (
     <Image
       source={foto}
@@ -63,11 +75,11 @@ export function FotoEPrones({ lloji, pronaId, uri }: { lloji: Ilustrim; pronaId?
   );
 }
 
-// The house as a wide picture with a small label that says honestly whose photo it is: the
-// owner's own, or a general one (so a Miku never takes a stock photo for the real house).
+// The house as a wide picture with a small label that says honestly what it is: the owner's own
+// photo, or a drawing (so a Miku never takes it for the real house).
 // `prona.foto` already comes filtered by the server (owner, the visit's Miku, the admin).
 // The small label on a property photo, shared by the photo sheet and FotoEShtepise: green with a
-// mark when it is the owner's own photo, dark when it is a general one.
+// mark when it is the owner's own photo, dark when it is a drawing.
 export function EtiketaEFotos({ eVerteta, teksti, pershkrimi }: { eVerteta: boolean; teksti: string; pershkrimi: string }) {
   return (
     <View
@@ -89,8 +101,8 @@ export function FotoEShtepise({ prona, lartesia = 150 }: { prona?: Prona; lartes
       <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto} />
       <EtiketaEFotos
         eVerteta={eVerteta}
-        teksti={eVerteta ? "Fotoja nga pronari" : "Foto e përgjithshme"}
-        pershkrimi={eVerteta ? `Fotoja e ${prona.emri} nga pronari` : "Foto e përgjithshme, jo e kësaj shtëpie"}
+        teksti={eVerteta ? "Fotoja nga pronari" : "Ilustrim"}
+        pershkrimi={eVerteta ? `Fotoja e ${prona.emri} nga pronari` : "Ilustrim, jo fotoja e kësaj shtëpie"}
       />
     </View>
   );

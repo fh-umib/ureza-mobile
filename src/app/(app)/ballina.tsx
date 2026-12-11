@@ -302,8 +302,8 @@ function KartaESherbimit({ sherbimi, onPress }: { sherbimi: Sherbimi; onPress: (
       accessibilityLabel={`${sherbimi.titulli}. ${sherbimi.nentitulli}. Nga ${sherbimi.cmimiNga} euro${kursen > 0 ? `, kurseni deri ${kursen} euro për vizitë` : ""}. Shiko shërbimin.`}
     >
       <View style={styles.veprimiFoto}>
-        {/* the service id picks the photo, so the six cards do not all show the same house */}
-        <FotoEPrones lloji={sherbimi.prona} pronaId={sherbimi.id} />
+        {/* the service id picks the drawing, so the six cards do not all show the same house */}
+        <FotoEPrones lloji={sherbimi.prona} sherbimi={sherbimi.id} />
         {kursen > 0 ? (
           <View style={styles.kursen}>
             <UrezaIcon name="sparkle" size={11} color={colors.ink} strokeWidth={2.6} />

@@ -19,6 +19,15 @@ Brenda aplikacionit:
   nga ilustrimi i shtëpisë: qielli letër, mali petrol me borë, kodrat ulliri, rruga petrol poshtë.
   1200 × 800, JPEG (82 KB). Pa njerëz, pa tekst, pa logo. Bëhet përsëri me:
   `python -I marka/ilustrimet/vizato.py toka assets/images/ilustrimi-toka.jpg`.
+- `assets/images/ilustrimi-prindert.jpg`, `ilustrimi-dimri.jpg`, `ilustrimi-stuhia.jpg`,
+  `ilustrimi-paketa.jpg`: prindërit (dy figura të vogla në stol, pa fytyra), para dimrit (borë, oxhak
+  me tym), pas stuhisë (re, shi, degë e rrëzuar te muri) dhe paketa mujore (kalendar me dy ditë të
+  shënuara). Vizatuar me kod nga Claude për Fluturën më 11 dhjetor 2026, me të njëjtin skript dhe
+  të njëjtat ngjyra; po aty u rregullua edhe pema e tokës (trungu brenda kurorës, pa degë mbi gjethe).
+  Bëhen përsëri me `python -I marka/ilustrimet/vizato.py <prindert|dimri|stuhia|paketa> assets/images/ilustrimi-<emri>.jpg`.
+- Që nga 11 dhjetor 2026 aplikacioni nuk ka më foto të përgjithshme (u hoqën `assets/images/pronat/`):
+  kur pronari nuk ka vendosur foton e vet, shfaqet ilustrimi. Fotot e vërteta vijnë vetëm nga pronari
+  ose nga Miku në vizitë.
 
 Pamjet e ekranit për Play Store (5 copë, 1080 × 1920) bëhen nga APK-ja e parë, me të dhëna sintetike:
 Ballina me katalogun, kërkesa për vizitë, raporti, Oda dhe Puna e Mikut. Pamjet e kitit janë ilustrime.
