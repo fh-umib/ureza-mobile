@@ -110,6 +110,46 @@ async function lidhjetEFotove(rreshta: RreshtFoto[]): Promise<Map<string, { foto
   return fotot;
 }
 
+// The latest photo a Miku took at each of the client's properties, from a house or land visit
+// whose report has been sent (raporti_gati, miratuar, kundershtuar). It replaces the drawing on the
+// client's own screens (decided by Flutura on 11 Dec 2026): a client sees their real house as soon
+// as they have one visit. Never from a visit to the parents ("kujdes"), never for a Miku (the
+// evidence policy of supabase/deshmia.sql already limits the rows to the visit's client and Miku,
+// and only the client's screens ask for this). Only the newest 60 photos are read.
+type RreshtFotoVizite = { rruga: string | null; vizitat: { prona_id: string } | null };
+
+async function fototEVizitave(uid: string): Promise<Map<string, string>> {
+  const fotot = new Map<string, string>();
+  const r = await lexo<RreshtFotoVizite[]>(
+    supabase
+      .from("deshmite")
+      .select("rruga, vizitat!inner(prona_id)")
+      .eq("lloji", "foto")
+      .eq("vizitat.pronari_id", uid)
+      .eq("vizitat.lloji", "inspektim")
+      .in("vizitat.statusi", ["raporti_gati", "miratuar", "kundershtuar"])
+      .order("regjistruar_at", { ascending: false })
+      .limit(60),
+  );
+  if (r.tipi !== "ok") return fotot;
+  const ePara = new Map<string, string>(); // property -> its newest photo's file
+  for (const x of r.data) {
+    if (x.rruga && x.vizitat && !ePara.has(x.vizitat.prona_id)) ePara.set(x.vizitat.prona_id, x.rruga);
+  }
+  if (ePara.size === 0) return fotot;
+  try {
+    const { data } = await supabase.storage.from("deshmite").createSignedUrls([...ePara.values()], SKADENCA_E_FOTOS);
+    const sipasRruges = new Map((data ?? []).flatMap((l) => (l.path && l.signedUrl ? [[l.path, l.signedUrl] as const] : [])));
+    for (const [pronaId, rruga] of ePara) {
+      const url = sipasRruges.get(rruga);
+      if (url) fotot.set(pronaId, url);
+    }
+  } catch {
+    // the drawing stays; coming back to the app tries again
+  }
+  return fotot;
+}
+
 type RreshtProne = Omit<Prona, "koordinatat">;
 type RreshtVendi = { prona_id: string; gjeresia: number; gjatesia: number };
 
@@ -224,6 +264,8 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
   const { profili, burimi: burimiProfilit } = useProfili();
   const uid = perdoruesi?.id ?? null;
   const roli = profili?.roli ?? null;
+  // read by rifresko() without making it change on every role change (the effect below reloads)
+  const roliRef = useRef(roli);
   const emriIMikut = profili?.emri ?? "Miku";
 
   const [pronat, setPronat] = useState<Prona[]>([]);
@@ -282,6 +324,8 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
     // the owners' photos (nothing comes back before supabase/fotoja.sql has been run)
     const f = await lexo<RreshtFoto[]>(supabase.from("pronat_foto").select("prona_id, rruga"));
     const fotot = f.tipi === "ok" ? await lidhjetEFotove(f.data) : new Map<string, { foto: string; fotoRruga: string }>();
+    // the client's own visits: the latest photo of each house or land
+    const fototVizite = roliRef.current === "klient" ? await fototEVizitave(uid) : new Map<string, string>();
     if (gj !== gjenerata.current) return;
     setPronat((para) =>
       p.data.map((r) => {
@@ -290,6 +334,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           ...r,
           // no answer from the server: keep the position and photo that are already on screen
           koordinatat: q.tipi === "pa_lidhje" ? (pare?.koordinatat ?? null) : (vendet.get(r.id) ?? null),
+          fotoEVizites: r.lloji === "prindert" ? null : (fototVizite.get(r.id) ?? null),
           ...(f.tipi === "pa_lidhje"
             ? { foto: pare?.foto ?? null, fotoRruga: pare?.fotoRruga ?? null }
             : (fotot.get(r.id) ?? { foto: null, fotoRruga: null })),
@@ -340,12 +385,15 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
 
   // Switching between Klient and Miku changes which rows the database shows, so load again
   // (without clearing what was added locally in demo mode).
+  // The profile arrives after the first load, so a client's first load has no role yet: load again
+  // once it is known to be a client, for the photos of their visits.
   const roliParaprak = useRef(roli);
   useEffect(() => {
+    roliRef.current = roli;
     if (roliParaprak.current !== roli) {
       const para = roliParaprak.current;
       roliParaprak.current = roli;
-      if (para !== null) void rifresko();
+      if (para !== null || roli === "klient") void rifresko();
     }
   }, [roli, rifresko]);
 

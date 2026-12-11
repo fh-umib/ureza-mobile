@@ -273,7 +273,7 @@ function Forma() {
               accessibilityLabel={`${p.emri}, ${p.vendi}`}
             >
               <View style={styles.foto}>
-                <FotoEPrones lloji={p.lloji} pronaId={p.id} uri={p.foto} />
+                <FotoEPrones lloji={p.lloji} pronaId={p.id} uri={p.foto ?? p.fotoEVizites} />
               </View>
               <View style={styles.opsionTekst}>
                 <Text style={styles.opsionTitulli} numberOfLines={2}>

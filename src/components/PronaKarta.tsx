@@ -59,7 +59,7 @@ export function PronaKarta({
     <View style={styles.karta}>
       {/* the picture is the card's face: the kind and the GPS state sit on it as small badges */}
       <View style={styles.foto}>
-        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto} />
+        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto ?? prona.fotoEVizites} />
         <View style={[styles.distinktiv, styles.distinktivMajtas]}>
           <Ikona emri={IKONA_E_LLOJIT[prona.lloji]} madhesia={13} ngjyra={colors.white} />
           <Text style={styles.distinktivTeksti}>{lloji.emri}</Text>
@@ -103,7 +103,7 @@ export function PronaKarta({
             </View>
             <View style={styles.ftesaTekst}>
               <Text style={styles.ftesaTitulli}>Shto foton e shtëpisë tënde</Text>
-              <Text style={styles.ftesaNen}>Tani shfaqet një ilustrim</Text>
+              <Text style={styles.ftesaNen}>Tani shfaqet një shembull</Text>
             </View>
           </Pressable>
         ) : null}

@@ -244,7 +244,7 @@ function KartaEPrones({ prona, zgjedhur, onPress }: { prona: Prona; zgjedhur: bo
       accessibilityState={{ selected: zgjedhur }}
     >
       <View style={styles.pronaFoto}>
-        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto} />
+        <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto ?? prona.fotoEVizites} />
       </View>
       <Text style={styles.pronaEmri} numberOfLines={2}>
         {prona.emri}

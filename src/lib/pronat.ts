@@ -12,9 +12,12 @@ export type Prona = {
   // and for a Miku until they have accepted a visit of this property.
   koordinatat: Koordinata | null;
   // The owner's own photo (table pronat_foto, supabase/fotoja.sql): a signed link to the private
-  // file, and its path. Missing or null when there is none; then a stock photo is shown.
+  // file, and its path. Missing or null when there is none.
   foto?: string | null;
   fotoRruga?: string | null;
+  // For the client only: the newest photo a Miku took here in a house or land visit (see
+  // fototEVizitave in src/lib/dhenat.tsx). Without either photo a drawing is shown, as an example.
+  fotoEVizites?: string | null;
 };
 
 // Shown while the `pronat` table does not exist yet (see supabase/pronat.sql),

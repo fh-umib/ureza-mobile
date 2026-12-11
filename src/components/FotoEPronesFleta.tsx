@@ -57,7 +57,7 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
       setGabim(g);
       return;
     }
-    toast.info("Fotoja u hoq. Tani shfaqet një ilustrim.");
+    toast.info("Fotoja u hoq. Tani shfaqet fotoja e vizitës së fundit ose një shembull.");
     mbyll();
   }
 
@@ -70,8 +70,8 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
             {/* whose photo this is: the owner's own, or a general one until they add theirs */}
             <EtiketaEFotos
               eVerteta={!!prona.foto}
-              teksti={prona.foto ? "Fotoja jote" : "Ilustrim"}
-              pershkrimi={prona.foto ? "Fotoja jote e pronës" : "Ilustrim, jo fotoja e pronës sate"}
+              teksti={prona.foto ? "Fotoja jote" : "Shembull"}
+              pershkrimi={prona.foto ? "Fotoja jote e pronës" : "Shembull, jo fotoja e pronës sate"}
             />
           </View>
           <Text style={styles.tekst}>

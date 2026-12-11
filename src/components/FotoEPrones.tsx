@@ -10,8 +10,9 @@ import { PronaIlustrim, type Ilustrim } from "./PronaIlustrim";
 import { UrezaIcon } from "./UrezaIcon";
 
 // The picture of a property or a service. Real photos come only from the people of the visit: the
-// owner's own photo (issue #7, step 2, supabase/fotoja.sql) comes first when there is one. Without
-// it (or if its signed link has expired) a drawing in the style of the welcome screen is shown,
+// screens pass the owner's own photo (issue #7, step 2, supabase/fotoja.sql) or, for the client,
+// the latest photo of a visit as `uri`. Without one (or if its signed link has expired) a drawing
+// in the style of the welcome screen is shown as an example,
 // never a stock photo, so nobody takes a general picture for the real house (decided by Flutura on
 // 11 Dec 2026, #29). The drawings come from marka/ilustrimet/vizato.py and the welcome house.
 // A service card passes `sherbimi`, so the winter, storm and package cards get their own scene.
@@ -76,10 +77,11 @@ export function FotoEPrones({
 }
 
 // The house as a wide picture with a small label that says honestly what it is: the owner's own
-// photo, or a drawing (so a Miku never takes it for the real house).
+// photo, the latest photo from a visit (client only), or a drawing marked "Shembull" (so nobody
+// takes it for the real house).
 // `prona.foto` already comes filtered by the server (owner, the visit's Miku, the admin).
 // The small label on a property photo, shared by the photo sheet and FotoEShtepise: green with a
-// mark when it is the owner's own photo, dark when it is a drawing.
+// mark when it is a real photo, dark when it is a drawing.
 export function EtiketaEFotos({ eVerteta, teksti, pershkrimi }: { eVerteta: boolean; teksti: string; pershkrimi: string }) {
   return (
     <View
@@ -95,14 +97,21 @@ export function EtiketaEFotos({ eVerteta, teksti, pershkrimi }: { eVerteta: bool
 
 export function FotoEShtepise({ prona, lartesia = 150 }: { prona?: Prona; lartesia?: number }) {
   if (!prona) return null;
-  const eVerteta = !!prona.foto;
+  const ePronarit = !!prona.foto;
+  const eVizites = !ePronarit && !!prona.fotoEVizites;
   return (
     <View style={[styles.banderola, { height: lartesia }]}>
-      <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto} />
+      <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto ?? prona.fotoEVizites} />
       <EtiketaEFotos
-        eVerteta={eVerteta}
-        teksti={eVerteta ? "Fotoja nga pronari" : "Ilustrim"}
-        pershkrimi={eVerteta ? `Fotoja e ${prona.emri} nga pronari` : "Ilustrim, jo fotoja e kësaj shtëpie"}
+        eVerteta={ePronarit || eVizites}
+        teksti={ePronarit ? "Fotoja nga pronari" : eVizites ? "Nga vizita e fundit" : "Shembull"}
+        pershkrimi={
+          ePronarit
+            ? `Fotoja e ${prona.emri} nga pronari`
+            : eVizites
+              ? `Fotoja e ${prona.emri} nga vizita e fundit`
+              : "Shembull, jo fotoja e kësaj shtëpie"
+        }
       />
     </View>
   );

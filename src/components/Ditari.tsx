@@ -37,7 +37,7 @@ export function Ditari({ onShikoTeGjitha }: { onShikoTeGjitha?: () => void }) {
                 <FotoEPrones
                   lloji={prona?.lloji ?? (v.lloji === "kujdes" ? "prindert" : "shtepi")}
                   pronaId={prona?.id}
-                  uri={prona?.foto}
+                  uri={prona?.foto ?? prona?.fotoEVizites}
                 />
               </View>
               <View style={styles.tekst}>
