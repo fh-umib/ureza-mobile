@@ -8,7 +8,10 @@
     "scheme": "urezamobile",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "eu.ureza.app"
+      "bundleIdentifier": "eu.ureza.app",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
