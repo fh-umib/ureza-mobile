@@ -14,6 +14,11 @@ Brenda aplikacionit:
 
 - `assets/images/ilustrimi-shtepia.jpg`: ilustrimi i shtëpisë në ekranin e mirëseardhjes, nga kiti
   (`brand/ilustrimi-shtepia.png`, 1536 × 1024). U zvogëlua në 1200 × 800 dhe u ruajt si JPEG (108 KB).
+- `assets/images/ilustrimi-toka.jpg`: Kontrolli i tokës (#29). I vizatuar me kod nga Tringa me ndihmën
+  e Claude, më 11 dhjetor 2026, me `marka/ilustrimet/vizato.py` (Python, Pillow), me ngjyrat e marrura
+  nga ilustrimi i shtëpisë: qielli letër, mali petrol me borë, kodrat ulliri, rruga petrol poshtë.
+  1200 × 800, JPEG (82 KB). Pa njerëz, pa tekst, pa logo. Bëhet përsëri me:
+  `python -I marka/ilustrimet/vizato.py toka assets/images/ilustrimi-toka.jpg`.
 
 Pamjet e ekranit për Play Store (5 copë, 1080 × 1920) bëhen nga APK-ja e parë, me të dhëna sintetike:
 Ballina me katalogun, kërkesa për vizitë, raporti, Oda dhe Puna e Mikut. Pamjet e kitit janë ilustrime.
