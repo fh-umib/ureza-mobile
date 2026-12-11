@@ -82,6 +82,12 @@
         "projectId": "51766d41-f444-4932-86f1-bdaeff01d114"
       }
     },
-    "owner": "flutura-hyseni"
+    "owner": "flutura-hyseni",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/51766d41-f444-4932-86f1-bdaeff01d114"
+    }
   }
 }
