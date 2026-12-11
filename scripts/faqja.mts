@@ -15,6 +15,7 @@ import {
   KUSHTET_VERSIONI,
   NDARJA_TEKST,
   PRIVATESIA,
+  RUAJTJA_DITE,
   type SeksioniIKushteve,
 } from "../src/lib/kushtet.ts";
 
@@ -69,7 +70,7 @@ function faqe(titulli: string, pershkrimi: string, trupi: string): string {
 </head>
 <body>
 <header><div class="brenda">
-<a href="/ureza-mobile/">${SHENJA}<span>Urëza</span></a>
+<a href="/ureza-mobile/" aria-label="Urëza">${SHENJA}<span>Urëza</span></a>
 <nav><a href="/ureza-mobile/kushtet/">Kushtet</a><a href="/ureza-mobile/privatesia/">Privatësia</a></nav>
 </div></header>
 <main class="brenda">
@@ -80,6 +81,26 @@ ${trupi}
 </html>
 `;
 }
+
+// English summaries: the pages are in Albanian, but Google's review of the sign-in screen (the app
+// name "Urëza" instead of the server address) reads English. Same facts as the Albanian text above.
+const ANGLISHT_BALLINA = `<section class="karte" lang="en"><h2>Urëza in English</h2>
+<p><strong>Urëza</strong> is a mobile app for families from Kosovo who live abroad. The client asks for a visit to their house, land or parents in Kosovo (non-medical). A local visitor verified by the Urëza team (the "Miku") goes there and sends a report in the app: live photos taken with the camera, the GPS position at the property and, when needed, a voice note. The client reads the report in Albanian, German or English, and approves it or objects within 48 hours.</p>
+<p>A first visit costs ${CMIMI_I_PARE} €, each further visit ${esc(CMIMI_TEKST)}. Urëza is in a closed test with a small group of users.</p>
+<p>Anyone can read this page, the <a href="/ureza-mobile/privatesia/#english">privacy notice</a> and the <a href="/ureza-mobile/kushtet/">terms</a> without signing in. Signing in (email and password, or "Continue with Google") is needed only inside the app.</p>
+</section>`;
+
+const ANGLISHT_PRIVATESIA = `<section class="karte" lang="en" id="english"><h2>Privacy notice (English)</h2>
+<ul>
+<li><strong>Who:</strong> Urëza, run by F&amp;T Hyseni (Flutura Hyseni and Tringa Hyseni), Kosovo. Data is stored with Supabase in a data centre in Ireland (European Union).</li>
+<li><strong>Google sign-in:</strong> when you choose "Continue with Google", Google shares your name, email address and profile picture with Urëza (scopes openid, email, profile). The app uses only your name and email address, to create your account and show who you are to the other party of a visit. We never receive your Google password and we do not access any other Google data (no Gmail, Drive, contacts or calendar).</li>
+<li><strong>Other data:</strong> your role and contact; your properties (name, town and, if you add them, the map position and a photo); during a visit the GPS position, photos, an optional voice note and the report; consents; payment records (amount, method, date).</li>
+<li><strong>Why:</strong> only to provide and document the visits you ask for, to handle objections and to meet legal duties. We do not sell data, show ads, or share data with anyone except the other party of the visit.</li>
+<li><strong>Google user data:</strong> Urëza's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. It is not used to train AI models.</li>
+<li><strong>How long:</strong> visit data up to ${RUAJTJA_DITE} days after the visit ends, unless an objection, dispute or legal duty needs longer.</li>
+<li><strong>Your rights:</strong> download your data or ask to delete your account in the app (Profile), correct your data, and withdraw consent. You can complain to Kosovo's Information and Privacy Agency or, in the EU, to your data protection authority (GDPR).${EMAIL_I_KONTAKTIT ? ` Contact: <a href="mailto:${esc(EMAIL_I_KONTAKTIT)}">${esc(EMAIL_I_KONTAKTIT)}</a>.` : ""}</li>
+</ul>
+</section>`;
 
 function seksionet(lista: SeksioniIKushteve[]): string {
   return lista
@@ -98,7 +119,8 @@ const ballina = faqe(
 <section class="karte"><h2>Dokumentet</h2><ul>
 <li><a href="/ureza-mobile/privatesia/">Njoftimi për privatësi</a>: çka ruajmë, pse dhe për sa kohë.</li>
 <li><a href="/ureza-mobile/kushtet/">Kushtet e vizitës</a>: çka përfshin, çmimi dhe kush përgjigjet.</li>
-</ul></section>`,
+</ul></section>
+${ANGLISHT_BALLINA}`,
 );
 
 const privatesia = faqe(
@@ -107,6 +129,7 @@ const privatesia = faqe(
   `<h1>Njoftimi për privatësi</h1>
 <p class="nen">Çka ruajmë, pse dhe për sa kohë. I njëjti tekst është në aplikacion, te Profili → Privatësia.</p>
 ${seksionet(PRIVATESIA)}
+${ANGLISHT_PRIVATESIA}
 <p class="versioni">Sipas Ligjit Nr. 06/L-082 për Mbrojtjen e të Dhënave Personale dhe GDPR-së (BE 2016/679) · Versioni: ${data(KUSHTET_VERSIONI)}</p>`,
 );
 
