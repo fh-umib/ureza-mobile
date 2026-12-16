@@ -109,8 +109,67 @@ The countersigned PDF is kept locally in `docs/kontrata-0003-2026-nenshkruar.pdf
 
 ---
 
+## Test 2 — closed test, from 2026-12-12 — U2 to U17
+
+**Goal (from the professor's plan):** a closed test with at least 12 testers by 16 December, then a beta with one real paid visit by 23 December.  
+**Status on 16 December:** in progress. 16 testers invited (U2–U17); the results and feedback are added here as they arrive.
+
+### How the testers get the app
+
+Unlike Test 1, no laptop or tunnel is needed any more:
+
+- **Samsung / Android:** an installable APK (EAS Build, `preview` profile), sent as a link and a QR code. It takes new versions by itself from the EAS Update channel `testuesit`.
+- **iPhone:** Expo Go, opening the same update channel by QR code. Each iPhone tester is first invited to the Expo organization **Urëza** as *Viewer*, then signs in to Expo Go with that account.
+
+### Who is testing
+
+| Code | Role in the test | Device | State on 16 Dec |
+|---|---|---|---|
+| U2 | Miku, and brings the first clients | Samsung (APK) | documented a visit; reported the voice problem (below) |
+| U3 | Klient | Samsung (APK) and iPhone (Expo Go) | in the app; first to open it on iPhone (12 Dec) |
+| U4 | to confirm | iPhone | accepted the invitation |
+| U5 | to confirm | iPhone | accepted the invitation |
+| U6 | looks at the whole project, no task | iPhone | accepted the invitation |
+| U7 | Miku, 3 visits asked by her family abroad | iPhone | accepted the invitation; waits for verification |
+| U8 | Miku, the visit asked by her mother | iPhone | accepted the invitation; waits for verification |
+| U9 | Klient of U2 (to confirm) | iPhone | invitation sent |
+| U10 | Klient | iPhone | accepted the invitation |
+| U11 | Klient | iPhone | accepted the invitation |
+| U12 | Klient | iPhone | accepted the invitation |
+| U13 | to confirm | iPhone | accepted the invitation |
+| U14 | to confirm | iPhone | invitation sent |
+| U15 | to confirm | iPhone | invitation sent |
+| U16 | to confirm | iPhone | accepted the invitation |
+| U17 | to confirm | iPhone | accepted the invitation |
+
+### What we saw ourselves (so far)
+
+1. **iPhone testers got "403" in Expo Go.** On a real iPhone, Expo Go opens a project only for a signed-in Expo account that is a member of the project's owner; the iOS simulator opened it even signed out, so it was not a valid check. **Fixed on 12 Dec:** the project moved to the Expo organization *Urëza*, and each iPhone tester is invited there as *Viewer* (U3 confirmed it opens).
+2. **An invitation goes to whichever account is signed in** when the link is opened, not to the address it was sent to. Three of our own invitations were lost this way. In the instructions we now say: create the Expo account with the same email, then accept.
+3. **Wrong addresses are common.** Five of the addresses we first got were wrong (a missing or extra letter, a missing number, "gamil.com"). We cancelled those invitations and sent new ones.
+4. **U2 could not send a report without a voice note.** The voice note became optional on 11 Dec in the app and in `supabase/deshmia.sql`, but:
+   - U2 had an older APK, from before that change and without the update channel, so it never received it (the screen still said *"Duhen GPS, të paktën një foto, shënimi zanor dhe raporti"*);
+   - the new rule had not yet been run in Supabase, so the server would have refused the report anyway.
+
+   **Fixed on 12 Dec without a new build:** we ran the new `deshmia_e_plote()` in Supabase (check: `zeri_opsional`) and sent U2 the latest APK, which takes updates by itself. **Lesson:** after changing a rule in a `.sql` file, run it in Supabase the same day; and every tester must have the APK with the update channel.
+5. **The microphone permission was refused on U2's phone** ("Urëza nuk e ka lejen për mikrofonin"). With the voice note optional this no longer blocks a visit; the tester can allow it in Settings → Apps → Urëza → Permissions.
+
+### Limits of this test (so far)
+
+- Most testers know the team or each other, and several clients are the family of a Miku who visits them: the feedback is likely kinder than a stranger's, and it does not yet show demand from people who do not know us.
+- Almost all clients use iPhone through Expo Go, which is not how a real user would install Urëza.
+- Of the first 12 clients only one pays (10 €, the first visit); the other test visits are free. Willingness to pay 15 € is asked in the feedback, not yet shown.
+
+### Feedback
+
+To be added here, as sent and with the name removed, when each tester writes back (the questions: where they got stuck, what they liked and would change, whether they would pay 15 € and why, the phone model).
+
+---
+
 ## AI Usage Declaration
 
 -- AI: po — Claude helped organize U1's feedback into this record, compared it with the app's state in U1's screenshots, and added Urëza's signature to the contract PDF at Flutura's request.
+
+-- AI: po — for Test 2, Claude invited the iPhone testers in the Expo organization at Flutura's request, found why U2 could not send without a voice note (old APK and the rule not yet run in Supabase), and wrote this record from what we saw; the roles marked "to confirm" are not decided yet.
 
 -- Team contribution: we ran the test (Miku and Admin), U1 wrote the feedback, and we decided what to keep. AI did not invent tester statements.
