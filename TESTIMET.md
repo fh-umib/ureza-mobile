@@ -109,10 +109,10 @@ The countersigned PDF is kept locally in `docs/kontrata-0003-2026-nenshkruar.pdf
 
 ---
 
-## Test 2 — closed test, from 2026-12-12 — U2 to U17
+## Test 2 — closed test, from 2026-12-11 — U2 to U21
 
 **Goal (from the professor's plan):** a closed test with at least 12 testers by 16 December, then a beta with one real paid visit by 23 December.  
-**Status on 16 December:** in progress. 16 testers invited (U2–U17); the results and feedback are added here as they arrive.
+**Status on 16 December (from the admin panel, Njerëzit):** **17 real clients** signed up between 11 and 15 December and are active. Together they added **18 properties** and made **18 visit requests**. **15 visits were approved** by the client, **3 are still open** and **0 were disputed**. One client already came back for a second visit. The panel also counts 5 Miku accounts. (The panel shows 20 client accounts in all: these 17, U1 from Test 1, Flutura's own test account, and one account that never made a request.)
 
 ### How the testers get the app
 
@@ -123,28 +123,36 @@ Unlike Test 1, no laptop or tunnel is needed any more:
 
 ### Who is testing
 
-| Code | Role in the test | Device | State on 16 Dec |
-|---|---|---|---|
-| U2 | Miku, and brings the first clients | Samsung (APK) | documented a visit; reported the voice problem (below) |
-| U3 | Klient | Samsung (APK) and iPhone (Expo Go) | in the app; first to open it on iPhone (12 Dec) |
-| U4 | to confirm | iPhone | accepted the invitation |
-| U5 | to confirm | iPhone | accepted the invitation |
-| U6 | looks at the whole project, no task | iPhone | accepted the invitation |
-| U7 | Miku, 3 visits asked by her family abroad | iPhone | accepted the invitation; waits for verification |
-| U8 | Miku, the visit asked by her mother | iPhone | accepted the invitation; waits for verification |
-| U9 | Klient of U2 (to confirm) | iPhone | invitation sent |
-| U10 | Klient | iPhone | accepted the invitation |
-| U11 | Klient | iPhone | accepted the invitation |
-| U12 | Klient | iPhone | accepted the invitation |
-| U13 | to confirm | iPhone | accepted the invitation |
-| U14 | to confirm | iPhone | invitation sent |
-| U15 | to confirm | iPhone | invitation sent |
-| U16 | to confirm | iPhone | accepted the invitation |
-| U17 | to confirm | iPhone | accepted the invitation |
+The numbers are each client's own, as the admin panel shows them on 16 December.
+
+| Code | Role | Device | Properties | Requests | Approved | State |
+|---|---|---|---|---|---|---|
+| U2 | Miku, and brings the first clients | Samsung | – | – | – | documented a visit; reported the voice problem (below) |
+| U3 | Klient | Samsung | 1 | 1 | 1 | done |
+| U4 | Klient | iPhone | 1 | 1 | 0 | visit open |
+| U5 | Klient | iPhone | 1 | 1 | 1 | done |
+| U6 | Klient | Samsung | 1 | 1 | 1 | done |
+| U7 | Klient | iPhone | 1 | 1 | 0 | visit open |
+| U8 | Klient, and looks at the whole project | iPhone | 1 | 1 | 0 | visit open |
+| U9 | Klient | iPhone | 1 | 1 | 1 | done |
+| U10 | Klient | iPhone | 1 | 1 | 1 | done |
+| U11 | Klient | iPhone | 1 | 1 | 1 | done |
+| U12 | Klient | Samsung | 1 | 1 | 1 | done |
+| U13 | Klient | Samsung | 1 | 1 | 1 | done |
+| U14 | Klient | Samsung | 2 | 1 | 1 | done |
+| U15 | Klient | iPhone | 1 | 1 | 1 | done |
+| U16 | Klient | Samsung | 1 | 1 | 1 | done |
+| U17 | Klient | iPhone | 1 | 1 | 1 | done |
+| U18 | Klient | Samsung | 1 | 1 | 1 | done |
+| U19 | Klient, came back for a second visit | iPhone | 1 | 2 | 2 | done |
+| U20 | Miku, 3 visits asked by her family abroad | iPhone | – | – | – | in the app as Miku |
+| U21 | Miku, the visit asked by her mother | iPhone | – | – | – | in the app as Miku |
+
+In total: 17 clients (10 on iPhone, 7 on Samsung) and 3 of the 5 Miku accounts. One more invited client has not opened the app yet.
 
 ### What we saw ourselves (so far)
 
-1. **iPhone testers got "403" in Expo Go.** On a real iPhone, Expo Go opens a project only for a signed-in Expo account that is a member of the project's owner; the iOS simulator opened it even signed out, so it was not a valid check. **Fixed on 12 Dec:** the project moved to the Expo organization *Urëza*, and each iPhone tester is invited there as *Viewer* (U3 confirmed it opens).
+1. **iPhone testers got "403" in Expo Go.** On a real iPhone, Expo Go opens a project only for a signed-in Expo account that is a member of the project's owner; the iOS simulator opened it even signed out, so it was not a valid check. **Fixed on 12 Dec:** the project moved to the Expo organization *Urëza*, and each iPhone tester is invited there as *Viewer* (U4 confirmed it opens).
 2. **An invitation goes to whichever account is signed in** when the link is opened, not to the address it was sent to. Three of our own invitations were lost this way. In the instructions we now say: create the Expo account with the same email, then accept.
 3. **Wrong addresses are common.** Five of the addresses we first got were wrong (a missing or extra letter, a missing number, "gamil.com"). We cancelled those invitations and sent new ones.
 4. **U2 could not send a report without a voice note.** The voice note became optional on 11 Dec in the app and in `supabase/deshmia.sql`, but:
@@ -157,7 +165,8 @@ Unlike Test 1, no laptop or tunnel is needed any more:
 ### Limits of this test (so far)
 
 - Most testers know the team or each other, and several clients are the family of a Miku who visits them: the feedback is likely kinder than a stranger's, and it does not yet show demand from people who do not know us.
-- Almost all clients use iPhone through Expo Go, which is not how a real user would install Urëza.
+- The 10 iPhone clients use Expo Go, which is not how a real user would install Urëza.
+- No visit was disputed, so the dispute path and the admin's decision were again not tested.
 - Of the first 12 clients only one pays (10 €, the first visit); the other test visits are free. Willingness to pay 15 € is asked in the feedback, not yet shown.
 
 ### Feedback
@@ -170,6 +179,6 @@ To be added here, as sent and with the name removed, when each tester writes bac
 
 -- AI: po — Claude helped organize U1's feedback into this record, compared it with the app's state in U1's screenshots, and added Urëza's signature to the contract PDF at Flutura's request.
 
--- AI: po — for Test 2, Claude invited the iPhone testers in the Expo organization at Flutura's request, found why U2 could not send without a voice note (old APK and the rule not yet run in Supabase), and wrote this record from what we saw; the roles marked "to confirm" are not decided yet.
+-- AI: po — for Test 2, Claude invited the iPhone testers in the Expo organization at Flutura's request, found why U2 could not send without a voice note (old APK and the rule not yet run in Supabase), and wrote this record from what we saw; the numbers per client come from the admin panel's screenshots of 16 December.
 
 -- Team contribution: we ran the test (Miku and Admin), U1 wrote the feedback, and we decided what to keep. AI did not invent tester statements.
