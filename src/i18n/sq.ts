@@ -1,5 +1,5 @@
 import { CMIMI_EURO, CMIMI_I_PARE, PAKETAT } from "@/lib/kushtet";
-import type { IdESherbimit } from "@/lib/sherbimet";
+import { SHERBIMET, type IdESherbimit } from "@/lib/sherbimet";
 import type { LlojiVizites, Statusi } from "@/lib/vizitat";
 
 // The app's texts in Albanian, the source language. German (de.ts) and English (en.ts) have the
@@ -665,6 +665,39 @@ export const sq = {
       `Pranoj kushtet dhe kontratën trepalëshe me Mikun dhe Urëzën, kërkoj këtë vizitë${urgjente ? " urgjente" : ""} dhe pajtohem me çmimin prej ${cmimi} € dhe mënyrën e pagesës.`,
     dergoPaketen: (n: number) => `Dërgo ${n} kërkesat`,
     dergo: "Dërgo kërkesën",
+  },
+
+  sherbimiFaqja: {
+    kicker: "SHËRBIMI",
+    paGjetur: "Nuk u gjet",
+    paGjeturTitulli: "Ky shërbim nuk ekziston",
+    paGjeturTeksti: "Kthehu te Ballina dhe zgjidh një shërbim.",
+    hapat: (ore: number) => [
+      "Zgjedh pronën dhe ditën; udhëzimet janë të shkruara, mund t'i ndryshosh.",
+      "Një Miku i verifikuar e pranon dhe shkon te prona.",
+      "Miku dërgon foto të drejtpërdrejta, GPS, zë dhe listën e kontrollit.",
+      `Ti e lexon raportin në gjuhën tënde dhe e miraton, ose e kundërshton brenda ${ore} orëve.`,
+    ],
+    cmimiPaketa: "ÇMIMI · ZGJIDH PAKETËN",
+    cmimi: "ÇMIMI",
+    paketaEtiketa: (emri: string, shpesh: string, gjithsej: number, vizites: number, kursen: number) =>
+      `${emri}, ${shpesh}: ${gjithsej} euro, ${vizites} euro vizita, kurseni ${kursen} euro`,
+    vizitaKushton: (n: number) => `${n} € vizita`,
+    kurseni: (n: number) => `Kurseni ${n} €`,
+    perVizite: " për vizitë",
+    paguhet: "Paguhet vetëm vizita e kryer. Anulimi falas derisa ta pranojë një Miku.",
+    mikuMerr: (n: number) => `Miku merr ${n} € për çdo vizitë.`,
+    perfshinTitulli: "Çka përfshin",
+    nukPerfshinTitulli: "Çka nuk përfshin",
+    siShkon: "Si shkon",
+    hapi: (n: number) => `Hapi ${n}`,
+    raportiShembull: "Shiko një raport shembull",
+    zgjidhPaketen: "Zgjidh paketën",
+    kerkoKete: "Kërko këtë vizitë",
+    lista: Object.fromEntries(SHERBIMET.map((s) => [s.id, { perfshin: s.perfshin, nukPerfshin: s.nukPerfshin }])) as Record<
+      IdESherbimit,
+      { perfshin: string[]; nukPerfshin: string[] }
+    >,
   },
 
   profili: {

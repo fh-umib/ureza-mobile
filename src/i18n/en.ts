@@ -7,6 +7,12 @@ import type { Tekstet } from "./sq";
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+const NOT_PROPERTY = [
+  "Repairs, cleaning or work on the property",
+  "Climbing on the roof or into dangerous places",
+  "A technical survey or a valuation of the property",
+];
+
 export const en: Tekstet = {
   data: {
     shkurt: (d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`,
@@ -660,6 +666,95 @@ export const en: Tekstet = {
       `I accept the terms and the three-party contract with the Miku and Urëza, request this${urgjente ? " urgent" : ""} visit and agree to the price of ${cmimi} € and the way of payment.`,
     dergoPaketen: (n) => `Send ${n} requests`,
     dergo: "Send the request",
+  },
+
+  sherbimiFaqja: {
+    kicker: "SERVICE",
+    paGjetur: "Not found",
+    paGjeturTitulli: "This service does not exist",
+    paGjeturTeksti: "Go back to Home and choose a service.",
+    hapat: (ore) => [
+      "You choose the property and the day; the instructions are already written, you can change them.",
+      "A verified Miku accepts it and goes to the property.",
+      "The Miku sends live photos, GPS, voice and the checklist.",
+      `You read the report in your language and approve it, or dispute it within ${ore} hours.`,
+    ],
+    cmimiPaketa: "PRICE · CHOOSE THE PACKAGE",
+    cmimi: "PRICE",
+    paketaEtiketa: (emri, shpesh, gjithsej, vizites, kursen) =>
+      `${emri}, ${shpesh}: ${gjithsej} euro, ${vizites} euro a visit, you save ${kursen} euro`,
+    vizitaKushton: (n) => `${n} € a visit`,
+    kurseni: (n) => `You save ${n} €`,
+    perVizite: " per visit",
+    paguhet: "You pay only for a visit that was done. Free to cancel until a Miku accepts it.",
+    mikuMerr: (n) => `The Miku gets ${n} € for each visit.`,
+    perfshinTitulli: "What is included",
+    nukPerfshinTitulli: "What is not included",
+    siShkon: "How it works",
+    hapi: (n) => `Step ${n}`,
+    raportiShembull: "See a sample report",
+    zgjidhPaketen: "Choose the package",
+    kerkoKete: "Request this visit",
+    lista: {
+      shtepia: {
+        perfshin: [
+          "A check of the roof from the ground, the water, electricity, doors and windows",
+          "Signs of a break-in or someone living there without permission",
+          "Live photos and GPS at the property, with a voice note when needed",
+          "A report with a checklist, in your language",
+        ],
+        nukPerfshin: NOT_PROPERTY,
+      },
+      toka: {
+        perfshin: [
+          "A look at the boundaries and the fence",
+          "Whether someone farms or uses it without permission, rubbish or buildings",
+          "Photos from every side and GPS at the land, with a voice note when needed",
+          "A report with a checklist, in your language",
+        ],
+        nukPerfshin: ["Land surveying or setting the boundaries", "Cleaning or work on the land", "A valuation of the land"],
+      },
+      prindert: {
+        perfshin: [
+          "A friendly visit: how they are, whether they have food, heating and light",
+          "Whether they need help with everyday things",
+          "Photos and voice only with the parent's consent, which the Miku asks for in person",
+          "A short report, in your language",
+        ],
+        nukPerfshin: [
+          "Medical advice or care, medicines (in an emergency call 112)",
+          "Housework or shopping",
+          "A visit without the parent knowing",
+        ],
+      },
+      dimri: {
+        perfshin: [
+          "Whether the water is turned off and the pipes do not leak",
+          "Windows and doors closed well, with no broken glass",
+          "Gutters and the roof from the ground, before the snow",
+          "Photos, GPS and a report in your language",
+        ],
+        nukPerfshin: ["Draining the water system or plumbing work", ...NOT_PROPERTY],
+      },
+      stuhia: {
+        perfshin: [
+          "Visible damage to the roof, gutters and windows (from the ground)",
+          "Damp or water inside, especially in the basement",
+          "Fallen trees or branches, the fence and the gate",
+          "Photos, GPS and a report in your language",
+        ],
+        nukPerfshin: NOT_PROPERTY,
+      },
+      paketa: {
+        perfshin: [
+          `${PAKETAT.dy.vizita} visits a month: ${PAKETAT.dy.cmimiGjithsej} € (${PAKETAT.dy.cmimiVizites} € a visit)`,
+          `${PAKETAT.kater.vizita} visits a month, every week: ${PAKETAT.kater.cmimiGjithsej} € (${PAKETAT.kater.cmimiVizites} € a visit)`,
+          "The dates follow from the first day; each visit has its own report and contract",
+          "Each visit can be cancelled for free on its own until a Miku accepts it",
+        ],
+        nukPerfshin: ["Automatic renewal: after a month you request it again", ...NOT_PROPERTY],
+      },
+    },
   },
 
   profili: {
