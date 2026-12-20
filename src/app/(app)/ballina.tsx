@@ -13,11 +13,12 @@ import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { SkeletiIKartes } from "@/components/ui/Skeleti";
 import { colors, font, hija } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
-import { CMIMI_EURO, CMIMI_TEKST, VIZITA_E_PARE_TEKST } from "@/lib/kushtet";
+import { dataEPlote, dataShkurt, useTekstet, type Tekstet } from "@/i18n";
+import { CMIMI_EURO } from "@/lib/kushtet";
 import { useProfili } from "@/lib/profili";
 import { SHERBIMET, type Sherbimi } from "@/lib/sherbimet";
 import type { Prona } from "@/lib/pronat";
-import { dataEPlote, dataNeTekst, dataShkurt, titulliIVizites, type Vizita } from "@/lib/vizitat";
+import { dataNeTekst, type Vizita } from "@/lib/vizitat";
 
 // The earliest visit that is still ahead (today or later) and not finished.
 function vizitaERadhes(vizitat: Vizita[]): Vizita | null {
@@ -27,29 +28,9 @@ function vizitaERadhes(vizitat: Vizita[]): Vizita | null {
   return para[0] ?? null;
 }
 
-function pershendetja(): string {
-  const ora = new Date().getHours();
-  if (ora < 12) return "Mirëmëngjes";
-  if (ora < 18) return "Mirëdita";
-  return "Mirëmbrëma";
-}
-
 // One sentence under the steps of the last visit: what is happening now.
-function caNdodh(v: Vizita): string {
-  switch (v.statusi) {
-    case "kerkuar":
-      return "Kërkesa u dërgua. Pret që një Miku ta pranojë.";
-    case "pranuar":
-      return v.mikuEmri ? `${v.mikuEmri} e pranoi kërkesën.` : "Një Miku e pranoi kërkesën.";
-    case "vizita":
-      return "Miku është te prona tani.";
-    case "raporti_gati":
-      return "Raporti është gati. Shiko dëshmitë dhe vendos.";
-    case "miratuar":
-      return "E miratove raportin.";
-    case "kundershtuar":
-      return "E kundërshtove raportin. Admini e shqyrton.";
-  }
+function caNdodh(t: Tekstet, v: Vizita): string {
+  return t.ballina.caNdodh[v.statusi](v.mikuEmri ?? null);
 }
 
 // Each block slides in a little after the one above it.
@@ -70,14 +51,16 @@ export default function Ballina() {
   const aktive = vizitat.filter((v) => v.statusi !== "miratuar" && v.statusi !== "kundershtuar").length;
   const raporte = vizitat.filter((v) => ["raporti_gati", "miratuar", "kundershtuar"].includes(v.statusi)).length;
   const emri = profili?.emri?.trim().split(/\s+/)[0];
+  const t = useTekstet();
+  const pershendetja = t.ballina.pershendetja(new Date().getHours());
 
   const hapViziten = (id: string) => router.push({ pathname: "/vizita/[id]", params: { id } });
 
   return (
     <EkraniMeHero
-      kicker="AFËR, EDHE KUR JE LARG"
-      title={emri ? `${pershendetja()}, ${emri}!` : `${pershendetja()}!`}
-      subtitle={radhes ? `Vizita e radhës: ${dataEPlote(radhes.data)}.` : "Çka po ndodh me pronat dhe familjen tënde."}
+      kicker={t.ballina.kicker}
+      title={emri ? `${pershendetja}, ${emri}!` : `${pershendetja}!`}
+      subtitle={radhes ? t.ballina.vizitaERadhes(dataEPlote(t, radhes.data)) : t.ballina.paVizite}
     >
       <Hyrje i={0}>
         <View style={styles.shifrat}>
@@ -85,21 +68,21 @@ export default function Ballina() {
             ikona="pronat"
             toni={{ fg: colors.petrol, bg: colors.ikonaBg }}
             vlera={pronat.length}
-            etiketa="Prona"
+            etiketa={t.ballina.shifraProna}
             onPress={() => router.navigate("/pronat")}
           />
           <Shifra
             ikona="koha"
             toni={{ fg: colors.kujdes, bg: colors.kujdesBg }}
             vlera={aktive}
-            etiketa="Në proces"
+            etiketa={t.ballina.shifraNeProces}
             onPress={() => router.navigate("/oda")}
           />
           <Shifra
             ikona="miratuar"
             toni={{ fg: colors.ok, bg: colors.okBg }}
             vlera={raporte}
-            etiketa="Raporte"
+            etiketa={t.ballina.shifraRaporte}
             onPress={() => router.navigate("/oda")}
           />
         </View>
@@ -111,16 +94,16 @@ export default function Ballina() {
             style={({ pressed }) => [styles.njoftim, pressed && styles.shtypur]}
             onPress={() => hapViziten(presin[0].id)}
             accessibilityRole="button"
-            accessibilityLabel="Raporti është gati. Hap vizitën për ta miratuar ose kundërshtuar."
+            accessibilityLabel={t.ballina.raportiGatiEtiketa}
           >
             <View style={styles.njoftimIkona}>
               <Ikona emri="vendim" madhesia={22} ngjyra={colors.kujdes} />
             </View>
             <View style={styles.flex}>
               <Text style={styles.njoftimTitulli}>
-                {presin.length > 1 ? `${presin.length} raporte presin vendimin tënd` : "Raporti është gati"}
+                {presin.length > 1 ? t.ballina.raportePresin(presin.length) : t.ballina.raportiGati}
               </Text>
-              <Text style={styles.njoftimTeksti}>Shiko dëshmitë, pastaj mirato ose kundërshto.</Text>
+              <Text style={styles.njoftimTeksti}>{t.ballina.raportiGatiTeksti}</Text>
             </View>
             <ShigjetaRrethi ngjyra={colors.kujdes} sfondi="#FFE3B3" />
           </Pressable>
@@ -133,7 +116,7 @@ export default function Ballina() {
             style={({ pressed }) => [styles.kartaVizites, pressed && styles.shtypur]}
             onPress={() => hapViziten(eFundit.id)}
             accessibilityRole="button"
-            accessibilityLabel={`${titulliIVizites(eFundit.lloji)}, ${pronaEFundit?.emri ?? "Prona"}. Hap detajet e vizitës.`}
+            accessibilityLabel={`${t.llojet[eFundit.lloji]}, ${pronaEFundit?.emri ?? t.ballina.prona}. ${t.ballina.hapDetajet}`}
           >
             <View style={styles.vizitaFoto}>
               <FotoEPrones
@@ -143,17 +126,19 @@ export default function Ballina() {
               />
               <View style={styles.vizitaEtiketa}>
                 <Ikona emri="kalendar" madhesia={13} ngjyra={colors.white} />
-                <Text style={styles.vizitaEtiketaTeksti}>VIZITA E FUNDIT · {dataShkurt(eFundit.data)}</Text>
+                <Text style={styles.vizitaEtiketaTeksti}>
+                  {t.ballina.vizitaEFundit} · {dataShkurt(t, eFundit.data)}
+                </Text>
               </View>
             </View>
             <View style={styles.vizitaTrupi}>
               <View style={styles.vizitaTitujt}>
                 <View style={styles.flex}>
                   <Text style={styles.titulli} numberOfLines={1}>
-                    {titulliIVizites(eFundit.lloji)}
+                    {t.llojet[eFundit.lloji]}
                   </Text>
                   <Text style={styles.nen} numberOfLines={1}>
-                    {pronaEFundit?.emri ?? "Prona"}
+                    {pronaEFundit?.emri ?? t.ballina.prona}
                   </Text>
                 </View>
                 <StatusiChip statusi={eFundit.statusi} />
@@ -161,9 +146,9 @@ export default function Ballina() {
               <View style={styles.hapat}>
                 <HapatEVizites statusi={eFundit.statusi} />
               </View>
-              <Text style={styles.nen}>{caNdodh(eFundit)}</Text>
+              <Text style={styles.nen}>{caNdodh(t, eFundit)}</Text>
               <View style={styles.kartaFund}>
-                <Text style={styles.kartaFundTeksti}>Shiko detajet e vizitës</Text>
+                <Text style={styles.kartaFundTeksti}>{t.ballina.shikoDetajet}</Text>
                 <ShigjetaRrethi />
               </View>
             </View>
@@ -172,15 +157,15 @@ export default function Ballina() {
           <SkeletiIKartes />
         ) : (
           <View style={styles.karta}>
-            <Text style={styles.kicker}>FILLO KËTU</Text>
-            <Text style={styles.titulli}>Ende nuk ke vizita</Text>
-            <Text style={styles.nen}>Zgjidh më poshtë çka të shohë Miku: pronën ose prindërit.</Text>
+            <Text style={styles.kicker}>{t.ballina.filloKetu}</Text>
+            <Text style={styles.titulli}>{t.ballina.endeNukKeVizita}</Text>
+            <Text style={styles.nen}>{t.ballina.zgjidhMePoshte}</Text>
           </View>
         )}
       </Hyrje>
 
       <Hyrje i={3}>
-        <Seksioni ikona="vizitat" titulli="Çka të kontrollojmë?" />
+        <Seksioni ikona="vizitat" titulli={t.ballina.caTeKontrollojme} />
         <View style={styles.katalogu}>
           {SHERBIMET.map((s) => (
             <KartaESherbimit key={s.id} sherbimi={s} onPress={() => router.push({ pathname: "/sherbimi/[id]", params: { id: s.id } })} />
@@ -197,8 +182,8 @@ export default function Ballina() {
       <Hyrje i={5}>
         <Seksioni
           ikona="pronat"
-          titulli="Pronat e mia"
-          lidhja={{ etiketa: "Të gjitha", onPress: () => router.navigate("/pronat") }}
+          titulli={t.ballina.pronatEMia}
+          lidhja={{ etiketa: t.ballina.teGjitha, onPress: () => router.navigate("/pronat") }}
         />
         <ScrollView
           horizontal
@@ -218,13 +203,13 @@ export default function Ballina() {
               style={({ pressed }) => [styles.shtoProne, pressed && styles.shtypur]}
               onPress={() => router.navigate("/pronat")}
               accessibilityRole="button"
-              accessibilityLabel="Shto një pronë"
+              accessibilityLabel={t.ballina.shtoNjeProne}
             >
               <View style={styles.shtoRrethi}>
                 <UrezaIcon name="plus" size={26} color={colors.petrol} strokeWidth={2.4} />
               </View>
-              <Text style={styles.shtoTeksti}>Shto pronë</Text>
-              <Text style={styles.shtoNen}>Shtëpi, tokë ose prindërit</Text>
+              <Text style={styles.shtoTeksti}>{t.ballina.shtoProne}</Text>
+              <Text style={styles.shtoNen}>{t.ballina.shtoNen}</Text>
             </Pressable>
           ) : null}
         </ScrollView>
@@ -235,14 +220,16 @@ export default function Ballina() {
           style={({ pressed }) => [styles.besimi, pressed && styles.shtypur]}
           onPress={() => router.push("/kushtet")}
           accessibilityRole="link"
-          accessibilityLabel="Kushtet e vizitës: çmimi, përgjegjësia dhe pëlqimi"
+          accessibilityLabel={t.ballina.besimiEtiketa}
         >
           <View style={styles.besimiIkona}>
             <Ikona emri="miratuar" madhesia={20} ngjyra={colors.ok} />
           </View>
           <View style={styles.flex}>
-            <Text style={styles.besimiTitulli}>Miku i verifikuar · {vizitat.length === 0 ? VIZITA_E_PARE_TEKST : `${CMIMI_TEKST} për vizitë`}</Text>
-            <Text style={styles.besimiTeksti}>GPS, foto të drejtpërdrejta dhe zë. Lexo kushtet dhe pëlqimin.</Text>
+            <Text style={styles.besimiTitulli}>
+              {t.ballina.mikuIVerifikuar} · {vizitat.length === 0 ? t.cmimi.vizitaEPare : t.cmimi.perVizite}
+            </Text>
+            <Text style={styles.besimiTeksti}>{t.ballina.besimiTeksti}</Text>
           </View>
           <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
         </Pressable>
@@ -294,6 +281,8 @@ function Shifra({
 // package carries a small "Kurseni" badge. It opens the service page, not the form, so the client
 // first sees what is included and a sample report.
 function KartaESherbimit({ sherbimi, onPress }: { sherbimi: Sherbimi; onPress: () => void }) {
+  const t = useTekstet();
+  const { titulli, nentitulli } = t.sherbimet[sherbimi.id];
   const ngjyra = sherbimi.lloji === "kujdes" ? colors.teal : colors.petrol;
   const kursen = sherbimi.paketa ? CMIMI_EURO - sherbimi.cmimiNga : 0;
   return (
@@ -301,7 +290,7 @@ function KartaESherbimit({ sherbimi, onPress }: { sherbimi: Sherbimi; onPress: (
       style={({ pressed }) => [styles.sherbimi, pressed && styles.shtypur]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${sherbimi.titulli}. ${sherbimi.nentitulli}. Nga ${sherbimi.cmimiNga} euro${kursen > 0 ? `, kurseni deri ${kursen} euro për vizitë` : ""}. Shiko shërbimin.`}
+      accessibilityLabel={t.ballina.sherbimiEtiketa(titulli, nentitulli, sherbimi.cmimiNga, kursen)}
     >
       <View style={styles.veprimiFoto}>
         {/* the service id picks the drawing, so the six cards do not all show the same house */}
@@ -309,7 +298,7 @@ function KartaESherbimit({ sherbimi, onPress }: { sherbimi: Sherbimi; onPress: (
         {kursen > 0 ? (
           <View style={styles.kursen}>
             <UrezaIcon name="sparkle" size={11} color={colors.ink} strokeWidth={2.6} />
-            <Text style={styles.kursenTeksti}>Kurseni</Text>
+            <Text style={styles.kursenTeksti}>{t.cmimi.kurseni}</Text>
           </View>
         ) : null}
         <View style={[styles.veprimiIkona, { backgroundColor: ngjyra }]}>
@@ -318,14 +307,14 @@ function KartaESherbimit({ sherbimi, onPress }: { sherbimi: Sherbimi; onPress: (
       </View>
       <View style={styles.veprimiTrupi}>
         <Text style={styles.veprimiTitulli} numberOfLines={2}>
-          {sherbimi.titulli}
+          {titulli}
         </Text>
         <Text style={styles.sherbimiNen} numberOfLines={2}>
-          {sherbimi.nentitulli}
+          {nentitulli}
         </Text>
         <View style={styles.sherbimiFund}>
           <Text style={styles.sherbimiCmimi}>
-            nga <Text style={styles.sherbimiCmimiVlera}>{sherbimi.cmimiNga} €</Text>
+            {t.cmimi.nga} <Text style={styles.sherbimiCmimiVlera}>{sherbimi.cmimiNga} €</Text>
           </Text>
           <View style={[styles.sherbimiShigjeta, { backgroundColor: ngjyra }]}>
             <UrezaIcon name="arrow" size={13} color={colors.white} strokeWidth={2.8} />
@@ -336,16 +325,14 @@ function KartaESherbimit({ sherbimi, onPress }: { sherbimi: Sherbimi; onPress: (
   );
 }
 
-const HAPAT_E_URES: { icon: IconName; titulli: string; teksti: string }[] = [
-  { icon: "doc", titulli: "Kërkon", teksti: "Zgjedh pronën dhe ditën" },
-  { icon: "pin", titulli: "Miku shkon", teksti: "GPS, foto dhe zë" },
-  { icon: "check", titulli: "Ti vendos", teksti: "Miraton raportin" },
-];
+const IKONAT_E_URES: IconName[] = ["doc", "pin", "check"];
 
 function SiFunksionon() {
+  const t = useTekstet();
+  const HAPAT_E_URES = t.ballina.hapatEUres.map((h, i) => ({ ...h, icon: IKONAT_E_URES[i] }));
   return (
     <View style={styles.siKarta}>
-      <Text style={styles.kicker}>SI FUNKSIONON URËZA</Text>
+      <Text style={styles.kicker}>{t.ballina.siFunksionon}</Text>
       <View style={styles.siRreshti}>
         {HAPAT_E_URES.map((h, i) => (
           <View key={h.titulli} style={styles.siHapi}>
@@ -369,12 +356,13 @@ function SiFunksionon() {
 }
 
 function KartaEPrones({ prona, onPress }: { prona: Prona; onPress: () => void }) {
+  const t = useTekstet();
   return (
     <Pressable
       style={({ pressed }) => [styles.prona, pressed && styles.shtypur]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${prona.emri}, ${prona.vendi}. Hap pronën te Pronat.`}
+      accessibilityLabel={t.ballina.hapPronenEtiketa(prona.emri, prona.vendi)}
     >
       <View style={styles.pronaFoto}>
         <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto ?? prona.fotoEVizites} />
@@ -389,7 +377,7 @@ function KartaEPrones({ prona, onPress }: { prona: Prona; onPress: () => void })
         {prona.emri}
       </Text>
       <View style={styles.pronaFund}>
-        <Text style={styles.pronaCta}>Hap pronën</Text>
+        <Text style={styles.pronaCta}>{t.ballina.hapPronen}</Text>
         <UrezaIcon name="arrow" size={16} color={colors.petrol} strokeWidth={2.6} />
       </View>
     </Pressable>
