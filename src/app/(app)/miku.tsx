@@ -11,6 +11,7 @@ import { NGJYRA_E_YJEVE, Yjet } from "@/components/Yjet";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
+import { dataMeOre, dataShkurt, ditaRelative, useTekstet } from "@/i18n";
 import { useVerifikimiIm } from "@/lib/admini";
 import { useProfiliIPunes } from "@/lib/kontrata";
 import { PJESA_E_MIKUT, PJESA_E_MIKUT_E_PARE, PJESA_E_MIKUT_URGJENT, pjesaEMikut } from "@/lib/kushtet";
@@ -19,7 +20,6 @@ import { useProfili } from "@/lib/profili";
 import type { Prona } from "@/lib/pronat";
 import {
   pamjaEPageses,
-  ditaRelative,
   fazaEVizites,
   pagesaEVizites,
   renditSipasFazes,
@@ -31,45 +31,18 @@ import {
 } from "@/lib/puna";
 import { useSesioni } from "@/lib/sesioni";
 import { mesatarja, useVleresimetEMia, type BurimiIVleresimeve, type Vleresimi } from "@/lib/vleresimi";
-import {
-  DITET,
-  LLOJET_E_VIZITES,
-  dataMeOre,
-  dataNeTekst,
-  dataShkurt,
-  titulliIVizites,
-  type Vizita,
-} from "@/lib/vizitat";
+import { LLOJET_E_VIZITES, dataNeTekst, type Vizita } from "@/lib/vizitat";
 
 // A new Miku (no work profile yet) is taken to the first steps once per app session; after that
 // the "Gati për punë" card leads there, so the Miku is never sent back again and again.
 let fillimiUShfaq = false;
 
-const SKEDAT: { vlera: FazaEPunes; emri: string }[] = [
-  { vlera: "te_reja", emri: "Të reja" },
-  { vlera: "aktive", emri: "Aktive" },
-  { vlera: "te_kryera", emri: "Të kryera" },
-];
+const SKEDAT: FazaEPunes[] = ["te_reja", "aktive", "te_kryera"];
 
-const BOSH: Record<FazaEPunes, { ikona: IconName; anash: [IconName, IconName]; titulli: string; teksti: string }> = {
-  te_reja: {
-    ikona: "list",
-    anash: ["pin", "bell"],
-    titulli: "Nuk ka kërkesa të reja",
-    teksti: "Kur një klient kërkon një vizitë, shfaqet këtu që ta pranosh.",
-  },
-  aktive: {
-    ikona: "clock",
-    anash: ["camera", "pin"],
-    titulli: "Asnjë detyrë për t'u kryer",
-    teksti: "Kur pranon një kërkesë, ajo vjen këtu deri sa t'i dërgosh dëshmitë.",
-  },
-  te_kryera: {
-    ikona: "check",
-    anash: ["star", "doc"],
-    titulli: "Ende asnjë vizitë e kryer",
-    teksti: "Pasi t'i dërgosh dëshmitë, vizita vjen këtu me vendimin e klientit dhe pagesën.",
-  },
+const BOSH: Record<FazaEPunes, { ikona: IconName; anash: [IconName, IconName] }> = {
+  te_reja: { ikona: "list", anash: ["pin", "bell"] },
+  aktive: { ikona: "clock", anash: ["camera", "pin"] },
+  te_kryera: { ikona: "check", anash: ["star", "doc"] },
 };
 
 // The empty-list drawing: the list's icon in a big circle, two small ones beside it.
@@ -105,6 +78,7 @@ export default function KerkesatPerMiken() {
   const paProfilPune = puna.gati && !puna.profili?.lloji;
   const profiliPlote = (profili?.emri ?? "").trim().length >= 2 && (cilesimet.telefoni ?? "") !== "";
   const vleresimet = useVleresimetEMia(!demo);
+  const t = useTekstet();
 
   // the new requests every verified Miku sees, and this Miku's own visits
   const temat = vizitat.filter((v) => fazaEVizites(v) === "te_reja" || (uid !== null && v.mikuId === uid));
@@ -133,30 +107,25 @@ export default function KerkesatPerMiken() {
 
   return (
     <EkraniMeHero
-      kicker="MIKU"
-      title="Kërkesat"
-      subtitle={
-        statistikat.teReja > 0 ? `${statistikat.teReja} të reja presin një Miku.` : "Vizitat që presin një Miku."
-      }
+      kicker={t.miku.kicker}
+      title={t.miku.titulli}
+      subtitle={t.miku.nentitulli(statistikat.teReja)}
     >
       {burimiVizitat === "duke_ngarkuar" ? <SkeletiIListes rreshta={3} /> : null}
 
       {burimiVizitat === "pa_lidhje" ? (
         <GjendjaBosh
           toni="gabim"
-          titulli="Kërkesat nuk u ngarkuan"
-          teksti="Nuk u lidh me serverin. Kontrollo internetin dhe provo përsëri."
-          veprimi={{ etiketa: "Provo përsëri", onPress: () => void rifresko() }}
+          titulli={t.miku.paLidhjeTitulli}
+          teksti={t.miku.paLidhjeTeksti}
+          veprimi={{ etiketa: t.paLidhje.provo, onPress: () => void rifresko() }}
         />
       ) : null}
 
       {demo ? (
         <View style={styles.shenim}>
           <UrezaIcon name="warning" size={20} color={colors.petrol} />
-          <Text style={styles.shenimText}>
-            Modalitet provë: shfaqen vetëm kërkesat e bëra në këtë telefon. Pas supabase/roli.sql shfaqen kërkesat e
-            vërteta të klientëve.
-          </Text>
+          <Text style={styles.shenimText}>{t.miku.demo}</Text>
         </View>
       ) : null}
 
@@ -185,7 +154,8 @@ export default function KerkesatPerMiken() {
           <JavaIme vizitat={temat} uid={uid} />
 
           <View style={styles.skedat} accessibilityRole="tablist">
-            {SKEDAT.map((s) => {
+            {SKEDAT.map((vlera) => {
+              const s = { vlera, emri: t.miku.skedat[vlera] };
               const aktiv = skeda === s.vlera;
               const n = numri[s.vlera];
               return (
@@ -225,11 +195,11 @@ export default function KerkesatPerMiken() {
           {neListe.length === 0 ? (
             <GjendjaBosh
               ilustrim={<IlustrimiBosh ikona={BOSH[skeda].ikona} anash={BOSH[skeda].anash} />}
-              titulli={BOSH[skeda].titulli}
-              teksti={BOSH[skeda].teksti}
+              titulli={t.miku.bosh[skeda].titulli}
+              teksti={t.miku.bosh[skeda].teksti}
               veprimi={
                 skeda !== "te_reja" && statistikat.teReja > 0
-                  ? { etiketa: `Shiko ${statistikat.teReja} të reja`, onPress: () => setZgjedhur("te_reja") }
+                  ? { etiketa: t.miku.shikoTeReja(statistikat.teReja), onPress: () => setZgjedhur("te_reja") }
                   : undefined
               }
             />
@@ -253,21 +223,6 @@ export default function KerkesatPerMiken() {
 // for what waits, what is done, how many reports were approved and the clients' stars.
 // The totals come from statistikatEPunes() in src/lib/puna.ts, unchanged.
 
-const MUAJT = ["Jan", "Shk", "Mar", "Pri", "Maj", "Qer", "Kor", "Gus", "Sht", "Tet", "Nën", "Dhj"];
-const MUAJT_PLOTE = [
-  "janar",
-  "shkurt",
-  "mars",
-  "prill",
-  "maj",
-  "qershor",
-  "korrik",
-  "gusht",
-  "shtator",
-  "tetor",
-  "nëntor",
-  "dhjetor",
-];
 
 // Earned euros per month for the last six months, oldest first. A visit counts in the month the
 // pay became certain: the client's approval, or the admin's decision (as in statistikatEPunes).
@@ -303,34 +258,37 @@ function PunaIme({
   burimiVleresimeve: BurimiIVleresimeve;
 }) {
   const router = useRouter();
+  const t = useTekstet();
+  const MUAJT_PLOTE = t.data.muajt;
+  const MUAJT = MUAJT_PLOTE.map((m) => m.slice(0, 3));
   const shkalla = shkallaEMiratimit(s);
   const mes = mesatarja(vleresimet);
   const muajt = fitimetSipasMuajve(vizitat, uid);
   const maks = Math.max(...muajt.map((m) => m.euro));
 
   const treguesit: Treguesi[] = [
-    { ikona: "clock", vlera: `${s.nePritje} €`, fjala: "Në pritje", nen: "pret vendimin", fg: colors.kujdes, bg: colors.kujdesBg },
+    { ikona: "clock", vlera: `${s.nePritje} €`, fjala: t.miku.nePritje, nen: t.miku.pretVendimin, fg: colors.kujdes, bg: colors.kujdesBg },
     {
       ikona: "check",
       vlera: String(s.teKryera),
-      fjala: "Të kryera",
-      nen: s.teKryera === 1 ? "vizitë" : "vizita",
+      fjala: t.miku.teKryera,
+      nen: t.miku.vizita(s.teKryera),
       fg: colors.petrol,
       bg: colors.ikonaBg,
     },
-    { ikona: "shield", vlera: shkalla ?? "–", fjala: "Miratuar", nen: "pa kundërshtim", fg: colors.ok, bg: colors.okBg },
+    { ikona: "shield", vlera: shkalla ?? "–", fjala: t.miku.miratuar, nen: t.miku.paKundershtim, fg: colors.ok, bg: colors.okBg },
     {
       ikona: "star",
       vlera: mes ?? "–",
-      fjala: "Vlerësimi",
+      fjala: t.miku.vleresimi,
       nen:
         burimiVleresimeve === "mungon"
-          ? "pas vleresimi.sql"
+          ? t.miku.pasSql
           : burimiVleresimeve !== "supabase"
             ? undefined
             : vleresimet.length === 0
-              ? "ende asnjë"
-              : `nga ${vleresimet.length} ${vleresimet.length === 1 ? "klient" : "klientë"}`,
+              ? t.miku.endeAsnje
+              : t.miku.ngaKliente(vleresimet.length),
       fg: NGJYRA_E_YJEVE,
       bg: colors.kujdesBg,
       yll: true,
@@ -340,34 +298,32 @@ function PunaIme({
   return (
     <View style={styles.puna}>
       <View style={styles.punaKrye}>
-        <Text style={styles.punaKicker}>PUNA IME</Text>
+        <Text style={styles.punaKicker}>{t.miku.punaIme}</Text>
         <View
           style={styles.punaMuaji}
           accessible
-          accessibilityLabel={`${s.fituarKeteMuaj} euro të fituara këtë muaj`}
+          accessibilityLabel={t.miku.keteMuajEtiketa(s.fituarKeteMuaj)}
         >
           <UrezaIcon name="sparkle" size={13} color={colors.ok} strokeWidth={2.4} />
           <Text style={styles.punaMuajiTeksti}>
-            {s.fituarKeteMuaj > 0 ? `+${s.fituarKeteMuaj} €` : "0 €"} këtë muaj
+            {t.miku.keteMuaj(s.fituarKeteMuaj > 0 ? `+${s.fituarKeteMuaj} €` : "0 €")}
           </Text>
         </View>
       </View>
 
-      <View accessible accessibilityLabel={`${s.fituar} euro të fituara gjithsej`}>
+      <View accessible accessibilityLabel={t.miku.gjithsejEtiketa(s.fituar)}>
         <Text style={styles.punaShuma}>
           {s.fituar}
           <Text style={styles.punaEuro}> €</Text>
         </Text>
-        <Text style={styles.punaNen}>të fituara gjithsej · {PJESA_E_MIKUT} € për çdo vizitë të miratuar, {PJESA_E_MIKUT_URGJENT} € për urgjente, {PJESA_E_MIKUT_E_PARE} € për vizitën e parë të një klienti</Text>
+        <Text style={styles.punaNen}>{t.miku.gjithsej(PJESA_E_MIKUT, PJESA_E_MIKUT_URGJENT, PJESA_E_MIKUT_E_PARE)}</Text>
       </View>
 
       {maks > 0 ? (
         <View
           style={styles.grafiku}
           accessible
-          accessibilityLabel={`Fitimet e 6 muajve të fundit: ${muajt
-            .map((m) => `${MUAJT_PLOTE[m.muaji]} ${m.euro} euro`)
-            .join(", ")}`}
+          accessibilityLabel={t.miku.fitimet(muajt.map((m) => t.miku.euroNeMuaj(MUAJT_PLOTE[m.muaji], m.euro)).join(", "))}
         >
           {muajt.map((m, i) => {
             const iFundit = i === muajt.length - 1;
@@ -393,32 +349,32 @@ function PunaIme({
       ) : null}
 
       <View style={styles.punaRrjeta}>
-        {treguesit.map((t) => (
+        {treguesit.map((tr) => (
           <View
-            key={t.fjala}
+            key={tr.fjala}
             style={styles.treguesi}
             accessible
-            accessibilityLabel={`${t.fjala}: ${t.vlera}${t.nen ? `, ${t.nen}` : ""}`}
+            accessibilityLabel={`${tr.fjala}: ${tr.vlera}${tr.nen ? `, ${tr.nen}` : ""}`}
           >
-            <View style={[styles.treguesiIkona, { backgroundColor: t.bg }]}>
+            <View style={[styles.treguesiIkona, { backgroundColor: tr.bg }]}>
               <UrezaIcon
-                name={t.ikona}
+                name={tr.ikona}
                 size={18}
-                color={t.fg}
+                color={tr.fg}
                 strokeWidth={2.4}
-                fill={t.yll && mes ? t.fg : undefined}
+                fill={tr.yll && mes ? tr.fg : undefined}
               />
             </View>
             <View style={styles.flex}>
               <Text style={styles.treguesiVlera} numberOfLines={1}>
-                {t.vlera}
+                {tr.vlera}
               </Text>
               <Text style={styles.treguesiFjala} numberOfLines={1}>
-                {t.fjala}
+                {tr.fjala}
               </Text>
-              {t.nen ? (
+              {tr.nen ? (
                 <Text style={styles.treguesiNen} numberOfLines={1}>
-                  {t.nen}
+                  {tr.nen}
                 </Text>
               ) : null}
             </View>
@@ -429,19 +385,17 @@ function PunaIme({
       {s.sipasVendimit > 0 ? (
         <View style={styles.punaShenimRresht}>
           <UrezaIcon name="doc" size={15} color={colors.petrol} />
-          <Text style={styles.punaShenim}>
-            {s.sipasVendimit} {s.sipasVendimit === 1 ? "vizitë paguhet" : "vizita paguhen"} sipas vendimit të adminit.
-          </Text>
+          <Text style={styles.punaShenim}>{t.miku.sipasVendimit(s.sipasVendimit)}</Text>
         </View>
       ) : null}
-      <Text style={styles.punaShenim}>Në prototip pagesa bëhet ende jashtë aplikacionit.</Text>
+      <Text style={styles.punaShenim}>{t.miku.jashteAplikacionit}</Text>
       <Pressable
         style={({ pressed }) => [styles.punaLidhje, pressed && styles.shtypur]}
         onPress={() => router.push("/puna")}
         accessibilityRole="link"
-        accessibilityLabel="Shiko të gjitha: faqja Puna ime"
+        accessibilityLabel={t.miku.shikoTeGjithaEtiketa}
       >
-        <Text style={styles.punaLidhjeTeksti}>Shiko të gjitha</Text>
+        <Text style={styles.punaLidhjeTeksti}>{t.miku.shikoTeGjitha}</Text>
         <UrezaIcon name="arrow" size={18} color={colors.petrol} strokeWidth={2.4} />
       </Pressable>
     </View>
@@ -458,6 +412,7 @@ function PunaIme({
 function lidhjaEUdhes(prona?: Prona): string | null {
   if (!prona) return null;
   const k = prona.koordinatat;
+  // the town for the maps app stays "Kosovë" in every language: the maps understand it
   const cak = k ? `${k.lat},${k.lng}` : encodeURIComponent(`${prona.vendi}, Kosovë`);
   if (Platform.OS === "ios") return `https://maps.apple.com/?daddr=${cak}&dirflg=d`;
   return `https://www.google.com/maps/dir/?api=1&destination=${cak}`;
@@ -465,12 +420,14 @@ function lidhjaEUdhes(prona?: Prona): string | null {
 
 function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
   const router = useRouter();
-  const emriProna = prona?.emri;
+  const t = useTekstet();
+  const emriProna = prona?.emri ?? t.ballina.prona;
+  const lloji = t.llojet[vizita.lloji];
   const udha = lidhjaEUdhes(prona);
   const neTerren = vizita.statusi === "vizita";
   const ikona = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
-  const dita = ditaRelative(vizita.data);
-  const sot = dita === "Sot";
+  const dita = ditaRelative(t, vizita.data);
+  const sot = dita === t.miku.dita.sot;
   const hap = () =>
     neTerren
       ? router.push({ pathname: "/deshmia/[id]", params: { id: vizita.id } })
@@ -481,7 +438,7 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
       <View style={styles.radhesKrye}>
         {neTerren ? <PikaEGjalle /> : <UrezaIcon name="clock" size={15} color={colors.letra} strokeWidth={2.4} />}
         <Text style={[styles.radhesKicker, neTerren && styles.radhesKickerTerren]}>
-          {neTerren ? "JE NË TERREN · TANI" : "VIZITA E RADHËS"}
+          {neTerren ? t.miku.neTerren : t.miku.eRadhes}
         </Text>
         <View style={styles.flex} />
         {neTerren ? null : (
@@ -499,15 +456,15 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
           <UrezaIcon name={ikona} size={28} color={colors.white} />
         </View>
         <View style={styles.flex}>
-          <Text style={styles.radhesTitulli}>{titulliIVizites(vizita.lloji)}</Text>
+          <Text style={styles.radhesTitulli}>{lloji}</Text>
           <Text style={styles.radhesNen} numberOfLines={1}>
-            {emriProna ?? "Prona"} · {dataShkurt(vizita.data)}
+            {emriProna} · {dataShkurt(t, vizita.data)}
           </Text>
         </View>
       </View>
 
       {neTerren ? (
-        <Text style={styles.radhesUdhe}>Vizita ka nisur. Mbaro dëshmitë dhe dërgoje raportin te klienti.</Text>
+        <Text style={styles.radhesUdhe}>{t.miku.kaNisur}</Text>
       ) : null}
 
       <Pressable
@@ -515,14 +472,12 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
         onPress={hap}
         accessibilityRole="button"
         accessibilityLabel={
-          neTerren
-            ? `Vazhdo me dëshmitë: ${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}`
-            : `Hape detyrën: ${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}, ${dita}`
+          neTerren ? t.miku.vazhdoEtiketa(lloji, emriProna) : t.miku.hapeEtiketa(lloji, emriProna, dita)
         }
       >
         <UrezaIcon name={neTerren ? "camera" : "doc"} size={20} color={neTerren ? colors.ink : colors.petrol} strokeWidth={2.4} />
         <Text style={[styles.radhesButonText, neTerren && styles.radhesButonTextTerren]}>
-          {neTerren ? "Vazhdo me dëshmitë" : "Hape detyrën"}
+          {neTerren ? t.miku.vazhdo : t.miku.hapeDetyren}
         </Text>
         <UrezaIcon name="arrow" size={20} color={neTerren ? colors.ink : colors.petrol} strokeWidth={2.4} />
       </Pressable>
@@ -532,12 +487,12 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
           style={({ pressed }) => [styles.udhaButon, pressed && styles.shtypur]}
           onPress={() => void Linking.openURL(udha)}
           accessibilityRole="link"
-          accessibilityLabel={`Më çoj atje: udhëzime në hartë deri te ${emriProna ?? "prona"}${prona?.koordinatat ? "" : `, në ${prona?.vendi}`}`}
+          accessibilityLabel={t.miku.meCojEtiketa(emriProna, prona?.koordinatat ? null : (prona?.vendi ?? null))}
         >
           <UrezaIcon name="compass" size={20} color={colors.white} strokeWidth={2.3} />
-          <Text style={styles.udhaTeksti}>Më çoj atje</Text>
+          <Text style={styles.udhaTeksti}>{t.miku.meCojAtje}</Text>
           <Text style={styles.udhaNen} numberOfLines={1}>
-            {prona?.koordinatat ? "GPS i pronës" : prona?.vendi}
+            {prona?.koordinatat ? t.miku.gpsIPrones : prona?.vendi}
           </Text>
         </Pressable>
       ) : null}
@@ -545,13 +500,14 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
   );
 }
 
-// One letter per day (Sunday first, as Date.getDay()): short enough to never crowd the strip.
-const DITET_NJE_SHKRONJE = ["D", "H", "M", "M", "E", "P", "Sh"];
 
 // "Java ime": the next seven days from today, with a petrol dot for each of the Miku's own tasks
 // and an amber dot for new requests on that day. A day with a visit opens it (the Miku's own first).
 function JavaIme({ vizitat, uid }: { vizitat: Vizita[]; uid: string | null }) {
   const router = useRouter();
+  const t = useTekstet();
+  // one letter per day (Sunday first, as Date.getDay()): short enough to never crowd the strip
+  const DITET_NJE_SHKRONJE = t.data.ditetNjeShkronje;
   const sot = new Date();
   const ditet = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(sot.getFullYear(), sot.getMonth(), sot.getDate() + i);
@@ -566,21 +522,19 @@ function JavaIme({ vizitat, uid }: { vizitat: Vizita[]; uid: string | null }) {
     <View style={styles.java}>
       <View style={styles.javaKrye}>
         <Text style={styles.javaTitulli} accessibilityRole="header">
-          Java ime
+          {t.miku.javaIme}
         </Text>
-        <Text style={styles.javaNen}>
-          {gjithsej === 0 ? "Asnjë detyrë këto 7 ditë" : `${gjithsej} ${gjithsej === 1 ? "detyrë" : "detyra"} këto 7 ditë`}
-        </Text>
+        <Text style={styles.javaNen}>{t.miku.detyraJave(gjithsej)}</Text>
       </View>
       <View style={styles.javaDitet}>
         {ditet.map((dita) => {
           const kaVizita = dita.teMia.length + dita.teReja.length > 0;
           const eMia = dita.teMia.length > 0;
           const pjeset = [
-            dita.teMia.length ? `${dita.teMia.length} ${dita.teMia.length === 1 ? "detyrë jotja" : "detyra të tuat"}` : null,
-            dita.teReja.length ? `${dita.teReja.length} ${dita.teReja.length === 1 ? "kërkesë e re" : "kërkesa të reja"}` : null,
+            dita.teMia.length ? t.miku.detyraTeMia(dita.teMia.length) : null,
+            dita.teReja.length ? t.miku.kerkesaTeReja(dita.teReja.length) : null,
           ].filter(Boolean);
-          const etiketa = `${dita.sot ? "Sot, " : ""}${DITET[dita.d.getDay()]} ${dita.d.getDate()}: ${pjeset.length ? pjeset.join(", ") : "asgjë"}`;
+          const etiketa = `${dita.sot ? t.miku.sotPresje : ""}${t.data.ditet[dita.d.getDay()]} ${dita.d.getDate()}: ${pjeset.length ? pjeset.join(", ") : t.miku.asgje}`;
           return (
             <Pressable
               key={dita.tekst}
@@ -615,11 +569,11 @@ function JavaIme({ vizitat, uid }: { vizitat: Vizita[]; uid: string | null }) {
       <View style={styles.javaLegjenda}>
         <View style={styles.javaLegjendaPjese}>
           <View style={[styles.javaPika, { backgroundColor: colors.petrol }]} />
-          <Text style={styles.javaNen}>Detyrat e tua</Text>
+          <Text style={styles.javaNen}>{t.miku.detyratETua}</Text>
         </View>
         <View style={styles.javaLegjendaPjese}>
           <View style={[styles.javaPika, { backgroundColor: colors.amber }]} />
-          <Text style={styles.javaNen}>Kërkesa të reja</Text>
+          <Text style={styles.javaNen}>{t.miku.legjendaTeReja}</Text>
         </View>
       </View>
     </View>
@@ -642,6 +596,7 @@ function GatiPerPune({
   verifikimiNjohur: boolean;
 }) {
   const router = useRouter();
+  const t = useTekstet();
   const verifikuar = verifikuarAt !== null;
 
   if (profiliPlote && punaPlote && verifikuar) {
@@ -649,10 +604,10 @@ function GatiPerPune({
       <View
         style={styles.gatiShenja}
         accessible
-        accessibilityLabel={`I verifikuar nga ekipi i Urëzës që më ${dataMeOre(verifikuarAt)}. Gati për punë.`}
+        accessibilityLabel={t.miku.verifikuarEtiketa(dataMeOre(t, verifikuarAt))}
       >
         <UrezaIcon name="shield" size={16} color={colors.ok} strokeWidth={2.4} />
-        <Text style={styles.gatiShenjaTeksti}>I verifikuar · gati për punë</Text>
+        <Text style={styles.gatiShenjaTeksti}>{t.miku.verifikuarShenja}</Text>
       </View>
     );
   }
@@ -660,27 +615,23 @@ function GatiPerPune({
   const rreshtat: { ikona: IconName; titulli: string; gjendja: "po" | "jo" | "pret"; teksti: string; shko: () => void }[] = [
     {
       ikona: "user",
-      titulli: "Profili",
+      titulli: t.miku.profili,
       gjendja: profiliPlote ? "po" : "jo",
-      teksti: profiliPlote ? "Emri dhe telefoni" : "Shto emrin dhe telefonin",
+      teksti: profiliPlote ? t.miku.profiliPo : t.miku.profiliJo,
       shko: () => router.push("/miku-fillimi"),
     },
     {
       ikona: "doc",
-      titulli: "Lloji i punës",
+      titulli: t.miku.llojiPunes,
       gjendja: punaPlote ? "po" : "jo",
-      teksti: punaPlote ? "Del në çdo kontratë" : punaNjohur ? "Kompani, individ, student ose mjeshtër" : "Po ngarkohet",
+      teksti: punaPlote ? t.miku.llojiPo : punaNjohur ? t.miku.llojiJo : t.miku.ngarkohet,
       shko: () => router.push(punaPlote ? "/profili" : "/miku-fillimi"),
     },
     {
       ikona: "shield",
-      titulli: "Verifikimi",
+      titulli: t.miku.verifikimi,
       gjendja: verifikuar ? "po" : "pret",
-      teksti: verifikuar
-        ? "Nga ekipi i Urëzës"
-        : verifikimiNjohur
-          ? "Ekipi të thërret dhe të verifikon"
-          : "Po kontrollohet",
+      teksti: verifikuar ? t.miku.verifikimiPo : verifikimiNjohur ? t.miku.verifikimiPret : t.miku.kontrollohet,
       shko: () => router.push("/miku-fillimi"),
     },
   ];
@@ -691,11 +642,9 @@ function GatiPerPune({
       <View style={styles.gatiKrye}>
         <View style={styles.flex}>
           <Text style={styles.gatiTitulli} accessibilityRole="header">
-            Gati për punë
+            {t.miku.gatiPerPune}
           </Text>
-          <Text style={styles.gatiNen}>
-            {sa === 2 && !verifikuar ? "Mbetet vetëm verifikimi nga ekipi." : "Tre hapa para vizitës së parë."}
-          </Text>
+          <Text style={styles.gatiNen}>{sa === 2 && !verifikuar ? t.miku.mbetetVerifikimi : t.miku.treHapa}</Text>
         </View>
         <Text style={styles.gatiNumri}>
           {sa}
@@ -706,8 +655,8 @@ function GatiPerPune({
         style={styles.gatiShiriti}
         accessible
         accessibilityRole="progressbar"
-        accessibilityLabel="Gati për punë"
-        accessibilityValue={{ min: 0, max: 3, now: sa, text: `${sa} nga 3 hapa gati` }}
+        accessibilityLabel={t.miku.gatiPerPune}
+        accessibilityValue={{ min: 0, max: 3, now: sa, text: t.miku.hapaGati(sa) }}
       >
         {rreshtat.map((r) => (
           <View
@@ -723,10 +672,10 @@ function GatiPerPune({
       {rreshtat.map((r, i) => {
         const pamja =
           r.gjendja === "po"
-            ? { ikona: "check" as const, fg: colors.ok, bg: colors.okBg, fjala: "Gati" }
+            ? { ikona: "check" as const, fg: colors.ok, bg: colors.okBg, fjala: t.miku.gati }
             : r.gjendja === "pret"
-              ? { ikona: "clock" as const, fg: colors.kujdes, bg: colors.kujdesBg, fjala: "Në pritje" }
-              : { ikona: "warning" as const, fg: colors.kujdes, bg: colors.kujdesBg, fjala: "Mungon" };
+              ? { ikona: "clock" as const, fg: colors.kujdes, bg: colors.kujdesBg, fjala: t.miku.nePritje }
+              : { ikona: "warning" as const, fg: colors.kujdes, bg: colors.kujdesBg, fjala: t.miku.mungon };
         return (
           <Pressable
             key={r.titulli}
@@ -768,12 +717,25 @@ const NGJYRAT_E_PAGESES = {
 
 function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?: string; vleresimi?: Vleresimi }) {
   const router = useRouter();
+  const t = useTekstet();
   const ikona = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
   const pagesa = pagesaEVizites(vizita);
-  const pamja = pagesa ? pamjaEPageses(pagesa, vizita) : null;
+  const pamjaLib = pagesa ? pamjaEPageses(pagesa, vizita) : null;
+  const pamja =
+    pamjaLib && pagesa
+      ? {
+          ...pamjaLib,
+          emri:
+            pagesa === "fituar" || pagesa === "ne_pritje"
+              ? t.miku.pagesat[pagesa](pjesaEMikut(vizita))
+              : t.miku.pagesat[pagesa],
+        }
+      : null;
   const eKryer = fazaEVizites(vizita) === "te_kryera";
-  const dita = eKryer ? null : ditaRelative(vizita.data);
-  const afer = dita === "Sot" || dita === "Nesër";
+  const dita = eKryer ? null : ditaRelative(t, vizita.data);
+  const afer = dita === t.miku.dita.sot || dita === t.miku.dita.neser;
+  const lloji = t.llojet[vizita.lloji];
+  const emri = emriProna ?? t.ballina.prona;
   // an open urgent visit: amber edge and the bolt badge, the same look as on the client's form
   const urgjente = !!vizita.urgjente && !eKryer;
   return (
@@ -781,7 +743,7 @@ function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?:
       style={({ pressed }) => [styles.rreshti, urgjente && styles.rreshtiUrgjent, pressed && styles.shtypur]}
       onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })}
       accessibilityRole="button"
-      accessibilityLabel={`${urgjente ? `Urgjente, fiton ${pjesaEMikut(vizita)} euro. ` : ""}${titulliIVizites(vizita.lloji)}, ${emriProna ?? "Prona"}, ${dataShkurt(vizita.data)}${dita ? `, ${dita}` : ""}${pamja ? `, ${pamja.emri}` : ""}${vleresimi ? `, ${vleresimi.yjet} nga 5 yje` : ""}`}
+      accessibilityLabel={`${urgjente ? t.miku.urgjenteEtiketa(pjesaEMikut(vizita)) : ""}${lloji}, ${emri}, ${dataShkurt(t, vizita.data)}${dita ? `, ${dita}` : ""}${pamja ? `, ${pamja.emri}` : ""}${vleresimi ? `, ${t.miku.yje(vleresimi.yjet)}` : ""}`}
     >
       <View style={styles.rreshtiKrye}>
         <View style={[styles.ikona, eKryer && styles.ikonaKryer]}>
@@ -789,10 +751,10 @@ function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?:
         </View>
         <View style={styles.tekst}>
           <Text style={styles.titulli} numberOfLines={1}>
-            {titulliIVizites(vizita.lloji)}
+            {lloji}
           </Text>
           <Text style={styles.nen} numberOfLines={1}>
-            {emriProna ?? "Prona"} · {dataShkurt(vizita.data)}
+            {emri} · {dataShkurt(t, vizita.data)}
           </Text>
         </View>
         {dita ? (
@@ -814,7 +776,9 @@ function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?:
         {urgjente ? (
           <View style={[styles.pagesaChip, styles.urgjenteChip]}>
             <UrezaIcon name="bolt" size={13} color={colors.ink} strokeWidth={2.6} />
-            <Text style={[styles.pagesaChipText, { color: colors.ink }]}>Urgjente · {pjesaEMikut(vizita)} €</Text>
+            <Text style={[styles.pagesaChipText, { color: colors.ink }]}>
+              {t.miku.urgjente} · {pjesaEMikut(vizita)} €
+            </Text>
           </View>
         ) : null}
         {pamja && pagesa ? (
@@ -829,7 +793,7 @@ function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?:
         <View style={styles.vleresimi}>
           <View style={styles.vleresimiKrye}>
             <Yjet vlera={vleresimi.yjet} madhesia={15} />
-            <Text style={styles.vleresimiNen}>nga klienti</Text>
+            <Text style={styles.vleresimiNen}>{t.miku.ngaKlienti}</Text>
           </View>
           {vleresimi.komenti ? (
             <Text style={styles.komenti} numberOfLines={3}>
@@ -839,7 +803,7 @@ function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?:
         </View>
       ) : null}
       {vizita.shqyrtuarAt && vizita.statusi === "kundershtuar" ? (
-        <Text style={styles.nen}>Admini vendosi më {dataMeOre(vizita.shqyrtuarAt)}.</Text>
+        <Text style={styles.nen}>{t.miku.adminiVendosi(dataMeOre(t, vizita.shqyrtuarAt))}</Text>
       ) : null}
     </Pressable>
   );

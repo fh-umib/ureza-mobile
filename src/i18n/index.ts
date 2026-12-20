@@ -32,3 +32,20 @@ export function dataShkurt(t: Tekstet, tekst: string): string {
 export function dataEPlote(t: Tekstet, tekst: string): string {
   return t.data.plote(dataNgaTekst(tekst));
 }
+
+// A visit's date with the hour ("20 November, 14:05"), from a server time.
+export function dataMeOre(t: Tekstet, iso: string): string {
+  const d = new Date(iso);
+  const ora = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return `${t.data.shkurt(d)}, ${ora}`;
+}
+
+// "Today", "Tomorrow", "In 3 days" for a visit's day (the same count as ditaRelative in src/lib/puna.ts).
+export function ditaRelative(t: Tekstet, data: string, sot: Date = new Date()): string {
+  const [v, m, d] = data.split("-").map(Number);
+  const diff = Math.round((Date.UTC(v, m - 1, d) - Date.UTC(sot.getFullYear(), sot.getMonth(), sot.getDate())) / 86_400_000);
+  if (diff === 0) return t.miku.dita.sot;
+  if (diff === 1) return t.miku.dita.neser;
+  if (diff === -1) return t.miku.dita.dje;
+  return diff > 1 ? t.miku.dita.pas(diff) : t.miku.dita.para(-diff);
+}
