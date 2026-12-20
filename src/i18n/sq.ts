@@ -594,6 +594,79 @@ export const sq = {
     shenuar: (cmimi: number) => `E shënuar nga Urëza (${cmimi} € për këtë vizitë). Në prototip pagesa bëhet jashtë aplikacionit.`,
   },
 
+  kerko: {
+    kicker: "KËRKESË E RE",
+    titulli: "Kërko një vizitë",
+    nentitulli: "Zgjidh pronën dhe çka duhet parë.",
+    njeVizite: "Një vizitë",
+    vetemKesajRadhe: "Vetëm kësaj radhe",
+    paketat: {
+      dy: { emri: PAKETAT.dy.emri, shkurt: PAKETAT.dy.shkurt },
+      kater: { emri: PAKETAT.kater.emri, shkurt: PAKETAT.kater.shkurt },
+    },
+    vizitaNr: (n: number) => `Vizita ${n}`,
+    gabimShkurt: "Shkruaj çka duhet parë (të paktën 10 shkronja), që Miku ta dijë çka të bëjë.",
+    gabimPelqimi: "Konfirmo pëlqimin dhe kushtet (dy kutitë më lart), pastaj dërgoje kërkesën.",
+    uDerguaPaketa: "Paketa u dërgua",
+    uDerguaUrgjente: "Kërkesa urgjente u dërgua",
+    uDergua: "Kërkesa u dërgua",
+    derguarPaketa: "Çdo vizitë është një kërkesë më vete, me kontratën e vet. Kur një Miku e pranon, e sheh në Odë.",
+    derguarNje: "Statusi: Kërkuar. Kur një Miku ta pranojë, do ta shohësh këtu.",
+    shikoNeOde: "Shiko në Odë",
+    mbyll: "Mbyll",
+    shtoPronen: "Së pari shto një pronë",
+    shtoPronenTeksti: "Vizita kërkohet për një pronë: shtëpinë, prindërit ose tokën.",
+    shkoTePronat: "Shko te Pronat",
+    sherbimiTeksti: "Udhëzimet janë shkruar më poshtë, mund t'i ndryshosh.",
+    seksioni: {
+      prona: "1 · PRONA",
+      lloji: "2 · LLOJI I VIZITËS",
+      shpesh: "3 · SA SHPESH?",
+      data: "4 · DATA DHE UDHËZIMET",
+      cmimi: "5 · ÇMIMI DHE PËLQIMI",
+    },
+    llojiNen: { inspektim: "Çati, ujë, rrymë, siguri", kujdes: "Jo mjekësore, me pëlqim" },
+    opsionEtiketa: (titulli: string, nen: string, cmimi: number, vizites: number, kursen: number) =>
+      `${titulli}, ${nen}, ${cmimi} euro${kursen > 0 ? `, ${vizites} euro vizita, kurseni ${kursen} euro për vizitë` : ""}`,
+    kurseni: (n: number) => `Kurseni ${n} € për vizitë`,
+    vizitaKushton: (n: number) => `${n} € vizita`,
+    perVizite: "për vizitë",
+    paRinovim: "Pa rinovim automatik. Çdo vizitë ka kontratën e vet dhe anulohet falas veç e veç derisa ta pranojë një Miku.",
+    ditaEPares: "Dita e vizitës së parë",
+    dataEVizites: "Data e vizitës",
+    datatEPaketes: "Datat e paketës",
+    urgjenteEtiketa: (cmimi: number, miku: number) =>
+      `Urgjente, ${cmimi} euro. Mikutë e shohin të parën dhe Miku merr ${miku} euro. Anulohet falas derisa ta pranojë një Miku.`,
+    urgjenteTitulli: (cmimi: number) => `Urgjente · ${cmimi} €`,
+    urgjenteTeksti: (miku: number) => `Mikutë e shohin të parën dhe Miku merr ${miku} €. Anulohet falas derisa ta pranojë një Miku.`,
+    keTashme: (n: number, dita: string | null, lista: string) =>
+      `Ke tashmë ${n === 1 ? "një vizitë" : `${n} vizita`}${dita === null ? " në këto ditë" : ` më ${dita}`}: ${lista}. Mund të kërkosh edhe një.`,
+    udhezimeEtiketa: "Udhëzime për Mikun",
+    udhezimePlaceholder: "p.sh. Shiko çatinë nga jashtë dhe kontrollo a ka pllaka të lëvizura ose shenja uji. Bëj foto nga çdo anë.",
+    udhezimeNdihme: (n: number) => `${n}/500 · Miku i lexon para se ta pranojë vizitën.`,
+    urgjenteChip: (data: string) => `Vizitë urgjente, për ${data}`,
+    neMuaj: (vizita: number, cmimi: number) => `${vizita} × ${cmimi} € në muaj`,
+    ndarja: (miku: number, urezes: number, rasti: "baze" | "urgjente" | "pare" | "paketa"): string =>
+      rasti === "baze"
+        ? `${miku} € për Mikun, ${urezes} € komision i Urëzës`
+        : rasti === "urgjente"
+          ? `${miku} € për Mikun, ${urezes} € komision i Urëzës (vizitë urgjente)`
+          : rasti === "pare"
+            ? `${miku} € për Mikun, ${urezes} € për Urëzën (vizita e parë)`
+            : `${miku} € për Mikun, ${urezes} € për Urëzën (zbritja e paketës është nga pjesa e Urëzës)`,
+    paguhet: "Paguhet vetëm për vizitën e kryer; anulimi falas derisa ta pranojë një Miku.",
+    kushtetEtiketa: "Lexo kushtet e vizitës",
+    kushtet: "Kushtet",
+    pelqimiKujdes: "E kam njoftuar prindin për vizitën. E di që Miku e pyet vetë para fotove dhe zërit, dhe që vizita është jo mjekësore.",
+    pelqimiProne: "Kam të drejtë ta lejoj hyrjen në këtë pronë dhe pajtohem me fotot dhe shënimin zanor të saj.",
+    kushtetPaketa: (vizita: number, shpesh: string, cmimi: number, gjithsej: number) =>
+      `Pranoj kushtet dhe kontratën trepalëshe me Mikun dhe Urëzën për secilën vizitë, kërkoj ${vizita} vizita (${shpesh.toLowerCase()}) dhe pajtohem me çmimin prej ${cmimi} € për vizitë (${gjithsej} € gjithsej) dhe mënyrën e pagesës.`,
+    kushtetNje: (urgjente: boolean, cmimi: number) =>
+      `Pranoj kushtet dhe kontratën trepalëshe me Mikun dhe Urëzën, kërkoj këtë vizitë${urgjente ? " urgjente" : ""} dhe pajtohem me çmimin prej ${cmimi} € dhe mënyrën e pagesës.`,
+    dergoPaketen: (n: number) => `Dërgo ${n} kërkesat`,
+    dergo: "Dërgo kërkesën",
+  },
+
   profili: {
     kicker: "LLOGARIA",
     titulli: "Profili im",

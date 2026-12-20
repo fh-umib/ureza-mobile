@@ -10,11 +10,11 @@ import { UrezaIcon } from "@/components/UrezaIcon";
 import { Fusha } from "@/components/ui/Fusha";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
+import { dataEPlote, dataShkurt, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import {
   CMIMI_EURO,
   CMIMI_I_PARE,
-  VIZITA_E_PARE_TEKST,
   CMIMI_URGJENT,
   PAKETAT,
   PJESA_E_MIKUT_URGJENT,
@@ -23,14 +23,7 @@ import {
   type LlojiIPaketes,
 } from "@/lib/kushtet";
 import { datatEPaketes, gjejSherbimin } from "@/lib/sherbimet";
-import {
-  LLOJET_E_VIZITES,
-  dataEPlote,
-  dataNeTekst,
-  dataShkurt,
-  titulliIVizites,
-  type LlojiVizites,
-} from "@/lib/vizitat";
+import { LLOJET_E_VIZITES, dataNeTekst, type LlojiVizites } from "@/lib/vizitat";
 
 // "Kërko një vizitë" (design: KrijoKerkese): choose the property, the kind of visit, how often
 // (one visit, or a monthly package), the day and what the Miku should look at, then send the
@@ -38,13 +31,14 @@ import {
 // instructions already written.
 export default function KerkoVizite() {
   const router = useRouter();
+  const t = useTekstet();
 
   return (
     <EkraniMeHero
-      kicker="KËRKESË E RE"
-      title="Kërko një vizitë"
-      subtitle="Zgjidh pronën dhe çka duhet parë."
-      kthehu={{ etiketa: "Mbrapa", onPress: () => router.back() }}
+      kicker={t.kerko.kicker}
+      title={t.kerko.titulli}
+      subtitle={t.kerko.nentitulli}
+      kthehu={{ etiketa: t.vizita.mbrapa, onPress: () => router.back() }}
     >
       <Forma />
     </EkraniMeHero>
@@ -54,20 +48,17 @@ export default function KerkoVizite() {
 type Derguar = { prona: string; lloji: LlojiVizites; datat: string[]; paketa: LlojiIPaketes | null; urgjente: boolean };
 type Shpeshtesia = "nje" | LlojiIPaketes;
 
-// The three choices with their price and what a package saves on each visit (from src/lib/kushtet.ts).
+// The three choices with their price and what a package saves on each visit (from src/lib/kushtet.ts);
+// their names come from the dictionary in the reader's language.
 const SHPESHTESITE: {
   vlera: Shpeshtesia;
-  titulli: string;
-  nentitulli: string;
   cmimi: number; // what is paid: one visit, or the package for the month
   vizites: number;
   kursen: number; // per visit, against a single visit
 }[] = [
-  { vlera: "nje", titulli: "Një vizitë", nentitulli: "Vetëm kësaj radhe", cmimi: cmimiIVizites(null), vizites: cmimiIVizites(null), kursen: 0 },
+  { vlera: "nje", cmimi: cmimiIVizites(null), vizites: cmimiIVizites(null), kursen: 0 },
   ...(Object.keys(PAKETAT) as LlojiIPaketes[]).map((k) => ({
     vlera: k,
-    titulli: PAKETAT[k].emri,
-    nentitulli: PAKETAT[k].shkurt,
     cmimi: PAKETAT[k].cmimiGjithsej,
     vizites: PAKETAT[k].cmimiVizites,
     kursen: CMIMI_EURO - PAKETAT[k].cmimiVizites,
@@ -76,8 +67,9 @@ const SHPESHTESITE: {
 
 // The days of a package as a small timeline: a dot per visit, joined by a line.
 function VijaKohore({ datat, ngaEBardha = false }: { datat: string[]; ngaEBardha?: boolean }) {
+  const t = useTekstet();
   return (
-    <View style={styles.vija} accessible accessibilityLabel={datat.map((d, i) => `Vizita ${i + 1}: ${dataEPlote(d)}`).join(". ")}>
+    <View style={styles.vija} accessible accessibilityLabel={datat.map((d, i) => `${t.kerko.vizitaNr(i + 1)}: ${dataEPlote(t, d)}`).join(". ")}>
       {datat.map((d, i) => (
         <View key={d} style={styles.vijaRresht}>
           <View style={styles.vijaMajtas}>
@@ -87,8 +79,8 @@ function VijaKohore({ datat, ngaEBardha = false }: { datat: string[]; ngaEBardha
             {i < datat.length - 1 ? <View style={styles.vijaLinja} /> : null}
           </View>
           <View style={styles.vijaTrupi}>
-            <Text style={[styles.vijaEtiketa, ngaEBardha && { color: colors.textSecondary }]}>Vizita {i + 1}</Text>
-            <Text style={styles.vijaData}>{dataEPlote(d)}</Text>
+            <Text style={[styles.vijaEtiketa, ngaEBardha && { color: colors.textSecondary }]}>{t.kerko.vizitaNr(i + 1)}</Text>
+            <Text style={styles.vijaData}>{dataEPlote(t, d)}</Text>
           </View>
         </View>
       ))}
@@ -98,6 +90,8 @@ function VijaKohore({ datat, ngaEBardha = false }: { datat: string[]; ngaEBardha
 
 function Forma() {
   const router = useRouter();
+  const t = useTekstet();
+  const k = t.kerko;
   const revealSoon = useRevealOnFocus();
   const { pronat, burimiPronat, vizitat, kerkoVizite, rifresko } = useDhenat();
   // Ballina and the service page open this form with the kind of visit (and the property, the
@@ -156,11 +150,11 @@ function Forma() {
     if (duke || !zgjedhurId) return;
     const tekst = udhezime.trim();
     if (tekst.length < 10) {
-      setGabim("Shkruaj çka duhet parë (të paktën 10 shkronja), që Miku ta dijë çka të bëjë.");
+      setGabim(k.gabimShkurt);
       return;
     }
     if (!pelqimi || !kushtet) {
-      setGabim("Konfirmo pëlqimin dhe kushtet (dy kutitë më lart), pastaj dërgoje kërkesën.");
+      setGabim(k.gabimPelqimi);
       return;
     }
     setDuke(true);
@@ -179,7 +173,7 @@ function Forma() {
       setGabim(mesazh);
       return;
     }
-    setDerguar({ prona: pronat.find((p) => p.id === zgjedhurId)?.emri ?? "Prona", lloji, datat, paketa, urgjente });
+    setDerguar({ prona: pronat.find((p) => p.id === zgjedhurId)?.emri ?? t.vizita.prona, lloji, datat, paketa, urgjente });
   }
 
   if (derguar) {
@@ -189,30 +183,28 @@ function Forma() {
           <UrezaIcon name="check" size={30} color={colors.white} strokeWidth={2.6} />
         </View>
         <Text style={styles.suksesTitulli}>
-          {derguar.paketa ? "Paketa u dërgua" : derguar.urgjente ? "Kërkesa urgjente u dërgua" : "Kërkesa u dërgua"}
+          {derguar.paketa ? k.uDerguaPaketa : derguar.urgjente ? k.uDerguaUrgjente : k.uDergua}
         </Text>
         <View style={styles.suksesChip}>
           <UrezaIcon name={derguar.lloji === "kujdes" ? "heart" : "home"} size={14} color={colors.petrol} strokeWidth={2.4} />
           <Text style={styles.suksesChipTeksti}>
-            {titulliIVizites(derguar.lloji)} · {derguar.prona}
-            {derguar.paketa ? ` · ${PAKETAT[derguar.paketa].emri}` : ""}
+            {t.llojet[derguar.lloji]} · {derguar.prona}
+            {derguar.paketa ? ` · ${k.paketat[derguar.paketa].emri}` : ""}
           </Text>
         </View>
         {derguar.paketa ? (
           <VijaKohore datat={derguar.datat} ngaEBardha />
         ) : (
-          <Text style={styles.suksesData}>{dataEPlote(derguar.datat[0])}</Text>
+          <Text style={styles.suksesData}>{dataEPlote(t, derguar.datat[0])}</Text>
         )}
         <Text style={styles.suksesTeksti}>
-          {derguar.paketa
-            ? "Çdo vizitë është një kërkesë më vete, me kontratën e vet. Kur një Miku e pranon, e sheh në Odë."
-            : "Statusi: Kërkuar. Kur një Miku ta pranojë, do ta shohësh këtu."}
+          {derguar.paketa ? k.derguarPaketa : k.derguarNje}
         </Text>
         <Pressable style={styles.primary} onPress={() => router.dismissTo("/oda")} accessibilityRole="button">
-          <Text style={styles.primaryText}>Shiko në Odë</Text>
+          <Text style={styles.primaryText}>{k.shikoNeOde}</Text>
         </Pressable>
         <Pressable style={styles.dytesor} onPress={() => router.back()} accessibilityRole="button">
-          <Text style={styles.dytesorText}>Mbyll</Text>
+          <Text style={styles.dytesorText}>{k.mbyll}</Text>
         </Pressable>
       </View>
     );
@@ -223,10 +215,10 @@ function Forma() {
   if (burimiPronat === "pa_lidhje") {
     return (
       <View style={styles.bosh}>
-        <Text style={styles.boshTitle}>Nuk u lidh me serverin</Text>
-        <Text style={styles.boshText}>Kontrollo internetin, pastaj provo përsëri.</Text>
+        <Text style={styles.boshTitle}>{t.paLidhje.titulli}</Text>
+        <Text style={styles.boshText}>{t.paLidhje.teksti}</Text>
         <Pressable style={styles.dytesor} onPress={() => void rifresko()} accessibilityRole="button">
-          <Text style={styles.dytesorText}>Provo përsëri</Text>
+          <Text style={styles.dytesorText}>{t.paLidhje.provo}</Text>
         </Pressable>
       </View>
     );
@@ -235,10 +227,10 @@ function Forma() {
   if (pronat.length === 0) {
     return (
       <View style={styles.bosh}>
-        <Text style={styles.boshTitle}>Së pari shto një pronë</Text>
-        <Text style={styles.boshText}>Vizita kërkohet për një pronë: shtëpinë, prindërit ose tokën.</Text>
+        <Text style={styles.boshTitle}>{k.shtoPronen}</Text>
+        <Text style={styles.boshText}>{k.shtoPronenTeksti}</Text>
         <Pressable style={styles.primary} onPress={() => router.dismissTo("/pronat")} accessibilityRole="button">
-          <Text style={styles.primaryText}>Shko te Pronat</Text>
+          <Text style={styles.primaryText}>{k.shkoTePronat}</Text>
         </Pressable>
       </View>
     );
@@ -247,20 +239,20 @@ function Forma() {
   return (
     <>
       {sherbimi ? (
-        <View style={styles.sherbimi} accessible accessibilityLabel={`${sherbimi.titulli}: udhëzimet janë shkruar më poshtë, mund t'i ndryshosh.`}>
+        <View style={styles.sherbimi} accessible accessibilityLabel={`${t.sherbimet[sherbimi.id].titulli}: ${k.sherbimiTeksti}`}>
           <View style={[styles.sherbimiIkona, { backgroundColor: sherbimi.lloji === "kujdes" ? colors.teal : colors.petrol }]}>
             <UrezaIcon name={sherbimi.ikona} size={18} color={colors.white} strokeWidth={2.3} />
           </View>
           <View style={styles.flex}>
-            <Text style={styles.sherbimiTitulli}>{sherbimi.titulli}</Text>
-            <Text style={styles.sherbimiTeksti}>Udhëzimet janë shkruar më poshtë, mund t&apos;i ndryshosh.</Text>
+            <Text style={styles.sherbimiTitulli}>{t.sherbimet[sherbimi.id].titulli}</Text>
+            <Text style={styles.sherbimiTeksti}>{k.sherbimiTeksti}</Text>
           </View>
           <UrezaIcon name="sparkle" size={16} color={colors.petrol} strokeWidth={2.3} />
         </View>
       ) : null}
 
       <View style={styles.seksion}>
-        <Text style={styles.kicker}>1 · PRONA</Text>
+        <Text style={styles.kicker}>{k.seksioni.prona}</Text>
         {pronat.map((p) => {
           const zgjedhur = p.id === zgjedhurId;
           return (
@@ -288,7 +280,7 @@ function Forma() {
       </View>
 
       <View style={styles.seksion}>
-        <Text style={styles.kicker}>2 · LLOJI I VIZITËS</Text>
+        <Text style={styles.kicker}>{k.seksioni.lloji}</Text>
         {LLOJET_E_VIZITES.map((l) => {
           const zgjedhur = l.vlera === lloji;
           return (
@@ -298,14 +290,14 @@ function Forma() {
               style={[styles.opsion, zgjedhur && styles.opsionZgjedhur]}
               accessibilityRole="radio"
               accessibilityState={{ selected: zgjedhur }}
-              accessibilityLabel={`${l.titulli}, ${l.nentitulli}`}
+              accessibilityLabel={`${t.llojet[l.vlera]}, ${k.llojiNen[l.vlera]}`}
             >
               <View style={styles.ikonaPlote}>
                 <UrezaIcon name={l.icon} size={26} color={colors.petrol} />
               </View>
               <View style={styles.opsionTekst}>
-                <Text style={styles.opsionTitulli}>{l.titulli}</Text>
-                <Text style={styles.opsionNen}>{l.nentitulli}</Text>
+                <Text style={styles.opsionTitulli}>{t.llojet[l.vlera]}</Text>
+                <Text style={styles.opsionNen}>{k.llojiNen[l.vlera]}</Text>
               </View>
               <Radio zgjedhur={zgjedhur} />
             </Pressable>
@@ -314,13 +306,17 @@ function Forma() {
       </View>
 
       <View style={styles.seksion}>
-        <Text style={styles.kicker}>3 · SA SHPESH?</Text>
+        <Text style={styles.kicker}>{k.seksioni.shpesh}</Text>
         {SHPESHTESITE.map((sh0) => {
+          const emrat =
+            sh0.vlera === "nje"
+              ? { titulli: k.njeVizite, nentitulli: k.vetemKesajRadhe }
+              : { titulli: k.paketat[sh0.vlera].emri, nentitulli: k.paketat[sh0.vlera].shkurt };
           // a client's first single visit costs 10 € (the server sets it; src/lib/kushtet.ts)
           const sh =
             sh0.vlera === "nje" && ePara
-              ? { ...sh0, nentitulli: VIZITA_E_PARE_TEKST, cmimi: CMIMI_I_PARE, vizites: CMIMI_I_PARE }
-              : sh0;
+              ? { ...sh0, titulli: emrat.titulli, nentitulli: t.cmimi.vizitaEPare, cmimi: CMIMI_I_PARE, vizites: CMIMI_I_PARE }
+              : { ...sh0, ...emrat };
           const zgjedhur = sh.vlera === shpeshtesia;
           return (
             <Pressable
@@ -329,7 +325,7 @@ function Forma() {
               style={[styles.opsion, styles.opsionIUlet, zgjedhur && styles.opsionZgjedhur]}
               accessibilityRole="radio"
               accessibilityState={{ checked: zgjedhur }}
-              accessibilityLabel={`${sh.titulli}, ${sh.nentitulli}, ${sh.cmimi} euro${sh.kursen > 0 ? `, ${sh.vizites} euro vizita, kurseni ${sh.kursen} euro për vizitë` : ""}`}
+              accessibilityLabel={k.opsionEtiketa(sh.titulli, sh.nentitulli, sh.cmimi, sh.vizites, sh.kursen)}
             >
               <Radio zgjedhur={zgjedhur} />
               <View style={styles.opsionTekst}>
@@ -338,36 +334,34 @@ function Forma() {
                 {sh.kursen > 0 ? (
                   <View style={styles.kursen}>
                     <UrezaIcon name="sparkle" size={11} color={colors.ok} strokeWidth={2.6} />
-                    <Text style={styles.kursenTeksti}>Kurseni {sh.kursen} € për vizitë</Text>
+                    <Text style={styles.kursenTeksti}>{k.kurseni(sh.kursen)}</Text>
                   </View>
                 ) : null}
               </View>
               <View style={styles.cmimiOpsionit}>
                 <Text style={[styles.cmimiOpsionitVlera, zgjedhur && { color: colors.petrol }]}>{sh.cmimi} €</Text>
-                <Text style={styles.opsionNen}>{sh.kursen > 0 ? `${sh.vizites} € vizita` : "për vizitë"}</Text>
+                <Text style={styles.opsionNen}>{sh.kursen > 0 ? k.vizitaKushton(sh.vizites) : k.perVizite}</Text>
               </View>
             </Pressable>
           );
         })}
         {paketa ? (
-          <Text style={styles.dataTeksti}>
-            Pa rinovim automatik. Çdo vizitë ka kontratën e vet dhe anulohet falas veç e veç derisa ta pranojë një Miku.
-          </Text>
+          <Text style={styles.dataTeksti}>{k.paRinovim}</Text>
         ) : null}
       </View>
 
       <View style={styles.seksion}>
-        <Text style={styles.kicker}>4 · DATA DHE UDHËZIMET</Text>
+        <Text style={styles.kicker}>{k.seksioni.data}</Text>
 
-        <Text style={styles.label}>{paketa ? "Dita e vizitës së parë" : "Data e vizitës"}</Text>
+        <Text style={styles.label}>{paketa ? k.ditaEPares : k.dataEVizites}</Text>
         <Kalendari zgjedhur={data} onZgjidh={setData} meVizita={meVizita} />
         {paketa ? (
           <View style={styles.datat}>
-            <Text style={styles.label}>Datat e paketës</Text>
+            <Text style={styles.label}>{k.datatEPaketes}</Text>
             <VijaKohore datat={datat} />
           </View>
         ) : (
-          <Text style={styles.dataTeksti}>{dataEPlote(data)}</Text>
+          <Text style={styles.dataTeksti}>{dataEPlote(t, data)}</Text>
         )}
         {/* only for today or tomorrow: a calm amber choice with the bolt, never alarming red */}
         {mundUrgjente ? (
@@ -376,18 +370,14 @@ function Forma() {
             style={({ pressed }) => [styles.urgjente, urgjenteZgjedhur && styles.urgjenteZgjedhur, pressed && styles.shtypur]}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: urgjenteZgjedhur }}
-            accessibilityLabel={`Urgjente, ${CMIMI_URGJENT} euro. Mikutë e shohin të parën dhe Miku merr ${PJESA_E_MIKUT_URGJENT} euro. Anulohet falas derisa ta pranojë një Miku.`}
+            accessibilityLabel={k.urgjenteEtiketa(CMIMI_URGJENT, PJESA_E_MIKUT_URGJENT)}
           >
             <View style={[styles.urgjenteIkona, urgjenteZgjedhur && styles.urgjenteIkonaZgjedhur]}>
               <UrezaIcon name="bolt" size={20} color={urgjenteZgjedhur ? colors.ink : colors.kujdes} strokeWidth={2.4} />
             </View>
             <View style={styles.flex}>
-              <Text style={styles.urgjenteTitulli}>
-                Urgjente · {CMIMI_URGJENT} €
-              </Text>
-              <Text style={styles.urgjenteTeksti}>
-                Mikutë e shohin të parën dhe Miku merr {PJESA_E_MIKUT_URGJENT} €. Anulohet falas derisa ta pranojë një Miku.
-              </Text>
+              <Text style={styles.urgjenteTitulli}>{k.urgjenteTitulli(CMIMI_URGJENT)}</Text>
+              <Text style={styles.urgjenteTeksti}>{k.urgjenteTeksti(PJESA_E_MIKUT_URGJENT)}</Text>
             </View>
             <View style={[styles.urgjenteKutia, urgjenteZgjedhur && styles.urgjenteKutiaZgjedhur]}>
               {urgjenteZgjedhur ? <UrezaIcon name="check" size={15} color={colors.ink} strokeWidth={3} /> : null}
@@ -398,59 +388,63 @@ function Forma() {
           <View style={styles.paralajmerim}>
             <UrezaIcon name="warning" size={20} color={colors.vizita} />
             <Text style={styles.paralajmerimText}>
-              Ke tashmë {vizitatEDites.length === 1 ? "një vizitë" : `${vizitatEDites.length} vizita`}
-              {paketa ? " në këto ditë" : ` më ${dataShkurt(data)}`}:{" "}
-              {vizitatEDites
-                .map(
-                  (v) =>
-                    `${titulliIVizites(v.lloji)} (${pronat.find((p) => p.id === v.pronaId)?.emri ?? "Prona"}${paketa ? `, ${dataShkurt(v.data)}` : ""})`,
-                )
-                .join(", ")}
-              . Mund të kërkosh edhe një.
+              {k.keTashme(
+                vizitatEDites.length,
+                paketa ? null : dataShkurt(t, data),
+                vizitatEDites
+                  .map(
+                    (v) =>
+                      `${t.llojet[v.lloji]} (${pronat.find((p) => p.id === v.pronaId)?.emri ?? t.vizita.prona}${paketa ? `, ${dataShkurt(t, v.data)}` : ""})`,
+                  )
+                  .join(", "),
+              )}
             </Text>
           </View>
         ) : null}
 
         <Fusha
-          etiketa="Udhëzime për Mikun"
+          etiketa={k.udhezimeEtiketa}
           ikona="list"
           shumeRreshta
           value={udhezime}
           onChangeText={setUdhezime}
           onFocus={revealSoon}
-          placeholder="p.sh. Shiko çatinë nga jashtë dhe kontrollo a ka pllaka të lëvizura ose shenja uji. Bëj foto nga çdo anë."
+          placeholder={k.udhezimePlaceholder}
           maxLength={500}
-          ndihme={`${udhezime.length}/500 · Miku i lexon para se ta pranojë vizitën.`}
+          ndihme={k.udhezimeNdihme(udhezime.length)}
         />
       </View>
 
       <View style={styles.seksion}>
-        <Text style={styles.kicker}>5 · ÇMIMI DHE PËLQIMI</Text>
+        <Text style={styles.kicker}>{k.seksioni.cmimi}</Text>
         <View style={styles.cmimi}>
           <View style={styles.cmimiTekst}>
             <Text style={styles.cmimiVlera}>{paketa ? `${PAKETAT[paketa].cmimiGjithsej} €` : `${cmimi} €`}</Text>
             {urgjente ? (
               <View style={styles.urgjenteChip}>
                 <UrezaIcon name="bolt" size={12} color={colors.ink} strokeWidth={2.6} />
-                <Text style={styles.urgjenteChipTeksti}>Vizitë urgjente, për {dataEPlote(data)}</Text>
+                <Text style={styles.urgjenteChipTeksti}>{k.urgjenteChip(dataEPlote(t, data))}</Text>
               </View>
             ) : null}
             {paketa ? (
-              <Text style={styles.cmimiNen}>
-                {PAKETAT[paketa].vizita} × {cmimi} € në muaj
-              </Text>
+              <Text style={styles.cmimiNen}>{k.neMuaj(PAKETAT[paketa].vizita, cmimi)}</Text>
             ) : null}
             <Text style={styles.cmimiNen}>
-              {ndarjaECmimit(cmimi).tekst}. Paguhet vetëm për vizitën e kryer; anulimi falas derisa ta pranojë një Miku.
+              {k.ndarja(
+                ndarjaECmimit(cmimi).miku,
+                ndarjaECmimit(cmimi).urezes,
+                cmimi === CMIMI_EURO ? "baze" : cmimi === CMIMI_URGJENT ? "urgjente" : cmimi === CMIMI_I_PARE ? "pare" : "paketa",
+              )}
+              . {k.paguhet}
             </Text>
           </View>
           <Pressable
             onPress={() => router.push("/kushtet")}
             style={styles.kushtetLidhje}
             accessibilityRole="link"
-            accessibilityLabel="Lexo kushtet e vizitës"
+            accessibilityLabel={k.kushtetEtiketa}
           >
-            <Text style={styles.kushtetLidhjeTeksti}>Kushtet</Text>
+            <Text style={styles.kushtetLidhjeTeksti}>{k.kushtet}</Text>
             <UrezaIcon name="arrow" size={16} color={colors.petrol} strokeWidth={2.6} />
           </Pressable>
         </View>
@@ -458,19 +452,15 @@ function Forma() {
         <Kutia
           zgjedhur={pelqimi}
           onPress={() => setPelqimi((x) => !x)}
-          teksti={
-            lloji === "kujdes"
-              ? "E kam njoftuar prindin për vizitën. E di që Miku e pyet vetë para fotove dhe zërit, dhe që vizita është jo mjekësore."
-              : "Kam të drejtë ta lejoj hyrjen në këtë pronë dhe pajtohem me fotot dhe shënimin zanor të saj."
-          }
+          teksti={lloji === "kujdes" ? k.pelqimiKujdes : k.pelqimiProne}
         />
         <Kutia
           zgjedhur={kushtet}
           onPress={() => setKushtetPer(kushtet ? null : cmimi)}
           teksti={
             paketa
-              ? `Pranoj kushtet dhe kontratën trepalëshe me Mikun dhe Urëzën për secilën vizitë, kërkoj ${PAKETAT[paketa].vizita} vizita (${PAKETAT[paketa].shkurt.toLowerCase()}) dhe pajtohem me çmimin prej ${cmimi} € për vizitë (${PAKETAT[paketa].cmimiGjithsej} € gjithsej) dhe mënyrën e pagesës.`
-              : `Pranoj kushtet dhe kontratën trepalëshe me Mikun dhe Urëzën, kërkoj këtë vizitë${urgjente ? " urgjente" : ""} dhe pajtohem me çmimin prej ${cmimi} € dhe mënyrën e pagesës.`
+              ? k.kushtetPaketa(PAKETAT[paketa].vizita, k.paketat[paketa].shkurt, cmimi, PAKETAT[paketa].cmimiGjithsej)
+              : k.kushtetNje(urgjente, cmimi)
           }
         />
       </View>
@@ -487,7 +477,7 @@ function Forma() {
           <ActivityIndicator color={colors.white} />
         ) : (
           <>
-            <Text style={styles.primaryText}>{paketa ? `Dërgo ${PAKETAT[paketa].vizita} kërkesat` : "Dërgo kërkesën"}</Text>
+            <Text style={styles.primaryText}>{paketa ? k.dergoPaketen(PAKETAT[paketa].vizita) : k.dergo}</Text>
             <UrezaIcon name="arrow" size={22} color={colors.white} strokeWidth={2.3} />
           </>
         )}

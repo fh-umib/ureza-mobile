@@ -589,6 +589,79 @@ export const de: Tekstet = {
     shenuar: (cmimi) => `Von Urëza eingetragen (${cmimi} € für diesen Besuch). Im Prototyp wird außerhalb der App bezahlt.`,
   },
 
+  kerko: {
+    kicker: "NEUE ANFRAGE",
+    titulli: "Einen Besuch anfragen",
+    nentitulli: "Wähle das Objekt und was angesehen werden soll.",
+    njeVizite: "Ein Besuch",
+    vetemKesajRadhe: "Nur dieses Mal",
+    paketat: {
+      dy: { emri: `${PAKETAT.dy.vizita} Besuche im Monat`, shkurt: "Alle 2 Wochen" },
+      kater: { emri: `${PAKETAT.kater.vizita} Besuche im Monat`, shkurt: "Jede Woche" },
+    },
+    vizitaNr: (n) => `Besuch ${n}`,
+    gabimShkurt: "Schreib, was angesehen werden soll (mindestens 10 Zeichen), damit der Miku weiß, was zu tun ist.",
+    gabimPelqimi: "Bestätige Einverständnis und Bedingungen (die zwei Kästchen oben), dann sende die Anfrage.",
+    uDerguaPaketa: "Das Paket wurde gesendet",
+    uDerguaUrgjente: "Die dringende Anfrage wurde gesendet",
+    uDergua: "Die Anfrage wurde gesendet",
+    derguarPaketa: "Jeder Besuch ist eine eigene Anfrage mit eigenem Vertrag. Sobald ein Miku ihn annimmt, siehst du es in der Oda.",
+    derguarNje: "Status: Angefragt. Sobald ein Miku ihn annimmt, siehst du es hier.",
+    shikoNeOde: "In der Oda ansehen",
+    mbyll: "Schließen",
+    shtoPronen: "Füge zuerst ein Objekt hinzu",
+    shtoPronenTeksti: "Ein Besuch wird für ein Objekt angefragt: das Haus, die Eltern oder das Grundstück.",
+    shkoTePronat: "Zu den Objekten",
+    sherbimiTeksti: "Die Anweisungen für den Miku stehen unten, auf Albanisch, damit er sie lesen kann. Du kannst sie ändern.",
+    seksioni: {
+      prona: "1 · OBJEKT",
+      lloji: "2 · ART DES BESUCHS",
+      shpesh: "3 · WIE OFT?",
+      data: "4 · DATUM UND ANWEISUNGEN",
+      cmimi: "5 · PREIS UND EINVERSTÄNDNIS",
+    },
+    llojiNen: { inspektim: "Dach, Wasser, Strom, Sicherheit", kujdes: "Nicht medizinisch, mit Einverständnis" },
+    opsionEtiketa: (titulli, nen, cmimi, vizites, kursen) =>
+      `${titulli}, ${nen}, ${cmimi} Euro${kursen > 0 ? `, ${vizites} Euro pro Besuch, du sparst ${kursen} Euro pro Besuch` : ""}`,
+    kurseni: (n) => `Du sparst ${n} € pro Besuch`,
+    vizitaKushton: (n) => `${n} € pro Besuch`,
+    perVizite: "pro Besuch",
+    paRinovim: "Keine automatische Verlängerung. Jeder Besuch hat seinen eigenen Vertrag und lässt sich einzeln kostenlos stornieren, bis ein Miku ihn annimmt.",
+    ditaEPares: "Tag des ersten Besuchs",
+    dataEVizites: "Datum des Besuchs",
+    datatEPaketes: "Die Termine des Pakets",
+    urgjenteEtiketa: (cmimi, miku) =>
+      `Dringend, ${cmimi} Euro. Die Mikus sehen ihn zuerst und der Miku erhält ${miku} Euro. Kostenlos stornierbar, bis ein Miku ihn annimmt.`,
+    urgjenteTitulli: (cmimi) => `Dringend · ${cmimi} €`,
+    urgjenteTeksti: (miku) => `Die Mikus sehen ihn zuerst und der Miku erhält ${miku} €. Kostenlos stornierbar, bis ein Miku ihn annimmt.`,
+    keTashme: (n, dita, lista) =>
+      `Du hast schon ${n === 1 ? "einen Besuch" : `${n} Besuche`}${dita === null ? " an diesen Tagen" : ` am ${dita}`}: ${lista}. Du kannst trotzdem noch einen anfragen.`,
+    udhezimeEtiketa: "Anweisungen für den Miku",
+    udhezimePlaceholder: "z. B. Sieh dir das Dach von außen an und prüfe, ob Ziegel verrutscht sind oder Wasserspuren da sind. Mach Fotos von jeder Seite.",
+    udhezimeNdihme: (n) => `${n}/500 · Der Miku liest sie, bevor er den Besuch annimmt.`,
+    urgjenteChip: (data) => `Dringender Besuch, für ${data}`,
+    neMuaj: (vizita, cmimi) => `${vizita} × ${cmimi} € im Monat`,
+    ndarja: (miku, urezes, rasti) =>
+      rasti === "baze"
+        ? `${miku} € für den Miku, ${urezes} € Provision für Urëza`
+        : rasti === "urgjente"
+          ? `${miku} € für den Miku, ${urezes} € Provision für Urëza (dringender Besuch)`
+          : rasti === "pare"
+            ? `${miku} € für den Miku, ${urezes} € für Urëza (erster Besuch)`
+            : `${miku} € für den Miku, ${urezes} € für Urëza (der Paketrabatt geht vom Anteil von Urëza ab)`,
+    paguhet: "Bezahlt wird nur der durchgeführte Besuch; kostenlos stornierbar, bis ein Miku ihn annimmt.",
+    kushtetEtiketa: "Die Bedingungen des Besuchs lesen",
+    kushtet: "Bedingungen",
+    pelqimiKujdes: "Ich habe den Elternteil über den Besuch informiert. Ich weiß, dass der Miku ihn vor Fotos und Sprachnotiz selbst fragt und dass der Besuch nicht medizinisch ist.",
+    pelqimiProne: "Ich darf den Zugang zu diesem Objekt erlauben und bin mit Fotos und Sprachnotiz davon einverstanden.",
+    kushtetPaketa: (vizita, shpesh, cmimi, gjithsej) =>
+      `Ich nehme die Bedingungen und den Dreiparteienvertrag mit dem Miku und Urëza für jeden Besuch an, frage ${vizita} Besuche an (${shpesh.toLowerCase()}) und bin mit dem Preis von ${cmimi} € pro Besuch (${gjithsej} € insgesamt) und der Zahlungsweise einverstanden.`,
+    kushtetNje: (urgjente, cmimi) =>
+      `Ich nehme die Bedingungen und den Dreiparteienvertrag mit dem Miku und Urëza an, frage diesen${urgjente ? " dringenden" : ""} Besuch an und bin mit dem Preis von ${cmimi} € und der Zahlungsweise einverstanden.`,
+    dergoPaketen: (n) => `${n} Anfragen senden`,
+    dergo: "Anfrage senden",
+  },
+
   profili: {
     kicker: "KONTO",
     titulli: "Mein Profil",
