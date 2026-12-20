@@ -49,3 +49,12 @@ export function ditaRelative(t: Tekstet, data: string, sot: Date = new Date()): 
   if (diff === -1) return t.miku.dita.dje;
   return diff > 1 ? t.miku.dita.pas(diff) : t.miku.dita.para(-diff);
 }
+
+// The Miku's pay for one visit, in words ("12 € earned", "By the admin's decision").
+export function emriIPageses(
+  t: Tekstet,
+  pagesa: "fituar" | "ne_pritje" | "sipas_vendimit" | "pa_pagese",
+  euro: number,
+): string {
+  return pagesa === "fituar" || pagesa === "ne_pritje" ? t.miku.pagesat[pagesa](euro) : t.miku.pagesat[pagesa];
+}
