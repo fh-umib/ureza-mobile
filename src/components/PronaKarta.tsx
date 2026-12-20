@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 import type { Lloji, Prona } from "@/lib/pronat";
 import { dataNeTekst, dataNgaTekst, STATUSET, type Vizita } from "@/lib/vizitat";
 
@@ -55,6 +56,7 @@ export function PronaKarta({
   onUdhezime?: () => void; // the owner writes the key, emergency contact and limit (supabase/udhezimet.sql)
   ndricuar?: boolean; // a petrol frame for a moment, when the card was opened from Ballina
 }) {
+  const t = useTekstet();
   const lloji = LLOJET_E_PRONES[prona.lloji];
 
   return (
@@ -64,13 +66,13 @@ export function PronaKarta({
         <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto ?? prona.fotoEVizites} />
         <View style={[styles.distinktiv, styles.distinktivMajtas]}>
           <Ikona emri={IKONA_E_LLOJIT[prona.lloji]} madhesia={13} ngjyra={colors.white} />
-          <Text style={styles.distinktivTeksti}>{lloji.emri}</Text>
+          <Text style={styles.distinktivTeksti}>{t.llojetEPrones[prona.lloji] ?? lloji.emri}</Text>
         </View>
         {prona.koordinatat ? (
           <View
             style={[styles.distinktiv, styles.distinktivDjathtas]}
             accessible
-            accessibilityLabel="Ka vendndodhje të saktë GPS"
+            accessibilityLabel={t.pronat.gpsEtiketa}
           >
             <Ikona emri="gps" madhesia={13} ngjyra={colors.letra} />
             <Text style={[styles.distinktivTeksti, { color: colors.letra }]}>GPS</Text>
@@ -88,7 +90,7 @@ export function PronaKarta({
           >
             <BlurView intensity={40} tint="dark" style={styles.ndrysho}>
               <UrezaIcon name="camera" size={15} color={colors.white} strokeWidth={2.3} />
-              <Text style={styles.distinktivTeksti}>Ndrysho</Text>
+              <Text style={styles.distinktivTeksti}>{t.pronat.ndrysho}</Text>
             </BlurView>
           </Pressable>
         ) : null}
@@ -97,15 +99,15 @@ export function PronaKarta({
             style={({ pressed }) => [styles.ftesa, pressed && styles.ftesaShtypur]}
             onPress={onFoto}
             accessibilityRole="button"
-            accessibilityLabel={`Shto foton e shtëpisë tënde për ${prona.emri}`}
+            accessibilityLabel={t.pronat.shtoFotoEtiketa(prona.emri)}
           >
             <LinearGradient colors={["rgba(11,37,48,0)", "rgba(11,37,48,0.78)"]} style={styles.ftesaSfondi} />
             <View style={styles.ftesaIkona}>
               <UrezaIcon name="plus" size={16} color={colors.ink} strokeWidth={2.8} />
             </View>
             <View style={styles.ftesaTekst}>
-              <Text style={styles.ftesaTitulli}>Shto foton e shtëpisë tënde</Text>
-              <Text style={styles.ftesaNen}>Tani shfaqet një shembull</Text>
+              <Text style={styles.ftesaTitulli}>{t.pronat.shtoFoto}</Text>
+              <Text style={styles.ftesaNen}>{t.pronat.shembull}</Text>
             </View>
           </Pressable>
         ) : null}
@@ -128,12 +130,12 @@ export function PronaKarta({
             onPress={onUdhezime}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={`Udhëzimet e ${prona.emri}: çelësi dhe urgjenca`}
+            accessibilityLabel={t.pronat.udhezimeEtiketa(prona.emri)}
           >
             <View style={styles.udhezimeIkona}>
               <UrezaIcon name="key" size={13} color={colors.petrol} strokeWidth={2.4} />
             </View>
-            <Text style={styles.udhezimeTeksti}>Çelësi dhe urgjenca</Text>
+            <Text style={styles.udhezimeTeksti}>{t.pronat.udhezime}</Text>
             <UrezaIcon name="chevron" size={14} color={colors.petrol} strokeWidth={2.6} />
           </Pressable>
         ) : null}
@@ -144,21 +146,19 @@ export function PronaKarta({
           style={({ pressed }) => [styles.historia, pressed && styles.shtypur]}
           onPress={onHistoria}
           accessibilityRole="button"
-          accessibilityLabel={`${vizita} vizita. Hap historinë në Odë.`}
+          accessibilityLabel={t.pronat.vizitaEtiketa(vizita)}
         >
           <Ikona emri="historia" madhesia={16} ngjyra={colors.petrol} />
-          <Text style={styles.historiaTeksti}>
-            {vizita} {vizita === 1 ? "vizitë" : "vizita"}
-          </Text>
+          <Text style={styles.historiaTeksti}>{t.pronat.vizita(vizita)}</Text>
           <Ikona emri="shigjeta" madhesia={14} ngjyra={colors.petrol} />
         </Pressable>
         <Pressable
           style={({ pressed }) => [styles.kerko, pressed && styles.shtypur]}
           onPress={onKerko}
           accessibilityRole="button"
-          accessibilityLabel={`Kërko vizitë për ${prona.emri}`}
+          accessibilityLabel={t.pronat.kerkoEtiketa(prona.emri)}
         >
-          <Text style={styles.kerkoTeksti}>Kërko vizitë</Text>
+          <Text style={styles.kerkoTeksti}>{t.pronat.kerko}</Text>
           <UrezaIcon name="arrow" size={16} color={colors.white} strokeWidth={2.6} />
         </Pressable>
       </View>
@@ -179,14 +179,15 @@ export function ShifratEPronave({
   kerkojneKontroll: number;
 }) {
   const kujdes = kerkojneKontroll > 0;
+  const t = useTekstet();
   return (
     <View style={styles.shifrat}>
-      <Shifra ikona="houses" vlera={String(gjithsej)} etiketa={gjithsej === 1 ? "Pronë" : "Prona"} />
-      <Shifra ikona="pin" vlera={`${meGps}/${gjithsej}`} etiketa="Me GPS të saktë" />
+      <Shifra ikona="houses" vlera={String(gjithsej)} etiketa={t.pronat.shifraProna(gjithsej)} />
+      <Shifra ikona="pin" vlera={`${meGps}/${gjithsej}`} etiketa={t.pronat.shifraMeGps} />
       <Shifra
         ikona={kujdes ? "warning" : "check"}
         vlera={String(kerkojneKontroll)}
-        etiketa="Kërkojnë kontroll"
+        etiketa={t.pronat.shifraKerkojneKontroll}
         ngjyra={kujdes ? { bg: colors.kujdesBg, fg: colors.kujdes } : undefined}
       />
     </View>
@@ -217,8 +218,7 @@ function Shifra({
 
 export function ChipiIFreskise({ dite }: { dite: number | null }) {
   const mire = dite !== null && dite <= DITE_FRESKE;
-  const teksti =
-    dite === null ? "Pa vizitë ende" : dite <= 0 ? "Kontrolluar sot" : dite === 1 ? "Kontrolluar dje" : `Kontrolluar para ${dite} ditësh`;
+  const teksti = useTekstet().pronat.freskia(dite);
   return (
     <View style={[styles.chip, { backgroundColor: mire ? colors.okBg : colors.kujdesBg }]}>
       <UrezaIcon name={mire ? "check" : "warning"} size={13} color={mire ? colors.ok : colors.kujdes} strokeWidth={2.6} />
@@ -231,11 +231,12 @@ export function ChipiIFreskise({ dite }: { dite: number | null }) {
 
 function ChipiAktiv({ vizita }: { vizita: Vizita }) {
   const s = STATUSET[vizita.statusi];
+  const t = useTekstet();
   return (
     <View style={[styles.chip, { backgroundColor: s.bg }]}>
       <UrezaIcon name={s.icon} size={13} color={s.fg} strokeWidth={2.6} />
       <Text style={[styles.chipTeksti, { color: s.fg }]} numberOfLines={1}>
-        Vizita: {s.emri.toLowerCase()}
+        {t.pronat.vizitaAktive(t.statuset[vizita.statusi] ?? s.emri)}
       </Text>
     </View>
   );

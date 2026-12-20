@@ -24,14 +24,15 @@ import { useToast } from "@/components/ui/Toast";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIKartes } from "@/components/ui/Skeleti";
 import { colors, font } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 import { useDhenat, type RezultatiShtimit } from "@/lib/dhenat";
 import { gjejQytetin, type Koordinata } from "@/lib/gjeo";
 import type { Lloji, Prona } from "@/lib/pronat";
 
-const LLOJET: { vlera: Lloji; emri: string; ikona: EmriIIkones }[] = [
-  { vlera: "shtepi", emri: "Shtëpi", ikona: "shtepi" },
-  { vlera: "prindert", emri: "Prindërit", ikona: "prindert" },
-  { vlera: "toke", emri: "Tokë", ikona: "toke" },
+const LLOJET: { vlera: Lloji; ikona: EmriIIkones }[] = [
+  { vlera: "shtepi", ikona: "shtepi" },
+  { vlera: "prindert", ikona: "prindert" },
+  { vlera: "toke", ikona: "toke" },
 ];
 
 const DITE_PA_KONTROLL = 45;
@@ -46,6 +47,7 @@ function Hyrje({ i, children, onLayout }: { i: number; children: ReactNode; onLa
 
 export default function Pronat() {
   const router = useRouter();
+  const t = useTekstet();
   const { pronat, vizitat, burimiPronat: burimi, shtoPronen: shto, rifresko } = useDhenat();
   const [hapur, setHapur] = useState(false);
   const [fotoPer, setFotoPer] = useState<string | null>(null); // the property whose photo sheet is open
@@ -88,7 +90,7 @@ export default function Pronat() {
     router.push({ pathname: "/kerko-vizite", params: { pronaId: p.id, lloji: p.lloji === "prindert" ? "kujdes" : "inspektim" } });
 
   return (
-    <EkraniMeHero kicker="PRONAT E FAMILJES" title="Pronat e mia" subtitle="Çdo pronë me ditarin e saj." deriNe={deriNe}>
+    <EkraniMeHero kicker={t.pronat.kicker} title={t.pronat.titulli} subtitle={t.pronat.nentitulli} deriNe={deriNe}>
       {burimi === "demo" ? (
         <Text style={styles.demoNote}>
           Demonstrim: tabela `pronat` nuk është gati ende te Supabase, prandaj pronat nuk ruhen. Ekzekuto
@@ -97,7 +99,7 @@ export default function Pronat() {
       ) : null}
       {burimi === "demo" ? (
         <Pressable style={styles.riprovo} onPress={() => void rifresko()} accessibilityRole="button">
-          <Text style={styles.riprovoText}>Kontrollo përsëri</Text>
+          <Text style={styles.riprovoText}>{t.pronat.kontrolloPerseri}</Text>
         </Pressable>
       ) : null}
 
@@ -111,9 +113,9 @@ export default function Pronat() {
       {burimi === "pa_lidhje" ? (
         <GjendjaBosh
           toni="gabim"
-          titulli="Nuk u lidh me serverin"
-          teksti="Kontrollo internetin, pastaj provo përsëri."
-          veprimi={{ etiketa: "Provo përsëri", onPress: () => void rifresko() }}
+          titulli={t.paLidhje.titulli}
+          teksti={t.paLidhje.teksti}
+          veprimi={{ etiketa: t.paLidhje.provo, onPress: () => void rifresko() }}
         />
       ) : null}
 
@@ -127,8 +129,8 @@ export default function Pronat() {
 
       {burimi === "supabase" && pronat.length === 0 ? (
         <View style={styles.bosh}>
-          <Text style={styles.boshTitle}>Ende nuk ke asnjë pronë</Text>
-          <Text style={styles.boshText}>Shto të parën, p.sh. shtëpinë ose prindërit.</Text>
+          <Text style={styles.boshTitle}>{t.pronat.boshTitulli}</Text>
+          <Text style={styles.boshText}>{t.pronat.boshTeksti}</Text>
         </View>
       ) : null}
 
@@ -164,14 +166,14 @@ export default function Pronat() {
           style={({ pressed }) => [styles.shtoKarta, pressed && styles.shtypur]}
           onPress={() => setHapur(true)}
           accessibilityRole="button"
-          accessibilityLabel="Shto pronë"
+          accessibilityLabel={t.pronat.shtoProne}
         >
           <View style={styles.shtoRrethi}>
             <Ikona emri="shto" madhesia={24} ngjyra={colors.white} />
           </View>
           <View style={styles.flex}>
-            <Text style={styles.shtoText}>Shto një pronë</Text>
-            <Text style={styles.shtoNen}>Shtëpi, tokë, ose shtëpia e prindërve</Text>
+            <Text style={styles.shtoText}>{t.pronat.shtoNjeProne}</Text>
+            <Text style={styles.shtoNen}>{t.pronat.shtoNen}</Text>
           </View>
           <Ikona emri="shigjeta" madhesia={18} ngjyra={colors.petrol} />
         </Pressable>
@@ -181,14 +183,14 @@ export default function Pronat() {
         style={({ pressed }) => [styles.detyrat, pressed && styles.shtypur]}
         onPress={() => router.push("/detyrat")}
         accessibilityRole="button"
-        accessibilityLabel="Detyrat: punët që duhen bërë për pronat e tua"
+        accessibilityLabel={t.pronat.detyratEtiketa}
       >
         <View style={styles.detyratIkona}>
           <Ikona emri="detyrat" madhesia={20} ngjyra={colors.teal} />
         </View>
         <View style={styles.detyratTekst}>
-          <Text style={styles.detyratTitulli}>Detyrat</Text>
-          <Text style={styles.detyratNen}>Punët që duhen bërë për pronat e tua</Text>
+          <Text style={styles.detyratTitulli}>{t.pronat.detyrat}</Text>
+          <Text style={styles.detyratNen}>{t.pronat.detyratNen}</Text>
         </View>
         <Ikona emri="shigjeta" madhesia={18} ngjyra={colors.petrol} />
       </Pressable>
@@ -216,6 +218,7 @@ function ShtoPronen({
   mbyll: () => void;
   shto: (emri: string, vendi: string, lloji: Lloji, koordinatat: Koordinata | null) => Promise<RezultatiShtimit>;
 }) {
+  const t = useTekstet();
   const toast = useToast();
   const [emri, setEmri] = useState("");
   const [vendi, setVendi] = useState("");
@@ -234,11 +237,11 @@ function ShtoPronen({
   async function ruaj() {
     if (duke) return;
     if (emri.trim().length < 2 || vendi.trim().length < 2) {
-      setGabim("Shkruaj emrin dhe vendndodhjen (të paktën 2 shkronja).");
+      setGabim(t.pronat.gabimEmri);
       return;
     }
     if (tekstiIVendit.trim().length > 0 && !k) {
-      setGabim("Koordinatat nuk lexohen. Korrigjoji, ose fshiji fushën e vendndodhjes së saktë.");
+      setGabim(t.pronat.gabimKoordinatat);
       return;
     }
     setDuke(true);
@@ -256,30 +259,30 @@ function ShtoPronen({
     setTekstiIVendit("");
     mbyll();
     // saved, but the exact position was not (e.g. supabase/harta.sql has not been run)
-    if (r.gabim) toast.info(`Prona u ruajt, por vendndodhja e saktë jo. ${r.gabim}`);
+    if (r.gabim) toast.info(t.pronat.uRuajtPaVend(r.gabim));
     else toast.sukses("Prona u shtua.");
   }
 
   return (
-    <FletaModale hapur={hapur} mbyll={mbylle} titulli="Shto pronë">
+    <FletaModale hapur={hapur} mbyll={mbylle} titulli={t.pronat.shtoProne}>
       <View style={styles.fusha}>
-        <Text style={styles.label}>Emri</Text>
+        <Text style={styles.label}>{t.pronat.emri}</Text>
         <TextInput
           style={[styles.input, fokus === "emri" && styles.inputFokus]}
           value={emri}
           onChangeText={setEmri}
           onFocus={() => setFokus("emri")}
           onBlur={() => setFokus(null)}
-          placeholder="p.sh. Shtëpia në Ferizaj"
+          placeholder={t.pronat.emriShembull}
           placeholderTextColor="#8FA3AC"
           maxLength={80}
           returnKeyType="next"
-          accessibilityLabel="Emri i pronës"
+          accessibilityLabel={t.pronat.emriEtiketa}
         />
       </View>
 
       <View style={styles.fusha}>
-        <Text style={styles.label}>Vendndodhja</Text>
+        <Text style={styles.label}>{t.pronat.vendndodhja}</Text>
         <TextInput
           style={[styles.input, fokus === "vendi" && styles.inputFokus]}
           value={vendi}
@@ -295,7 +298,7 @@ function ShtoPronen({
       </View>
 
       <View style={styles.fusha}>
-        <Text style={styles.label}>Lloji</Text>
+        <Text style={styles.label}>{t.pronat.lloji}</Text>
         <View style={styles.chips}>
           {LLOJET.map((l) => {
             const zgjedhur = l.vlera === lloji;
@@ -308,7 +311,7 @@ function ShtoPronen({
                 accessibilityState={{ selected: zgjedhur }}
               >
                 <Ikona emri={l.ikona} madhesia={16} ngjyra={zgjedhur ? colors.white : colors.petrol} />
-                <Text style={[styles.chipText, zgjedhur && styles.chipTextZgjedhur]}>{l.emri}</Text>
+                <Text style={[styles.chipText, zgjedhur && styles.chipTextZgjedhur]}>{t.llojetEPrones[l.vlera]}</Text>
               </Pressable>
             );
           })}
@@ -327,10 +330,10 @@ function ShtoPronen({
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
 
       <Pressable style={[styles.ruaj, duke && styles.disabled]} onPress={ruaj} disabled={duke} accessibilityRole="button">
-        {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.ruajText}>Ruaj pronën</Text>}
+        {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.ruajText}>{t.pronat.ruaj}</Text>}
       </Pressable>
       <Pressable style={styles.anulo} onPress={mbylle} accessibilityRole="button">
-        <Text style={styles.anuloText}>Anulo</Text>
+        <Text style={styles.anuloText}>{t.pronat.anulo}</Text>
       </Pressable>
     </FletaModale>
   );
