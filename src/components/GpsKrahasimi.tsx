@@ -5,6 +5,7 @@ import type { Prona } from "@/lib/pronat";
 
 import { UrezaIcon, type IconName } from "./UrezaIcon";
 import { font } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 
 type Gps = { gjeresia: number | null; gjatesia: number | null; saktesia: number | null };
 
@@ -32,15 +33,18 @@ export function krahasimiIGps(gps: Gps | null | undefined, prona: Prona | undefi
 // The chip: icon + words, never colour alone.
 export function GpsKrahasimi({ gps, prona }: { gps: Gps | null | undefined; prona: Prona | undefined }) {
   const k = krahasimiIGps(gps, prona);
+  const l = useTekstet().lista;
   if (!k) return null;
   const p = PAMJA[k.gjendja];
+  const d = distancaNeTekst(k.metra);
+  const tekst = k.gjendja === "brenda" ? l.gpsBrenda(d) : k.gjendja === "afer" ? l.gpsAfer(d) : l.gpsLarg(d);
   return (
     <View
       style={[styles.chip, { backgroundColor: p.bg }]}
-      accessibilityLabel={`${k.tekst}. Prona konsiderohet brenda kur GPS-i është brenda ${RREZJA_E_PRONES} metrave.`}
+      accessibilityLabel={l.gpsEtiketa(tekst, RREZJA_E_PRONES)}
     >
       <UrezaIcon name={p.icon} size={16} color={p.fg} strokeWidth={2.4} />
-      <Text style={[styles.text, { color: p.fg }]}>{k.tekst}</Text>
+      <Text style={[styles.text, { color: p.fg }]}>{tekst}</Text>
     </View>
   );
 }
