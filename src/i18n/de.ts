@@ -11,6 +11,8 @@ export const de: Tekstet = {
   data: {
     shkurt: (d) => `${d.getDate()}. ${MONATE[d.getMonth()]}`,
     plote: (d) => `${TAGE[d.getDay()]}, ${d.getDate()}. ${MONATE[d.getMonth()]} ${d.getFullYear()}`,
+    muajt: MONATE,
+    ditetShkurt: ["SO", "MO", "DI", "MI", "DO", "FR", "SA"],
   },
 
   tabs: {
@@ -158,6 +160,45 @@ export const de: Tekstet = {
     kerkoEtiketa: (emri) => `Besuch für ${emri} anfragen`,
     freskia: (dite) =>
       dite === null ? "Noch kein Besuch" : dite <= 0 ? "Heute geprüft" : dite === 1 ? "Gestern geprüft" : `Vor ${dite} Tagen geprüft`,
+  },
+
+  oda: {
+    kicker: "DAS ARCHIV DER FAMILIE",
+    titulli: "Verlauf",
+    nentitulli: (n) => (n > 0 ? `${n} Besuche, mit Nachweisen und Bericht.` : "Der Verlauf jedes Besuchs, mit Nachweisen."),
+    boshTitulli: "Der Verlauf ist noch leer",
+    boshTeksti: "Jeder Besuch, den du anfragst, erscheint hier: mit Fotos, Ort, Sprachnotiz und Bericht.",
+    kerkoEPare: "Ersten Besuch anfragen",
+    perVendim: (n) => (n === 1 ? "Ein Bericht wartet auf deine Entscheidung" : `${n} Berichte warten auf deine Entscheidung`),
+    perVendimTeksti: "Lies ihn und bestätige oder beanstande.",
+    shikoRaportin: "Bericht ansehen",
+    shifraVizita: "Besuche gesamt",
+    shifraMiratuara: "Bestätigte Berichte",
+    shifraPranimi: "Bis zur Annahme",
+    kohaNenOre: "< 1 Std.",
+    koheOre: (n) => `${n} Std.`,
+    koheDite: (n) => `${n} ${n === 1 ? "Tag" : "Tage"}`,
+    pronatETua: "Deine Objekte",
+    historia: "Verlauf",
+    filtrat: { te_gjitha: "Alle", ne_proces: "In Arbeit", per_vendim: "Zu entscheiden", inspektim: "Prüfung", kujdes: "Eltern" },
+    asnje: "Kein Besuch mit diesem Filter.",
+    kerkoNje: "Besuch anfragen",
+    statistikat: "Statistik",
+    gjendjaEVizitave: "Stand der Besuche",
+    pjeset: { miratuar: "Bestätigt", perVendim: "Zu entscheiden", neProces: "In Arbeit", kundershtuar: "Beanstandet" },
+    aktiviteti: "Aktivität, letzte 6 Monate",
+    neRruge: (dita, muaji, statusi) => `Besuch am ${dita}. ${muaji} · ${statusi}`,
+    harruar: (dite) => (dite === null ? "Noch nie geprüft" : `Seit ${dite} Tagen nicht geprüft`),
+    kerko: "Anfragen",
+    hapViziten: (emri) => `Besuch für ${emri} öffnen`,
+    rreshtiEtiketa: (lloji, prona, statusi) => `${lloji}, ${prona}, ${statusi}. Besuch öffnen.`,
+    grafiku: {
+      inspektim: "Objektprüfung",
+      kujdes: "Bei den Eltern",
+      zgjedhur: (i, k) => `${i} Prüfung · ${k} bei den Eltern`,
+      ndihme: "Tippe auf eine Säule für die Zahlen des Monats.",
+      etiketa: (muaji, i, k) => `${muaji}: ${i} Prüfung, ${k} bei den Eltern`,
+    },
   },
 
   profili: {

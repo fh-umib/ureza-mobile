@@ -11,6 +11,8 @@ export const en: Tekstet = {
   data: {
     shkurt: (d) => `${d.getDate()} ${MONTHS[d.getMonth()]}`,
     plote: (d) => `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`,
+    muajt: MONTHS,
+    ditetShkurt: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
   },
 
   tabs: {
@@ -158,6 +160,45 @@ export const en: Tekstet = {
     kerkoEtiketa: (emri) => `Request a visit for ${emri}`,
     freskia: (dite) =>
       dite === null ? "No visit yet" : dite <= 0 ? "Checked today" : dite === 1 ? "Checked yesterday" : `Checked ${dite} days ago`,
+  },
+
+  oda: {
+    kicker: "THE FAMILY'S ARCHIVE",
+    titulli: "History",
+    nentitulli: (n) => (n > 0 ? `${n} visits, with evidence and a report.` : "The history of every visit, with evidence."),
+    boshTitulli: "The history is still empty",
+    boshTeksti: "Every visit you request appears here: with photos, location, voice and a report.",
+    kerkoEPare: "Request the first visit",
+    perVendim: (n) => (n === 1 ? "A report waits for your decision" : `${n} reports wait for your decision`),
+    perVendimTeksti: "Read it, then approve or dispute it.",
+    shikoRaportin: "See the report",
+    shifraVizita: "Visits in total",
+    shifraMiratuara: "Approved reports",
+    shifraPranimi: "Until accepted",
+    kohaNenOre: "< 1 h",
+    koheOre: (n) => `${n} h`,
+    koheDite: (n) => `${n} ${n === 1 ? "day" : "days"}`,
+    pronatETua: "Your properties",
+    historia: "History",
+    filtrat: { te_gjitha: "All", ne_proces: "In progress", per_vendim: "To decide", inspektim: "Check", kujdes: "Parents" },
+    asnje: "No visit with this filter.",
+    kerkoNje: "Request a visit",
+    statistikat: "Statistics",
+    gjendjaEVizitave: "State of the visits",
+    pjeset: { miratuar: "Approved", perVendim: "For your decision", neProces: "In progress", kundershtuar: "Disputed" },
+    aktiviteti: "Activity, last 6 months",
+    neRruge: (dita, muaji, statusi) => `Visit on ${dita} ${muaji} · ${statusi.toLowerCase()}`,
+    harruar: (dite) => (dite === null ? "Not checked yet" : `Not checked for ${dite} days`),
+    kerko: "Request",
+    hapViziten: (emri) => `Open the visit for ${emri}`,
+    rreshtiEtiketa: (lloji, prona, statusi) => `${lloji}, ${prona}, ${statusi}. Open the visit.`,
+    grafiku: {
+      inspektim: "Property check",
+      kujdes: "At the parents'",
+      zgjedhur: (i, k) => `${i} check · ${k} at the parents'`,
+      ndihme: "Tap a column for the month's figures.",
+      etiketa: (muaji, i, k) => `${muaji}: ${i} check, ${k} at the parents'`,
+    },
   },
 
   profili: {

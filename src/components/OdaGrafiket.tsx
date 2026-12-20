@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 
 import { UrezaIcon, type IconName } from "./UrezaIcon";
 
@@ -73,6 +74,7 @@ const VENDI_SIPER = 20;
 
 export function GrafikuIMuajve({ muajt }: { muajt: MuajiIGrafikut[] }) {
   const [zgjedhur, setZgjedhur] = useState<number | null>(null);
+  const g = useTekstet().oda.grafiku;
   const max = Math.max(1, ...muajt.map((m) => m.inspektim + m.kujdes));
   const iMadhi = muajt.findIndex((m) => m.inspektim + m.kujdes === max);
   const z = zgjedhur !== null ? muajt[zgjedhur] : null;
@@ -80,18 +82,18 @@ export function GrafikuIMuajve({ muajt }: { muajt: MuajiIGrafikut[] }) {
   return (
     <View style={styles.muajt}>
       <View style={styles.legjendaRresht}>
-        <Seria ngjyra={NGJYRA_INSPEKTIM} emri="Inspektim prone" />
-        <Seria ngjyra={NGJYRA_KUJDES} emri="Te prindërit" />
+        <Seria ngjyra={NGJYRA_INSPEKTIM} emri={g.inspektim} />
+        <Seria ngjyra={NGJYRA_KUJDES} emri={g.kujdes} />
       </View>
 
       <View style={styles.tooltip} accessibilityLiveRegion="polite">
         {z ? (
           <Text style={styles.tooltipTeksti}>
             <Text style={styles.tooltipMuaji}>{z.emriIPlote}: </Text>
-            {z.inspektim} inspektim · {z.kujdes} te prindërit
+            {g.zgjedhur(z.inspektim, z.kujdes)}
           </Text>
         ) : (
-          <Text style={styles.tooltipNdihme}>Prek një kolonë për shifrat e muajit.</Text>
+          <Text style={styles.tooltipNdihme}>{g.ndihme}</Text>
         )}
       </View>
 
@@ -107,7 +109,7 @@ export function GrafikuIMuajve({ muajt }: { muajt: MuajiIGrafikut[] }) {
               style={styles.kolona}
               onPress={() => setZgjedhur(zgjedhur === i ? null : i)}
               accessibilityRole="button"
-              accessibilityLabel={`${m.emriIPlote}: ${m.inspektim} inspektim, ${m.kujdes} te prindërit`}
+              accessibilityLabel={g.etiketa(m.emriIPlote, m.inspektim, m.kujdes)}
             >
               {i === iMadhi && gjithsej > 0 && zgjedhur === null ? <Text style={styles.kapaku}>{gjithsej}</Text> : null}
               <View style={[styles.stiva, zbehur && styles.zbehur]}>

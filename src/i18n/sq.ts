@@ -15,6 +15,8 @@ export const sq = {
     shkurt: (d: Date) => `${d.getDate()} ${MUAJT[d.getMonth()]}`,
     // "e enjte, 20 nëntor 2026"
     plote: (d: Date) => `${DITET[d.getDay()]}, ${d.getDate()} ${MUAJT[d.getMonth()]} ${d.getFullYear()}`,
+    muajt: MUAJT as string[],
+    ditetShkurt: ["DIE", "HËN", "MAR", "MËR", "ENJ", "PRE", "SHT"] as string[],
   },
 
   tabs: {
@@ -159,6 +161,45 @@ export const sq = {
     kerkoEtiketa: (emri: string) => `Kërko vizitë për ${emri}`,
     freskia: (dite: number | null): string =>
       dite === null ? "Pa vizitë ende" : dite <= 0 ? "Kontrolluar sot" : dite === 1 ? "Kontrolluar dje" : `Kontrolluar para ${dite} ditësh`,
+  },
+
+  oda: {
+    kicker: "ODA E FAMILJES",
+    titulli: "Oda",
+    nentitulli: (n: number): string => (n > 0 ? `${n} vizita, me dëshmi dhe raport.` : "Historia e çdo vizite, me dëshmi."),
+    boshTitulli: "Oda është ende bosh",
+    boshTeksti: "Çdo vizitë që kërkon shfaqet këtu: me foto, vendndodhje, zë dhe raport.",
+    kerkoEPare: "Kërko vizitën e parë",
+    perVendim: (n: number): string => (n === 1 ? "Një raport pret vendimin tënd" : `${n} raporte presin vendimin tënd`),
+    perVendimTeksti: "Lexoje dhe miratoje, ose kundërshtoje.",
+    shikoRaportin: "Shiko raportin",
+    shifraVizita: "Vizita gjithsej",
+    shifraMiratuara: "Raporte të miratuara",
+    shifraPranimi: "Deri te pranimi",
+    kohaNenOre: "< 1 orë",
+    koheOre: (n: number) => `${n} orë`,
+    koheDite: (n: number) => `${n} ditë`,
+    pronatETua: "Pronat e tua",
+    historia: "Historia",
+    filtrat: { te_gjitha: "Të gjitha", ne_proces: "Në proces", per_vendim: "Për vendim", inspektim: "Inspektim", kujdes: "Prindërit" },
+    asnje: "Asnjë vizitë me këtë filtër.",
+    kerkoNje: "Kërko një vizitë",
+    statistikat: "Statistikat",
+    gjendjaEVizitave: "Gjendja e vizitave",
+    pjeset: { miratuar: "Miratuar", perVendim: "Për vendimin tënd", neProces: "Në proces", kundershtuar: "Kundërshtuar" },
+    aktiviteti: "Aktiviteti, 6 muajt e fundit",
+    neRruge: (dita: number, muaji: string, statusi: string) => `Vizita më ${dita} ${muaji} · ${statusi.toLowerCase()}`,
+    harruar: (dite: number | null): string => (dite === null ? "Ende pa u kontrolluar" : `Pa kontroll prej ${dite} ditësh`),
+    kerko: "Kërko",
+    hapViziten: (emri: string) => `Hap vizitën e ${emri}`,
+    rreshtiEtiketa: (lloji: string, prona: string, statusi: string) => `${lloji}, ${prona}, ${statusi}. Hap vizitën.`,
+    grafiku: {
+      inspektim: "Inspektim prone",
+      kujdes: "Te prindërit",
+      zgjedhur: (i: number, k: number) => `${i} inspektim · ${k} te prindërit`,
+      ndihme: "Prek një kolonë për shifrat e muajit.",
+      etiketa: (muaji: string, i: number, k: number) => `${muaji}: ${i} inspektim, ${k} te prindërit`,
+    },
   },
 
   profili: {
