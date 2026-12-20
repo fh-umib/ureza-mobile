@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { MENYRAT, euroNeTekst, usePagesatEMia, type LlojiIPageses } from "@/lib/pagesat";
 import { useProfili } from "@/lib/profili";
-import { dataShkurt } from "@/lib/vizitat";
+import { dataShkurt, useTekstet } from "@/i18n";
 
 import { UrezaIcon, type IconName } from "./UrezaIcon";
 
@@ -11,16 +11,17 @@ import { UrezaIcon, type IconName } from "./UrezaIcon";
 // payment and any refund, the Miku their pay. Each record in the reader's own words ("Pagove",
 // "Mora"), never the other party's name. Nothing until something is recorded.
 
-const PAMJA: Record<LlojiIPageses, { ikona: IconName; bg: string; fg: string; klient: string; miku: string }> = {
-  klienti_pagoi: { ikona: "check", bg: colors.okBg, fg: colors.ok, klient: "Pagove vizitën", miku: "Klienti pagoi" },
-  miku_u_pagua: { ikona: "star", bg: colors.ikonaBg, fg: colors.petrol, klient: "Miku u pagua", miku: "Mora pagesën" },
-  rimbursim: { ikona: "back", bg: colors.kujdesBg, fg: colors.kujdes, klient: "T'u kthyen paratë", miku: "Rimbursim" },
+const PAMJA: Record<LlojiIPageses, { ikona: IconName; bg: string; fg: string }> = {
+  klienti_pagoi: { ikona: "check", bg: colors.okBg, fg: colors.ok },
+  miku_u_pagua: { ikona: "star", bg: colors.ikonaBg, fg: colors.petrol },
+  rimbursim: { ikona: "back", bg: colors.kujdesBg, fg: colors.kujdes },
 };
 
 export function PagesaEVizites({ vizitaId, cmimi }: { vizitaId: string; cmimi: number }) {
   const { pagesat } = usePagesatEMia();
   const { profili } = useProfili();
   const eMiku = profili?.roli === "miku";
+  const t = useTekstet();
   const teVizites = pagesat.filter((p) => p.vizitaId === vizitaId);
   if (teVizites.length === 0) return null;
   return (
@@ -30,19 +31,19 @@ export function PagesaEVizites({ vizitaId, cmimi }: { vizitaId: string; cmimi: n
           <UrezaIcon name="doc" size={18} color={colors.petrol} strokeWidth={2.3} />
         </View>
         <Text style={styles.titulli} accessibilityRole="header">
-          {eMiku ? "Pagesa jote" : "Pagesa"}
+          {eMiku ? t.pagesa.joteTitulli : t.pagesa.titulli}
         </Text>
       </View>
       {teVizites.map((p, i) => {
         const pamja = PAMJA[p.lloji];
         const menyra = MENYRAT.find((m) => m.vlera === p.menyra)?.emri ?? p.menyra;
-        const emri = eMiku ? pamja.miku : pamja.klient;
+        const emri = eMiku ? t.pagesa[p.lloji].miku : t.pagesa[p.lloji].klient;
         return (
           <View
             key={p.id}
             style={[styles.rresht, i > 0 && styles.ndarje]}
             accessible
-            accessibilityLabel={`${emri}: ${euroNeTekst(p.shuma)}, ${menyra}, ${dataShkurt(p.paguarMe)}`}
+            accessibilityLabel={`${emri}: ${euroNeTekst(p.shuma)}, ${menyra}, ${dataShkurt(t, p.paguarMe)}`}
           >
             <View style={[styles.ikona, { backgroundColor: pamja.bg }]}>
               <UrezaIcon name={pamja.ikona} size={16} color={pamja.fg} strokeWidth={2.5} />
@@ -50,7 +51,7 @@ export function PagesaEVizites({ vizitaId, cmimi }: { vizitaId: string; cmimi: n
             <View style={styles.flex}>
               <Text style={styles.emri}>{emri}</Text>
               <Text style={styles.nen}>
-                {menyra} · {dataShkurt(p.paguarMe)}
+                {menyra} · {dataShkurt(t, p.paguarMe)}
               </Text>
             </View>
             <Text style={[styles.shuma, { color: pamja.fg }]}>{euroNeTekst(p.shuma)}</Text>
@@ -59,7 +60,7 @@ export function PagesaEVizites({ vizitaId, cmimi }: { vizitaId: string; cmimi: n
       })}
       <View style={styles.shenim}>
         <UrezaIcon name="shield" size={14} color={colors.textSecondary} strokeWidth={2.3} />
-        <Text style={styles.nen}>E shënuar nga Urëza ({cmimi} € për këtë vizitë). Në prototip pagesa bëhet jashtë aplikacionit.</Text>
+        <Text style={styles.nen}>{t.pagesa.shenuar(cmimi)}</Text>
       </View>
     </View>
   );
