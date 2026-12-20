@@ -8,7 +8,7 @@ import {
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { GpsKrahasimi, krahasimiIGps } from "@/components/GpsKrahasimi";
@@ -670,14 +670,21 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
   const gjendja = useAudioRecorderState(regjistruesi, 250);
   const [duke, setDuke] = useState(false); // saving
   const [gabim, setGabim] = useState<string | null>(null);
+  const [teCilesimet, setTeCilesimet] = useState(false); // the phone no longer asks: only Settings can allow it
   const sekonda = gjendja.durationMillis / 1000;
 
   async function fillo() {
     setGabim(null);
+    setTeCilesimet(false);
     try {
       const leja = await requestRecordingPermissionsAsync();
       if (!leja.granted) {
-        setGabim("Urëza nuk e ka lejen për mikrofonin. Lejoje te Cilësimet të telefonit dhe provo përsëri.");
+        setGabim(
+          leja.canAskAgain
+            ? "Pa lejen e mikrofonit nuk regjistrohet zëri. Shënimi nuk është i detyrueshëm: vizita dërgohet edhe me foto dhe GPS."
+            : "Urëza nuk e ka lejen për mikrofonin. Lejoje te Cilësimet, ose dërgoje vizitën vetëm me foto dhe GPS.",
+        );
+        setTeCilesimet(!leja.canAskAgain);
         return;
       }
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
@@ -745,6 +752,16 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
       )}
 
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
+      {teCilesimet ? (
+        <Pressable
+          style={styles.cilesimet}
+          onPress={() => void Linking.openSettings()}
+          accessibilityRole="button"
+          accessibilityLabel="Hap Cilësimet e telefonit për mikrofonin"
+        >
+          <Text style={styles.cilesimetText}>Hap Cilësimet</Text>
+        </Pressable>
+      ) : null}
 
       {regjistron ? (
         <Pressable
@@ -949,6 +966,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   ndaloText: { color: colors.white, fontSize: 16, fontFamily: font.w800 },
+  cilesimet: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center" },
+  cilesimetText: { color: colors.petrol, fontSize: 16, fontFamily: font.w800, textDecorationLine: "underline" },
   konfirmim: {
     minHeight: 56,
     flexDirection: "row",
