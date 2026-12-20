@@ -43,6 +43,7 @@ export function PronaKarta({
   onHistoria,
   onFoto,
   onUdhezime,
+  ndricuar = false,
 }: {
   prona: Prona;
   vizita: number; // how many visits this property has had
@@ -52,6 +53,7 @@ export function PronaKarta({
   onHistoria: () => void;
   onFoto?: () => void; // the owner adds or changes the property's own photo
   onUdhezime?: () => void; // the owner writes the key, emergency contact and limit (supabase/udhezimet.sql)
+  ndricuar?: boolean; // a petrol frame for a moment, when the card was opened from Ballina
 }) {
   const lloji = LLOJET_E_PRONES[prona.lloji];
 
@@ -160,6 +162,7 @@ export function PronaKarta({
           <UrezaIcon name="arrow" size={16} color={colors.white} strokeWidth={2.6} />
         </Pressable>
       </View>
+      {ndricuar ? <View style={styles.ndricimi} pointerEvents="none" /> : null}
     </View>
   );
 }
@@ -273,6 +276,16 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.09,
     shadowRadius: 16,
     elevation: 3,
+  },
+  ndricimi: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 22,
+    borderWidth: 3,
+    borderColor: colors.petrol,
   },
   // the picture across the whole card; the drawings are 4:3 and are cropped from the middle
   foto: { height: 150 },

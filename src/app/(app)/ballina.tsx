@@ -17,7 +17,7 @@ import { CMIMI_EURO, CMIMI_TEKST, VIZITA_E_PARE_TEKST } from "@/lib/kushtet";
 import { useProfili } from "@/lib/profili";
 import { SHERBIMET, type Sherbimi } from "@/lib/sherbimet";
 import type { Prona } from "@/lib/pronat";
-import { dataEPlote, dataNeTekst, dataShkurt, titulliIVizites, type LlojiVizites, type Vizita } from "@/lib/vizitat";
+import { dataEPlote, dataNeTekst, dataShkurt, titulliIVizites, type Vizita } from "@/lib/vizitat";
 
 // The earliest visit that is still ahead (today or later) and not finished.
 function vizitaERadhes(vizitat: Vizita[]): Vizita | null {
@@ -72,8 +72,6 @@ export default function Ballina() {
   const emri = profili?.emri?.trim().split(/\s+/)[0];
 
   const hapViziten = (id: string) => router.push({ pathname: "/vizita/[id]", params: { id } });
-  const kerko = (lloji: LlojiVizites, pronaId?: string) =>
-    router.push({ pathname: "/kerko-vizite", params: pronaId ? { lloji, pronaId } : { lloji } });
 
   return (
     <EkraniMeHero
@@ -209,7 +207,11 @@ export default function Ballina() {
           contentContainerStyle={styles.rrjedhaBrenda}
         >
           {pronat.map((prona) => (
-            <KartaEPrones key={prona.id} prona={prona} onPress={() => kerko(prona.lloji === "prindert" ? "kujdes" : "inspektim", prona.id)} />
+            <KartaEPrones
+              key={prona.id}
+              prona={prona}
+              onPress={() => router.navigate({ pathname: "/pronat", params: { prona: prona.id } })}
+            />
           ))}
           {burimiPronat === "supabase" ? (
             <Pressable
@@ -372,7 +374,7 @@ function KartaEPrones({ prona, onPress }: { prona: Prona; onPress: () => void })
       style={({ pressed }) => [styles.prona, pressed && styles.shtypur]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${prona.emri}, ${prona.vendi}. Kërko vizitë për këtë pronë.`}
+      accessibilityLabel={`${prona.emri}, ${prona.vendi}. Hap pronën te Pronat.`}
     >
       <View style={styles.pronaFoto}>
         <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto ?? prona.fotoEVizites} />
@@ -387,7 +389,7 @@ function KartaEPrones({ prona, onPress }: { prona: Prona; onPress: () => void })
         {prona.emri}
       </Text>
       <View style={styles.pronaFund}>
-        <Text style={styles.pronaCta}>Kërko vizitë</Text>
+        <Text style={styles.pronaCta}>Hap pronën</Text>
         <UrezaIcon name="arrow" size={16} color={colors.petrol} strokeWidth={2.6} />
       </View>
     </Pressable>

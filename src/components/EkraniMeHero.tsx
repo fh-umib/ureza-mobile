@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { createContext, useContext, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -18,18 +18,21 @@ export function useRevealOnFocus(): () => void {
 // Frame of the screens (Pronat, Ballina, ...): a plain petrol header with a kicker, a title and a
 // sentence, and a rounded sheet with the content (the professor's brand proposal: no starry sky,
 // no gradient). `kthehu` puts the back button on its own row above the kicker, so it never
-// covers the title, however long.
+// covers the title, however long. `deriNe` scrolls the page to a point in the sheet (its y from
+// the top of the sheet), e.g. to the property tapped on Ballina.
 export function EkraniMeHero({
   kicker,
   title,
   subtitle,
   kthehu,
+  deriNe,
   children,
 }: {
   kicker: string;
   title: string;
   subtitle?: string;
   kthehu?: { etiketa: string; onPress: () => void };
+  deriNe?: number | null;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -37,6 +40,13 @@ export function EkraniMeHero({
   const { keyboardHeight, revealSoon, trackScroll } = useKeyboardReveal((y) =>
     listRef.current?.scrollTo({ y, animated: true }),
   );
+  const lartesiaEKokes = useRef(0);
+
+  useEffect(() => {
+    if (deriNe == null) return;
+    // the sheet starts 24 px above the header's end (marginTop: -24); a little air above the card
+    listRef.current?.scrollTo({ y: Math.max(0, lartesiaEKokes.current - 24 + deriNe - 12), animated: true });
+  }, [deriNe]);
 
   return (
     <View style={styles.root}>
@@ -53,7 +63,12 @@ export function EkraniMeHero({
         scrollEventThrottle={16}
         contentContainerStyle={[styles.content, { paddingBottom: keyboardHeight }]}
       >
-        <View style={[styles.hero, { paddingTop: insets.top + 12 }]}>
+        <View
+          style={[styles.hero, { paddingTop: insets.top + 12 }]}
+          onLayout={(e) => {
+            lartesiaEKokes.current = e.nativeEvent.layout.height;
+          }}
+        >
           {kthehu ? (
             <Pressable
               onPress={kthehu.onPress}

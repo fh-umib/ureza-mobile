@@ -1,6 +1,14 @@
-import { useRouter } from "expo-router";
-import { useState, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type LayoutChangeEvent,
+} from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
@@ -28,8 +36,12 @@ const LLOJET: { vlera: Lloji; emri: string; ikona: EmriIIkones }[] = [
 
 const DITE_PA_KONTROLL = 45;
 
-function Hyrje({ i, children }: { i: number; children: ReactNode }) {
-  return <Animated.View entering={FadeInDown.delay(80 * Math.min(i, 8)).duration(420)}>{children}</Animated.View>;
+function Hyrje({ i, children, onLayout }: { i: number; children: ReactNode; onLayout?: (e: LayoutChangeEvent) => void }) {
+  return (
+    <Animated.View entering={FadeInDown.delay(80 * Math.min(i, 8)).duration(420)} onLayout={onLayout}>
+      {children}
+    </Animated.View>
+  );
 }
 
 export default function Pronat() {
@@ -38,6 +50,33 @@ export default function Pronat() {
   const [hapur, setHapur] = useState(false);
   const [fotoPer, setFotoPer] = useState<string | null>(null); // the property whose photo sheet is open
   const [udhezimePer, setUdhezimePer] = useState<string | null>(null); // … and whose instructions sheet
+
+  // Opened from a property on Ballina (?prona=<id>): scroll to its card and frame it for a moment,
+  // so the client lands on the property they tapped, with its actions, not at the top of the list.
+  const { prona: pronaEHapur } = useLocalSearchParams<{ prona?: string }>();
+  const pozicionet = useRef<Record<string, number>>({});
+  const [deriNe, setDeriNe] = useState<number | null>(null);
+  const [ndricuar, setNdricuar] = useState<string | null>(null);
+  const [pozicioniGati, setPozicioniGati] = useState(0); // counts card layouts, so the effect runs again
+
+  useEffect(() => {
+    if (!pronaEHapur) return;
+    const y = pozicionet.current[pronaEHapur];
+    if (y === undefined) return; // the card has not been laid out yet
+    setDeriNe(y);
+    setNdricuar(pronaEHapur);
+    router.setParams({ prona: undefined }); // tapping the tab later starts at the top again
+  }, [pronaEHapur, pozicioniGati, router]);
+
+  // the frame goes away after a moment (its own effect: clearing the parameter re-runs the one above)
+  useEffect(() => {
+    if (!ndricuar) return;
+    const t = setTimeout(() => {
+      setNdricuar(null);
+      setDeriNe(null);
+    }, 1600);
+    return () => clearTimeout(t);
+  }, [ndricuar]);
 
   const meGps = pronat.filter((p) => p.koordinatat).length;
   const kerkojneKontroll = pronat.filter((p) => {
@@ -49,7 +88,7 @@ export default function Pronat() {
     router.push({ pathname: "/kerko-vizite", params: { pronaId: p.id, lloji: p.lloji === "prindert" ? "kujdes" : "inspektim" } });
 
   return (
-    <EkraniMeHero kicker="PRONAT E FAMILJES" title="Pronat e mia" subtitle="Çdo pronë me ditarin e saj.">
+    <EkraniMeHero kicker="PRONAT E FAMILJES" title="Pronat e mia" subtitle="Çdo pronë me ditarin e saj." deriNe={deriNe}>
       {burimi === "demo" ? (
         <Text style={styles.demoNote}>
           Demonstrim: tabela `pronat` nuk është gati ende te Supabase, prandaj pronat nuk ruhen. Ekzekuto
@@ -94,7 +133,14 @@ export default function Pronat() {
       ) : null}
 
       {pronat.map((prona, i) => (
-        <Hyrje key={prona.id} i={i + 1}>
+        <Hyrje
+          key={prona.id}
+          i={i + 1}
+          onLayout={(e) => {
+            pozicionet.current[prona.id] = e.nativeEvent.layout.y;
+            if (prona.id === pronaEHapur) setPozicioniGati((n) => n + 1);
+          }}
+        >
           <PronaKarta
             prona={prona}
             vizita={vizitat.filter((v) => v.pronaId === prona.id).length}
@@ -108,6 +154,7 @@ export default function Pronat() {
             onHistoria={() => router.navigate("/oda")}
             onFoto={() => setFotoPer(prona.id)}
             onUdhezime={() => setUdhezimePer(prona.id)}
+            ndricuar={ndricuar === prona.id}
           />
         </Hyrje>
       ))}
