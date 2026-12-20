@@ -17,11 +17,10 @@ import { useDhenat } from "@/lib/dhenat";
 import { emriILlojit, LLOJET_E_MIKUT, useProfiliIPunes } from "@/lib/kontrata";
 import { mbledhTeDhenat, ndajTeDhenat } from "@/lib/eksporti";
 import { hapatEProfilit, plotesimi } from "@/lib/plotesimi";
-import { tekstetPer, useTekstet } from "@/i18n";
-import { EMRAT_E_ROLEVE, GJUHET, useProfili, type Gjuha, type Ndryshimet } from "@/lib/profili";
+import { dataMeOre, dataShkurt, tekstetPer, useTekstet } from "@/i18n";
+import { GJUHET, useProfili, type Gjuha, type Ndryshimet } from "@/lib/profili";
 import { dil, useSesioni } from "@/lib/sesioni";
 import { gabimiITelefonit, pastroTelefonin, TELEFONI_MAX } from "@/lib/telefoni";
-import { dataMeOre, dataShkurt } from "@/lib/vizitat";
 import { mesatarja, useVleresimetEMia, type BurimiIVleresimeve, type Vleresimi } from "@/lib/vleresimi";
 
 // "Profili im" (design: Profili): the completeness of the profile, the personal data, the
@@ -43,9 +42,10 @@ export default function Profili() {
   const vleresimet = useVleresimetEMia(roli === "miku");
   const emriRef = useRef<Fusha>(null);
   const telefoniRef = useRef<Fusha>(null);
+  const t = useTekstet();
 
   return (
-    <EkraniMeHero kicker="LLOGARIA" title="Profili im" subtitle="Të dhënat dhe cilësimet e tua.">
+    <EkraniMeHero kicker={t.profili.kicker} title={t.profili.titulli} subtitle={t.profili.nentitulli}>
       {profili ? (
         <>
           <KokaEProfilit puna={puna} vleresimet={vleresimet.lista} burimiVleresimeve={vleresimet.burimi} />
@@ -96,6 +96,7 @@ function KokaEProfilit({
 }) {
   const { perdoruesi } = useSesioni();
   const { profili } = useProfili();
+  const t = useTekstet();
   const verifikimi = useVerifikimiIm();
   const roli = profili?.roli ?? "klient";
   const r = ROLET[roli];
@@ -122,15 +123,15 @@ function KokaEProfilit({
             {perdoruesi?.email}
           </Text>
           <View style={styles.distinktivet}>
-            <View style={[styles.distinktiv, { backgroundColor: r.bg }]} accessible accessibilityLabel={`Roli: ${EMRAT_E_ROLEVE[roli]}`}>
+            <View style={[styles.distinktiv, { backgroundColor: r.bg }]} accessible accessibilityLabel={t.profili.roliEtiketa(t.profili.rolet[roli])}>
               <UrezaIcon name={r.ikona} size={14} color={r.fg} strokeWidth={2.4} />
-              <Text style={[styles.distinktivText, { color: r.fg }]}>{EMRAT_E_ROLEVE[roli]}</Text>
+              <Text style={[styles.distinktivText, { color: r.fg }]}>{t.profili.rolet[roli]}</Text>
             </View>
             {llojiTeksti ? (
               <View
                 style={[styles.distinktiv, styles.distinktivPuna, { backgroundColor: colors.ikonaBg }]}
                 accessible
-                accessibilityLabel={`Punon si: ${llojiTeksti}`}
+                accessibilityLabel={t.profili.punonSi(llojiTeksti)}
               >
                 <UrezaIcon name={llojiIkona} size={14} color={colors.petrol} strokeWidth={2.4} />
                 <Text style={[styles.distinktivText, { color: colors.petrol }]} numberOfLines={1}>
@@ -139,9 +140,9 @@ function KokaEProfilit({
               </View>
             ) : null}
             {eVerifikuar ? (
-              <View style={[styles.distinktiv, { backgroundColor: colors.okBg }]} accessible accessibilityLabel="I verifikuar nga ekipi i Urëzës">
+              <View style={[styles.distinktiv, { backgroundColor: colors.okBg }]} accessible accessibilityLabel={t.profili.verifikuarEtiketa}>
                 <UrezaIcon name="shield" size={14} color={colors.ok} strokeWidth={2.4} />
-                <Text style={[styles.distinktivText, { color: colors.ok }]}>I verifikuar</Text>
+                <Text style={[styles.distinktivText, { color: colors.ok }]}>{t.profili.verifikuar}</Text>
               </View>
             ) : null}
           </View>
@@ -154,9 +155,7 @@ function KokaEProfilit({
           style={styles.kokaYjet}
           accessible
           accessibilityLabel={
-            mes
-              ? `Vlerësimi nga klientët: ${mes} nga 5, nga ${vleresimet.length} ${vleresimet.length === 1 ? "vlerësim" : "vlerësime"}`
-              : "Ende pa vlerësime nga klientët"
+            mes ? t.profili.vleresimiEtiketa(mes, vleresimet.length) : t.profili.paVleresimeEtiketa
           }
         >
           <View style={styles.kokaYjetNumri}>
@@ -166,9 +165,7 @@ function KokaEProfilit({
           <View style={styles.flex1}>
             {mes ? <Yjet vlera={nrYjeve} madhesia={14} /> : null}
             <Text style={styles.kokaYjetTeksti}>
-              {mes
-                ? `${vleresimet.length} ${vleresimet.length === 1 ? "vlerësim" : "vlerësime"} nga klientët`
-                : "Ende pa vlerësime. Klienti të vlerëson pasi ta miratojë raportin."}
+              {mes ? t.profili.vleresimeNgaKlientet(vleresimet.length) : t.profili.paVleresime}
             </Text>
           </View>
         </View>
@@ -180,15 +177,16 @@ function KokaEProfilit({
 // The last few things clients wrote about the Miku's visits (only ratings with a comment).
 function KartaEKomenteve({ vleresimet }: { vleresimet: Vleresimi[] }) {
   const meKoment = vleresimet.filter((v) => (v.komenti ?? "").trim() !== "").slice(0, 3);
+  const t = useTekstet();
   if (meKoment.length === 0) return null;
   return (
     <View style={[styles.karta, styles.hije]}>
-      <TitulliIGrupit ikona="star" titulli="Çka thonë klientët" />
+      <TitulliIGrupit ikona="star" titulli={t.profili.caThone} />
       {meKoment.map((v, i) => (
         <View key={v.vizitaId} style={[styles.komenti, i > 0 && styles.komentiNdarje]}>
           <View style={styles.komentiKrye}>
             <Yjet vlera={v.yjet} madhesia={14} />
-            <Text style={styles.komentiData}>{dataShkurt(v.krijuarAt.slice(0, 10))}</Text>
+            <Text style={styles.komentiData}>{dataShkurt(t, v.krijuarAt.slice(0, 10))}</Text>
           </View>
           <Text style={styles.komentiTeksti}>“{v.komenti}”</Text>
         </View>
@@ -203,6 +201,7 @@ function KartaEPlotesimit({ emriRef, telefoniRef }: FushatEProfilit) {
   const { profili, cilesimet } = useProfili();
   const { pronat } = useDhenat();
   const roli = profili?.roli ?? "klient";
+  const t = useTekstet();
 
   const hapat = hapatEProfilit({
     roli,
@@ -222,11 +221,9 @@ function KartaEPlotesimit({ emriRef, telefoniRef }: FushatEProfilit) {
         <UnazaEProgresit perqindja={p.perqindja} />
         <View style={styles.kryeTekst}>
           <Text style={styles.progresiTitulli}>
-            {p.perqindja === 100 ? "Profili është i plotë" : "Plotëso profilin"}
+            {p.perqindja === 100 ? t.profili.iPlote : t.profili.ploteso}
           </Text>
-          <Text style={styles.ndihme}>
-            {p.kryer} nga {p.total} hapa të kryer.{p.perqindja === 100 ? " Faleminderit." : ""}
-          </Text>
+          <Text style={styles.ndihme}>{t.profili.hapaKryer(p.kryer, p.total, p.perqindja === 100)}</Text>
         </View>
       </View>
 
@@ -239,8 +236,8 @@ function KartaEPlotesimit({ emriRef, telefoniRef }: FushatEProfilit) {
               <Rreshti
                 key={h.etiketa}
                 ikona={shko?.ikona ?? (fusha === "telefoni" ? "phone" : fusha === "emri" ? "user" : "plus")}
-                titulli={h.etiketa}
-                nentitulli={h.keshille}
+                titulli={t.profili.hapat[h.etiketa]?.titulli ?? h.etiketa}
+                nentitulli={t.profili.hapat[h.etiketa]?.keshille ?? h.keshille}
                 onPress={
                   shko
                     ? () => router.navigate(shko.faqja)
@@ -272,12 +269,13 @@ function UnazaEProgresit({ perqindja }: { perqindja: number }) {
   const trashesia = 8;
   const r = (madhesia - trashesia) / 2;
   const perimetri = 2 * Math.PI * r;
+  const t = useTekstet();
   return (
     <View
       style={{ width: madhesia, height: madhesia }}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`Profili është ${perqindja}% i plotë`}
+      accessibilityLabel={t.profili.perqindja(perqindja)}
       accessibilityValue={{ min: 0, max: 100, now: perqindja }}
     >
       <Svg width={madhesia} height={madhesia}>
@@ -431,7 +429,7 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
   async function ruaj() {
     if (duke) return;
     const emriIPastruar = emri.trim();
-    const gEmri = emriIPastruar.length < 2 ? "Shkruaj emrin tënd (të paktën 2 shkronja)." : null;
+    const gEmri = emriIPastruar.length < 2 ? t.profili.gabimEmri : null;
     const gTelefoni = gabimiITelefonit(telefoni);
     setGabimEmri(gEmri);
     setGabimTelefoni(gTelefoni);
@@ -447,27 +445,27 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
     const gabim = await ruajTeDhenat(n);
     setDuke(false);
     setStatusi(gabim ? { gabim } : null);
-    if (!gabim) toast.sukses("Ndryshimet u ruajtën.");
+    if (!gabim) toast.sukses(t.profili.uRuajten);
   }
 
   return (
     <View style={[styles.karta, styles.hije]}>
-      <TitulliIGrupit ikona="user" titulli="Të dhënat" />
+      <TitulliIGrupit ikona="user" titulli={t.profili.teDhenat} />
 
       {!cilesimetNeLlogari ? (
         <View style={styles.shenim}>
           <UrezaIcon name="warning" size={20} color={colors.petrol} />
           <Text style={styles.shenimText}>
             {burimi === "demo"
-              ? "Tabela e profileve nuk është krijuar ende, ndaj të dhënat ruhen vetëm në këtë telefon."
-              : "Telefoni, gjuha dhe njoftimet ruhen vetëm në këtë telefon, sepse supabase/profili.sql nuk është ekzekutuar ende në Supabase."}
+              ? t.profili.paTabele
+              : t.profili.paSql}
           </Text>
         </View>
       ) : null}
 
       <View style={styles.forma}>
         <View style={styles.fusha}>
-          <Text style={styles.label}>Emri dhe mbiemri</Text>
+          <Text style={styles.label}>{t.profili.emriMbiemri}</Text>
           <View>
             <View style={styles.ikona} pointerEvents="none">
               <UrezaIcon name="user" size={22} color={colors.textSecondary} />
@@ -492,7 +490,7 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
               autoCapitalize="words"
               autoComplete="name"
               textContentType="name"
-              accessibilityLabel="Emri dhe mbiemri"
+              accessibilityLabel={t.profili.emriMbiemri}
             />
           </View>
           {gabimEmri ? <Text style={styles.gabim}>{gabimEmri}</Text> : null}
@@ -515,12 +513,12 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
             </View>
           </View>
           <Text style={styles.ndihme}>
-            Me këtë email hyn në llogari. Ndryshimi i tij nuk bëhet ende nga aplikacioni.
+            {t.profili.emailNdihme}
           </Text>
         </View>
 
         <View style={styles.fusha}>
-          <Text style={styles.label}>Telefoni</Text>
+          <Text style={styles.label}>{t.profili.telefoni}</Text>
           <View>
             <View style={styles.ikona} pointerEvents="none">
               <UrezaIcon name="phone" size={22} color={colors.textSecondary} />
@@ -552,13 +550,13 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
               keyboardType="phone-pad"
               autoComplete="tel"
               textContentType="telephoneNumber"
-              accessibilityLabel="Telefoni"
+              accessibilityLabel={t.profili.telefoni}
             />
           </View>
           {gabimTelefoni ? (
             <Text style={styles.gabim}>{gabimTelefoni}</Text>
           ) : (
-            <Text style={styles.ndihme}>Për njoftimet kur Miku vjen te prona. Nuk është e detyrueshme.</Text>
+            <Text style={styles.ndihme}>{t.profili.telefoniNdihme}</Text>
           )}
         </View>
 
@@ -596,14 +594,14 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
           onPress={ruaj}
           disabled={!eNdryshuar || duke}
           accessibilityRole="button"
-          accessibilityLabel="Ruaj ndryshimet"
+          accessibilityLabel={t.profili.ruaj}
           accessibilityState={{ disabled: !eNdryshuar || duke }}
         >
           {duke ? (
             <ActivityIndicator color={colors.white} />
           ) : (
             <>
-              <Text style={styles.primaryText}>Ruaj ndryshimet</Text>
+              <Text style={styles.primaryText}>{t.profili.ruaj}</Text>
               <UrezaIcon name="check" size={22} color={colors.white} strokeWidth={2.3} />
             </>
           )}
@@ -615,8 +613,8 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
       {profili && profili.roli !== "admin" ? (
         <Rreshti
           ikona="sparkle"
-          titulli="Ndrysho rolin"
-          nentitulli={`${profili.roli === "klient" ? "Provo aplikacionin si Miku" : "Provo aplikacionin si Klient"} me të njëjtën llogari (prototip).${burimi === "demo" ? " Roli ruhet vetëm në këtë telefon." : ""}`}
+          titulli={t.profili.ndryshoRolin}
+          nentitulli={t.profili.ndryshoRolinNen(profili.roli === "klient", burimi === "demo")}
           onPress={() => router.push("/roli")}
         />
       ) : null}
@@ -662,29 +660,30 @@ function NdezesIRuajtur({
 
 function KartaENjoftimeve() {
   const [gabim, setGabim] = useState<string | null>(null);
+  const t = useTekstet();
   return (
     <View style={[styles.karta, styles.hije]}>
-      <TitulliIGrupit ikona="bell" titulli="Njoftimet" />
-      <Text style={styles.ndihme}>Njoftimet nuk dërgohen ende. Zgjedhjet ruhen që të punojnë kur të aktivizohen.</Text>
+      <TitulliIGrupit ikona="bell" titulli={t.profili.njoftimet} />
+      <Text style={styles.ndihme}>{t.profili.njoftimetNdihme}</Text>
       <View style={styles.listaNdezesish}>
         <NdezesIRuajtur
           ikona="check"
-          titulli="Kur Miku e pranon detyrën"
-          nentitulli="Njoftim menjëherë."
+          titulli={t.profili.njoftoPranimin}
+          nentitulli={t.profili.njoftoPranimin2}
           fusha="njoftoPranimin"
           onGabim={setGabim}
         />
         <NdezesIRuajtur
           ikona="doc"
-          titulli="Kur raporti është gati"
-          nentitulli="Pas çdo vizite."
+          titulli={t.profili.njoftoRaportin}
+          nentitulli={t.profili.njoftoRaportin2}
           fusha="njoftoRaportin"
           onGabim={setGabim}
         />
         <NdezesIRuajtur
           ikona="clock"
-          titulli="Kujtesë para vizitës"
-          nentitulli="Një ditë më parë."
+          titulli={t.profili.njoftoKujtesen}
+          nentitulli={t.profili.njoftoKujtesen2}
           fusha="njoftoKujtesen"
           onGabim={setGabim}
         />
@@ -702,6 +701,7 @@ function KartaEPrivatesise() {
   const { perdoruesi } = useSesioni();
   const { profili, fshirjaKerkuar, kerkoFshirjen } = useProfili();
   const roli = profili?.roli ?? "klient";
+  const t = useTekstet();
   const [duke, setDuke] = useState(false);
   const [gabimShkarkimi, setGabimShkarkimi] = useState<string | null>(null);
   const [konfirmim, setKonfirmim] = useState(false);
@@ -738,46 +738,38 @@ function KartaEPrivatesise() {
 
   return (
     <View style={[styles.karta, styles.hije]}>
-      <TitulliIGrupit ikona="shield" titulli="Privatësia dhe pëlqimi" />
+      <TitulliIGrupit ikona="shield" titulli={t.profili.privatesia} />
 
       <View>
         {roli !== "admin" ? (
           <Rreshti
             ikona="doc"
-            titulli={roli === "miku" ? "Kushtet dhe kontrata" : "Kushtet e vizitës dhe pëlqimi"}
-            nentitulli={
-              roli === "miku"
-                ? "Kushtet e punës, përgjegjësia për dëmin dhe kontrata trepalëshe që pranon para çdo vizite."
-                : "Çmimi, përgjegjësia, afati 48 orë për kundërshtim dhe pëlqimi që jep në çdo kërkesë."
-            }
+            titulli={roli === "miku" ? t.profili.kushtetMiku : t.profili.kushtetKlienti}
+            nentitulli={roli === "miku" ? t.profili.kushtetMikuNen : t.profili.kushtetKlientiNen}
             onPress={() => router.push("/kushtet")}
           />
         ) : null}
 
         <Rreshti
           ikona="shield"
-          titulli="Njoftimi për privatësi"
-          nentitulli="Kush i përpunon të dhënat, pse, për sa kohë (90 ditë) dhe të drejtat e tua."
+          titulli={t.profili.njoftimiPrivatesi}
+          nentitulli={t.profili.njoftimiPrivatesiNen}
           onPress={() => router.push("/privatesia")}
         />
 
         {roli !== "admin" ? (
           <Rreshti
             ikona="eye"
-            titulli={roli === "klient" ? "Fotot ruhen vetëm në Odën time" : "Fotot e vizitave i sheh vetëm klienti"}
-            nentitulli={
-              roli === "klient"
-                ? "Përveç teje, i sheh Miku që i bëri dhe, vetëm kur kundërshton, admini."
-                : "Dhe ti, që i bëre. Admini vetëm kur klienti kundërshton."
-            }
-            shenja="Gjithmonë"
+            titulli={roli === "klient" ? t.profili.fototKlienti : t.profili.fototMiku}
+            nentitulli={roli === "klient" ? t.profili.fototKlientiNen : t.profili.fototMikuNen}
+            shenja={t.profili.gjithmone}
           />
         ) : null}
 
         <Rreshti
           ikona="download"
-          titulli="Shkarko të dhënat e mia"
-          nentitulli="Profili, pronat dhe vizitat në një skedar teksti."
+          titulli={t.profili.shkarko}
+          nentitulli={t.profili.shkarkoNen}
           duke={duke}
           onPress={shkarko}
         />
@@ -787,11 +779,8 @@ function KartaEPrivatesise() {
       {roli !== "admin" ? (
         fshirjaKerkuar ? (
           <View style={styles.kerkesa}>
-            <Text style={styles.kerkesaTitulli}>Kërkesa për fshirjen e llogarisë u dërgua</Text>
-            <Text style={styles.kerkesaText}>
-              Më {dataMeOre(fshirjaKerkuar)}. Ekipi i Urëzës e shqyrton dhe i fshin të dhënat e tua. Deri atëherë
-              llogaria punon normalisht.
-            </Text>
+            <Text style={styles.kerkesaTitulli}>{t.profili.fshirjaUDergua}</Text>
+            <Text style={styles.kerkesaText}>{t.profili.fshirjaTeksti(dataMeOre(t, fshirjaKerkuar))}</Text>
             {gabimFshirja ? <Text style={styles.gabim}>{gabimFshirja}</Text> : null}
             <Pressable
               style={[styles.dytesor, dukeFshirja && styles.disabled]}
@@ -802,15 +791,15 @@ function KartaEPrivatesise() {
               {dukeFshirja ? (
                 <ActivityIndicator color={colors.petrol} />
               ) : (
-                <Text style={styles.dytesorText}>Anulo kërkesën</Text>
+                <Text style={styles.dytesorText}>{t.profili.anuloKerkesen}</Text>
               )}
             </Pressable>
           </View>
         ) : (
           <Rreshti
             ikona="trash"
-            titulli="Fshij llogarinë"
-            nentitulli="Dërgon kërkesë te ekipi; të pyesim edhe një herë."
+            titulli={t.profili.fshij}
+            nentitulli={t.profili.fshijNen}
             ngjyra={colors.error}
             onPress={() => {
               setGabimFshirja(null);
@@ -820,26 +809,21 @@ function KartaEPrivatesise() {
         )
       ) : null}
 
-      <FletaModale hapur={konfirmim} mbyll={() => !dukeFshirja && setKonfirmim(false)} titulli="Të fshihet llogaria?">
-        <Text style={styles.ndihmeMadhe}>
-          Do t&apos;i dërgohet ekipit të Urëzës kërkesa për ta fshirë llogarinë tënde: profilin, pronat, vizitat, fotot
-          dhe zërat. Kjo nuk kthehet pas kur ekipi e kryen.
-        </Text>
-        <Text style={styles.ndihmeMadhe}>
-          Deri atëherë llogaria punon normalisht, dhe kërkesën mund ta anulosh këtu në Profil.
-        </Text>
+      <FletaModale hapur={konfirmim} mbyll={() => !dukeFshirja && setKonfirmim(false)} titulli={t.profili.teFshihet}>
+        <Text style={styles.ndihmeMadhe}>{t.profili.fshijTeksti1}</Text>
+        <Text style={styles.ndihmeMadhe}>{t.profili.fshijTeksti2}</Text>
         {gabimFshirja ? <Text style={styles.gabim}>{gabimFshirja}</Text> : null}
         <Pressable
           style={[styles.rrezik, dukeFshirja && styles.disabled]}
           onPress={() => void dergoKerkesen(true)}
           disabled={dukeFshirja}
           accessibilityRole="button"
-          accessibilityLabel="Dërgo kërkesën për fshirje"
+          accessibilityLabel={t.profili.dergoFshirjen}
         >
           {dukeFshirja ? (
             <ActivityIndicator color={colors.white} />
           ) : (
-            <Text style={styles.primaryText}>Dërgo kërkesën për fshirje</Text>
+            <Text style={styles.primaryText}>{t.profili.dergoFshirjen}</Text>
           )}
         </Pressable>
         <Pressable
@@ -847,9 +831,9 @@ function KartaEPrivatesise() {
           onPress={() => setKonfirmim(false)}
           disabled={dukeFshirja}
           accessibilityRole="button"
-          accessibilityLabel="Mos e fshi"
+          accessibilityLabel={t.profili.mosEFshi}
         >
-          <Text style={styles.dytesorText}>Mos e fshi</Text>
+          <Text style={styles.dytesorText}>{t.profili.mosEFshi}</Text>
         </Pressable>
       </FletaModale>
     </View>
@@ -862,17 +846,16 @@ function KartaEPrivatesise() {
 function KartaPaProfil({ onProvo }: { onProvo: () => void }) {
   const { perdoruesi } = useSesioni();
   const { burimi } = useProfili();
+  const t = useTekstet();
   return (
     <View style={styles.karta}>
-      <Text style={styles.titulli}>{burimi === "pa_lidhje" ? "Nuk u lidh me serverin" : "Po ngarkohet profili"}</Text>
+      <Text style={styles.titulli}>{burimi === "pa_lidhje" ? t.paLidhje.titulli : t.profili.ngarkohet}</Text>
       <Text style={styles.ndihmeMadhe}>
-        {burimi === "pa_lidhje"
-          ? "Kontrollo internetin dhe provo përsëri."
-          : `Të dhënat e ${perdoruesi?.email ?? "llogarisë"} po ngarkohen.`}
+        {burimi === "pa_lidhje" ? t.paLidhje.teksti : t.profili.ngarkohenTeDhenat(perdoruesi?.email ?? null)}
       </Text>
       {burimi === "pa_lidhje" ? (
         <Pressable style={styles.dytesor} onPress={onProvo} accessibilityRole="button">
-          <Text style={styles.dytesorText}>Provo përsëri</Text>
+          <Text style={styles.dytesorText}>{t.paLidhje.provo}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -882,13 +865,14 @@ function KartaPaProfil({ onProvo }: { onProvo: () => void }) {
 function DilButon() {
   const [duke, setDuke] = useState(false);
   const toast = useToast();
+  const t = useTekstet();
 
   async function dilNga() {
     setDuke(true);
     try {
       await dil();
     } catch (e) {
-      toast.gabim(`Dalja nuk u krye. ${(e as Error).message}`);
+      toast.gabim(t.profili.daljaGabim((e as Error).message));
     } finally {
       setDuke(false);
     }
@@ -900,14 +884,14 @@ function DilButon() {
       onPress={dilNga}
       disabled={duke}
       accessibilityRole="button"
-      accessibilityLabel="Dil nga llogaria"
+      accessibilityLabel={t.profili.dilEtiketa}
     >
       {duke ? (
         <ActivityIndicator color={colors.error} />
       ) : (
         <>
           <UrezaIcon name="logout" size={22} color={colors.error} strokeWidth={2.3} />
-          <Text style={styles.dilText}>Dil</Text>
+          <Text style={styles.dilText}>{t.profili.dil}</Text>
         </>
       )}
     </Pressable>
