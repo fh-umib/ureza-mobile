@@ -864,6 +864,15 @@ export const en: Tekstet = {
     gpsEtiketa: (tekst, metra) => `${tekst}. The property counts as reached when the GPS is within ${metra} metres.`,
   },
 
+  njoftimet: {
+    kanali: "Visits",
+    kujtesaTitulli: "A visit tomorrow",
+    kujtesa: (lloji, prona) => `${lloji} at ${prona}. Check the instructions and whether the Miku has a key.`,
+    lejo: "Allow notifications on this phone",
+    teFikura: "Notifications are turned off in the phone's settings, so they do not arrive.",
+    hapCilesimet: "Open the phone's settings",
+  },
+
   profili: {
     kicker: "ACCOUNT",
     titulli: "My profile",
@@ -906,7 +915,7 @@ export const en: Tekstet = {
     ndryshoRolinNen: (siMiku, demo) =>
       `${siMiku ? "Try the app as a Miku" : "Try the app as a Client"} with the same account (prototype).${demo ? " The role is saved only on this phone." : ""}`,
     njoftimet: "Notifications",
-    njoftimetNdihme: "Notifications are not sent yet. Your choices are saved so they work once they are switched on.",
+    njoftimetNdihme: "The notification reaches your phone even when the app is closed. The reminder comes at 18:00 the day before the visit.",
     njoftoPranimin: "When the Miku accepts the task",
     njoftoPranimin2: "Notify right away.",
     njoftoRaportin: "When the report is ready",
