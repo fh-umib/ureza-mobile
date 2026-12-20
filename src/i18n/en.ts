@@ -385,6 +385,38 @@ export const en: Tekstet = {
     pagesaEtiketa: (lloji, data, pagesa, marre) => `${lloji}, ${data}, ${pagesa}${marre ? `, received ${marre}` : ""}`,
   },
 
+  harta: {
+    titulli: "Map",
+    nentitulli: (prona, vizita) =>
+      `${prona} ${prona === 1 ? "property" : "properties"} · ${vizita} ${vizita === 1 ? "visit" : "visits"}`,
+    vizita: (n) => `${n} ${n === 1 ? "visit" : "visits"}`,
+    kerkoNje: "Request a visit",
+    kerko: "Request",
+    paProneMiku: "No property for now",
+    paProneMikuTeksti: "Properties appear here when there are open requests, or visits you have accepted.",
+    paProneTeksti: "Add the first one in Properties, e.g. the house or your parents, and you will see it on the map.",
+    shtoTeParen: "Add the first property",
+    vizitat: "Visits",
+    teGjithaKerkesat: "See all in Requests",
+    teGjithaOda: "See all in History",
+    paVizita: "No visits for this property yet.",
+    shfaqe: (emri, vendi) => `${emri}, ${vendi}. Show on the map.`,
+    gpsMiku: (k) => `${k}. Your GPS is compared with this point when you collect the evidence.`,
+    gpsKlienti: (k) => `${k}. The Miku's GPS is compared with this point (150 m radius).`,
+    qytetiMiku: (q) => `The property is marked only by town (${q}). The exact location appears once you accept the visit.`,
+    qytetiKlienti: (q) =>
+      `The property is marked only by town (${q}), not by address. Add the exact location to see it where it is and so the Miku's GPS is compared with it.`,
+    paVendMiku: "This property's place is not known on the map.",
+    paVendKlienti: (vendi) => `The place “${vendi}” is not known on the map. Add the property's coordinates to see it here.`,
+    googleMaps: "Open in Google Maps",
+    ndryshoVendin: "Change location",
+    shtoVendin: "Add the exact location",
+    sakte: "Exact location",
+    perafert: "Approximate location",
+    mungon: "The property is not on the map",
+    hapViziten: (lloji, data, statusi) => `${lloji}, ${data}, ${statusi}. Open the visit.`,
+  },
+
   profili: {
     kicker: "ACCOUNT",
     titulli: "My profile",

@@ -385,6 +385,38 @@ export const de: Tekstet = {
     pagesaEtiketa: (lloji, data, pagesa, marre) => `${lloji}, ${data}, ${pagesa}${marre ? `, erhalten ${marre}` : ""}`,
   },
 
+  harta: {
+    titulli: "Karte",
+    nentitulli: (prona, vizita) =>
+      `${prona} ${prona === 1 ? "Objekt" : "Objekte"} · ${vizita} ${vizita === 1 ? "Besuch" : "Besuche"}`,
+    vizita: (n) => `${n} ${n === 1 ? "Besuch" : "Besuche"}`,
+    kerkoNje: "Besuch anfragen",
+    kerko: "Anfragen",
+    paProneMiku: "Zurzeit kein Objekt",
+    paProneMikuTeksti: "Objekte erscheinen hier, wenn es offene Anfragen gibt oder Besuche, die du angenommen hast.",
+    paProneTeksti: "Füge unter Objekte das erste hinzu, z. B. das Haus oder die Eltern, und du siehst es auf der Karte.",
+    shtoTeParen: "Erstes Objekt hinzufügen",
+    vizitat: "Besuche",
+    teGjithaKerkesat: "Alle unter Anfragen ansehen",
+    teGjithaOda: "Alle im Verlauf ansehen",
+    paVizita: "Noch keine Besuche für dieses Objekt.",
+    shfaqe: (emri, vendi) => `${emri}, ${vendi}. Auf der Karte zeigen.`,
+    gpsMiku: (k) => `${k}. Dein GPS wird mit diesem Punkt verglichen, wenn du die Nachweise sammelst.`,
+    gpsKlienti: (k) => `${k}. Das GPS des Miku wird mit diesem Punkt verglichen (Radius 150 m).`,
+    qytetiMiku: (q) => `Das Objekt ist nur nach Stadt eingetragen (${q}). Der genaue Ort erscheint, sobald du den Besuch annimmst.`,
+    qytetiKlienti: (q) =>
+      `Das Objekt ist nur nach Stadt eingetragen (${q}), nicht nach Adresse. Füge den genauen Ort hinzu, damit du es dort siehst, wo es ist, und das GPS des Miku damit verglichen wird.`,
+    paVendMiku: "Der Ort dieses Objekts ist auf der Karte nicht bekannt.",
+    paVendKlienti: (vendi) => `Der Ort „${vendi}“ ist auf der Karte nicht bekannt. Füge die Koordinaten hinzu, um es hier zu sehen.`,
+    googleMaps: "In Google Maps öffnen",
+    ndryshoVendin: "Ort ändern",
+    shtoVendin: "Genauen Ort hinzufügen",
+    sakte: "Genauer Ort",
+    perafert: "Ungefährer Ort",
+    mungon: "Das Objekt ist nicht auf der Karte",
+    hapViziten: (lloji, data, statusi) => `${lloji}, ${data}, ${statusi}. Besuch öffnen.`,
+  },
+
   profili: {
     kicker: "KONTO",
     titulli: "Mein Profil",

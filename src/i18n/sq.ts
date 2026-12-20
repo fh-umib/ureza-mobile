@@ -390,6 +390,38 @@ export const sq = {
       `${lloji}, ${data}, ${pagesa}${marre ? `, marrë ${marre}` : ""}`,
   },
 
+  harta: {
+    titulli: "Harta",
+    nentitulli: (prona: number, vizita: number) =>
+      `${prona} ${prona === 1 ? "pronë" : "prona"} · ${vizita} ${vizita === 1 ? "vizitë" : "vizita"}`,
+    vizita: (n: number) => `${n} ${n === 1 ? "vizitë" : "vizita"}`,
+    kerkoNje: "Kërko një vizitë",
+    kerko: "Kërko",
+    paProneMiku: "Asnjë pronë për momentin",
+    paProneMikuTeksti: "Pronat shfaqen këtu kur ka kërkesa të hapura, ose vizita që ke pranuar.",
+    paProneTeksti: "Shto të parën te Pronat, p.sh. shtëpinë ose prindërit, dhe do ta shohësh në hartë.",
+    shtoTeParen: "Shto pronën e parë",
+    vizitat: "Vizitat",
+    teGjithaKerkesat: "Shiko të gjitha te Kërkesat",
+    teGjithaOda: "Shiko të gjitha te Oda",
+    paVizita: "Ende nuk ka vizita për këtë pronë.",
+    shfaqe: (emri: string, vendi: string) => `${emri}, ${vendi}. Shfaqe në hartë.`,
+    gpsMiku: (k: string) => `${k}. GPS-i yt krahasohet me këtë pikë kur mbledh dëshmitë.`,
+    gpsKlienti: (k: string) => `${k}. GPS-i i Mikut krahasohet me këtë pikë (rreze 150 m).`,
+    qytetiMiku: (q: string) => `Prona është shënuar vetëm sipas qytetit (${q}). Vendndodhja e saktë shfaqet pasi ta pranosh vizitën.`,
+    qytetiKlienti: (q: string) =>
+      `Prona është shënuar vetëm sipas qytetit (${q}), jo sipas adresës. Shto vendndodhjen e saktë që ta shohësh aty ku është dhe që GPS-i i Mikut të krahasohet me të.`,
+    paVendMiku: "Vendi i kësaj prone nuk njihet në hartë.",
+    paVendKlienti: (vendi: string) => `Vendi “${vendi}” nuk njihet në hartë. Shto koordinatat e pronës që ta shohësh këtu.`,
+    googleMaps: "Hape në Google Maps",
+    ndryshoVendin: "Ndrysho vendndodhjen",
+    shtoVendin: "Shto vendndodhjen e saktë",
+    sakte: "Vendndodhja e saktë",
+    perafert: "Vendndodhje e përafërt",
+    mungon: "Prona nuk është në hartë",
+    hapViziten: (lloji: string, data: string, statusi: string) => `${lloji}, ${data}, ${statusi}. Hap vizitën.`,
+  },
+
   profili: {
     kicker: "LLOGARIA",
     titulli: "Profili im",
