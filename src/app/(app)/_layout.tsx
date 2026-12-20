@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
+import { useTekstet } from "@/i18n";
 import { colors, font } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
 import { faqjaLejohet } from "@/lib/faqet";
@@ -17,12 +18,12 @@ export const unstable_settings = { anchor: "ballina" };
 
 // The roles that see each tab come from ROLET_E_FAQES (src/lib/faqet.ts), the same list the root
 // layout uses to send a user away from another role's screen.
-function tab(label: string, icon: IconName, faqja: string, roli: Roli, numri = 0) {
+function tab(label: string, icon: IconName, faqja: string, roli: Roli, numri = 0, teReja?: (n: number) => string) {
   return {
     title: label,
     // `href: null` hides the tab button for the other roles
     href: faqjaLejohet(roli, faqja) ? undefined : null,
-    tabBarAccessibilityLabel: numri > 0 ? `${label}, ${numri} ${numri === 1 ? "kërkesë e re" : "kërkesa të reja"}` : label,
+    tabBarAccessibilityLabel: numri > 0 && teReja ? `${label}, ${teReja(numri)}` : label,
     // the icon and its word sit together in one capsule; the active tab tints both, so the
     // word is never left behind under the icon
     tabBarIcon: ({ focused }: { focused: boolean }) => (
@@ -53,6 +54,7 @@ export default function AppTabs() {
   const insets = useSafeAreaInsets();
   const { profili } = useProfili();
   const roli: Roli = profili?.roli ?? "klient";
+  const t = useTekstet();
   // for a Miku: how many open requests wait, as an amber badge on Kërkesat (and in its label)
   const { vizitat } = useDhenat();
   const teReja = roli === "miku" ? vizitat.filter((v) => fazaEVizites(v) === "te_reja").length : 0;
@@ -82,15 +84,15 @@ export default function AppTabs() {
         tabBarIconStyle: { width: "100%", height: 56 },
       }}
     >
-      <Tabs.Screen name="ballina" options={tab("Ballina", "home", "/ballina", roli)} />
-      <Tabs.Screen name="miku" options={tab("Kërkesat", "list", "/miku", roli, teReja)} />
-      <Tabs.Screen name="puna" options={tab("Puna", "star", "/puna", roli)} />
-      <Tabs.Screen name="admini" options={tab("Paneli", "shield", "/admini", roli)} />
-      <Tabs.Screen name="njerezit" options={tab("Njerëzit", "users", "/njerezit", roli)} />
-      <Tabs.Screen name="pronat" options={tab("Pronat", "houses", "/pronat", roli)} />
-      <Tabs.Screen name="harta" options={tab("Harta", "map", "/harta", roli)} />
-      <Tabs.Screen name="oda" options={tab("Oda", "book", "/oda", roli)} />
-      <Tabs.Screen name="profili" options={tab("Profili", "user", "/profili", roli)} />
+      <Tabs.Screen name="ballina" options={tab(t.tabs.ballina, "home", "/ballina", roli)} />
+      <Tabs.Screen name="miku" options={tab(t.tabs.kerkesat, "list", "/miku", roli, teReja, t.tabs.teReja)} />
+      <Tabs.Screen name="puna" options={tab(t.tabs.puna, "star", "/puna", roli)} />
+      <Tabs.Screen name="admini" options={tab(t.tabs.paneli, "shield", "/admini", roli)} />
+      <Tabs.Screen name="njerezit" options={tab(t.tabs.njerezit, "users", "/njerezit", roli)} />
+      <Tabs.Screen name="pronat" options={tab(t.tabs.pronat, "houses", "/pronat", roli)} />
+      <Tabs.Screen name="harta" options={tab(t.tabs.harta, "map", "/harta", roli)} />
+      <Tabs.Screen name="oda" options={tab(t.tabs.oda, "book", "/oda", roli)} />
+      <Tabs.Screen name="profili" options={tab(t.tabs.profili, "user", "/profili", roli)} />
     </Tabs>
   );
 }

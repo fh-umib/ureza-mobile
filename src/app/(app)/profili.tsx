@@ -17,6 +17,7 @@ import { useDhenat } from "@/lib/dhenat";
 import { emriILlojit, LLOJET_E_MIKUT, useProfiliIPunes } from "@/lib/kontrata";
 import { mbledhTeDhenat, ndajTeDhenat } from "@/lib/eksporti";
 import { hapatEProfilit, plotesimi } from "@/lib/plotesimi";
+import { tekstetPer, useTekstet } from "@/i18n";
 import { EMRAT_E_ROLEVE, GJUHET, useProfili, type Gjuha, type Ndryshimet } from "@/lib/profili";
 import { dil, useSesioni } from "@/lib/sesioni";
 import { gabimiITelefonit, pastroTelefonin, TELEFONI_MAX } from "@/lib/telefoni";
@@ -393,11 +394,13 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
 
   const emriRuajtur = profili?.emri ?? "";
   const telefoniRuajtur = cilesimet.telefoni ?? "";
-  const gjuhaRuajtur = cilesimet.gjuha;
+  const t = useTekstet();
 
   const [emri, setEmri] = useState(emriRuajtur);
   const [telefoni, setTelefoni] = useState(telefoniRuajtur);
-  const [gjuha, setGjuha] = useState<Gjuha>(gjuhaRuajtur);
+  // the language is saved on its own, at the tap: the whole app switches at once
+  const gjuha = cilesimet.gjuha;
+  const [dukeGjuha, setDukeGjuha] = useState<Gjuha | null>(null);
   const [fokus, setFokus] = useState<"emri" | "telefoni" | null>(null);
   const [gabimEmri, setGabimEmri] = useState<string | null>(null);
   const [gabimTelefoni, setGabimTelefoni] = useState<string | null>(null);
@@ -406,20 +409,24 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
 
   // what is saved changed (the profile arrived, or the save worked): the form shows it.
   // Adjusted while rendering (not in an effect), so the old value never shows for a frame.
-  const [ruajturParaprak, setRuajturParaprak] = useState({ emri: emriRuajtur, telefoni: telefoniRuajtur, gjuha: gjuhaRuajtur });
-  if (
-    ruajturParaprak.emri !== emriRuajtur ||
-    ruajturParaprak.telefoni !== telefoniRuajtur ||
-    ruajturParaprak.gjuha !== gjuhaRuajtur
-  ) {
+  const [ruajturParaprak, setRuajturParaprak] = useState({ emri: emriRuajtur, telefoni: telefoniRuajtur });
+  if (ruajturParaprak.emri !== emriRuajtur || ruajturParaprak.telefoni !== telefoniRuajtur) {
     if (ruajturParaprak.emri !== emriRuajtur) setEmri(emriRuajtur);
     if (ruajturParaprak.telefoni !== telefoniRuajtur) setTelefoni(telefoniRuajtur);
-    if (ruajturParaprak.gjuha !== gjuhaRuajtur) setGjuha(gjuhaRuajtur);
-    setRuajturParaprak({ emri: emriRuajtur, telefoni: telefoniRuajtur, gjuha: gjuhaRuajtur });
+    setRuajturParaprak({ emri: emriRuajtur, telefoni: telefoniRuajtur });
   }
 
-  const eNdryshuar =
-    emri.trim() !== emriRuajtur || pastroTelefonin(telefoni) !== telefoniRuajtur || gjuha !== gjuhaRuajtur;
+  const eNdryshuar = emri.trim() !== emriRuajtur || pastroTelefonin(telefoni) !== telefoniRuajtur;
+
+  async function ndryshoGjuhen(kodi: Gjuha) {
+    if (kodi === gjuha || dukeGjuha) return;
+    setStatusi(null);
+    setDukeGjuha(kodi);
+    const gabim = await ruajTeDhenat({ gjuha: kodi });
+    setDukeGjuha(null);
+    if (gabim) setStatusi({ gabim });
+    else toast.sukses(tekstetPer(kodi).profili.gjuhaUNdrua);
+  }
 
   async function ruaj() {
     if (duke) return;
@@ -435,7 +442,6 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
     if (emriIPastruar !== emriRuajtur) n.emri = emriIPastruar;
     const telefoniIPastruar = pastroTelefonin(telefoni);
     if (telefoniIPastruar !== telefoniRuajtur) n.telefoni = telefoniIPastruar === "" ? null : telefoniIPastruar;
-    if (gjuha !== gjuhaRuajtur) n.gjuha = gjuha;
 
     setDuke(true);
     const gabim = await ruajTeDhenat(n);
@@ -558,22 +564,20 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
 
         <View style={styles.fusha}>
           <Text style={styles.label} nativeID="gjuha-etiketa">
-            Gjuha e raporteve
+            {t.profili.gjuha}
           </Text>
           <View style={styles.zgjedhesi}>
             <View pointerEvents="none">
               <UrezaIcon name="globe" size={22} color={colors.textSecondary} />
             </View>
             {GJUHET.map((g) => {
-              const aktive = g.kodi === gjuha;
+              const aktive = (dukeGjuha ?? gjuha) === g.kodi;
               return (
                 <Pressable
                   key={g.kodi}
                   style={[styles.gjuha, aktive && styles.gjuhaAktive]}
-                  onPress={() => {
-                    setGjuha(g.kodi);
-                    setStatusi(null);
-                  }}
+                  onPress={() => void ndryshoGjuhen(g.kodi)}
+                  disabled={dukeGjuha !== null}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: aktive }}
                   aria-checked={aktive}
@@ -584,7 +588,7 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
               );
             })}
           </View>
-          <Text style={styles.ndihme}>Raportet shkruhen shqip. Përkthimi vjen më vonë; zgjedhja jote ruhet.</Text>
+          <Text style={styles.ndihme}>{t.profili.gjuhaNdihme}</Text>
         </View>
 
         <Pressable

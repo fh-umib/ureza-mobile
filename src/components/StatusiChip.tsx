@@ -1,3 +1,4 @@
+import { useTekstet } from "@/i18n";
 import { STATUSET, type Statusi } from "@/lib/vizitat";
 
 import { ChipiIGjendjes, type ToniIGjendjes } from "./ui/ChipiIGjendjes";
@@ -14,6 +15,8 @@ const TONI: Record<Statusi, ToniIGjendjes> = {
 };
 
 export function StatusiChip({ statusi }: { statusi: Statusi }) {
+  const t = useTekstet();
   const s = STATUSET[statusi] ?? STATUSET.kerkuar;
-  return <ChipiIGjendjes toni={TONI[statusi] ?? "pret"} teksti={s.emri} ikona={s.icon} madhesia="e_madhe" />;
+  const teksti = t.statuset[statusi] ?? s.emri;
+  return <ChipiIGjendjes toni={TONI[statusi] ?? "pret"} teksti={teksti} ikona={s.icon} madhesia="e_madhe" />;
 }
