@@ -26,32 +26,21 @@ import { useMikuIVerifikuar } from "@/lib/admini";
 import { useNiveliIMikut } from "@/lib/niveli";
 import { DEKLARATA_E_MIKUT, useKontrata, useProfiliIPunes } from "@/lib/kontrata";
 import { pjesaEMikut } from "@/lib/kushtet";
+import { dataEPlote, dataShkurt, ditaRelative, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
-import { ditaRelative } from "@/lib/puna";
 import { useProfili } from "@/lib/profili";
-import {
-  TEKSTI_STATUSIT,
-  TEKSTI_STATUSIT_MIKU,
-  LLOJET_E_VIZITES,
-  dataEPlote,
-  dataShkurt,
-  titulliIVizites,
-  type Vizita,
-} from "@/lib/vizitat";
+import { LLOJET_E_VIZITES, type Vizita } from "@/lib/vizitat";
 import type { Prona } from "@/lib/pronat";
 
 // Details of one visit (design: Detajet): summary, evidence and history in three tabs.
 type Tab = "permbledhje" | "deshmi" | "historiku";
 
-const TABET: { vlera: Tab; emri: string }[] = [
-  { vlera: "permbledhje", emri: "Përmbledhje" },
-  { vlera: "deshmi", emri: "Dëshmi" },
-  { vlera: "historiku", emri: "Historiku" },
-];
+const TABET: Tab[] = ["permbledhje", "deshmi", "historiku"];
 
 export default function DetajetEVizites() {
   const router = useRouter();
   const toast = useToast();
+  const tx = useTekstet();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { vizitat, pronat, burimiVizitat, anuloVizite, filloVizite } = useDhenat();
   const { profili } = useProfili();
@@ -69,20 +58,20 @@ export default function DetajetEVizites() {
   // the client sees whether their Miku is verified (supabase/besimi.sql)
   const mikuVerifikuar = useMikuIVerifikuar(!eMiku && !eAdmin ? (vizita?.mikuId ?? null) : null);
   const niveliIMikut = useNiveliIMikut(!eMiku ? (vizita?.mikuId ?? null) : null);
-  const mbrapa = { etiketa: "Mbrapa", onPress: () => router.back() };
+  const mbrapa = { etiketa: tx.vizita.mbrapa, onPress: () => router.back() };
 
   if (!vizita) {
     return (
-      <EkraniMeHero kicker="VIZITA" title="Vizita" kthehu={mbrapa}>
+      <EkraniMeHero kicker={tx.vizita.kicker} title={tx.vizita.titulli} kthehu={mbrapa}>
         {burimiVizitat === "duke_ngarkuar" ? (
           <SkeletiIFaqes rreshta={2} />
         ) : (
           <GjendjaBosh
             toni="gabim"
             ikona="warning"
-            titulli="Kjo vizitë nuk u gjet"
-            teksti="Ndoshta u anulua. Kthehu për të parë vizitat e tua."
-            veprimi={{ etiketa: "Kthehu", onPress: mbrapa.onPress }}
+            titulli={tx.vizita.paGjetur}
+            teksti={tx.vizita.paGjeturTeksti}
+            veprimi={{ etiketa: tx.vizita.kthehu, onPress: mbrapa.onPress }}
           />
         )}
       </EkraniMeHero>
@@ -97,17 +86,17 @@ export default function DetajetEVizites() {
   const shqyrtuar = vizita.statusi === "kundershtuar" && vizita.shqyrtuarAt !== null;
   const tekstiIStatusit = eAdmin
     ? shqyrtuar
-      ? "Ti e shqyrtove këtë rast. Vendimi u shfaqet klientit dhe Mikut."
-      : "Klienti e kundërshtoi raportin. Lexo arsyen, shiko dëshmitë dhe vendos."
+      ? tx.vizita.adminiShqyrtoi
+      : tx.vizita.adminiVendos
     : shqyrtuar
       ? eMiku
-        ? "Klienti e kundërshtoi raportin dhe admini e shqyrtoi rastin."
-        : "Ti e kundërshtove raportin dhe admini e shqyrtoi rastin."
+        ? tx.vizita.shqyrtuarMiku
+        : tx.vizita.shqyrtuarKlienti
       : eMiku
-        ? (TEKSTI_STATUSIT_MIKU[vizita.statusi] ?? TEKSTI_STATUSIT[vizita.statusi])
+        ? tx.vizita.statusiMiku[vizita.statusi]
         : vizita.statusi === "pranuar" && vizita.mikuEmri
-          ? `${vizita.mikuEmri} e pranoi kërkesën dhe do të shkojë në datën e caktuar.`
-          : TEKSTI_STATUSIT[vizita.statusi];
+          ? tx.vizita.pranuarNga(vizita.mikuEmri)
+          : tx.vizita.statusi[vizita.statusi];
 
   async function anulo() {
     if (!vizita || duke) return;
@@ -121,7 +110,7 @@ export default function DetajetEVizites() {
       return;
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    toast.sukses("Vizita u anulua.");
+    toast.sukses(tx.vizita.uAnulua);
     router.back();
   }
 
@@ -146,16 +135,17 @@ export default function DetajetEVizites() {
 
   return (
     <EkraniMeHero
-      kicker={raportiGati && tab === "permbledhje" ? "RAPORTI I VIZITËS" : `VIZITA · ${TABET.find((t) => t.vlera === tab)?.emri.toUpperCase()}`}
-      title={titulliIVizites(vizita.lloji)}
-      subtitle={`${prona?.emri ?? "Prona"} · ${dataShkurt(vizita.data)}`}
+      kicker={raportiGati && tab === "permbledhje" ? tx.vizita.raportiKicker : tx.vizita.kickerTab(tx.vizita.tabet[tab])}
+      title={tx.llojet[vizita.lloji]}
+      subtitle={`${prona?.emri ?? tx.vizita.prona} · ${dataShkurt(tx, vizita.data)}`}
       kthehu={mbrapa}
     >
       {/* the house on top of the visit, so the Miku can recognise it on site */}
       <FotoEShtepise prona={prona} lartesia={170} />
 
       <View style={styles.tabet} accessibilityRole="tablist">
-        {TABET.map((t) => {
+        {TABET.map((vlera) => {
+          const t = { vlera, emri: tx.vizita.tabet[vlera] };
           const aktiv = t.vlera === tab;
           return (
             <Pressable
@@ -179,7 +169,7 @@ export default function DetajetEVizites() {
           {sapoPranuar && vizita.statusi === "pranuar" ? (
             <View style={styles.sukses}>
               <UrezaIcon name="check" size={20} color={colors.ok} strokeWidth={2.6} />
-              <Text style={styles.suksesText}>Ke pranuar detyrën. Klienti e sheh emrin tënd te vizita.</Text>
+              <Text style={styles.suksesText}>{tx.vizita.kePranuar}</Text>
             </View>
           ) : null}
 
@@ -193,29 +183,29 @@ export default function DetajetEVizites() {
           {raportiGati ? <PermbledhjaERaportit vizita={vizita} onShikoDeshmite={() => setTab("deshmi")} /> : null}
 
           <View style={styles.karta}>
-            <Text style={styles.titulli}>{eMiku ? "Çka kërkon klienti" : eAdmin ? "Çka kërkoi klienti" : "Çka kërkove"}</Text>
+            <Text style={styles.titulli}>{eMiku ? tx.vizita.caKerkonKlienti : eAdmin ? tx.vizita.caKerkoiKlienti : tx.vizita.caKerkove}</Text>
             <Text style={styles.udhezime}>{vizita.udhezime}</Text>
-            <Rresht etiketa="Lloji" vlera={titulliIVizites(vizita.lloji)} />
-            <Rresht etiketa="Data" vlera={dataEPlote(vizita.data)} />
+            <Rresht etiketa={tx.vizita.lloji} vlera={tx.llojet[vizita.lloji]} />
+            <Rresht etiketa={tx.vizita.data} vlera={dataEPlote(tx, vizita.data)} />
             <Rresht
-              etiketa="Çmimi"
+              etiketa={tx.vizita.cmimi}
               vlera={`${vizita.cmimi} €`}
               shenja={
                 vizita.urgjente
-                  ? { ikona: "bolt", teksti: "Urgjente", bg: colors.amber, fg: colors.ink }
+                  ? { ikona: "bolt", teksti: tx.vizita.urgjente, bg: colors.amber, fg: colors.ink }
                   : vizita.paketaLloji
-                    ? { ikona: "clock", teksti: "Paketë mujore", bg: colors.ikonaBg, fg: colors.petrol }
+                    ? { ikona: "clock", teksti: tx.vizita.paketeMujore, bg: colors.ikonaBg, fg: colors.petrol }
                     : undefined
               }
             />
             {eMiku ? (
               <Rresht
-                etiketa="Fiton nga kjo vizitë"
+                etiketa={tx.vizita.fiton}
                 vlera={`${pjesaEMikut(vizita)} €`}
-                shenja={{ ikona: "star", teksti: "Pas miratimit", bg: colors.okBg, fg: colors.ok }}
+                shenja={{ ikona: "star", teksti: tx.vizita.pasMiratimit, bg: colors.okBg, fg: colors.ok }}
               />
             ) : null}
-            <Rresht etiketa="Prona" vlera={prona?.emri ?? "Prona"} fundit />
+            <Rresht etiketa={tx.vizita.prona} vlera={prona?.emri ?? tx.vizita.prona} fundit />
           </View>
 
           {/* the property's standing instructions: the Miku reads them while the visit is open */}
@@ -238,9 +228,9 @@ export default function DetajetEVizites() {
                 disabled={duke}
                 accessibilityRole="button"
               >
-                {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.primaryText}>Fillo vizitën</Text>}
+                {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.primaryText}>{tx.vizita.fillo}</Text>}
               </Pressable>
-              <Text style={styles.ndihme}>Shtype kur të jesh te prona: pastaj mbledh GPS-in, fotot dhe shënimin zanor.</Text>
+              <Text style={styles.ndihme}>{tx.vizita.filloNdihme}</Text>
             </View>
           ) : null}
 
@@ -250,7 +240,7 @@ export default function DetajetEVizites() {
               onPress={() => router.push({ pathname: "/deshmia/[id]", params: { id: vizita.id } })}
               accessibilityRole="button"
             >
-              <Text style={styles.primaryText}>Vazhdo me dëshmitë</Text>
+              <Text style={styles.primaryText}>{tx.vizita.vazhdo}</Text>
             </Pressable>
           ) : null}
 
@@ -271,13 +261,13 @@ export default function DetajetEVizites() {
               {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
               {!konfirmo ? (
                 <Pressable style={styles.anuloButon} onPress={() => setKonfirmo(true)} accessibilityRole="button">
-                  <Text style={styles.anuloText}>Anulo kërkesën</Text>
+                  <Text style={styles.anuloText}>{tx.vizita.anuloKerkesen}</Text>
                 </Pressable>
               ) : (
                 <View style={styles.konfirmim}>
                   <View style={styles.konfirmimTekst}>
                     <UrezaIcon name="warning" size={20} color={colors.vizita} />
-                    <Text style={styles.konfirmimLabel}>Ta anulojmë këtë kërkesë? Nuk mund të kthehet.</Text>
+                    <Text style={styles.konfirmimLabel}>{tx.vizita.anuloPyetje}</Text>
                   </View>
                   <Pressable
                     style={[styles.anuloButon, styles.anuloPlote, duke && styles.disabled]}
@@ -285,10 +275,10 @@ export default function DetajetEVizites() {
                     disabled={duke}
                     accessibilityRole="button"
                   >
-                    {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.anuloPloteText}>Po, anuloje</Text>}
+                    {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.anuloPloteText}>{tx.vizita.poAnuloje}</Text>}
                   </Pressable>
                   <Pressable style={styles.jo} onPress={() => setKonfirmo(false)} disabled={duke} accessibilityRole="button">
-                    <Text style={styles.joText}>Jo, e mbaj</Text>
+                    <Text style={styles.joText}>{tx.vizita.joEMbaj}</Text>
                   </Pressable>
                 </View>
               )}
@@ -307,15 +297,13 @@ export default function DetajetEVizites() {
 
 // The Miku's page for a new request: what the client asks, what evidence to send, and the
 // buttons to accept or leave it.
-const DESHMITE: { icon: IconName; titulli: string; nen: string }[] = [
-  { icon: "pin", titulli: "Vendndodhja GPS", nen: "Me orën e saktë të vizitës" },
-  { icon: "camera", titulli: "Foto live", nen: "Vetëm nga kamera, kurrë nga galeria" },
-  { icon: "mic", titulli: "Shënim zanor", nen: "Çka pe, në fjalët e tua" },
-];
+const IKONAT_E_DESHMIVE: IconName[] = ["pin", "camera", "mic"];
 
 function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Prona; onPranuar: () => void }) {
   const router = useRouter();
   const toast = useToast();
+  const tx = useTekstet();
+  const DESHMITE = tx.vizita.deshmite.map((d, i) => ({ ...d, icon: IKONAT_E_DESHMIVE[i] }));
   const { pranoVizite } = useDhenat();
   const puna = useProfiliIPunes();
   const [kontrata, setKontrata] = useState(false);
@@ -324,17 +312,17 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
   // without "Si punon si Miku" the contract has no party; the database refuses the acceptance too
   const paProfil = puna.gati && !puna.profili?.lloji;
   const ikonaELlojit = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
-  const dita = ditaRelative(vizita.data);
-  const sot = dita === "Sot";
+  const dita = ditaRelative(tx, vizita.data);
+  const sot = dita === tx.miku.dita.sot;
 
   async function prano() {
     if (duke) return;
     if (paProfil) {
-      setGabim("Së pari plotëso “Si punon si Miku” te Profili.");
+      setGabim(tx.vizita.gabimProfili);
       return;
     }
     if (!kontrata) {
-      setGabim("Lexo kontratën dhe shëno që e pranon, pastaj prano detyrën.");
+      setGabim(tx.vizita.gabimKontrata);
       return;
     }
     setDuke(true);
@@ -347,23 +335,23 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
       return;
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    toast.sukses("E pranove detyrën. Kontrata u krijua.");
+    toast.sukses(tx.vizita.uPranua);
     onPranuar();
   }
 
   return (
     <EkraniMeHero
-      kicker="KËRKESË E RE · MIKU"
-      title={titulliIVizites(vizita.lloji)}
-      subtitle={`${prona?.emri ?? "Prona"} · ${dataShkurt(vizita.data)}`}
-      kthehu={{ etiketa: "Mbrapa", onPress: () => router.back() }}
+      kicker={tx.vizita.kerkeseERe}
+      title={tx.llojet[vizita.lloji]}
+      subtitle={`${prona?.emri ?? tx.vizita.prona} · ${dataShkurt(tx, vizita.data)}`}
+      kthehu={{ etiketa: tx.vizita.mbrapa, onPress: () => router.back() }}
     >
       {/* what the Miku earns, when and what kind of visit: the three things that decide a yes */}
       <View style={styles.fitimi}>
         <View style={styles.fitimiKrye}>
           <View style={styles.flex}>
-            <Text style={styles.fitimiKicker}>FITON NGA KJO VIZITË</Text>
-            <Text style={styles.fitimiShuma} accessibilityLabel={`${pjesaEMikut(vizita)} euro`}>
+            <Text style={styles.fitimiKicker}>{tx.vizita.fitonKicker}</Text>
+            <Text style={styles.fitimiShuma} accessibilityLabel={tx.vizita.euro(pjesaEMikut(vizita))}>
               {pjesaEMikut(vizita)}
               <Text style={styles.fitimiEuro}> €</Text>
             </Text>
@@ -372,37 +360,39 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
             <UrezaIcon name={ikonaELlojit} size={30} color={colors.white} />
           </View>
         </View>
-        <Text style={styles.fitimiNen}>Pasi klienti ta miratojë raportin. Klienti paguan {vizita.cmimi} €{vizita.paketaId ? " (paketë mujore)" : vizita.urgjente ? " (urgjente: shko sot ose nesër)" : ""}.</Text>
+        <Text style={styles.fitimiNen}>
+          {tx.vizita.pasiMiraton(vizita.cmimi, vizita.paketaId ? "paketa" : vizita.urgjente ? "urgjente" : null)}
+        </Text>
         <View style={styles.fitimiChipat}>
           <View style={[styles.fitimiChip, sot && styles.fitimiChipSot]}>
             <UrezaIcon name="clock" size={14} color={sot ? colors.ink : colors.white} strokeWidth={2.4} />
             <Text style={[styles.fitimiChipTeksti, sot && styles.fitimiChipTekstiSot]}>
-              {dita} · {dataShkurt(vizita.data)}
+              {dita} · {dataShkurt(tx, vizita.data)}
             </Text>
           </View>
           <View style={styles.fitimiChip}>
             <UrezaIcon name={ikonaELlojit} size={14} color={colors.white} strokeWidth={2.4} />
-            <Text style={styles.fitimiChipTeksti}>{titulliIVizites(vizita.lloji)}</Text>
+            <Text style={styles.fitimiChipTeksti}>{tx.llojet[vizita.lloji]}</Text>
           </View>
           {vizita.urgjente ? (
             <View style={[styles.fitimiChip, styles.fitimiChipSot]}>
               <UrezaIcon name="bolt" size={14} color={colors.ink} strokeWidth={2.4} />
-              <Text style={[styles.fitimiChipTeksti, styles.fitimiChipTekstiSot]}>Urgjente</Text>
+              <Text style={[styles.fitimiChipTeksti, styles.fitimiChipTekstiSot]}>{tx.vizita.urgjente}</Text>
             </View>
           ) : null}
         </View>
       </View>
 
       <View style={styles.karta}>
-        <Text style={styles.titulli}>Çka kërkon klienti</Text>
+        <Text style={styles.titulli}>{tx.vizita.caKerkonKlienti}</Text>
         <Text style={styles.udhezime}>{vizita.udhezime}</Text>
-        <Rresht etiketa="Data" vlera={dataEPlote(vizita.data)} />
-        <Rresht etiketa="Prona" vlera={prona ? `${prona.emri}, ${prona.vendi}` : "Prona"} fundit />
+        <Rresht etiketa={tx.vizita.data} vlera={dataEPlote(tx, vizita.data)} />
+        <Rresht etiketa={tx.vizita.prona} vlera={prona ? `${prona.emri}, ${prona.vendi}` : tx.vizita.prona} fundit />
       </View>
 
       <View style={styles.karta}>
         <View style={styles.kontrataKrye}>
-          <Text style={[styles.titulli, styles.flex]}>Dëshmitë që do t&apos;i dërgosh</Text>
+          <Text style={[styles.titulli, styles.flex]}>{tx.vizita.deshmiteQeDergon}</Text>
           <View style={styles.numriDeshmive}>
             <Text style={styles.numriDeshmiveTeksti}>3</Text>
           </View>
@@ -421,16 +411,8 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
             </View>
           </View>
         ))}
-        <Text style={styles.tekst}>
-          Kur të jesh te prona në datën e vizitës, shtyp “Fillo vizitën” dhe mblidhi këtu. Raporti dërgohet vetëm kur ka
-          GPS, të paktën një foto dhe shënimin zanor.
-        </Text>
-        {vizita.lloji === "kujdes" ? (
-          <Text style={styles.tekst}>
-            Te prindërit: para fotove dhe zërit e pyet vetë personin a pajtohet, dhe e shënon në aplikacion. Nëse nuk
-            pajtohet, ndalesh dhe dërgon vetëm GPS-in dhe raportin.
-          </Text>
-        ) : null}
+        <Text style={styles.tekst}>{tx.vizita.kurTeJesh}</Text>
+        {vizita.lloji === "kujdes" ? <Text style={styles.tekst}>{tx.vizita.tePrinderit}</Text> : null}
       </View>
 
       <View style={styles.karta}>
@@ -438,32 +420,30 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
           <View style={styles.deshmiIkona}>
             <UrezaIcon name="doc" size={22} color={colors.petrol} />
           </View>
-          <Text style={[styles.titulli, styles.flex]}>Kontrata trepalëshe</Text>
+          <Text style={[styles.titulli, styles.flex]}>{tx.vizita.kontrataTrepaleshe}</Text>
         </View>
-        <PikaEKontrates tekst={`Palët: ti, klienti dhe Urëza. Nga ${vizita.cmimi} € ti merr ${pjesaEMikut(vizita)} €, pasi të konfirmohet vizita.`} />
-        <PikaEKontrates tekst="Dëm me faj gjatë vizitës: vendos ligji sipas rrethanave. Me qëllim ose nga pakujdesia e rëndë, përgjegjësia nuk përjashtohet." />
-        <PikaEKontrates tekst="Punon i pavarur, jo si punonjës i Urëzës, 08:00–20:00, dhe mund ta refuzosh punën e rrezikshme." />
+        <PikaEKontrates tekst={tx.vizita.palet(vizita.cmimi, pjesaEMikut(vizita))} />
+        <PikaEKontrates tekst={tx.vizita.demi} />
+        <PikaEKontrates tekst={tx.vizita.pavarur} />
         <Pressable
           style={styles.kontrataLidhje}
           onPress={() => router.push({ pathname: "/kontrata/[id]", params: { id: vizita.id } })}
           accessibilityRole="link"
         >
-          <Text style={styles.kontrataLidhjeTeksti}>Hap kontratën dhe gjeneroje si PDF</Text>
+          <Text style={styles.kontrataLidhjeTeksti}>{tx.vizita.hapKontratenPdf}</Text>
           <UrezaIcon name="arrow" size={16} color={colors.petrol} strokeWidth={2.6} />
         </Pressable>
         {paProfil ? (
           <Pressable style={styles.paProfil} onPress={() => router.push("/profili")} accessibilityRole="button">
             <UrezaIcon name="warning" size={18} color={colors.kujdes} strokeWidth={2.2} />
-            <Text style={styles.paProfilTeksti}>
-              Së pari plotëso “Si punon si Miku” te Profili (kompani, individ, student ose mjeshtër).
-            </Text>
+            <Text style={styles.paProfilTeksti}>{tx.vizita.paProfil}</Text>
             <UrezaIcon name="chevron" size={18} color={colors.kujdes} strokeWidth={2.4} />
           </Pressable>
         ) : (
           <Kutia
             zgjedhur={kontrata}
             onPress={() => setKontrata((x) => !x)}
-            teksti={`${DEKLARATA_E_MIKUT} (Kontrata trepalëshe, me kushtet e punës dhe përgjegjësinë për dëmin.)`}
+            teksti={`${DEKLARATA_E_MIKUT} ${tx.vizita.deklarataShenim}`}
           />
         )}
       </View>
@@ -472,14 +452,14 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
 
       {/* strong yes, quiet no: the Miku should never accept by accident or hunt for the way out */}
       <Butoni
-        etiketa={`Prano detyrën · ${pjesaEMikut(vizita)} €`}
+        etiketa={tx.vizita.prano(pjesaEMikut(vizita))}
         ikonaMajtas="check"
         onPress={prano}
         duke={duke}
         style={(!kontrata || paProfil) && styles.disabled}
-        accessibilityLabel={`Prano detyrën, fiton ${pjesaEMikut(vizita)} euro`}
+        accessibilityLabel={tx.vizita.pranoEtiketa(pjesaEMikut(vizita))}
       />
-      <Butoni etiketa="Jo tani" varianti="i_lehte" onPress={() => router.back()} joAktiv={duke} />
+      <Butoni etiketa={tx.vizita.joTani} varianti="i_lehte" onPress={() => router.back()} joAktiv={duke} />
     </EkraniMeHero>
   );
 }
@@ -487,6 +467,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
 // The contract of the visit: who has accepted it, and the way to read it.
 function KartaEKontrates({ vizitaId }: { vizitaId: string }) {
   const router = useRouter();
+  const tx = useTekstet();
   const { burimi, dhenat } = useKontrata(vizitaId);
   if (burimi === "duke_ngarkuar") return null;
   const klienti = dhenat?.pelqimiAt ?? null;
@@ -497,30 +478,30 @@ function KartaEKontrates({ vizitaId }: { vizitaId: string }) {
       style={styles.karta}
       onPress={() => router.push({ pathname: "/kontrata/[id]", params: { id: vizitaId } })}
       accessibilityRole="button"
-      accessibilityLabel="Hap kontratën e vizitës"
+      accessibilityLabel={tx.vizita.hapKontratenEtiketa}
     >
       <View style={styles.kontrataKrye}>
         <View style={styles.deshmiIkona}>
           <UrezaIcon name="doc" size={22} color={colors.petrol} />
         </View>
         <View style={styles.flex}>
-          <Text style={styles.titulli}>Kontrata</Text>
+          <Text style={styles.titulli}>{tx.vizita.kontrata}</Text>
           <Text style={styles.tekst}>
             {burimi === "mungon"
-              ? "Kushtet mes teje dhe Mikut për këtë vizitë."
+              ? tx.vizita.kontrataMungon
               : teDy
-                ? "E pranuar nga të dy palët."
+                ? tx.vizita.kontrataTeDy
                 : miku === null
-                  ? "Pret që Miku ta pranojë."
-                  : "Pret pranimin e klientit."}
+                  ? tx.vizita.kontrataPretMikun
+                  : tx.vizita.kontrataPretKlientin}
           </Text>
         </View>
         <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
       </View>
       {burimi === "supabase" ? (
         <View style={styles.kontrataPalet}>
-          <ShenjaEPales emri="Klienti" kur={klienti} />
-          <ShenjaEPales emri="Miku" kur={miku} />
+          <ShenjaEPales emri={tx.vizita.klienti} kur={klienti} />
+          <ShenjaEPales emri={tx.vizita.miku} kur={miku} />
         </View>
       ) : null}
     </Pressable>
@@ -528,11 +509,12 @@ function KartaEKontrates({ vizitaId }: { vizitaId: string }) {
 }
 
 function ShenjaEPales({ emri, kur }: { emri: string; kur: string | null }) {
+  const tx = useTekstet();
   return (
     <View style={[styles.pala, kur ? styles.palaPo : styles.palaJo]}>
       <UrezaIcon name={kur ? "check" : "clock"} size={14} color={kur ? colors.ok : colors.kujdes} strokeWidth={2.6} />
       <Text style={[styles.palaTeksti, { color: kur ? colors.ok : colors.kujdes }]}>
-        {emri}: {kur ? dataShkurt(kur.slice(0, 10)) : "pret"}
+        {tx.vizita.pala(emri, kur ? dataShkurt(tx, kur.slice(0, 10)) : null)}
       </Text>
     </View>
   );

@@ -5,8 +5,9 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { UrezaIcon } from "@/components/UrezaIcon";
 import { Yjet } from "@/components/Yjet";
 import { colors, font } from "@/constants/ureza";
-import { FJALET_E_YJEVE, KOMENTI_MAKS, useVleresimiIVizites } from "@/lib/vleresimi";
-import { dataMeOre, type Vizita } from "@/lib/vizitat";
+import { dataMeOre, useTekstet } from "@/i18n";
+import { KOMENTI_MAKS, useVleresimiIVizites } from "@/lib/vleresimi";
+import type { Vizita } from "@/lib/vizitat";
 
 // After approving the report, the client rates the Miku once: 1 to 5 stars and an optional
 // short comment (supabase/vleresimi.sql). The Miku sees the stars and the comment, not who wrote
@@ -18,19 +19,21 @@ export function VleresoMikun({ vizita }: { vizita: Vizita }) {
   const [komenti, setKomenti] = useState("");
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
+  const t = useTekstet();
+  const FJALET_E_YJEVE = t.yjetFjalet;
 
   if (!aktiv || burimi !== "supabase") return null;
 
   if (vleresimi) {
     return (
       <View style={styles.karta}>
-        <Text style={styles.titulli}>Vlerësimi yt për Mikun</Text>
+        <Text style={styles.titulli}>{t.vleresimi.yti}</Text>
         <View style={styles.rresht}>
           <Yjet vlera={vleresimi.yjet} madhesia={20} />
           <Text style={styles.fjala}>{FJALET_E_YJEVE[vleresimi.yjet]}</Text>
         </View>
         {vleresimi.komenti ? <Text style={styles.komenti}>“{vleresimi.komenti}”</Text> : null}
-        <Text style={styles.ndihme}>Dërguar më {dataMeOre(vleresimi.krijuarAt)}. Vlerësimi nuk ndryshohet.</Text>
+        <Text style={styles.ndihme}>{t.vleresimi.derguar(dataMeOre(t, vleresimi.krijuarAt))}</Text>
       </View>
     );
   }
@@ -53,28 +56,24 @@ export function VleresoMikun({ vizita }: { vizita: Vizita }) {
   return (
     <View style={styles.karta}>
       <Text style={styles.titulli} accessibilityRole="header">
-        Si ishte {vizita.mikuEmri ?? "Miku"}?
+        {t.vleresimi.siIshte(vizita.mikuEmri ?? "Miku")}
       </Text>
-      <Text style={styles.ndihme}>
-        Vlerësimi i ndihmon Mikut dhe klientët e tjerë. Jepet një herë dhe nuk ndryshohet.
-      </Text>
+      <Text style={styles.ndihme}>{t.vleresimi.ndihme}</Text>
       <View style={styles.rresht}>
         <Yjet vlera={yjet} madhesia={30} onZgjidh={setYjet} />
       </View>
-      <Text style={styles.fjala}>{yjet > 0 ? FJALET_E_YJEVE[yjet] : "Prek yjet për të vlerësuar"}</Text>
+      <Text style={styles.fjala}>{yjet > 0 ? FJALET_E_YJEVE[yjet] : t.vleresimi.prekYjet}</Text>
       <TextInput
         style={styles.input}
         value={komenti}
         onChangeText={setKomenti}
-        placeholder="Një koment i shkurtër (opsional)"
+        placeholder={t.vleresimi.komenti}
         placeholderTextColor={colors.textSecondary}
         multiline
         maxLength={KOMENTI_MAKS}
-        accessibilityLabel="Komenti për Mikun, opsional"
+        accessibilityLabel={t.vleresimi.komentiEtiketa}
       />
-      <Text style={styles.ndihme}>
-        Miku e sheh komentin, por jo emrin tënd. {komenti.length}/{KOMENTI_MAKS}
-      </Text>
+      <Text style={styles.ndihme}>{t.vleresimi.paEmer(komenti.length, KOMENTI_MAKS)}</Text>
       {gabim ? (
         <View style={styles.gabim}>
           <UrezaIcon name="warning" size={18} color={colors.error} />
@@ -88,7 +87,7 @@ export function VleresoMikun({ vizita }: { vizita: Vizita }) {
         accessibilityRole="button"
         accessibilityState={{ disabled: yjet < 1 || duke || komentiShkurt }}
       >
-        {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.butoniText}>Dërgo vlerësimin</Text>}
+        {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.butoniText}>{t.vleresimi.dergo}</Text>}
       </Pressable>
     </View>
   );

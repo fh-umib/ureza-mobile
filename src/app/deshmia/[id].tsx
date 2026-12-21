@@ -21,6 +21,7 @@ import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIFaqes } from "@/components/ui/Skeleti";
 import { useToast } from "@/components/ui/Toast";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
+import { dataMeOre, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import { useDeshmite, type Deshmi, type PerdorimiIDeshmive } from "@/lib/deshmite";
 import { bejFoto, merrVendndodhjen } from "@/lib/kapja";
@@ -30,11 +31,10 @@ import {
   draftIRefuzimit,
   draftNgaRaporti,
   kontrolloDraftin,
-  MUNGON_RAPORTET,
   useRaporti,
   type DraftIRaportit,
 } from "@/lib/raporti";
-import { dataMeOre, kohezgjatjaNeTekst, oraNeTekst, titulliIVizites, type Vizita } from "@/lib/vizitat";
+import { kohezgjatjaNeTekst, oraNeTekst, type Vizita } from "@/lib/vizitat";
 
 // "Dëshmia e vizitës" (design: Dëshmia): the Miku, on site, collects a GPS position, live
 // photos and a voice note, confirms they are from today's visit and sends them. On a visit to a
@@ -55,6 +55,8 @@ export default function Deshmia() {
   const { vizitat, pronat, burimiVizitat, dergoRaportin } = useDhenat();
   const d = useDeshmite(id);
   const raporti = useRaporti(id);
+  const t = useTekstet();
+  const x = t.deshmia;
   const [draft, setDraft] = useState<DraftIRaportit | null>(null);
   const [konfirmuar, setKonfirmuar] = useState(false);
   const [duke, setDuke] = useState(false);
@@ -62,7 +64,7 @@ export default function Deshmia() {
 
   const vizita = vizitat.find((v) => v.id === id);
   const prona = vizita ? pronat.find((p) => p.id === vizita.pronaId) : undefined;
-  const mbrapa = { etiketa: "Kthehu", onPress: () => router.back() };
+  const mbrapa = { etiketa: t.vizita.kthehu, onPress: () => router.back() };
 
   // the checklist starts from the saved report (when the Miku comes back) or empty; set while
   // rendering, once the visit and the report are known
@@ -72,16 +74,16 @@ export default function Deshmia() {
 
   if (!vizita) {
     return (
-      <EkraniMeHero kicker="MIKU · NË TERREN" title="Dëshmia e vizitës" kthehu={mbrapa}>
+      <EkraniMeHero kicker={x.kicker} title={x.titulli} kthehu={mbrapa}>
         {burimiVizitat === "duke_ngarkuar" ? (
           <SkeletiIFaqes rreshta={2} />
         ) : (
           <GjendjaBosh
             toni="gabim"
             ikona="warning"
-            titulli="Kjo vizitë nuk u gjet"
-            teksti="Kthehu te Kërkesat dhe hape përsëri vizitën."
-            veprimi={{ etiketa: "Kthehu", onPress: mbrapa.onPress }}
+            titulli={t.vizita.paGjetur}
+            teksti={x.paGjeturTeksti}
+            veprimi={{ etiketa: t.vizita.kthehu, onPress: mbrapa.onPress }}
           />
         )}
       </EkraniMeHero>
@@ -103,16 +105,16 @@ export default function Deshmia() {
   // required one not done yet is "now", so on site the Miku always sees the one thing to do next.
   // The voice note is optional: it is shown in the row but never blocks the next step.
   const hapat: HapiIDeshmise[] = [
-    ...(kerkonPelqim ? [{ id: "pelqimi" as const, emri: "Pëlqimi", ikona: "user" as const, gati: pelqimi !== null }] : []),
-    { id: "gps", emri: "GPS", ikona: "pin", gati: d.gps !== null },
+    ...(kerkonPelqim ? [{ id: "pelqimi" as const, emri: x.hapat.pelqimi, ikona: "user" as const, gati: pelqimi !== null }] : []),
+    { id: "gps", emri: x.hapat.gps, ikona: "pin", gati: d.gps !== null },
     ...(pelqimi === "jo"
       ? []
       : [
-          { id: "foto" as const, emri: "Foto", ikona: "camera" as const, gati: d.fotot.length > 0 },
-          { id: "ze" as const, emri: "Zë", ikona: "mic" as const, gati: d.zeri !== null, opsional: true },
+          { id: "foto" as const, emri: x.hapat.foto, ikona: "camera" as const, gati: d.fotot.length > 0 },
+          { id: "ze" as const, emri: x.hapat.ze, ikona: "mic" as const, gati: d.zeri !== null, opsional: true },
         ]),
-    ...(meRaport ? [{ id: "raporti" as const, emri: "Raporti", ikona: "list" as const, gati: raportiPlote }] : []),
-    { id: "dergo", emri: "Dërgo", ikona: "arrow", gati: false },
+    ...(meRaport ? [{ id: "raporti" as const, emri: x.hapat.raporti, ikona: "list" as const, gati: raportiPlote }] : []),
+    { id: "dergo", emri: x.hapat.dergo, ikona: "arrow", gati: false },
   ];
   const tani = hapat.find((h) => !h.gati && !h.opsional)?.id ?? "dergo";
   const nr = (id: IdEHapit) => hapat.findIndex((h) => h.id === id) + 1;
@@ -125,12 +127,12 @@ export default function Deshmia() {
       return;
     }
     if (raporti.burimi === "pa_lidhje") {
-      setGabim("Raporti nuk u ngarkua. Kontrollo internetin dhe provo përsëri.");
+      setGabim(x.raportiPaLidhje);
       void raporti.rifresko();
       return;
     }
     if (meRaport && !kontrolli) {
-      setGabim("Raporti po ngarkohet. Provo pas një çasti.");
+      setGabim(x.raportiNgarkohet);
       return;
     }
     setDuke(true);
@@ -148,25 +150,21 @@ export default function Deshmia() {
       setGabim(mesazh);
       return;
     }
-    toast.sukses("Raporti u dërgua te klienti.");
+    toast.sukses(x.uDergua);
     router.back();
   }
 
   return (
     <EkraniMeHero
-      kicker="MIKU · NË TERREN"
-      title="Dëshmia e vizitës"
-      subtitle={`${titulliIVizites(vizita.lloji)} · ${prona?.emri ?? "Prona"}`}
+      kicker={x.kicker}
+      title={x.titulli}
+      subtitle={`${t.llojet[vizita.lloji]} · ${prona?.emri ?? t.vizita.prona}`}
       kthehu={mbrapa}
     >
       {vizita.statusi !== "vizita" ? (
         <View style={styles.karta}>
-          <Text style={styles.titulli}>Dëshmitë nuk mblidhen tani</Text>
-          <Text style={styles.tekst}>
-            {vizita.statusi === "pranuar"
-              ? "Fillo vizitën nga faqja e vizitës kur të jesh te prona."
-              : "Dëshmitë e kësaj vizite janë dërguar."}
-          </Text>
+          <Text style={styles.titulli}>{x.joTani}</Text>
+          <Text style={styles.tekst}>{vizita.statusi === "pranuar" ? x.filloNgaVizita : x.uDerguan}</Text>
         </View>
       ) : (
         <>
@@ -176,24 +174,22 @@ export default function Deshmia() {
           {raporti.burimi === "mungon" ? (
             <View style={styles.shenim}>
               <UrezaIcon name="warning" size={20} color={colors.petrol} />
-              <Text style={styles.shenimText}>{MUNGON_RAPORTET} Deri atëherë dërgohen vetëm dëshmitë.</Text>
+              <Text style={styles.shenimText}>{x.mungonRaportet}</Text>
             </View>
           ) : null}
 
           {d.burimi === "mungon" ? (
             <View style={styles.shenim}>
               <UrezaIcon name="warning" size={20} color={colors.petrol} />
-              <Text style={styles.shenimText}>
-                Dëshmitë nuk ruhen ende. Ekzekuto supabase/deshmia.sql në Supabase dhe kthehu këtu.
-              </Text>
+              <Text style={styles.shenimText}>{x.mungonDeshmia}</Text>
             </View>
           ) : null}
           {d.burimi === "pa_lidhje" ? (
             <View style={styles.karta}>
-              <Text style={styles.titulli}>Dëshmitë nuk u ngarkuan</Text>
-              <Text style={styles.tekst}>Nuk u lidh me serverin. Kontrollo internetin dhe provo përsëri.</Text>
+              <Text style={styles.titulli}>{t.deshmite.paLidhje}</Text>
+              <Text style={styles.tekst}>{t.paLidhje.teksti}</Text>
               <Pressable style={styles.dytesor} onPress={() => void d.rifresko()} accessibilityRole="button">
-                <Text style={styles.dytesorText}>Provo përsëri</Text>
+                <Text style={styles.dytesorText}>{t.paLidhje.provo}</Text>
               </Pressable>
             </View>
           ) : null}
@@ -234,9 +230,7 @@ export default function Deshmia() {
                   {konfirmuar ? <UrezaIcon name="check" size={16} color={colors.white} strokeWidth={3} /> : null}
                 </View>
                 <Text style={styles.konfirmimText}>
-                  {pelqimi === "jo"
-                    ? "Konfirmoj që isha te personi sot dhe që ai nuk pajtua me vizitën."
-                    : "Konfirmoj që dëshmitë janë nga vizita e sotme."}
+                  {pelqimi === "jo" ? x.konfirmoRefuzimin : x.konfirmoSot}
                 </Text>
               </Pressable>
 
@@ -253,7 +247,7 @@ export default function Deshmia() {
                   <ActivityIndicator color={colors.white} />
                 ) : (
                   <>
-                    <Text style={styles.primaryText}>{pelqimi === "jo" ? "Dërgo raportin" : "Dërgo dëshmitë"}</Text>
+                    <Text style={styles.primaryText}>{pelqimi === "jo" ? x.dergoRaportin : x.dergoDeshmite}</Text>
                     <UrezaIcon name="arrow" size={22} color={colors.white} strokeWidth={2.4} />
                   </>
                 )}
@@ -261,15 +255,15 @@ export default function Deshmia() {
               {!gatshme ? (
                 <Text style={styles.ndihme}>
                   {pelqimi === null
-                    ? "Së pari pyete personin a pajtohet me vizitën, dhe shëno përgjigjen."
+                    ? x.pyetSePari
                     : pelqimi === "jo"
-                      ? "Merr vendndodhjen GPS dhe plotëso raportin para dërgimit."
+                      ? x.duhenGpsRaport
                       : meRaport
-                    ? "Duhen GPS, të paktën një foto dhe raporti para dërgimit. Shënimi zanor nuk është i detyrueshëm."
-                    : "Duhen GPS dhe të paktën një foto para dërgimit. Shënimi zanor nuk është i detyrueshëm."}
+                        ? x.duhenMeRaport
+                        : x.duhenPaRaport}
                 </Text>
               ) : meRaport && !raportiPlote ? (
-                <Text style={styles.ndihme}>Plotëso raportin për klientin: pikat e kërkesës dhe përfundimin.</Text>
+                <Text style={styles.ndihme}>{x.plotesoRaportin}</Text>
               ) : null}
             </>
           ) : null}
@@ -293,6 +287,8 @@ function KartaEPelqimit({
   onRefuzim: () => void;
 }) {
   const { shenojPelqimin } = useDhenat();
+  const t = useTekstet();
+  const x = t.deshmia;
   const [duke, setDuke] = useState<"po" | "jo" | null>(null);
   const [gabim, setGabim] = useState<string | null>(null);
   const [ndrysho, setNdrysho] = useState(false);
@@ -316,16 +312,14 @@ function KartaEPelqimit({
     const po = pelqimi === "po";
     return (
       <View style={[styles.karta, po ? styles.pelqimiPo : styles.pelqimiJo]}>
-        <KokaEKartes nr={nr} titulli="Pëlqimi i personit" gati gjendja={po ? "Pajtohet" : "Refuzoi"} kujdes={!po} />
+        <KokaEKartes nr={nr} titulli={x.pelqimiTitulli} gati gjendja={po ? x.pajtohet : x.refuzoi} kujdes={!po} />
         <Text style={styles.tekst}>
-          {po
-            ? "Personi pajtohet me vizitën, fotot dhe shënimin zanor."
-            : "Personi nuk pajtohet. Respektoje vendimin: mos bëj foto as zë. Merr vetëm GPS-in, plotëso raportin dhe dërgoje, që klienti të njoftohet."}
-          {vizita.pelqimiVizituaritAt ? ` Shënuar më ${dataMeOre(vizita.pelqimiVizituaritAt)}.` : ""}
+          {po ? x.pelqimiPo : x.pelqimiJo}
+          {vizita.pelqimiVizituaritAt ? x.shenuarMe(dataMeOre(t, vizita.pelqimiVizituaritAt)) : ""}
         </Text>
         {kaFotoOseZe ? null : (
           <Pressable style={styles.dytesor} onPress={() => setNdrysho(true)} accessibilityRole="button">
-            <Text style={styles.dytesorText}>Ndrysho përgjigjen</Text>
+            <Text style={styles.dytesorText}>{x.ndryshoPergjigjen}</Text>
           </Pressable>
         )}
       </View>
@@ -334,11 +328,8 @@ function KartaEPelqimit({
 
   return (
     <View style={[styles.karta, styles.kartaTani]}>
-      <KokaEKartes nr={nr} titulli="Pëlqimi i personit" gati={false} gjendja="Pa u pyetur" />
-      <Text style={styles.tekst}>
-        Prezantohu dhe trego pse ke ardhur. Pastaj pyete vetë personin: a pajtohet me vizitën, me fotot dhe me shënimin
-        zanor? Pëlqimi i klientit nuk mjafton.
-      </Text>
+      <KokaEKartes nr={nr} titulli={x.pelqimiTitulli} gati={false} gjendja={x.paPyetur} />
+      <Text style={styles.tekst}>{x.prezantohu}</Text>
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
       <Pressable
         style={[styles.dytesorPlote, duke !== null && styles.disabled]}
@@ -351,7 +342,7 @@ function KartaEPelqimit({
         ) : (
           <>
             <UrezaIcon name="check" size={20} color={colors.petrol} />
-            <Text style={styles.dytesorPlotText}>Po, pajtohet</Text>
+            <Text style={styles.dytesorPlotText}>{x.poPajtohet}</Text>
           </>
         )}
       </Pressable>
@@ -366,13 +357,13 @@ function KartaEPelqimit({
         ) : (
           <>
             <UrezaIcon name="close" size={20} color={colors.petrol} />
-            <Text style={styles.dytesorPlotText}>Jo, nuk pajtohet</Text>
+            <Text style={styles.dytesorPlotText}>{x.joNukPajtohet}</Text>
           </>
         )}
       </Pressable>
       {ndrysho ? (
         <Pressable style={styles.dytesor} onPress={() => setNdrysho(false)} accessibilityRole="button">
-          <Text style={styles.dytesorText}>Anulo</Text>
+          <Text style={styles.dytesorText}>{x.anulo}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -387,6 +378,7 @@ type HapiIDeshmise = { id: IdEHapit; emri: string; ikona: IconName; gati: boolea
 function ProgresiIHapave({ hapat: teGjithe, tani }: { hapat: HapiIDeshmise[]; tani: IdEHapit }) {
   // the count and the bar follow the required steps only; the optional voice note keeps its circle
   const hapat = teGjithe.filter((h) => !h.opsional);
+  const x = useTekstet().deshmia;
   const bere = hapat.filter((h) => h.gati).length;
   const iTani = hapat.find((h) => h.id === tani);
   return (
@@ -394,17 +386,17 @@ function ProgresiIHapave({ hapat: teGjithe, tani }: { hapat: HapiIDeshmise[]; ta
       style={styles.progresi}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel="Hapat e dëshmisë"
+      accessibilityLabel={x.hapatEtiketa}
       accessibilityValue={{
         min: 0,
         max: hapat.length,
         now: bere,
-        text: `${bere} nga ${hapat.length} hapa gati${iTani ? `. Tani: ${iTani.emri}` : ""}`,
+        text: x.progresi(bere, hapat.length, iTani?.emri ?? null),
       }}
     >
       <View style={styles.progresiKrye}>
         <Text style={styles.progresiTitulli}>
-          {bere === hapat.length - 1 ? "Gati për dërgim" : `Tani: ${iTani?.emri ?? ""}`}
+          {bere === hapat.length - 1 ? x.gatiPerDergim : x.tani(iTani?.emri ?? "")}
         </Text>
         <Text style={styles.progresiNumri}>
           {bere}/{hapat.length}
@@ -477,6 +469,7 @@ function KokaEKartes({
 
 // 1 · The GPS position
 function KartaGps({ nr, tani, d, prona }: { nr: number; tani: boolean; d: PerdorimiIDeshmive; prona?: Prona }) {
+  const x = useTekstet().deshmia;
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
   const gps = d.gps;
@@ -500,13 +493,13 @@ function KartaGps({ nr, tani, d, prona }: { nr: number; tani: boolean; d: Perdor
 
   return (
     <View style={[styles.karta, tani && styles.kartaTani]}>
-      <KokaEKartes nr={nr} titulli="Vendndodhja" gati={gps !== null} gjendja={gps ? "Gati" : "Pa u marrë"} />
+      <KokaEKartes nr={nr} titulli={x.vendndodhja} gati={gps !== null} gjendja={gps ? x.gati : x.paMarre} />
       {gps ? (
         <Text style={styles.tekst}>
           GPS ±{Math.round(gps.saktesia ?? 0)} m · {oraNeTekst(gps.koha)}
         </Text>
       ) : (
-        <Text style={styles.tekst}>Shtype butonin kur të jesh te prona. Ora ruhet nga serveri, jo nga telefoni.</Text>
+        <Text style={styles.tekst}>{x.shtypeButonin}</Text>
       )}
       {gps ? <GpsKrahasimi gps={gps} prona={prona} /> : null}
       {gps && gps.gjeresia !== null && gps.gjatesia !== null && prona?.koordinatat ? (
@@ -517,17 +510,15 @@ function KartaGps({ nr, tani, d, prona }: { nr: number; tani: boolean; d: Perdor
         />
       ) : null}
       {krahasimi?.gjendja === "larg" ? (
-        <Text style={styles.paralajmerim}>
-          GPS-i duket larg pronës. Nëse nuk je ende te prona, shko aty dhe merre vendndodhjen përsëri.
-        </Text>
+        <Text style={styles.paralajmerim}>{x.larg}</Text>
       ) : null}
       {dobet ? (
-        <Text style={styles.paralajmerim}>Sakësia është e ulët. Dil jashtë ose afrohu te dritarja dhe merre përsëri.</Text>
+        <Text style={styles.paralajmerim}>{x.dobet}</Text>
       ) : null}
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
       <ButoniIHapit
         ikona="pin"
-        etiketa={gps ? "Merr përsëri" : "Merr vendndodhjen"}
+        etiketa={gps ? x.merrPerseri : x.merrVendndodhjen}
         kryesor={tani}
         duke={duke}
         onPress={merr}
@@ -539,20 +530,10 @@ function KartaGps({ nr, tani, d, prona }: { nr: number; tani: boolean; d: Perdor
 // 2 · Live photos (the camera only, never the gallery)
 // Small examples of good photos, shown before the camera so the Miku knows what the client wants
 // to see. Text and icons only: the photos still come from the camera alone, in the same order.
-const SHEMBUJT_E_FOTOVE: Record<Vizita["lloji"], { ikona: IconName; teksti: string }[]> = {
-  inspektim: [
-    { ikona: "home", teksti: "Çatia nga larg" },
-    { ikona: "drop", teksti: "Lagështia nga afër" },
-    { ikona: "bolt", teksti: "Matësi i rrymës" },
-    { ikona: "key", teksti: "Dyert dhe dritaret" },
-    { ikona: "drop", teksti: "Uji dhe rubineti" },
-  ],
-  kujdes: [
-    { ikona: "home", teksti: "Hyrja e shtëpisë" },
-    { ikona: "sun", teksti: "Ngrohja dhe drita" },
-    { ikona: "heart", teksti: "Dhoma ku jeton" },
-    { ikona: "list", teksti: "Kuzhina dhe ushqimi" },
-  ],
+// The icons here; the words come from the dictionary (t.deshmia.shembujt), in the same order.
+const IKONAT_E_SHEMBUJVE: Record<Vizita["lloji"], IconName[]> = {
+  inspektim: ["home", "drop", "bolt", "key", "drop"],
+  kujdes: ["home", "sun", "heart", "list"],
 };
 
 function KartaFoto({
@@ -566,6 +547,8 @@ function KartaFoto({
   d: PerdorimiIDeshmive;
   lloji: Vizita["lloji"];
 }) {
+  const x = useTekstet().deshmia;
+  const SHEMBUJT = x.shembujt[lloji].map((teksti, i) => ({ teksti, ikona: IKONAT_E_SHEMBUJVE[lloji][i] }));
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
 
@@ -593,30 +576,30 @@ function KartaFoto({
     <View style={[styles.karta, tani && styles.kartaTani]}>
       <KokaEKartes
         nr={nr}
-        titulli="Foto live"
+        titulli={x.fotoLive}
         gati={d.fotot.length > 0}
-        gjendja={d.fotot.length === 0 ? "Asnjë foto" : `${d.fotot.length} foto`}
+        gjendja={d.fotot.length === 0 ? x.asnjeFoto : x.foto(d.fotot.length)}
       />
       <View
         style={styles.udhezuesi}
         accessible
-        accessibilityLabel={`Çka të fotografosh: ${SHEMBUJT_E_FOTOVE[lloji].map((sh) => sh.teksti).join(", ")}${lloji === "kujdes" ? ". Fotografo vendin, jo personin." : ""}`}
+        accessibilityLabel={`${x.caTeFotografosh}: ${SHEMBUJT.map((sh) => sh.teksti).join(", ")}${lloji === "kujdes" ? `. ${x.fotografoVendin}` : ""}`}
       >
-        <Text style={styles.udhezuesiTitulli}>Çka të fotografosh</Text>
+        <Text style={styles.udhezuesiTitulli}>{x.caTeFotografosh}</Text>
         <View style={styles.udhezuesiLista}>
-          {SHEMBUJT_E_FOTOVE[lloji].map((sh) => (
+          {SHEMBUJT.map((sh) => (
             <View key={sh.teksti} style={styles.shembulli}>
               <UrezaIcon name={sh.ikona} size={14} color={colors.petrol} strokeWidth={2.3} />
               <Text style={styles.shembulliTeksti}>{sh.teksti}</Text>
             </View>
           ))}
         </View>
-        <Text style={styles.nen}>Një foto nga larg për pamjen, pastaj nga afër për çdo problem.</Text>
+        <Text style={styles.nen}>{x.ngaLarg}</Text>
         {/* at a parent's home: even with consent, the report needs the home, not a face */}
         {lloji === "kujdes" ? (
           <View style={styles.privatesia}>
             <UrezaIcon name="shield" size={15} color={colors.petrol} strokeWidth={2.4} />
-            <Text style={styles.privatesiaTeksti}>Fotografo vendin, jo personin.</Text>
+            <Text style={styles.privatesiaTeksti}>{x.fotografoVendin}</Text>
           </View>
         ) : null}
       </View>
@@ -630,7 +613,7 @@ function KartaFoto({
               onPress={() => void hiq(foto)}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel={`Hiq foton e orës ${oraNeTekst(foto.koha)}`}
+              accessibilityLabel={x.hiqFoton(oraNeTekst(foto.koha))}
             >
               <UrezaIcon name="close" size={14} color={colors.white} strokeWidth={3} />
             </Pressable>
@@ -642,14 +625,14 @@ function KartaFoto({
             onPress={shto}
             disabled={duke}
             accessibilityRole="button"
-            accessibilityLabel="Shto një foto me kamerën"
+            accessibilityLabel={x.shtoMeKamere}
           >
             {duke ? (
               <ActivityIndicator color={colors.petrol} />
             ) : (
               <>
                 <UrezaIcon name="camera" size={26} color={colors.petrol} />
-                <Text style={styles.shtoText}>Shto</Text>
+                <Text style={styles.shtoText}>{x.shto}</Text>
               </>
             )}
           </Pressable>
@@ -657,7 +640,7 @@ function KartaFoto({
       </View>
       <View style={styles.rregulli}>
         <UrezaIcon name="camera" size={16} color={colors.petrol} strokeWidth={2.2} />
-        <Text style={styles.nen}>Vetëm nga kamera. Galeria është e çaktivizuar.</Text>
+        <Text style={styles.nen}>{x.vetemKamera}</Text>
       </View>
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
     </View>
@@ -666,6 +649,7 @@ function KartaFoto({
 
 // 3 · The voice note
 function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDeshmive }) {
+  const x = useTekstet().deshmia;
   const regjistruesi = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const gjendja = useAudioRecorderState(regjistruesi, 250);
   const [duke, setDuke] = useState(false); // saving
@@ -679,11 +663,7 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
     try {
       const leja = await requestRecordingPermissionsAsync();
       if (!leja.granted) {
-        setGabim(
-          leja.canAskAgain
-            ? "Pa lejen e mikrofonit nuk regjistrohet zëri. Shënimi nuk është i detyrueshëm: vizita dërgohet edhe me foto dhe GPS."
-            : "Urëza nuk e ka lejen për mikrofonin. Lejoje te Cilësimet, ose dërgoje vizitën vetëm me foto dhe GPS.",
-        );
+        setGabim(leja.canAskAgain ? x.paLejeMikrofoni : x.mikrofoniIRefuzuar);
         setTeCilesimet(!leja.canAskAgain);
         return;
       }
@@ -691,7 +671,7 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
       await regjistruesi.prepareToRecordAsync();
       regjistruesi.record();
     } catch {
-      setGabim("Regjistrimi nuk filloi. Provo përsëri.");
+      setGabim(x.nukFilloi);
     }
   }
 
@@ -704,15 +684,15 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
       await setAudioModeAsync({ allowsRecording: false });
       const uri = regjistruesi.uri;
       if (!uri) {
-        setGabim("Regjistrimi nuk u ruajt. Provo përsëri.");
+        setGabim(x.nukURuajt);
       } else if (gjatesia < MIN_ZE_SEKONDA) {
-        setGabim("Shënimi është shumë i shkurtër. Regjistro të paktën 2 sekonda.");
+        setGabim(x.shumeIShkurter(MIN_ZE_SEKONDA));
       } else {
         const mesazh = await d.ruajZerin(uri, gjatesia, MIME_I_ZANIT);
         if (mesazh) setGabim(mesazh);
       }
     } catch {
-      setGabim("Regjistrimi nuk u ruajt. Provo përsëri.");
+      setGabim(x.nukURuajt);
     }
     setDuke(false);
   }
@@ -731,24 +711,22 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
     <View style={[styles.karta, (tani || regjistron) && styles.kartaTani]}>
       <KokaEKartes
         nr={nr}
-        titulli="Shënim zanor (jo i detyrueshëm)"
+        titulli={x.zeriTitulli}
         gati={d.zeri !== null && !regjistron}
-        gjendja={regjistron ? "Po regjistron" : d.zeri ? kohezgjatjaNeTekst(d.zeri.kohezgjatja ?? 0) : "Pa u regjistruar"}
+        gjendja={regjistron ? x.poRegjistron : d.zeri ? kohezgjatjaNeTekst(d.zeri.kohezgjatja ?? 0) : x.paRegjistruar}
       />
-      {d.zeri && !regjistron ? <Text style={styles.nen}>Regjistruar në {oraNeTekst(d.zeri.koha)}</Text> : null}
+      {d.zeri && !regjistron ? <Text style={styles.nen}>{x.regjistruarNe(oraNeTekst(d.zeri.koha))}</Text> : null}
 
       {regjistron ? (
         <View style={styles.regjistron}>
           <View style={styles.pika} />
           <Text style={styles.regjistronKoha}>{kohezgjatjaNeTekst(sekonda)}</Text>
-          <Text style={styles.nen}>po regjistron</Text>
+          <Text style={styles.nen}>{x.poRegjistronVogel}</Text>
         </View>
       ) : d.zeri?.url ? (
         <LojtariZanor key={d.zeri.id} url={d.zeri.url} kohezgjatja={d.zeri.kohezgjatja} />
       ) : (
-        <Text style={styles.tekst}>
-          Nëse do, thuaj me fjalët e tua çka pe: çatia, uji, rryma, gjendja e shtëpisë. Vizita dërgohet edhe pa të.
-        </Text>
+        <Text style={styles.tekst}>{x.zeriNdihme}</Text>
       )}
 
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
@@ -757,9 +735,9 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
           style={styles.cilesimet}
           onPress={() => void Linking.openSettings()}
           accessibilityRole="button"
-          accessibilityLabel="Hap Cilësimet e telefonit për mikrofonin"
+          accessibilityLabel={x.hapCilesimetEtiketa}
         >
-          <Text style={styles.cilesimetText}>Hap Cilësimet</Text>
+          <Text style={styles.cilesimetText}>{x.hapCilesimet}</Text>
         </Pressable>
       ) : null}
 
@@ -769,15 +747,15 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
           onPress={() => void ndalo()}
           disabled={duke}
           accessibilityRole="button"
-          accessibilityLabel="Ndalo regjistrimin"
+          accessibilityLabel={x.ndaloEtiketa}
         >
           <UrezaIcon name="stop" size={20} color={colors.white} strokeWidth={2.4} />
-          <Text style={styles.ndaloText}>Ndalo</Text>
+          <Text style={styles.ndaloText}>{x.ndalo}</Text>
         </Pressable>
       ) : (
         <ButoniIHapit
           ikona="mic"
-          etiketa={d.zeri ? "Regjistro përsëri" : "Regjistro shënimin"}
+          etiketa={d.zeri ? x.regjistroPerseri : x.regjistro}
           kryesor={tani}
           duke={duke}
           onPress={() => void fillo()}

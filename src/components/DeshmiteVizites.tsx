@@ -6,6 +6,7 @@ import { colors, font } from "@/constants/ureza";
 import { useDeshmite } from "@/lib/deshmite";
 import { useDhenat } from "@/lib/dhenat";
 import { useProfili } from "@/lib/profili";
+import { useTekstet } from "@/i18n";
 import { kohezgjatjaNeTekst, oraNeTekst, type Vizita } from "@/lib/vizitat";
 
 import { GpsKrahasimi } from "./GpsKrahasimi";
@@ -21,16 +22,17 @@ export function DeshmiteVizites({ vizita }: { vizita: Vizita }) {
   const { profili } = useProfili();
   const prona = pronat.find((p) => p.id === vizita.pronaId);
   const eKlient = profili?.roli !== "miku" && profili?.roli !== "admin";
+  const t = useTekstet();
 
   if (d.burimi === "duke_ngarkuar") return <SkeletiIListes rreshta={3} />;
 
   if (d.burimi === "pa_lidhje") {
     return (
       <View style={styles.karta}>
-        <Text style={styles.titulli}>Dëshmitë nuk u ngarkuan</Text>
-        <Text style={styles.tekst}>Nuk u lidh me serverin. Kontrollo internetin dhe provo përsëri.</Text>
+        <Text style={styles.titulli}>{t.deshmite.paLidhje}</Text>
+        <Text style={styles.tekst}>{t.miku.paLidhjeTeksti}</Text>
         <Pressable style={styles.dytesor} onPress={() => void d.rifresko()} accessibilityRole="button">
-          <Text style={styles.dytesorText}>Provo përsëri</Text>
+          <Text style={styles.dytesorText}>{t.paLidhje.provo}</Text>
         </Pressable>
       </View>
     );
@@ -39,12 +41,8 @@ export function DeshmiteVizites({ vizita }: { vizita: Vizita }) {
   if (d.deshmite.length === 0) {
     return (
       <View style={styles.karta}>
-        <Text style={styles.titulli}>Dëshmitë e vizitës</Text>
-        <Text style={styles.tekst}>
-          {d.burimi === "mungon"
-            ? "Dëshmitë shfaqen këtu pasi të ekzekutohet supabase/deshmia.sql."
-            : "Vendndodhja GPS, fotot dhe shënimi zanor shfaqen këtu kur Miku t'i dërgojë."}
-        </Text>
+        <Text style={styles.titulli}>{t.deshmite.titulli}</Text>
+        <Text style={styles.tekst}>{d.burimi === "mungon" ? t.deshmite.pasSql : t.deshmite.pritje}</Text>
       </View>
     );
   }
@@ -55,7 +53,7 @@ export function DeshmiteVizites({ vizita }: { vizita: Vizita }) {
     <>
       {gps && gps.gjeresia !== null && gps.gjatesia !== null ? (
         <View style={styles.karta}>
-          <Text style={styles.titulli}>Vendndodhja e regjistruar</Text>
+          <Text style={styles.titulli}>{t.deshmite.vendndodhja}</Text>
           <View style={styles.rresht}>
             <UrezaIcon name="pin" size={20} color={colors.petrol} />
             <Text style={styles.vlera}>
@@ -71,9 +69,7 @@ export function DeshmiteVizites({ vizita }: { vizita: Vizita }) {
             />
           ) : null}
           {eKlient && prona && !prona.koordinatat ? (
-            <Text style={styles.tekst}>
-              Prona nuk ka vendndodhje të saktë, prandaj GPS-i nuk krahasohet me të. Shtoje te Harta.
-            </Text>
+            <Text style={styles.tekst}>{t.deshmite.paVendSakte}</Text>
           ) : null}
           <Text style={styles.tekst}>
             {gps.gjeresia.toFixed(5)}, {gps.gjatesia.toFixed(5)}
@@ -83,14 +79,14 @@ export function DeshmiteVizites({ vizita }: { vizita: Vizita }) {
             onPress={() => void Linking.openURL(`https://www.google.com/maps?q=${gps.gjeresia},${gps.gjatesia}`)}
             accessibilityRole="link"
           >
-            <Text style={styles.dytesorText}>Shiko në hartë</Text>
+            <Text style={styles.dytesorText}>{t.deshmite.shikoNeHarte}</Text>
           </Pressable>
         </View>
       ) : null}
 
       {d.fotot.length > 0 ? (
         <View style={styles.karta}>
-          <Text style={styles.titulli}>Foto të bëra gjatë vizitës</Text>
+          <Text style={styles.titulli}>{t.deshmite.fotot}</Text>
           <View style={styles.rrjeta}>
             {d.fotot.map((foto) => (
               <View key={foto.id} style={styles.miniatura}>
@@ -99,7 +95,7 @@ export function DeshmiteVizites({ vizita }: { vizita: Vizita }) {
                     source={{ uri: foto.url }}
                     style={styles.foto}
                     contentFit="cover"
-                    accessibilityLabel={`Foto e vizitës, ${oraNeTekst(foto.koha)}`}
+                    accessibilityLabel={t.deshmite.fotoEtiketa(oraNeTekst(foto.koha))}
                   />
                 ) : (
                   <View style={styles.foto} />
@@ -111,15 +107,15 @@ export function DeshmiteVizites({ vizita }: { vizita: Vizita }) {
               </View>
             ))}
           </View>
-          <Text style={styles.tekst}>Vetëm nga kamera, jo nga galeria.</Text>
+          <Text style={styles.tekst}>{t.deshmite.vetemKamera}</Text>
         </View>
       ) : null}
 
       {d.zeri ? (
         <View style={styles.karta}>
-          <Text style={styles.titulli}>Mesazhi zanor</Text>
+          <Text style={styles.titulli}>{t.deshmite.zeri}</Text>
           <Text style={styles.tekst}>
-            {kohezgjatjaNeTekst(d.zeri.kohezgjatja ?? 0)} · regjistruar në {oraNeTekst(d.zeri.koha)}
+            {t.deshmite.regjistruar(kohezgjatjaNeTekst(d.zeri.kohezgjatja ?? 0), oraNeTekst(d.zeri.koha))}
           </Text>
           {d.zeri.url ? <LojtariZanor key={d.zeri.id} url={d.zeri.url} kohezgjatja={d.zeri.kohezgjatja} /> : null}
         </View>
@@ -127,10 +123,10 @@ export function DeshmiteVizites({ vizita }: { vizita: Vizita }) {
 
       <View style={styles.karta}>
         <View style={styles.pill}>
-          <Text style={styles.pillText}>Së shpejti</Text>
+          <Text style={styles.pillText}>{t.deshmite.seShpejti}</Text>
         </View>
-        <Text style={styles.titulli}>Përmbledhja në gjuhën tënde</Text>
-        <Text style={styles.tekst}>Shënimi zanor do të përkthehet dhe përmblidhet këtu, në gjuhën që zgjedh.</Text>
+        <Text style={styles.titulli}>{t.deshmite.permbledhja}</Text>
+        <Text style={styles.tekst}>{t.deshmite.permbledhjaTeksti}</Text>
       </View>
     </>
   );

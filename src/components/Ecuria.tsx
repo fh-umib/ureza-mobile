@@ -1,54 +1,56 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
-import { VENDIMET_E_ADMINIT, dataMeOre, hapiIVizites, type Vizita } from "@/lib/vizitat";
+import { dataMeOre, useTekstet, type Tekstet } from "@/i18n";
+import { hapiIVizites, type Vizita } from "@/lib/vizitat";
 
 import { UrezaIcon } from "./UrezaIcon";
 
 // "Ti e miratove raportin · 13 nëntor, 22:30" (for the Miku: "Klienti e miratoi ...")
-function tekstiIVendimit(vizita: Vizita, miku: boolean): string {
-  const miratuar = vizita.statusi === "miratuar";
-  const folja = miku ? (miratuar ? "miratoi" : "kundërshtoi") : miratuar ? "miratove" : "kundërshtove";
-  const koha = vizita.vendosurAt ? ` · ${dataMeOre(vizita.vendosurAt)}` : "";
-  return `${miku ? "Klienti" : "Ti"} e ${folja} raportin${koha}`;
+function tekstiIVendimit(t: Tekstet, vizita: Vizita, miku: boolean): string {
+  const koha = vizita.vendosurAt ? ` · ${dataMeOre(t, vizita.vendosurAt)}` : "";
+  return `${t.ecuria.vendimi(miku, vizita.statusi === "miratuar")}${koha}`;
 }
 
 // "Ecuria e vizitës" (design: Historiku): the steps of a visit; the reached ones are
 // filled. `miku` words the last step for the Miku instead of the client.
 export function Ecuria({ vizita, miku = false }: { vizita: Vizita; miku?: boolean }) {
+  const t = useTekstet();
+  const e = t.ecuria;
+  const ora = (iso: string) => dataMeOre(t, iso);
   const hapi = hapiIVizites(vizita.statusi);
   const vendim = vizita.statusi === "miratuar" || vizita.statusi === "kundershtuar";
 
   const hapat: { titulli: string; nen: string; arritur: boolean }[] = [
-    { titulli: "Kërkesa u dërgua", nen: dataMeOre(vizita.krijuar), arritur: true },
+    { titulli: e.uDergua, nen: ora(vizita.krijuar), arritur: true },
     {
-      titulli: "Miku e pranoi",
+      titulli: e.mikuEPranoi,
       nen:
         hapi >= 1
           ? vizita.mikuEmri
-            ? `${vizita.mikuEmri}${vizita.pranuarAt ? ` · ${dataMeOre(vizita.pranuarAt)}` : ""}`
-            : "Pranuar"
-          : "Në pritje",
+            ? `${vizita.mikuEmri}${vizita.pranuarAt ? ` · ${ora(vizita.pranuarAt)}` : ""}`
+            : e.pranuar
+          : e.nePritje,
       arritur: hapi >= 1,
     },
     {
-      titulli: "Miku filloi vizitën",
-      nen: hapi >= 2 ? (vizita.filluarAt ? `Në terren · ${dataMeOre(vizita.filluarAt)}` : "Në terren") : "Në pritje",
+      titulli: e.filloi,
+      nen: hapi >= 2 ? (vizita.filluarAt ? `${e.neTerren} · ${ora(vizita.filluarAt)}` : e.neTerren) : e.nePritje,
       arritur: hapi >= 2,
     },
     {
-      titulli: "Dëshmitë u dërguan: GPS, foto dhe zë",
-      nen: hapi >= 3 ? (vizita.derguarAt ? `Raporti është gati · ${dataMeOre(vizita.derguarAt)}` : "Raporti është gati") : "Në pritje",
+      titulli: e.deshmiteUDerguan,
+      nen: hapi >= 3 ? (vizita.derguarAt ? `${e.raportiGati} · ${ora(vizita.derguarAt)}` : e.raportiGati) : e.nePritje,
       arritur: hapi >= 3,
     },
     {
       titulli:
         vizita.statusi === "miratuar"
-          ? "Raporti u miratua"
+          ? e.uMiratua
           : vizita.statusi === "kundershtuar"
-            ? "Raporti u kundërshtua"
-            : "Miratimi",
-      nen: vendim ? tekstiIVendimit(vizita, miku) : hapi >= 3 ? (miku ? "Pret vendimin e klientit" : "Pret vendimin tënd") : "Në pritje",
+            ? e.uKundershtua
+            : e.miratimi,
+      nen: vendim ? tekstiIVendimit(t, vizita, miku) : hapi >= 3 ? (miku ? e.pretKlientin : e.pretTy) : e.nePritje,
       arritur: vendim,
     },
   ];
@@ -56,18 +58,18 @@ export function Ecuria({ vizita, miku = false }: { vizita: Vizita; miku?: boolea
   // a disputed report gets one more step: the admin's review (supabase/admini.sql)
   if (vizita.statusi === "kundershtuar") {
     hapat.push({
-      titulli: vizita.shqyrtuarAt ? "Admini e shqyrtoi rastin" : "Shqyrtimi i adminit",
+      titulli: vizita.shqyrtuarAt ? e.adminiShqyrtoi : e.shqyrtimi,
       nen:
         vizita.shqyrtuarAt && vizita.vendimiAdminit
-          ? `${VENDIMET_E_ADMINIT[vizita.vendimiAdminit].titulli} · ${dataMeOre(vizita.shqyrtuarAt)}`
-          : "Në pritje",
+          ? `${t.vendimet[vizita.vendimiAdminit]} · ${ora(vizita.shqyrtuarAt)}`
+          : e.nePritje,
       arritur: vizita.shqyrtuarAt !== null,
     });
   }
 
   return (
     <View style={styles.karta}>
-      <Text style={styles.titulli}>Ecuria e vizitës</Text>
+      <Text style={styles.titulli}>{e.titulli}</Text>
       <View style={styles.lista}>
         {hapat.map((h, i) => (
           <View key={h.titulli} style={styles.rreshti}>

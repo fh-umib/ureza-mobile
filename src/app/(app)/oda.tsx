@@ -12,18 +12,10 @@ import { StatusiChip } from "@/components/StatusiChip";
 import { UrezaIcon } from "@/components/UrezaIcon";
 import { SkeletiIFaqes } from "@/components/ui/Skeleti";
 import { colors, font, hija } from "@/constants/ureza";
+import { useTekstet, type Tekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import type { Prona } from "@/lib/pronat";
-import {
-  DITET_SHKURT,
-  MUAJT,
-  STATUSET,
-  dataNeTekst,
-  dataNgaTekst,
-  titulliIVizites,
-  type Statusi,
-  type Vizita,
-} from "@/lib/vizitat";
+import { STATUSET, dataNeTekst, dataNgaTekst, type Statusi, type Vizita } from "@/lib/vizitat";
 
 // "Oda" (the family's archive), in the order a client needs it: first what waits for their
 // decision, then three figures, then each property and where it stands, then the full history
@@ -33,13 +25,7 @@ const DITA_MS = 24 * 60 * 60 * 1000;
 const TE_MBYLLURA: Statusi[] = ["miratuar", "kundershtuar"];
 
 type Filtri = "te_gjitha" | "ne_proces" | "per_vendim" | "inspektim" | "kujdes";
-const FILTRAT: { vlera: Filtri; emri: string }[] = [
-  { vlera: "te_gjitha", emri: "Të gjitha" },
-  { vlera: "ne_proces", emri: "Në proces" },
-  { vlera: "per_vendim", emri: "Për vendim" },
-  { vlera: "inspektim", emri: "Inspektim" },
-  { vlera: "kujdes", emri: "Prindërit" },
-];
+const FILTRAT: Filtri[] = ["te_gjitha", "ne_proces", "per_vendim", "inspektim", "kujdes"];
 
 function kalonFiltrin(v: Vizita, f: Filtri): boolean {
   switch (f) {
@@ -55,11 +41,11 @@ function kalonFiltrin(v: Vizita, f: Filtri): boolean {
   }
 }
 
-function sipasMuajit(vizitat: Vizita[]): { muaji: string; vizitat: Vizita[] }[] {
+function sipasMuajit(t: Tekstet, vizitat: Vizita[]): { muaji: string; vizitat: Vizita[] }[] {
   const grupet: { muaji: string; vizitat: Vizita[] }[] = [];
   for (const v of vizitat) {
     const d = dataNgaTekst(v.data);
-    const muaji = `${MUAJT[d.getMonth()].toUpperCase()} ${d.getFullYear()}`;
+    const muaji = `${t.data.muajt[d.getMonth()].toUpperCase()} ${d.getFullYear()}`;
     const eFundit = grupet[grupet.length - 1];
     if (eFundit && eFundit.muaji === muaji) eFundit.vizitat.push(v);
     else grupet.push({ muaji, vizitat: [v] });
@@ -68,7 +54,7 @@ function sipasMuajit(vizitat: Vizita[]): { muaji: string; vizitat: Vizita[] }[] 
 }
 
 // The last six months (oldest first), with the visits of each kind.
-function gjashteMuajt(vizitat: Vizita[]): MuajiIGrafikut[] {
+function gjashteMuajt(t: Tekstet, vizitat: Vizita[]): MuajiIGrafikut[] {
   const sot = new Date();
   return Array.from({ length: 6 }, (_, i) => {
     const d = new Date(sot.getFullYear(), sot.getMonth() - 5 + i, 1);
@@ -77,8 +63,8 @@ function gjashteMuajt(vizitat: Vizita[]): MuajiIGrafikut[] {
       return dv.getFullYear() === d.getFullYear() && dv.getMonth() === d.getMonth();
     });
     return {
-      emri: MUAJT[d.getMonth()].slice(0, 3),
-      emriIPlote: `${MUAJT[d.getMonth()]} ${d.getFullYear()}`,
+      emri: t.data.muajt[d.getMonth()].slice(0, 3),
+      emriIPlote: `${t.data.muajt[d.getMonth()]} ${d.getFullYear()}`,
       inspektim: tehMuajit.filter((v) => v.lloji === "inspektim").length,
       kujdes: tehMuajit.filter((v) => v.lloji === "kujdes").length,
     };
@@ -92,7 +78,7 @@ const DITE_PA_KONTROLL = 45;
 
 type GjendjaEProns = { lloji: "kontrolluar" | "ne_rruge" | "harruar"; teksti: string; vizitaId: string | null };
 
-function gjendjaEPrones(p: Prona, vizitat: Vizita[]): GjendjaEProns {
+function gjendjaEPrones(t: Tekstet, p: Prona, vizitat: Vizita[]): GjendjaEProns {
   const sot = dataNgaTekst(dataNeTekst(new Date())).getTime();
   const tePrones = vizitat.filter((v) => v.pronaId === p.id);
   const eArdhshme = tePrones
@@ -107,35 +93,35 @@ function gjendjaEPrones(p: Prona, vizitat: Vizita[]): GjendjaEProns {
     const d = dataNgaTekst(eArdhshme.data);
     return {
       lloji: "ne_rruge",
-      teksti: `Vizita më ${d.getDate()} ${MUAJT[d.getMonth()]} · ${STATUSET[eArdhshme.statusi].emri.toLowerCase()}`,
+      teksti: t.oda.neRruge(d.getDate(), t.data.muajt[d.getMonth()], t.statuset[eArdhshme.statusi]),
       vizitaId: eArdhshme.id,
     };
   }
   if (dite !== null && dite <= DITE_PA_KONTROLL) {
     return {
       lloji: "kontrolluar",
-      teksti: dite === 0 ? "Kontrolluar sot" : dite === 1 ? "Kontrolluar dje" : `Kontrolluar para ${dite} ditësh`,
+      teksti: t.pronat.freskia(dite),
       vizitaId: eKryera?.id ?? null,
     };
   }
   return {
     lloji: "harruar",
-    teksti: dite === null ? "Ende pa u kontrolluar" : `Pa kontroll prej ${dite} ditësh`,
+    teksti: t.oda.harruar(dite),
     vizitaId: null,
   };
 }
 
 // Average time from request to a Miku accepting it, in words ("5 orë", "2 ditë").
-function kohaEPranimit(vizitat: Vizita[]): string {
+function kohaEPranimit(t: Tekstet, vizitat: Vizita[]): string {
   const kohet = vizitat
     .filter((v) => v.pranuarAt)
     .map((v) => new Date(v.pranuarAt as string).getTime() - new Date(v.krijuar).getTime())
     .filter((ms) => ms >= 0);
   if (kohet.length === 0) return "—";
   const ore = kohet.reduce((s, ms) => s + ms, 0) / kohet.length / (60 * 60 * 1000);
-  if (ore < 1) return "< 1 orë";
-  if (ore < 48) return `${Math.round(ore)} orë`;
-  return `${Math.round(ore / 24)} ditë`;
+  if (ore < 1) return t.oda.kohaNenOre;
+  if (ore < 48) return t.oda.koheOre(Math.round(ore));
+  return t.oda.koheDite(Math.round(ore / 24));
 }
 
 function Hyrje({ i, children }: { i: number; children: ReactNode }) {
@@ -144,6 +130,7 @@ function Hyrje({ i, children }: { i: number; children: ReactNode }) {
 
 export default function Oda() {
   const router = useRouter();
+  const t = useTekstet();
   const { vizitat, pronat, burimiVizitat } = useDhenat();
   const [filtri, setFiltri] = useState<Filtri>("te_gjitha");
 
@@ -156,10 +143,10 @@ export default function Oda() {
   const besimi = teVendosura > 0 ? `${Math.round((miratuar / teVendosura) * 100)}%` : "—";
 
   const teFiltruara = vizitat.filter((v) => kalonFiltrin(v, filtri));
-  const grupet = sipasMuajit(teFiltruara);
+  const grupet = sipasMuajit(t, teFiltruara);
   const kaVizita = vizitat.length > 0;
 
-  const emriIProns = (v: Vizita) => pronat.find((p) => p.id === v.pronaId)?.emri ?? "Prona";
+  const emriIProns = (v: Vizita) => pronat.find((p) => p.id === v.pronaId)?.emri ?? t.ballina.prona;
   const hap = (id: string) => router.push({ pathname: "/vizita/[id]", params: { id } });
   const kerko = (pronaId?: string) => {
     const prona = pronat.find((p) => p.id === pronaId);
@@ -171,9 +158,9 @@ export default function Oda() {
 
   return (
     <EkraniMeHero
-      kicker="ODA E FAMILJES"
-      title="Oda"
-      subtitle={kaVizita ? `${vizitat.length} vizita, me dëshmi dhe raport.` : "Historia e çdo vizite, me dëshmi."}
+      kicker={t.oda.kicker}
+      title={t.oda.titulli}
+      subtitle={t.oda.nentitulli(vizitat.length)}
     >
       {burimiVizitat === "duke_ngarkuar" ? <SkeletiIFaqes rreshta={4} /> : null}
 
@@ -183,10 +170,10 @@ export default function Oda() {
             <View style={styles.boshFoto}>
               <FotoEPrones lloji="shtepi" />
             </View>
-            <Text style={styles.boshTitle}>Oda është ende bosh</Text>
-            <Text style={styles.boshText}>Çdo vizitë që kërkon shfaqet këtu: me foto, vendndodhje, zë dhe raport.</Text>
+            <Text style={styles.boshTitle}>{t.oda.boshTitulli}</Text>
+            <Text style={styles.boshText}>{t.oda.boshTeksti}</Text>
             <Pressable style={styles.primary} onPress={() => kerko()} accessibilityRole="button">
-              <Text style={styles.primaryText}>Kërko vizitën e parë</Text>
+              <Text style={styles.primaryText}>{t.oda.kerkoEPare}</Text>
               <UrezaIcon name="arrow" size={20} color={colors.white} strokeWidth={2.4} />
             </Pressable>
           </View>
@@ -204,12 +191,8 @@ export default function Oda() {
                     <Ikona emri="vendim" madhesia={20} ngjyra={colors.kujdes} />
                   </View>
                   <View style={styles.flex}>
-                    <Text style={styles.vemendjaTitulli}>
-                      {perVendimLista.length === 1
-                        ? "Një raport pret vendimin tënd"
-                        : `${perVendimLista.length} raporte presin vendimin tënd`}
-                    </Text>
-                    <Text style={styles.vemendjaTeksti}>Lexoje dhe miratoje, ose kundërshtoje.</Text>
+                    <Text style={styles.vemendjaTitulli}>{t.oda.perVendim(perVendimLista.length)}</Text>
+                    <Text style={styles.vemendjaTeksti}>{t.oda.perVendimTeksti}</Text>
                   </View>
                 </View>
                 {perVendimLista.map((v) => (
@@ -218,12 +201,12 @@ export default function Oda() {
                     style={({ pressed }) => [styles.vemendjaRresht, pressed && styles.shtypur]}
                     onPress={() => hap(v.id)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Shiko raportin: ${titulliIVizites(v.lloji)}, ${emriIProns(v)}`}
+                    accessibilityLabel={`${t.oda.shikoRaportin}: ${t.llojet[v.lloji]}, ${emriIProns(v)}`}
                   >
                     <Text style={styles.vemendjaRreshtTeksti} numberOfLines={1}>
-                      {titulliIVizites(v.lloji)} · {emriIProns(v)}
+                      {t.llojet[v.lloji]} · {emriIProns(v)}
                     </Text>
-                    <Text style={styles.vemendjaCta}>Shiko raportin</Text>
+                    <Text style={styles.vemendjaCta}>{t.oda.shikoRaportin}</Text>
                     <Ikona emri="shigjeta" madhesia={16} ngjyra={colors.petrol} />
                   </Pressable>
                 ))}
@@ -234,22 +217,22 @@ export default function Oda() {
           {/* 2 · the three figures */}
           <Hyrje i={1}>
             <View style={styles.shifrat}>
-              <Shifra ikona="vizitat" vlera={String(vizitat.length)} etiketa="Vizita gjithsej" />
-              <Shifra ikona="miratuar" vlera={besimi} etiketa="Raporte të miratuara" />
-              <Shifra ikona="koha" vlera={kohaEPranimit(vizitat)} etiketa="Deri te pranimi" />
+              <Shifra ikona="vizitat" vlera={String(vizitat.length)} etiketa={t.oda.shifraVizita} />
+              <Shifra ikona="miratuar" vlera={besimi} etiketa={t.oda.shifraMiratuara} />
+              <Shifra ikona="koha" vlera={kohaEPranimit(t, vizitat)} etiketa={t.oda.shifraPranimi} />
             </View>
           </Hyrje>
 
           {/* 3 · every property: when it was last checked, or when the next visit is */}
           {pronat.length > 0 ? (
             <Hyrje i={2}>
-              <Seksioni ikona="pronat" titulli="Pronat e tua" />
+              <Seksioni ikona="pronat" titulli={t.oda.pronatETua} />
               <View style={styles.karta}>
                 {pronat.map((p, i) => (
                   <RreshtiIPrones
                     key={p.id}
                     prona={p}
-                    gjendja={gjendjaEPrones(p, vizitat)}
+                    gjendja={gjendjaEPrones(t, p, vizitat)}
                     ndarje={i > 0}
                     onKerko={() => kerko(p.id)}
                     onHap={hap}
@@ -261,14 +244,15 @@ export default function Oda() {
 
           {/* 4 · the history, filtered */}
           <Hyrje i={3}>
-            <Seksioni ikona="historia" titulli="Historia" />
+            <Seksioni ikona="historia" titulli={t.oda.historia} />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
               style={styles.filtrat}
               contentContainerStyle={styles.filtratBrenda}
             >
-              {FILTRAT.map((f) => {
+              {FILTRAT.map((vlera) => {
+                const f = { vlera, emri: t.oda.filtrat[vlera] };
                 const aktiv = f.vlera === filtri;
                 const sa = vizitat.filter((v) => kalonFiltrin(v, f.vlera)).length;
                 return (
@@ -291,7 +275,7 @@ export default function Oda() {
           </Hyrje>
 
           {grupet.length === 0 ? (
-            <Text style={styles.asnje}>Asnjë vizitë me këtë filtër.</Text>
+            <Text style={styles.asnje}>{t.oda.asnje}</Text>
           ) : (
             grupet.map((grupi, gi) => (
               <View key={grupi.muaji} style={styles.grupi}>
@@ -320,27 +304,27 @@ export default function Oda() {
             accessibilityRole="button"
           >
             <Ikona emri="shto" madhesia={20} ngjyra={colors.white} />
-            <Text style={styles.primaryText}>Kërko një vizitë</Text>
+            <Text style={styles.primaryText}>{t.oda.kerkoNje}</Text>
           </Pressable>
 
           {/* 5 · the figures behind it, last: useful, but not what the client opens Oda for */}
           <Hyrje i={6}>
-            <Seksioni ikona="statistika" titulli="Statistikat" />
+            <Seksioni ikona="statistika" titulli={t.oda.statistikat} />
             <View style={styles.statistikat}>
               <View style={styles.kartaStat}>
-                <Text style={styles.kartaTitulli}>Gjendja e vizitave</Text>
+                <Text style={styles.kartaTitulli}>{t.oda.gjendjaEVizitave}</Text>
                 <ShiritiIStatuseve
                   pjeset={[
-                    { emri: "Miratuar", numri: miratuar, ngjyra: colors.ok, ikona: "check" },
-                    { emri: "Për vendimin tënd", numri: perVendim, ngjyra: colors.kujdes, ikona: "sparkle" },
-                    { emri: "Në proces", numri: neProces, ngjyra: colors.petrol, ikona: "clock" },
-                    { emri: "Kundërshtuar", numri: kundershtuar, ngjyra: colors.error, ikona: "warning" },
+                    { emri: t.oda.pjeset.miratuar, numri: miratuar, ngjyra: colors.ok, ikona: "check" },
+                    { emri: t.oda.pjeset.perVendim, numri: perVendim, ngjyra: colors.kujdes, ikona: "sparkle" },
+                    { emri: t.oda.pjeset.neProces, numri: neProces, ngjyra: colors.petrol, ikona: "clock" },
+                    { emri: t.oda.pjeset.kundershtuar, numri: kundershtuar, ngjyra: colors.error, ikona: "warning" },
                   ]}
                 />
               </View>
               <View style={styles.kartaStat}>
-                <Text style={styles.kartaTitulli}>Aktiviteti, 6 muajt e fundit</Text>
-                <GrafikuIMuajve muajt={gjashteMuajt(vizitat)} />
+                <Text style={styles.kartaTitulli}>{t.oda.aktiviteti}</Text>
+                <GrafikuIMuajve muajt={gjashteMuajt(t, vizitat)} />
               </View>
             </View>
           </Hyrje>
@@ -389,6 +373,7 @@ function RreshtiIPrones({
         ? { ikona: "miratuar" as const, fg: colors.ok, bg: colors.okBg }
         : { ikona: "kujdes" as const, fg: colors.kujdes, bg: colors.kujdesBg };
   const vizitaId = g.vizitaId;
+  const t = useTekstet();
   return (
     <View style={[styles.pronaRresht, ndarje && styles.ndarje]}>
       <View style={styles.pronaFoto}>
@@ -413,9 +398,9 @@ function RreshtiIPrones({
           onPress={onKerko}
           style={({ pressed }) => [styles.pronaVeprim, pressed && styles.shtypur]}
           accessibilityRole="button"
-          accessibilityLabel={`Kërko vizitë për ${prona.emri}`}
+          accessibilityLabel={t.pronat.kerkoEtiketa(prona.emri)}
         >
-          <Text style={styles.pronaVeprimTeksti}>Kërko</Text>
+          <Text style={styles.pronaVeprimTeksti}>{t.oda.kerko}</Text>
           <Ikona emri="shigjeta" madhesia={14} ngjyra={colors.white} />
         </Pressable>
       ) : vizitaId ? (
@@ -423,7 +408,7 @@ function RreshtiIPrones({
           onPress={() => onHap(vizitaId)}
           style={styles.pronaHap}
           accessibilityRole="button"
-          accessibilityLabel={`Hap vizitën e ${prona.emri}`}
+          accessibilityLabel={t.oda.hapViziten(prona.emri)}
         >
           <Ikona emri="shigjeta" madhesia={18} ngjyra={colors.petrol} />
         </Pressable>
@@ -447,11 +432,12 @@ function RreshtiIKohes({
 }) {
   const d = dataNgaTekst(v.data);
   const statusi = STATUSET[v.statusi];
+  const t = useTekstet();
   return (
     <View style={styles.koha}>
       <View style={styles.dita}>
         <Text style={styles.ditaNumri}>{d.getDate()}</Text>
-        <Text style={styles.ditaEmri}>{DITET_SHKURT[d.getDay()]}</Text>
+        <Text style={styles.ditaEmri}>{t.data.ditetShkurt[d.getDay()]}</Text>
       </View>
       <View style={styles.boshti}>
         <View style={[styles.nyja, { backgroundColor: statusi.fg }]}>
@@ -463,7 +449,7 @@ function RreshtiIKohes({
         style={({ pressed }) => [styles.vizita, pressed && styles.shtypur]}
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${titulliIVizites(v.lloji)}, ${prona?.emri ?? "Prona"}, ${statusi.emri}. Hap vizitën.`}
+        accessibilityLabel={t.oda.rreshtiEtiketa(t.llojet[v.lloji], prona?.emri ?? t.ballina.prona, t.statuset[v.statusi])}
       >
         <View style={styles.vizitaKrye}>
           <View style={styles.vizitaIkona}>
@@ -471,10 +457,10 @@ function RreshtiIKohes({
           </View>
           <View style={styles.flex}>
             <Text style={styles.vizitaTitulli} numberOfLines={1}>
-              {titulliIVizites(v.lloji)}
+              {t.llojet[v.lloji]}
             </Text>
             <Text style={styles.vizitaNen} numberOfLines={1}>
-              {prona?.emri ?? "Prona"}
+              {prona?.emri ?? t.ballina.prona}
             </Text>
           </View>
           <Ikona emri="shigjeta" madhesia={18} ngjyra={colors.textSecondary} />

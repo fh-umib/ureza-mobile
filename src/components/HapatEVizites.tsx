@@ -1,15 +1,18 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
-import { HAPAT, hapiIVizites, type Statusi } from "@/lib/vizitat";
+import { useTekstet } from "@/i18n";
+import { hapiIVizites, type Statusi } from "@/lib/vizitat";
 
 import { UrezaIcon } from "./UrezaIcon";
 
 // The four steps of a visit (Kërkuar, Pranuar, Vizita, Raporti) with the reached ones filled.
 export function HapatEVizites({ statusi }: { statusi: Statusi }) {
+  const t = useTekstet();
+  const HAPAT = t.hapat;
   const hapi = hapiIVizites(statusi);
   return (
-    <View style={styles.rreshti} accessibilityLabel={`Hapi ${hapi + 1} nga ${HAPAT.length}: ${HAPAT[hapi]}`}>
+    <View style={styles.rreshti} accessibilityLabel={t.hapiNga(hapi + 1, HAPAT.length, HAPAT[hapi])}>
       {HAPAT.map((emri, i) => {
         const arritur = i <= hapi;
         return (
