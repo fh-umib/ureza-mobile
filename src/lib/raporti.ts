@@ -335,18 +335,21 @@ export function draftIRefuzimit(lloji: LlojiVizites): DraftIRaportit {
   return { ...d, perfundimi: "vemendje", shenimi: "Personi nuk pajtua me vizitën. E respektova vendimin dhe u ndala." };
 }
 
-// The finished report, or what is still missing (in Albanian, for the Miku).
+// The finished report, or what is still missing (in Albanian, for the Miku). The Miku fills only
+// the points of the task (a client who asks about the yard gets the yard, not the whole house):
+// a point left empty is not in the report, and at least one point is needed.
 export function kontrolloDraftin(d: DraftIRaportit, lloji: LlojiVizites): { raporti: RaportiIMikut } | { gabim: string } {
   const pikat: RaportiIMikut["pikat"] = [];
   for (const p of PIKAT[lloji]) {
     const v = d.pikat[p.id];
-    if (!v?.gjendja) return { gabim: `Zgjidh gjendjen për “${p.emri.sq}”.` };
+    if (!v?.gjendja) continue;
     const koment = v.koment.trim();
     if (v.gjendja === "problem" && koment.length < KOMENTI_MIN) {
       return { gabim: `Shkruaj shkurt çka nuk është në rregull te “${p.emri.sq}”.` };
     }
     pikat.push({ id: p.id, gjendja: v.gjendja, koment: koment.slice(0, KOMENTI_MAX) });
   }
+  if (pikat.length === 0) return { gabim: "Plotëso të paktën një pikë: atë që kërkoi klienti." };
   if (!d.perfundimi) return { gabim: "Zgjidh përfundimin e vizitës." };
   return { raporti: { pikat, perfundimi: d.perfundimi, shenimi: d.shenimi.trim().slice(0, SHENIMI_MAX) } };
 }

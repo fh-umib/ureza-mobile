@@ -18,9 +18,10 @@ import type { LlojiVizites } from "@/lib/vizitat";
 import { useRevealOnFocus } from "./EkraniMeHero";
 import { UrezaIcon } from "./UrezaIcon";
 
-// The Miku's checklist on the evidence screen: every point is fine, has a problem or was not
-// checked, then the overall conclusion and an optional note. The client reads it in their own
-// language (src/lib/raporti.ts writes it); only the comments stay as the Miku wrote them.
+// The Miku's checklist on the evidence screen: the Miku fills only the points of the task (fine,
+// a problem, or not checked), leaves the rest empty, then the overall conclusion and an optional
+// note. Empty points are not in the report; tapping a chosen answer again clears it. The client
+// reads it in their own language (src/lib/raporti.ts writes it); only the comments stay as written.
 
 const NGJYRAT_E_GJENDJES: Record<Gjendja, { bg: string; fg: string }> = {
   mire: { bg: colors.okBg, fg: colors.ok },
@@ -45,9 +46,9 @@ export function ListaEKontrollit({
 }) {
   const revealSoon = useRevealOnFocus();
   const [fokus, setFokus] = useState<string | null>(null);
-  const { gati, gjithsej } = saPikaGati(draft, lloji);
+  const { gati } = saPikaGati(draft, lloji);
 
-  function ndryshoPiken(id: string, ndryshim: Partial<{ gjendja: Gjendja; koment: string }>) {
+  function ndryshoPiken(id: string, ndryshim: Partial<{ gjendja: Gjendja | null; koment: string }>) {
     onNdrysho({ ...draft, pikat: { ...draft.pikat, [id]: { ...draft.pikat[id], ...ndryshim } } });
   }
 
@@ -62,12 +63,13 @@ export function ListaEKontrollit({
             Raporti për klientin
           </Text>
           <Text style={styles.progresi}>
-            {gati} nga {gjithsej} pika
+            {gati === 0 ? "Asnjë pikë ende" : gati === 1 ? "1 pikë e plotësuar" : `${gati} pika të plotësuara`}
           </Text>
         </View>
       </View>
       <Text style={styles.tekst}>
-        Klienti e lexon raportin në gjuhën e vet (shqip, gjermanisht ose anglisht). Komentet shkruaji shkurt dhe qartë.
+        Plotëso vetëm pikat që kanë të bëjnë me këtë kërkesë, p.sh. vetëm oborrin nëse klienti pyeti për oborrin. Pikat që
+        i lë bosh nuk dalin në raport. Klienti e lexon raportin në gjuhën e vet; komentet shkruaji shkurt dhe qartë.
       </Text>
 
       {PIKAT[lloji].map((p) => {
@@ -94,7 +96,7 @@ export function ListaEKontrollit({
                       styles.opsion,
                       zgjedhur && { backgroundColor: ngjyra.bg, borderColor: ngjyra.fg },
                     ]}
-                    onPress={() => ndryshoPiken(p.id, { gjendja: g.vlera })}
+                    onPress={() => ndryshoPiken(p.id, { gjendja: zgjedhur ? null : g.vlera })}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: zgjedhur }}
                     aria-checked={zgjedhur}

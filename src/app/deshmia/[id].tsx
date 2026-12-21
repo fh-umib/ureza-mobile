@@ -269,7 +269,7 @@ export default function Deshmia() {
                     : "Duhen GPS dhe të paktën një foto para dërgimit. Shënimi zanor nuk është i detyrueshëm."}
                 </Text>
               ) : meRaport && !raportiPlote ? (
-                <Text style={styles.ndihme}>Plotëso raportin për klientin: gjendjen e çdo pike dhe përfundimin.</Text>
+                <Text style={styles.ndihme}>Plotëso raportin për klientin: pikat e kërkesës dhe përfundimin.</Text>
               ) : null}
             </>
           ) : null}
