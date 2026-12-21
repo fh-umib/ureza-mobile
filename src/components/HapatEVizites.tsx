@@ -24,7 +24,7 @@ export function HapatEVizites({ statusi }: { statusi: Statusi }) {
               </View>
               <View style={[styles.vija, i === HAPAT.length - 1 && styles.pa, i < hapi && styles.vijaArritur]} />
             </View>
-            <Text style={[styles.emri, i === hapi && styles.emriAktiv]}>{emri}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.emri, i === hapi && styles.emriAktiv]}>{emri}</Text>
           </View>
         );
       })}

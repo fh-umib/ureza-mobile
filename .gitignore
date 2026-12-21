@@ -50,3 +50,7 @@ Claude outputs/
 
 # the public pages, built by `npm run faqja` and published on the gh-pages branch
 /faqja
+
+# Firebase (repo-ja është publike)
+google-services.json
+*firebase-adminsdk*.json

@@ -69,7 +69,8 @@ export async function regjistro(emriIKanalit: string): Promise<void> {
 }
 
 // Asks once (the phone's own dialog), then saves the phone. Called at a moment that explains
-// itself: after the client sends a request, after a Miku accepts a task, or from Profili.
+// itself: after the client sends a request, after a Miku accepts a task, after the first chat message,
+// or from Profili.
 export async function kerkoLejen(emriIKanalit: string): Promise<GjendjaELejes> {
   const gjendja = await gjendjaELejes();
   if (Notifications && gjendja === "pa_pyetur") {

@@ -1,7 +1,7 @@
 import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -12,6 +12,7 @@ import { useKeyboardHeight } from "@/hooks/use-keyboard-height";
 import { dataMeOre, dataShkurt, useTekstet, type Tekstet } from "@/i18n";
 import { MESAZHI_MAX, duketSekret, kaBisede, useBiseda, type Ana, type Mesazhi } from "@/lib/biseda";
 import { useDhenat } from "@/lib/dhenat";
+import { kerkoLejen } from "@/lib/pajisja";
 import { useProfili } from "@/lib/profili";
 import { dataNeTekst, oraNeTekst } from "@/lib/vizitat";
 
@@ -146,7 +147,9 @@ function Shkruaj({
   dergo: ReturnType<typeof useBiseda>["dergo"];
   mbyllet: string | null;
 }) {
-  const t = useTekstet().biseda;
+  const tx = useTekstet();
+  const t = tx.biseda;
+  const pyetur = useRef(false);
   const insets = useSafeAreaInsets();
   const meTastiere = useKeyboardHeight() > 0;
   const [teksti, setTeksti] = useState("");
@@ -169,6 +172,11 @@ function Shkruaj({
       return;
     }
     void Haptics.selectionAsync();
+    // whoever writes waits for an answer: a good moment to allow notifications (the phone asks once)
+    if (!pyetur.current) {
+      pyetur.current = true;
+      void kerkoLejen(tx.njoftimet.kanali);
+    }
   }
 
   return (

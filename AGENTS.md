@@ -53,7 +53,7 @@ Urëza is a mobile app (Route 3 — Startup) that lets a Kosovo diaspora family 
 
 ### Builds
 
-- The app is named Urëza, with the package and bundle id `eu.ureza.app`. `eas.json` has a `preview` profile (an installable APK for testers, internal distribution) and a `production` profile (an AAB for Google Play), with the build number kept by EAS. A cloud build does not read `.env`: the two `EXPO_PUBLIC_SUPABASE_*` values live in the Expo project's environment variables (preview and production).
+- The app is named Urëza, with the package and bundle id `eu.ureza.app`. `eas.json` has a `preview` profile (an installable APK for testers, internal distribution) and a `production` profile (an AAB for Google Play), with the build number kept by EAS. A cloud build does not read `.env`: the two `EXPO_PUBLIC_SUPABASE_*` values live in the Expo project's environment variables (preview and production). Android push also needs Firebase: `google-services.json` as the file variable `GOOGLE_SERVICES_JSON` there (read by `app.config.js`; the repo is public, so the file is never committed), and the FCM V1 service account key uploaded in the project's Credentials.
 
 ### Data (Supabase)
 

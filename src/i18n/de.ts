@@ -826,7 +826,7 @@ export const de: Tekstet = {
     shumeIShkurter: (s) => `Die Notiz ist zu kurz. Nimm mindestens ${s} Sekunden auf.`,
     zeriTitulli: "Sprachnotiz (freiwillig)",
     poRegjistron: "Nimmt auf",
-    paRegjistruar: "Nicht aufgenommen",
+    paRegjistruar: "Keine Notiz",
     regjistruarNe: (ora) => `Aufgenommen um ${ora}`,
     poRegjistronVogel: "nimmt auf",
     zeriNdihme: "Wenn du willst, sag in deinen Worten, was du gesehen hast: Dach, Wasser, Strom, Zustand des Hauses. Der Besuch wird auch ohne sie gesendet.",
