@@ -160,7 +160,7 @@ In total: 17 clients (10 on iPhone, 7 on Samsung) and 3 of the 5 Miku accounts. 
    - the new rule had not yet been run in Supabase, so the server would have refused the report anyway.
 
    **Fixed on 12 Dec without a new build:** we ran the new `deshmia_e_plote()` in Supabase (check: `zeri_opsional`) and sent U2 the latest APK, which takes updates by itself. **Lesson:** after changing a rule in a `.sql` file, run it in Supabase the same day; and every tester must have the APK with the update channel.
-5. **The microphone permission was refused on U2's phone** ("Urëza nuk e ka lejen për mikrofonin"). With the voice note optional this no longer blocks a visit; the tester can allow it in Settings → Apps → Urëza → Permissions.
+5. **The microphone permission was refused on U2's phone** ("Urëza nuk e ka lejen për mikrofonin"). With the voice note optional this no longer blocks a visit; the real cause was found on 21 December (#31): the build itself left the microphone permission out (`expo-image-picker` with `microphonePermission: false`), so no setting on the phone could turn it on. It is fixed in the code and reaches the testers with the next APK.
 
 ### Limits of this test (so far)
 
