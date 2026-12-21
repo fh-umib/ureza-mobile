@@ -819,6 +819,7 @@ export const sq = {
     lejo: "Lejo njoftimet në këtë telefon",
     teFikura: "Njoftimet janë të fikura te cilësimet e telefonit, prandaj nuk vijnë.",
     hapCilesimet: "Hap cilësimet e telefonit",
+    paMbeshtetje: "Ky version i aplikacionit ende nuk i merr njoftimet. Vijnë me versionin e ri.",
   },
 
   profili: {

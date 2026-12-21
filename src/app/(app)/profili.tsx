@@ -709,6 +709,8 @@ function KartaENjoftimeve() {
             <Text style={styles.dytesorText}>{t.njoftimet.hapCilesimet}</Text>
           </Pressable>
         </>
+      ) : leja === "pa_mbeshtetje" ? (
+        <Text style={styles.ndihme}>{t.njoftimet.paMbeshtetje}</Text>
       ) : null}
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
     </View>

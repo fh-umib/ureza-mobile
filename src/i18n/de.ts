@@ -876,6 +876,7 @@ export const de: Tekstet = {
     lejo: "Benachrichtigungen auf diesem Telefon erlauben",
     teFikura: "Benachrichtigungen sind in den Einstellungen des Telefons ausgeschaltet, deshalb kommen sie nicht an.",
     hapCilesimet: "Einstellungen des Telefons öffnen",
+    paMbeshtetje: "Diese Version der App empfängt noch keine Mitteilungen. Sie kommen mit der neuen Version.",
   },
 
   profili: {

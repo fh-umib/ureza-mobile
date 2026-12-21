@@ -1,7 +1,7 @@
 -- Urëza: push notifications. Not part of a course week.
 -- Run once in Supabase: SQL Editor > New query > paste > Run. It is safe to run again.
--- Run it after supabase/profili.sql and supabase/besimi.sql (it reads the notification
--- settings and the language on profiles, and verifikuar_at for the Mikus).
+-- Run it after supabase/profili.sql, supabase/besimi.sql and supabase/paketat.sql (it reads the
+-- notification settings and the language on profiles, verifikuar_at for the Mikus, and urgjente).
 --
 -- What it does:
 --   * the app saves the phone's Expo push token through regjistro_pajisjen() (and removes it on

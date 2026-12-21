@@ -875,6 +875,7 @@ export const en: Tekstet = {
     lejo: "Allow notifications on this phone",
     teFikura: "Notifications are turned off in the phone's settings, so they do not arrive.",
     hapCilesimet: "Open the phone's settings",
+    paMbeshtetje: "This version of the app does not receive notifications yet. They come with the new version.",
   },
 
   profili: {
