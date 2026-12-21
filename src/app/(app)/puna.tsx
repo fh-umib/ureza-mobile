@@ -8,6 +8,7 @@ import { NGJYRA_E_YJEVE, Yjet } from "@/components/Yjet";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
+import { dataShkurt, emriIPageses, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import { PJESA_E_MIKUT, PJESA_E_MIKUT_E_PARE, PJESA_E_MIKUT_URGJENT, pjesaEMikut } from "@/lib/kushtet";
 import { marrjetEMikut, usePagesatEMia } from "@/lib/pagesat";
@@ -24,8 +25,8 @@ import {
   type StatistikatEPunes,
 } from "@/lib/puna";
 import { useSesioni } from "@/lib/sesioni";
-import { FJALET_E_YJEVE, mesatarja, useVleresimetEMia, type BurimiIVleresimeve, type Vleresimi } from "@/lib/vleresimi";
-import { VENDIMET_E_ADMINIT, dataShkurt, titulliIVizites } from "@/lib/vizitat";
+import { mesatarja, useVleresimetEMia, type BurimiIVleresimeve, type Vleresimi } from "@/lib/vleresimi";
+
 
 // "Puna ime", the Miku's own page: their level, what they earned month by month, how their visits
 // go (on time, time on site, approved), the clients' stars and comments, tips on what to improve,
@@ -41,24 +42,25 @@ export default function PunaIme() {
   const { pagesat: pagesatEMia } = usePagesatEMia(burimiVizitat !== "demo");
   const p = permbledhjaEPunes(vizitat, uid, vleresimet.lista, marrjetEMikut(pagesatEMia));
   const s = p.statistikat;
-  const niveli = NIVELET[p.niveli.niveli];
+  const t = useTekstet();
+  const niveli = t.nivelet[p.niveli.niveli];
   // until the visits have arrived the numbers would all be zero ("Miku i ri", 0 €), which reads as
   // a fact; so the cards wait for the data, and the loading or error state stands alone
   const gati = burimiVizitat !== "duke_ngarkuar" && burimiVizitat !== "pa_lidhje";
 
   return (
     <EkraniMeHero
-      kicker="MIKU"
-      title="Puna ime"
-      subtitle={gati ? `${niveli.emri} · ${s.fituar} € të fituara` : "Niveli, fitimet dhe vlerësimet e tua."}
+      kicker={t.miku.kicker}
+      title={t.puna.titulli}
+      subtitle={gati ? t.puna.nentitulli(niveli.emri, s.fituar) : t.puna.nentitulliBosh}
     >
       {burimiVizitat === "duke_ngarkuar" ? <SkeletiIListes rreshta={3} /> : null}
       {burimiVizitat === "pa_lidhje" ? (
         <GjendjaBosh
           toni="gabim"
-          titulli="Puna nuk u ngarkua"
-          teksti="Nuk u lidh me serverin. Kontrollo internetin dhe provo përsëri."
-          veprimi={{ etiketa: "Provo përsëri", onPress: () => void rifresko() }}
+          titulli={t.puna.paLidhje}
+          teksti={t.miku.paLidhjeTeksti}
+          veprimi={{ etiketa: t.paLidhje.provo, onPress: () => void rifresko() }}
         />
       ) : null}
 
@@ -87,7 +89,8 @@ export default function PunaIme() {
 const RENDI_I_NIVELEVE: NiveliIMikut[] = ["i_ri", "i_besuar", "i_shkelqyer"];
 
 function KartaENivelit({ niveli: n, mesYjet }: { niveli: NiveliITanishem; mesYjet: number | null }) {
-  const niveli = NIVELET[n.niveli];
+  const tx = useTekstet();
+  const niveli = { ...NIVELET[n.niveli], ...tx.nivelet[n.niveli] };
   const iTanishem = RENDI_I_NIVELEVE.indexOf(n.niveli);
   const t = n.tjetri;
   const bere = t ? Math.min(t.miratuara, t.synimi) : 0;
@@ -99,7 +102,7 @@ function KartaENivelit({ niveli: n, mesYjet }: { niveli: NiveliITanishem; mesYje
           <UrezaIcon name={niveli.ikona} size={24} color={colors.ink} strokeWidth={2.2} fill={n.niveli === "i_shkelqyer" ? colors.ink : undefined} />
         </View>
         <View style={styles.flex}>
-          <Text style={styles.niveliKicker}>NIVELI YT</Text>
+          <Text style={styles.niveliKicker}>{tx.puna.niveliYt}</Text>
           <Text style={styles.niveliEmri} accessibilityRole="header">
             {niveli.emri}
           </Text>
@@ -108,7 +111,7 @@ function KartaENivelit({ niveli: n, mesYjet }: { niveli: NiveliITanishem; mesYje
       </View>
 
       {/* the ladder: done levels filled, the current one ringed */}
-      <View style={styles.shkalla} accessible accessibilityLabel={`Niveli ${iTanishem + 1} nga 3: ${niveli.emri}`}>
+      <View style={styles.shkalla} accessible accessibilityLabel={tx.puna.niveliNga(iTanishem + 1, niveli.emri)}>
         {RENDI_I_NIVELEVE.map((id, i) => (
           <View key={id} style={styles.shkallaHapi}>
             <View style={[styles.shkallaPika, i <= iTanishem && styles.shkallaPikaBere, i === iTanishem && styles.shkallaPikaTani]}>
@@ -120,7 +123,7 @@ function KartaENivelit({ niveli: n, mesYjet }: { niveli: NiveliITanishem; mesYje
               />
             </View>
             <Text style={[styles.shkallaEmri, i === iTanishem && styles.shkallaEmriTani]} numberOfLines={1}>
-              {NIVELET[id].emri.replace("Miku i ", "")}
+              {tx.nivelet[id].shkurt}
             </Text>
           </View>
         ))}
@@ -128,28 +131,28 @@ function KartaENivelit({ niveli: n, mesYjet }: { niveli: NiveliITanishem; mesYje
 
       {t ? (
         <View style={styles.tjetri}>
-          <Text style={styles.tjetriTitulli}>Deri te «{NIVELET[t.niveli].emri}»</Text>
+          <Text style={styles.tjetriTitulli}>{tx.puna.deriTe(tx.nivelet[t.niveli].emri)}</Text>
           <View
             style={styles.niveliShirit}
             accessible
             accessibilityRole="progressbar"
-            accessibilityLabel={`Deri te ${NIVELET[t.niveli].emri}`}
-            accessibilityValue={{ min: 0, max: t.synimi, now: bere, text: `${bere} nga ${t.synimi} vizita të miratuara` }}
+            accessibilityLabel={tx.puna.deriTeEtiketa(tx.nivelet[t.niveli].emri)}
+            accessibilityValue={{ min: 0, max: t.synimi, now: bere, text: tx.puna.miratuaraNga(bere, t.synimi) }}
           >
             <View style={[styles.niveliShiritPlot, { width: `${(bere / t.synimi) * 100}%` }]} />
           </View>
           <View style={styles.kushtet}>
             <View style={styles.kushti}>
               <UrezaIcon name={bere >= t.synimi ? "check" : "doc"} size={14} color={colors.letra} strokeWidth={2.6} />
-              <Text style={styles.kushtiTeksti}>
-                {bere} nga {t.synimi} vizita të miratuara
-              </Text>
+              <Text style={styles.kushtiTeksti}>{tx.puna.miratuaraNga(bere, t.synimi)}</Text>
             </View>
             <View style={styles.kushti}>
               <UrezaIcon name={yjetMjaftojne ? "check" : "star"} size={14} color={colors.amber} strokeWidth={2.6} />
               <Text style={styles.kushtiTeksti}>
-                ★ {String(t.yjetSynimi).replace(".", ",")} mesatarisht
-                {mesYjet !== null ? ` (ti: ${mesYjet.toFixed(1).replace(".", ",")})` : ""}
+                {tx.puna.yjetMesatarisht(
+                  String(t.yjetSynimi).replace(".", ","),
+                  mesYjet !== null ? mesYjet.toFixed(1).replace(".", ",") : null,
+                )}
               </Text>
             </View>
           </View>
@@ -157,7 +160,7 @@ function KartaENivelit({ niveli: n, mesYjet }: { niveli: NiveliITanishem; mesYje
       ) : (
         <View style={styles.kushti}>
           <UrezaIcon name="sparkle" size={14} color={colors.amber} strokeWidth={2.6} />
-          <Text style={styles.kushtiTeksti}>Ke arritur nivelin më të lartë.</Text>
+          <Text style={styles.kushtiTeksti}>{tx.puna.niveliMeILarte}</Text>
         </View>
       )}
     </View>
@@ -179,25 +182,27 @@ function KartaEFitimeve({
   marre?: number;
   paMarre?: number;
 }) {
+  const t = useTekstet();
+  const emriIMuajit = (m: MuajiIPunes) => t.data.muajt[m.muaji].slice(0, 3);
   const maks = Math.max(...muajt.map((m) => m.euro), 1);
   const kaFitime = muajt.some((m) => m.euro > 0);
   return (
     <View style={styles.karta}>
       <View style={styles.krye}>
-        <Text style={styles.kicker}>FITIMET</Text>
+        <Text style={styles.kicker}>{t.puna.fitimet}</Text>
         <View style={styles.distinktivOk}>
           <UrezaIcon name="sparkle" size={13} color={colors.ok} strokeWidth={2.4} />
           <Text style={styles.distinktivOkTeksti}>
-            {s.fituarKeteMuaj > 0 ? `+${s.fituarKeteMuaj} €` : "0 €"} këtë muaj
+            {t.miku.keteMuaj(s.fituarKeteMuaj > 0 ? `+${s.fituarKeteMuaj} €` : "0 €")}
           </Text>
         </View>
       </View>
-      <View accessible accessibilityLabel={`${s.fituar} euro të fituara gjithsej`}>
+      <View accessible accessibilityLabel={t.miku.gjithsejEtiketa(s.fituar)}>
         <Text style={styles.shuma}>
           {s.fituar}
           <Text style={styles.shumaEuro}> €</Text>
         </Text>
-        <Text style={styles.nen}>të fituara gjithsej · {PJESA_E_MIKUT} € për çdo vizitë të miratuar, {PJESA_E_MIKUT_URGJENT} € për urgjente, {PJESA_E_MIKUT_E_PARE} € për vizitën e parë të një klienti</Text>
+        <Text style={styles.nen}>{t.miku.gjithsej(PJESA_E_MIKUT, PJESA_E_MIKUT_URGJENT, PJESA_E_MIKUT_E_PARE)}</Text>
       </View>
 
       {/* the money in hand: what the admin recorded as handed over, and what is earned but still to come */}
@@ -205,7 +210,7 @@ function KartaEFitimeve({
         <View
           style={styles.marrja}
           accessible
-          accessibilityLabel={`Marrë ${marre} euro. Pa marrë ende ${paMarre} euro.`}
+          accessibilityLabel={t.puna.marreEtiketa(marre, paMarre)}
         >
           <View style={styles.marrjaShirit}>
             <View style={[styles.marrjaPlot, { flex: marre }]} />
@@ -216,14 +221,14 @@ function KartaEFitimeve({
               <UrezaIcon name="check" size={18} color={colors.ok} strokeWidth={2.6} />
               <View>
                 <Text style={styles.pllakeVlera}>{marre} €</Text>
-                <Text style={[styles.pllakeFjala, { color: colors.ok }]}>Marrë</Text>
+                <Text style={[styles.pllakeFjala, { color: colors.ok }]}>{t.puna.marre}</Text>
               </View>
             </View>
             <View style={[styles.pllake, { backgroundColor: paMarre > 0 ? colors.kujdesBg : colors.neutralBg }]}>
               <UrezaIcon name="clock" size={18} color={paMarre > 0 ? colors.kujdes : colors.neutral} strokeWidth={2.4} />
               <View>
                 <Text style={styles.pllakeVlera}>{paMarre} €</Text>
-                <Text style={[styles.pllakeFjala, { color: paMarre > 0 ? colors.kujdes : colors.neutral }]}>Pa marrë ende</Text>
+                <Text style={[styles.pllakeFjala, { color: paMarre > 0 ? colors.kujdes : colors.neutral }]}>{t.puna.paMarre}</Text>
               </View>
             </View>
           </View>
@@ -233,7 +238,7 @@ function KartaEFitimeve({
       <View
         style={styles.grafik}
         accessible
-        accessibilityLabel={`Fitimet e 6 muajve të fundit: ${muajt.map((m) => `${m.emri} ${m.euro} euro, ${m.vizita} raporte`).join("; ")}`}
+        accessibilityLabel={t.miku.fitimet(muajt.map((m) => t.puna.fitimetMuaj(t.data.muajt[m.muaji], m.euro, m.vizita)).join("; "))}
       >
         {muajt.map((m, i) => {
           const tani = i === muajt.length - 1;
@@ -249,31 +254,31 @@ function KartaEFitimeve({
                   ]}
                 />
               </View>
-              <Text style={[styles.shtyllaEmri, tani && styles.shtyllaEmriTani]}>{m.emri}</Text>
-              <Text style={styles.shtyllaVizita}>{m.vizita > 0 ? `${m.vizita} rap.` : "·"}</Text>
+              <Text style={[styles.shtyllaEmri, tani && styles.shtyllaEmriTani]}>{emriIMuajit(m)}</Text>
+              <Text style={styles.shtyllaVizita}>{m.vizita > 0 ? t.puna.rap(m.vizita) : "·"}</Text>
             </View>
           );
         })}
       </View>
-      {!kaFitime ? <Text style={styles.nen}>Shtyllat mbushen me vizitat e para të miratuara.</Text> : null}
+      {!kaFitime ? <Text style={styles.nen}>{t.puna.shtyllatBosh}</Text> : null}
 
       <View style={styles.rrjetaVogel}>
-        <View style={[styles.pllake, { backgroundColor: colors.kujdesBg }]} accessible accessibilityLabel={`Në pritje: ${s.nePritje} euro`}>
+        <View style={[styles.pllake, { backgroundColor: colors.kujdesBg }]} accessible accessibilityLabel={t.puna.nePritjeEtiketa(s.nePritje)}>
           <UrezaIcon name="clock" size={18} color={colors.kujdes} strokeWidth={2.4} />
           <View>
             <Text style={styles.pllakeVlera}>{s.nePritje} €</Text>
-            <Text style={[styles.pllakeFjala, { color: colors.kujdes }]}>Në pritje</Text>
+            <Text style={[styles.pllakeFjala, { color: colors.kujdes }]}>{t.miku.nePritje}</Text>
           </View>
         </View>
-        <View style={[styles.pllake, { backgroundColor: colors.ikonaBg }]} accessible accessibilityLabel={`Sipas vendimit të adminit: ${s.sipasVendimit} vizita`}>
+        <View style={[styles.pllake, { backgroundColor: colors.ikonaBg }]} accessible accessibilityLabel={t.puna.sipasAdminitEtiketa(s.sipasVendimit)}>
           <UrezaIcon name="doc" size={18} color={colors.petrol} strokeWidth={2.4} />
           <View>
             <Text style={styles.pllakeVlera}>{s.sipasVendimit}</Text>
-            <Text style={[styles.pllakeFjala, { color: colors.petrol }]}>Sipas adminit</Text>
+            <Text style={[styles.pllakeFjala, { color: colors.petrol }]}>{t.puna.sipasAdminit}</Text>
           </View>
         </View>
       </View>
-      <Text style={styles.nen}>Në prototip pagesa bëhet ende jashtë aplikacionit.</Text>
+      <Text style={styles.nen}>{t.miku.jashteAplikacionit}</Text>
     </View>
   );
 }
@@ -301,6 +306,7 @@ function UnazaEPerpikmerise({ p }: { p: PermbledhjaEPunes["perpikmeria"] }) {
   ];
   let kaluar = 0;
   const perqindja = p.gjithsej ? Math.round((p.neDate / p.gjithsej) * 100) : null;
+  const t = useTekstet();
   return (
     <View style={styles.unaza}>
       <Svg width={RRETHI.madhesia} height={RRETHI.madhesia}>
@@ -339,7 +345,7 @@ function UnazaEPerpikmerise({ p }: { p: PermbledhjaEPunes["perpikmeria"] }) {
       </Svg>
       <View style={styles.unazaMes}>
         <Text style={styles.unazaNumri}>{perqindja === null ? "–" : `${perqindja}%`}</Text>
-        <Text style={styles.unazaFjala}>në datë</Text>
+        <Text style={styles.unazaFjala}>{t.puna.neDate}</Text>
       </View>
     </View>
   );
@@ -348,28 +354,27 @@ function UnazaEPerpikmerise({ p }: { p: PermbledhjaEPunes["perpikmeria"] }) {
 function KartaEVizitave({ p }: { p: PermbledhjaEPunes }) {
   const s = p.statistikat;
   const pp = p.perpikmeria;
+  const t = useTekstet();
   const legjenda = [
-    { ikona: "check" as const, fjala: "Në datën e kërkuar", n: pp.neDate, ngjyra: NGJYRAT_E_PERPIKMERISE.neDate },
-    { ikona: "clock" as const, fjala: "Para datës", n: pp.para, ngjyra: NGJYRAT_E_PERPIKMERISE.para },
-    { ikona: "warning" as const, fjala: "Me vonesë", n: pp.pas, ngjyra: NGJYRAT_E_PERPIKMERISE.pas },
+    { ikona: "check" as const, fjala: t.puna.neDatenEKerkuar, n: pp.neDate, ngjyra: NGJYRAT_E_PERPIKMERISE.neDate },
+    { ikona: "clock" as const, fjala: t.puna.paraDates, n: pp.para, ngjyra: NGJYRAT_E_PERPIKMERISE.para },
+    { ikona: "warning" as const, fjala: t.puna.meVonese, n: pp.pas, ngjyra: NGJYRAT_E_PERPIKMERISE.pas },
   ];
   const gjithsejLlojet = p.llojet.inspektim + p.llojet.kujdes;
   return (
     <>
-      <Text style={styles.seksioni}>Vizitat</Text>
+      <Text style={styles.seksioni}>{t.puna.vizitat}</Text>
       <View style={styles.karta}>
         <View
           style={styles.rresht}
           accessible
           accessibilityLabel={
-            pp.gjithsej
-              ? `Përpikmëria: ${pp.neDate} në datën e kërkuar, ${pp.para} para datës, ${pp.pas} me vonesë, nga ${pp.gjithsej} vizita`
-              : "Përpikmëria: ende asnjë vizitë e nisur"
+            pp.gjithsej ? t.puna.perpikmeria(pp.neDate, pp.para, pp.pas, pp.gjithsej) : t.puna.perpikmeriaBosh
           }
         >
           <UnazaEPerpikmerise p={pp} />
           <View style={styles.legjenda}>
-            <Text style={styles.titulli}>A shkon në kohë?</Text>
+            <Text style={styles.titulli}>{t.puna.neKohe}</Text>
             {legjenda.map((l) => (
               <View key={l.fjala} style={styles.legjendaRresht}>
                 <View style={[styles.legjendaIkona, { backgroundColor: l.ngjyra.unaza }]}>
@@ -383,37 +388,37 @@ function KartaEVizitave({ p }: { p: PermbledhjaEPunes }) {
             ))}
           </View>
         </View>
-        {pp.gjithsej === 0 ? <Text style={styles.nen}>Unaza mbushet pasi të nisësh vizitën e parë.</Text> : null}
+        {pp.gjithsej === 0 ? <Text style={styles.nen}>{t.puna.unazaBosh}</Text> : null}
       </View>
 
       <View style={styles.rrjeta}>
-        <Treguesi ikona="check" vlera={String(s.teKryera)} etiketa="Të kryera" fg={colors.ok} bg={colors.okBg} />
-        <Treguesi ikona="clock" vlera={String(s.aktive)} etiketa="Aktive" fg={colors.petrol} bg={colors.ikonaBg} />
-        <Treguesi ikona="shield" vlera={shkallaEMiratimit(s) ?? "–"} etiketa="Miratuar pa kundërshtim" fg={colors.ok} bg={colors.okBg} />
+        <Treguesi ikona="check" vlera={String(s.teKryera)} etiketa={t.puna.teKryera} fg={colors.ok} bg={colors.okBg} />
+        <Treguesi ikona="clock" vlera={String(s.aktive)} etiketa={t.puna.aktive} fg={colors.petrol} bg={colors.ikonaBg} />
+        <Treguesi ikona="shield" vlera={shkallaEMiratimit(s) ?? "–"} etiketa={t.puna.miratuarPaKundershtim} fg={colors.ok} bg={colors.okBg} />
         <Treguesi
           ikona="pin"
           vlera={p.kohet.neTerrenMin !== null ? `${p.kohet.neTerrenMin} min` : "–"}
-          etiketa="Mesatarisht në vend"
+          etiketa={t.puna.neVend}
           fg={colors.teal}
           bg={colors.ikonaBg}
         />
         <Treguesi
           ikona="bolt"
-          vlera={p.kohet.derisaDergohetOre !== null ? `${p.kohet.derisaDergohetOre} orë` : "–"}
-          etiketa="Nga pranimi te raporti"
+          vlera={p.kohet.derisaDergohetOre !== null ? t.puna.ore(p.kohet.derisaDergohetOre) : "–"}
+          etiketa={t.puna.ngaPranimi}
           fg={colors.kujdes}
           bg={colors.kujdesBg}
         />
-        <Treguesi ikona="doc" vlera={String(gjithsejLlojet)} etiketa="Raporte të dërguara" fg={colors.petrol} bg={colors.ikonaBg} />
+        <Treguesi ikona="doc" vlera={String(gjithsejLlojet)} etiketa={t.puna.raporteDerguara} fg={colors.petrol} bg={colors.ikonaBg} />
       </View>
 
       {gjithsejLlojet > 0 ? (
         <View
           style={styles.karta}
           accessible
-          accessibilityLabel={`Raportet sipas llojit: ${p.llojet.inspektim} prona, ${p.llojet.kujdes} prindër`}
+          accessibilityLabel={t.puna.sipasLlojit(p.llojet.inspektim, p.llojet.kujdes)}
         >
-          <Text style={styles.titulli}>Prona apo prindër</Text>
+          <Text style={styles.titulli}>{t.puna.pronaApoPrinder}</Text>
           <View style={styles.ndarjaShirit}>
             {p.llojet.inspektim > 0 ? (
               <View style={[styles.ndarjaPjese, { flex: p.llojet.inspektim, backgroundColor: colors.petrol }]} />
@@ -425,11 +430,11 @@ function KartaEVizitave({ p }: { p: PermbledhjaEPunes }) {
           <View style={styles.rresht}>
             <View style={[styles.rresht, styles.flex]}>
               <UrezaIcon name="home" size={16} color={colors.petrol} strokeWidth={2.4} />
-              <Text style={styles.legjendaFjala}>Prona: {p.llojet.inspektim}</Text>
+              <Text style={styles.legjendaFjala}>{t.puna.prona(p.llojet.inspektim)}</Text>
             </View>
             <View style={styles.rresht}>
               <UrezaIcon name="heart" size={16} color={colors.kujdes} strokeWidth={2.4} />
-              <Text style={styles.legjendaFjala}>Prindër: {p.llojet.kujdes}</Text>
+              <Text style={styles.legjendaFjala}>{t.puna.prinder(p.llojet.kujdes)}</Text>
             </View>
           </View>
         </View>
@@ -482,18 +487,19 @@ function KartaEVleresimit({
   const maks = Math.max(...p.yjet, 1);
   const mes = mesatarja(vleresimet);
   const komentet = vleresimet.filter((v) => (v.komenti ?? "").trim() !== "").slice(0, 3);
+  const t = useTekstet();
   return (
     <>
-      <Text style={styles.seksioni}>Vlerësimi nga klientët</Text>
+      <Text style={styles.seksioni}>{t.puna.vleresimiNgaKlientet}</Text>
       <View style={styles.karta}>
         {burimi === "mungon" ? (
-          <Text style={styles.nen}>Vlerësimet shfaqen pasi të ekzekutohet supabase/vleresimi.sql.</Text>
+          <Text style={styles.nen}>{t.puna.pasSql}</Text>
         ) : p.vleresime === 0 ? (
           <View style={styles.rresht}>
             <View style={[styles.treguesIkona, { backgroundColor: colors.kujdesBg }]}>
               <UrezaIcon name="star" size={18} color={NGJYRA_E_YJEVE} strokeWidth={2.2} />
             </View>
-            <Text style={[styles.nen, styles.flex]}>Ende asnjë vlerësim. Klienti të vlerëson pasi ta miratojë raportin.</Text>
+            <Text style={[styles.nen, styles.flex]}>{t.puna.paVleresim}</Text>
           </View>
         ) : (
           <>
@@ -501,13 +507,11 @@ function KartaEVleresimit({
               <View
                 style={styles.yjetMes}
                 accessible
-                accessibilityLabel={`Mesatarja: ${mes} nga 5 yje, nga ${p.vleresime} ${p.vleresime === 1 ? "vlerësim" : "vlerësime"}`}
+                accessibilityLabel={t.puna.mesatarja(mes ?? "–", p.vleresime)}
               >
                 <Text style={styles.yjetNumri}>{mes}</Text>
                 <Yjet vlera={Math.round(p.mesYjet ?? 0)} madhesia={14} />
-                <Text style={styles.nen}>
-                  {p.vleresime} {p.vleresime === 1 ? "vlerësim" : "vlerësime"}
-                </Text>
+                <Text style={styles.nen}>{t.puna.vleresime(p.vleresime)}</Text>
               </View>
               <View style={styles.yjetShiritat}>
                 {p.yjet.map((n, i) => (
@@ -515,7 +519,7 @@ function KartaEVleresimit({
                     key={i}
                     style={styles.yllRresht}
                     accessible
-                    accessibilityLabel={`${5 - i} yje (${FJALET_E_YJEVE[5 - i]}): ${n}`}
+                    accessibilityLabel={t.puna.yjeRresht(5 - i, t.yjetFjalet[5 - i], n)}
                   >
                     <Text style={styles.yllNumri}>{5 - i}</Text>
                     <UrezaIcon name="star" size={12} color={NGJYRA_E_YJEVE} fill={NGJYRA_E_YJEVE} />
@@ -527,12 +531,12 @@ function KartaEVleresimit({
                 ))}
               </View>
             </View>
-            {komentet.length > 0 ? <Text style={styles.titulli}>Komentet e fundit</Text> : null}
+            {komentet.length > 0 ? <Text style={styles.titulli}>{t.puna.komentet}</Text> : null}
             {komentet.map((k) => (
               <View key={k.vizitaId} style={styles.koment}>
                 <View style={styles.komentKrye}>
                   <Yjet vlera={k.yjet} madhesia={13} />
-                  <Text style={styles.komentData}>{dataShkurt(k.krijuarAt.slice(0, 10))}</Text>
+                  <Text style={styles.komentData}>{dataShkurt(t, k.krijuarAt.slice(0, 10))}</Text>
                 </View>
                 <Text style={styles.komentTeksti}>“{k.komenti}”</Text>
               </View>
@@ -548,19 +552,20 @@ function KartaEVleresimit({
 // What to improve: one card per tip, coloured by its tone (green when all is well), with an icon
 // and a word so the tone never rests on colour alone.
 
-const TONET: Record<Keshilla["toni"], { fg: string; bg: string; fjala: string }> = {
-  mire: { fg: colors.ok, bg: colors.okBg, fjala: "Mirë" },
-  kujdes: { fg: colors.kujdes, bg: colors.kujdesBg, fjala: "Kujdes" },
-  info: { fg: colors.petrol, bg: colors.ikonaBg, fjala: "Info" },
+const TONET: Record<Keshilla["toni"], { fg: string; bg: string }> = {
+  mire: { fg: colors.ok, bg: colors.okBg },
+  kujdes: { fg: colors.kujdes, bg: colors.kujdesBg },
+  info: { fg: colors.petrol, bg: colors.ikonaBg },
 };
 
 function SeksioniIKeshillave({ keshillat }: { keshillat: Keshilla[] }) {
+  const tx = useTekstet();
   if (keshillat.length === 0) return null;
   const kujdes = keshillat.filter((k) => k.toni === "kujdes").length;
   return (
     <>
       <View style={styles.seksioniKrye}>
-        <Text style={styles.seksioni}>Çka të përmirësosh</Text>
+        <Text style={styles.seksioni}>{tx.puna.caTePermiresosh}</Text>
         {kujdes > 0 ? (
           <View style={[styles.distinktivVogel, { backgroundColor: colors.kujdesBg }]}>
             <UrezaIcon name="warning" size={12} color={colors.kujdes} strokeWidth={2.6} />
@@ -569,12 +574,12 @@ function SeksioniIKeshillave({ keshillat }: { keshillat: Keshilla[] }) {
         ) : (
           <View style={[styles.distinktivVogel, { backgroundColor: colors.okBg }]}>
             <UrezaIcon name="check" size={12} color={colors.ok} strokeWidth={2.6} />
-            <Text style={[styles.distinktivVogelTeksti, { color: colors.ok }]}>Në rregull</Text>
+            <Text style={[styles.distinktivVogelTeksti, { color: colors.ok }]}>{tx.puna.neRregull}</Text>
           </View>
         )}
       </View>
       {keshillat.map((k) => {
-        const t = TONET[k.toni];
+        const t = { ...TONET[k.toni], fjala: tx.puna.tonet[k.toni] };
         return (
           <View
             key={k.titulli}
@@ -601,40 +606,42 @@ function SeksioniIKeshillave({ keshillat }: { keshillat: Keshilla[] }) {
 
 function SeksioniIKundershtimeve({ kundershtime }: { kundershtime: PermbledhjaEPunes["kundershtime"] }) {
   const router = useRouter();
+  const t = useTekstet();
   if (kundershtime.length === 0) return null;
   return (
     <>
-      <Text style={styles.seksioni}>Kundërshtimet</Text>
+      <Text style={styles.seksioni}>{t.puna.kundershtimet}</Text>
       {kundershtime.map((k) => {
         const pamja = k.pagesa ? pamjaEPageses(k.pagesa, k) : null;
         const ngjyra = pamja ? NGJYRAT_E_PAGESES[pamja.ngjyra] : NGJYRAT_E_PAGESES.kujdes;
+        const vendimi = k.vendimi ? t.vendimet[k.vendimi] : t.puna.pretAdminin;
         return (
           <Pressable
             key={k.vizitaId}
             style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}
             onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: k.vizitaId } })}
             accessibilityRole="button"
-            accessibilityLabel={`Kundërshtim, ${dataShkurt(k.data)}. ${k.arsyeja ? `Arsyeja: ${k.arsyeja}. ` : ""}${k.vendimi ? VENDIMET_E_ADMINIT[k.vendimi].titulli : "Pret vendimin e adminit"}`}
+            accessibilityLabel={t.puna.kundershtimEtiketa(dataShkurt(t, k.data), k.arsyeja ?? null, vendimi)}
           >
             <View style={styles.krye}>
               <View style={[styles.rresht, styles.flex]}>
                 <View style={[styles.treguesIkona, { backgroundColor: colors.kujdesBg }]}>
                   <UrezaIcon name="warning" size={18} color={colors.kujdes} strokeWidth={2.4} />
                 </View>
-                <Text style={styles.titulli}>{dataShkurt(k.data)}</Text>
+                <Text style={styles.titulli}>{dataShkurt(t, k.data)}</Text>
               </View>
               <UrezaIcon name="chevron" size={18} color={colors.petrol} strokeWidth={2.4} />
             </View>
             {k.arsyeja ? (
               <View style={styles.thonjezat}>
                 <Text style={styles.komentTeksti}>“{k.arsyeja}”</Text>
-                <Text style={styles.nen}>— arsyeja e klientit</Text>
+                <Text style={styles.nen}>{t.puna.arsyejaEKlientit}</Text>
               </View>
             ) : null}
             <View style={[styles.distinktivVogel, { backgroundColor: ngjyra.bg, alignSelf: "flex-start" }]}>
               <UrezaIcon name={k.vendimi ? (pamja?.ikona ?? "doc") : "clock"} size={13} color={ngjyra.fg} strokeWidth={2.6} />
               <Text style={[styles.distinktivVogelTeksti, { color: ngjyra.fg }]}>
-                {k.vendimi ? VENDIMET_E_ADMINIT[k.vendimi].titulli : "Pret vendimin e adminit"}
+                {vendimi}
               </Text>
             </View>
           </Pressable>
@@ -656,13 +663,15 @@ const NGJYRAT_E_PAGESES = {
 
 function SeksioniIPagesave({ pagesat }: { pagesat: PermbledhjaEPunes["pagesat"] }) {
   const router = useRouter();
+  const t = useTekstet();
   if (pagesat.length === 0) return null;
   return (
     <>
-      <Text style={styles.seksioni}>Pagesat</Text>
+      <Text style={styles.seksioni}>{t.puna.pagesat}</Text>
       <View style={styles.karta}>
         {pagesat.map(({ vizita, pagesa, marre }, i) => {
-          const pamja = pamjaEPageses(pagesa, vizita);
+          const pamja = { ...pamjaEPageses(pagesa, vizita), emri: emriIPageses(t, pagesa, pjesaEMikut(vizita)) };
+          const lloji = t.llojet[vizita.lloji];
           const ngjyra = NGJYRAT_E_PAGESES[pamja.ngjyra];
           const shuma =
             pagesa === "fituar" || pagesa === "ne_pritje" ? `${pjesaEMikut(vizita)} €` : pagesa === "pa_pagese" ? "0 €" : "–";
@@ -672,14 +681,14 @@ function SeksioniIPagesave({ pagesat }: { pagesat: PermbledhjaEPunes["pagesat"] 
               style={({ pressed }) => [styles.pagesa, i > 0 && styles.ndarje, pressed && styles.shtypur]}
               onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })}
               accessibilityRole="button"
-              accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${dataShkurt(vizita.data)}, ${pamja.emri}${marre ? `, marrë ${dataShkurt(marre.paguarMe)}` : ""}`}
+              accessibilityLabel={t.puna.pagesaEtiketa(lloji, dataShkurt(t, vizita.data), pamja.emri, marre ? dataShkurt(t, marre.paguarMe) : null)}
             >
               <View style={[styles.treguesIkona, { backgroundColor: ngjyra.bg }]}>
                 <UrezaIcon name={vizita.lloji === "kujdes" ? "heart" : "home"} size={18} color={ngjyra.fg} strokeWidth={2.3} />
               </View>
               <View style={styles.flex}>
                 <Text style={styles.pagesaTitulli} numberOfLines={1}>
-                  {titulliIVizites(vizita.lloji)}
+                  {lloji}
                 </Text>
                 <View style={[styles.distinktivVogel, { backgroundColor: ngjyra.bg, alignSelf: "flex-start" }]}>
                   <UrezaIcon name={pamja.ikona} size={12} color={ngjyra.fg} strokeWidth={2.6} />
@@ -690,17 +699,19 @@ function SeksioniIPagesave({ pagesat }: { pagesat: PermbledhjaEPunes["pagesat"] 
               </View>
               <View style={styles.pagesaDjathtas}>
                 <Text style={[styles.pagesaShuma, pagesa === "pa_pagese" && { color: colors.error }]}>{shuma}</Text>
-                <Text style={styles.nen}>{dataShkurt(vizita.data)}</Text>
+                <Text style={styles.nen}>{dataShkurt(t, vizita.data)}</Text>
                 {/* the money handed over, as the admin recorded it */}
                 {marre ? (
                   <View style={[styles.distinktivVogel, { backgroundColor: colors.okBg }]}>
                     <UrezaIcon name="check" size={11} color={colors.ok} strokeWidth={2.8} />
-                    <Text style={[styles.distinktivVogelTeksti, { color: colors.ok }]}>Marrë {dataShkurt(marre.paguarMe)}</Text>
+                    <Text style={[styles.distinktivVogelTeksti, { color: colors.ok }]}>
+                      {t.puna.marreMe(dataShkurt(t, marre.paguarMe))}
+                    </Text>
                   </View>
                 ) : pagesa === "fituar" ? (
                   <View style={[styles.distinktivVogel, { backgroundColor: colors.kujdesBg }]}>
                     <UrezaIcon name="clock" size={11} color={colors.kujdes} strokeWidth={2.6} />
-                    <Text style={[styles.distinktivVogelTeksti, { color: colors.kujdes }]}>Pa marrë ende</Text>
+                    <Text style={[styles.distinktivVogelTeksti, { color: colors.kujdes }]}>{t.puna.paMarre}</Text>
                   </View>
                 ) : null}
               </View>

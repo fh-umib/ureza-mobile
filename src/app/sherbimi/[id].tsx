@@ -8,6 +8,7 @@ import { Butoni } from "@/components/ui/Butoni";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { AFATI_KUNDERSHTIMIT_ORE, CMIMI_EURO, PAKETAT, PJESA_E_MIKUT } from "@/lib/kushtet";
+import { useTekstet } from "@/i18n";
 import { gjejSherbimin } from "@/lib/sherbimet";
 
 // One service of the catalog on Ballina (src/lib/sherbimet.ts): what it is, what it includes and
@@ -19,12 +20,14 @@ export default function FaqjaESherbimit() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const s = gjejSherbimin(id);
-  const mbrapa = { etiketa: "Mbrapa", onPress: () => router.back() };
+  const t = useTekstet();
+  const f = t.sherbimiFaqja;
+  const mbrapa = { etiketa: t.vizita.mbrapa, onPress: () => router.back() };
 
   if (!s) {
     return (
-      <EkraniMeHero kicker="SHËRBIMI" title="Nuk u gjet" kthehu={mbrapa}>
-        <GjendjaBosh titulli="Ky shërbim nuk ekziston" teksti="Kthehu te Ballina dhe zgjidh një shërbim." />
+      <EkraniMeHero kicker={f.kicker} title={f.paGjetur} kthehu={mbrapa}>
+        <GjendjaBosh titulli={f.paGjeturTitulli} teksti={f.paGjeturTeksti} />
       </EkraniMeHero>
     );
   }
@@ -36,18 +39,13 @@ export default function FaqjaESherbimit() {
     });
 
   const ngjyra = s.lloji === "kujdes" ? colors.teal : colors.petrol;
-  const hapat: { ikona: IconName; teksti: string }[] = [
-    { ikona: "home", teksti: "Zgjedh pronën dhe ditën; udhëzimet janë të shkruara, mund t'i ndryshosh." },
-    { ikona: "shield", teksti: "Një Miku i verifikuar e pranon dhe shkon te prona." },
-    { ikona: "camera", teksti: "Miku dërgon foto të drejtpërdrejta, GPS, zë dhe listën e kontrollit." },
-    {
-      ikona: "check",
-      teksti: `Ti e lexon raportin në gjuhën tënde dhe e miraton, ose e kundërshton brenda ${AFATI_KUNDERSHTIMIT_ORE} orëve.`,
-    },
-  ];
+  const IKONAT: IconName[] = ["home", "shield", "camera", "check"];
+  const hapat = f.hapat(AFATI_KUNDERSHTIMIT_ORE).map((teksti, i) => ({ ikona: IKONAT[i], teksti }));
+  const emri = t.sherbimet[s.id];
+  const lista = f.lista[s.id];
 
   return (
-    <EkraniMeHero kicker="SHËRBIMI" title={s.titulli} subtitle={s.nentitulli} kthehu={mbrapa}>
+    <EkraniMeHero kicker={f.kicker} title={emri.titulli} subtitle={emri.nentitulli} kthehu={mbrapa}>
       <View style={styles.foto}>
         <FotoEPrones lloji={s.prona} sherbimi={s.id} />
         <View style={[styles.fotoIkona, { backgroundColor: ngjyra }]}>
@@ -59,25 +57,26 @@ export default function FaqjaESherbimit() {
       <View style={styles.karta}>
         {s.paketa ? (
           <>
-            <Text style={styles.kicker}>ÇMIMI · ZGJIDH PAKETËN</Text>
+            <Text style={styles.kicker}>{f.cmimiPaketa}</Text>
             <View style={styles.paketat}>
               {(Object.keys(PAKETAT) as (keyof typeof PAKETAT)[]).map((k) => {
                 const p = PAKETAT[k];
+                const pe = t.kerko.paketat[k];
                 const kursen = (CMIMI_EURO - p.cmimiVizites) * p.vizita;
                 return (
                   <View
                     key={k}
                     style={styles.paketa}
                     accessible
-                    accessibilityLabel={`${p.emri}, ${p.shkurt}: ${p.cmimiGjithsej} euro, ${p.cmimiVizites} euro vizita, kurseni ${kursen} euro`}
+                    accessibilityLabel={f.paketaEtiketa(pe.emri, pe.shkurt, p.cmimiGjithsej, p.cmimiVizites, kursen)}
                   >
-                    <Text style={styles.paketaEmri}>{p.emri}</Text>
-                    <Text style={styles.nen}>{p.shkurt}</Text>
+                    <Text style={styles.paketaEmri}>{pe.emri}</Text>
+                    <Text style={styles.nen}>{pe.shkurt}</Text>
                     <Text style={styles.paketaCmimi}>{p.cmimiGjithsej} €</Text>
-                    <Text style={styles.nen}>{p.cmimiVizites} € vizita</Text>
+                    <Text style={styles.nen}>{f.vizitaKushton(p.cmimiVizites)}</Text>
                     <View style={styles.kursen}>
                       <UrezaIcon name="sparkle" size={11} color={colors.ok} strokeWidth={2.6} />
-                      <Text style={styles.kursenTeksti}>Kurseni {kursen} €</Text>
+                      <Text style={styles.kursenTeksti}>{f.kurseni(kursen)}</Text>
                     </View>
                   </View>
                 );
@@ -86,16 +85,16 @@ export default function FaqjaESherbimit() {
           </>
         ) : (
           <>
-            <Text style={styles.kicker}>ÇMIMI</Text>
+            <Text style={styles.kicker}>{f.cmimi}</Text>
             <Text style={styles.cmimi}>
-              {s.cmimiNga} €<Text style={styles.cmimiNen}> për vizitë</Text>
+              {s.cmimiNga} €<Text style={styles.cmimiNen}>{f.perVizite}</Text>
             </Text>
-            <Text style={styles.nen}>Paguhet vetëm vizita e kryer. Anulimi falas derisa ta pranojë një Miku.</Text>
+            <Text style={styles.nen}>{f.paguhet}</Text>
           </>
         )}
         <View style={styles.mikuRresht}>
           <UrezaIcon name="compass" size={14} color={colors.teal} strokeWidth={2.4} />
-          <Text style={styles.nen}>Miku merr {PJESA_E_MIKUT} € për çdo vizitë.</Text>
+          <Text style={styles.nen}>{f.mikuMerr(PJESA_E_MIKUT)}</Text>
         </View>
       </View>
 
@@ -105,10 +104,10 @@ export default function FaqjaESherbimit() {
             <UrezaIcon name="check" size={16} color={colors.ok} strokeWidth={2.8} />
           </View>
           <Text style={[styles.titulli, { color: colors.ok }]} accessibilityRole="header">
-            Çka përfshin
+            {f.perfshinTitulli}
           </Text>
         </View>
-        {s.perfshin.map((p) => (
+        {lista.perfshin.map((p) => (
           <Rresht key={p} ikona="check" ngjyra={colors.ok} teksti={p} />
         ))}
       </View>
@@ -119,17 +118,17 @@ export default function FaqjaESherbimit() {
             <UrezaIcon name="close" size={16} color={colors.neutral} strokeWidth={2.8} />
           </View>
           <Text style={[styles.titulli, { color: colors.neutral }]} accessibilityRole="header">
-            Çka nuk përfshin
+            {f.nukPerfshinTitulli}
           </Text>
         </View>
-        {s.nukPerfshin.map((p) => (
+        {lista.nukPerfshin.map((p) => (
           <Rresht key={p} ikona="close" ngjyra={colors.neutral} teksti={p} />
         ))}
       </View>
 
       <View style={styles.karta}>
         <Text style={styles.titulli} accessibilityRole="header">
-          Si shkon
+          {f.siShkon}
         </Text>
         {hapat.map((h, i) => (
           <View key={h.teksti} style={styles.hapi}>
@@ -140,7 +139,7 @@ export default function FaqjaESherbimit() {
               {i < hapat.length - 1 ? <View style={styles.vija} /> : null}
             </View>
             <View style={styles.hapiTrupi}>
-              <Text style={styles.hapiNr}>Hapi {i + 1}</Text>
+              <Text style={styles.hapiNr}>{f.hapi(i + 1)}</Text>
               <Text style={styles.tekst}>{h.teksti}</Text>
             </View>
           </View>
@@ -148,12 +147,12 @@ export default function FaqjaESherbimit() {
       </View>
 
       <Butoni
-        etiketa="Shiko një raport shembull"
+        etiketa={f.raportiShembull}
         varianti="dytesor"
         ikonaMajtas="doc"
         onPress={() => router.push({ pathname: "/raporti-shembull", params: { lloji: s.lloji, sherbimi: s.id } })}
       />
-      <Butoni etiketa={s.paketa ? "Zgjidh paketën" : "Kërko këtë vizitë"} ikona="arrow" onPress={kerko} />
+      <Butoni etiketa={s.paketa ? f.zgjidhPaketen : f.kerkoKete} ikona="arrow" onPress={kerko} />
     </EkraniMeHero>
   );
 }

@@ -9,7 +9,8 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { colors, font, hija } from "@/constants/ureza";
-import { niveliNeTekst, type NiveliPerKlientin } from "@/lib/niveli";
+import { useTekstet } from "@/i18n";
+import { type NiveliPerKlientin } from "@/lib/niveli";
 import { NIVELET, type NiveliIMikut } from "@/lib/puna";
 import type { Statusi } from "@/lib/vizitat";
 
@@ -47,16 +48,21 @@ export function KartaEMikut({
   verifikuar: boolean | null;
   niveli?: NiveliPerKlientin | null;
 }) {
+  const t = useTekstet();
+  // "Miku i besuar · 4,8 ★ (12) · 9 vizita", in the reader's language
+  const niveliTekst = niveli
+    ? `${t.nivelet[niveli.niveli].emri}${niveli.yjet !== null && niveli.vleresime > 0 ? ` · ${niveli.yjet.toFixed(1).replace(".", ",")} ★ (${niveli.vleresime})` : ""} · ${t.harta.vizita(niveli.miratuara)}`
+    : null;
   if (!emri) {
     return (
-      <View style={styles.karta} accessible accessibilityLabel="Ende pa Miku. Kërkesa pret që një Miku ta pranojë.">
+      <View style={styles.karta} accessible accessibilityLabel={t.besimi.paMikuEtiketa}>
         <View style={[styles.avatar, styles.avatarBosh]}>
           <Ikona emri="koha" madhesia={26} ngjyra={colors.kujdes} />
         </View>
         <View style={styles.flex}>
-          <Text style={styles.etiketa}>MIKU</Text>
-          <Text style={styles.emri}>Po kërkohet një Miku</Text>
-          <Text style={styles.nen}>Vetëm Mikutë e verifikuar nga ekipi e shohin kërkesën.</Text>
+          <Text style={styles.etiketa}>{t.besimi.miku}</Text>
+          <Text style={styles.emri}>{t.besimi.pretMiku}</Text>
+          <Text style={styles.nen}>{t.besimi.vetemTeVerifikuar}</Text>
         </View>
       </View>
     );
@@ -65,7 +71,7 @@ export function KartaEMikut({
     <View
       style={styles.karta}
       accessible
-      accessibilityLabel={`Miku: ${emri}${verifikuar ? ", i verifikuar nga Urëza" : ""}${niveli ? `, ${niveliNeTekst(niveli)}` : ""}`}
+      accessibilityLabel={t.besimi.mikuEtiketa(emri, !!verifikuar, niveliTekst)}
     >
       <View style={styles.avatar}>
         <Text style={styles.avatarTeksti}>{inicialet(emri)}</Text>
@@ -76,14 +82,14 @@ export function KartaEMikut({
         ) : null}
       </View>
       <View style={styles.flex}>
-        <Text style={styles.etiketa}>MIKU YT</Text>
+        <Text style={styles.etiketa}>{t.besimi.mikuYt}</Text>
         <Text style={styles.emri} numberOfLines={1}>
           {emri}
         </Text>
         {verifikuar ? (
           <View style={styles.distinktiv}>
             <Ikona emri="miratuar" madhesia={13} ngjyra={colors.ok} />
-            <Text style={styles.distinktivTeksti}>I verifikuar nga Urëza</Text>
+            <Text style={styles.distinktivTeksti}>{t.besimi.verifikuarNgaUreza}</Text>
           </View>
         ) : null}
         {niveli ? (
@@ -97,7 +103,9 @@ export function KartaEMikut({
                 fill={niveli.niveli === "i_shkelqyer" ? NGJYRAT_E_NIVELIT[niveli.niveli].fg : undefined}
                 strokeWidth={2.4}
               />
-              <Text style={[styles.distinktivTeksti, { color: NGJYRAT_E_NIVELIT[niveli.niveli].fg }]}>{niveli.emri}</Text>
+              <Text style={[styles.distinktivTeksti, { color: NGJYRAT_E_NIVELIT[niveli.niveli].fg }]}>
+                {t.nivelet[niveli.niveli].emri}
+              </Text>
             </View>
             {niveli.yjet !== null && niveli.vleresime > 0 ? (
               <View style={styles.niveliNumri}>
@@ -109,9 +117,7 @@ export function KartaEMikut({
             ) : null}
             <View style={styles.niveliNumri}>
               <UrezaIcon name="check" size={12} color={colors.ok} strokeWidth={2.8} />
-              <Text style={styles.niveliNumriTeksti}>
-                {niveli.miratuara} {niveli.miratuara === 1 ? "vizitë" : "vizita"}
-              </Text>
+              <Text style={styles.niveliNumriTeksti}>{t.harta.vizita(niveli.miratuara)}</Text>
             </View>
           </View>
         ) : null}
@@ -141,11 +147,12 @@ export function PikaEGjalle() {
 // What is happening now: one sentence, the state chip, and the four steps.
 export function StatusiIGjalle({ statusi, teksti }: { statusi: Statusi; teksti: string }) {
   const tani = statusi === "vizita";
+  const t = useTekstet();
   return (
     <View style={styles.statusi}>
       <View style={styles.statusiKrye}>
         {tani ? <PikaEGjalle /> : null}
-        <Text style={styles.etiketa}>{tani ? "TANI" : "GJENDJA"}</Text>
+        <Text style={styles.etiketa}>{tani ? t.besimi.tani : t.besimi.gjendja}</Text>
         <View style={styles.flex} />
         <StatusiChip statusi={statusi} />
       </View>
@@ -159,21 +166,19 @@ export function StatusiIGjalle({ statusi, teksti }: { statusi: Statusi; teksti: 
   );
 }
 
-const DESHMITE: { ikona: EmriIIkones; emri: string; nen: string }[] = [
-  { ikona: "gps", emri: "GPS", nen: "Vendi dhe ora" },
-  { ikona: "foto", emri: "Foto", nen: "Nga kamera" },
-  { ikona: "ze", emri: "Zë", nen: "Shënim zanor" },
-];
+const IKONAT_E_DESHMIVE: EmriIIkones[] = ["gps", "foto", "ze"];
 
 // The three proofs. Once sent, each tile opens the evidence; before that they show what will come.
 export function DeshmiteShkurt({ gati, onHap }: { gati: boolean; onHap: () => void }) {
+  const t = useTekstet();
+  const DESHMITE = t.besimi.pllakat.map((d, i) => ({ ...d, ikona: IKONAT_E_DESHMIVE[i] }));
   return (
     <View style={styles.deshmiteKarta}>
       <View style={styles.deshmiteKrye}>
-        <Text style={styles.deshmiteTitulli}>Dëshmitë</Text>
+        <Text style={styles.deshmiteTitulli}>{t.besimi.deshmite}</Text>
         {gati ? (
-          <Pressable onPress={onHap} style={styles.lidhja} accessibilityRole="link" accessibilityLabel="Shiko dëshmitë">
-            <Text style={styles.lidhjaTeksti}>Shiko</Text>
+          <Pressable onPress={onHap} style={styles.lidhja} accessibilityRole="link" accessibilityLabel={t.besimi.shikoDeshmite}>
+            <Text style={styles.lidhjaTeksti}>{t.besimi.shiko}</Text>
             <Ikona emri="shigjeta" madhesia={14} ngjyra={colors.petrol} />
           </Pressable>
         ) : null}
@@ -186,13 +191,13 @@ export function DeshmiteShkurt({ gati, onHap }: { gati: boolean; onHap: () => vo
             disabled={!gati}
             style={({ pressed }) => [styles.pllaka, !gati && styles.pllakaPritje, pressed && styles.shtypur]}
             accessibilityRole={gati ? "button" : undefined}
-            accessibilityLabel={gati ? `${d.emri}: hap dëshminë` : `${d.emri}: vjen pas vizitës`}
+            accessibilityLabel={gati ? t.besimi.hapDeshmine(d.emri) : t.besimi.vjenPas(d.emri)}
           >
             <View style={[styles.pllakaIkona, gati ? styles.pllakaIkonaGati : null]}>
               <Ikona emri={d.ikona} madhesia={20} ngjyra={gati ? colors.white : colors.textSecondary} />
             </View>
             <Text style={styles.pllakaEmri}>{d.emri}</Text>
-            <Text style={styles.pllakaNen}>{gati ? d.nen : "Pas vizitës"}</Text>
+            <Text style={styles.pllakaNen}>{gati ? d.nen : t.besimi.pasVizites}</Text>
           </Pressable>
         ))}
       </View>

@@ -14,6 +14,7 @@ import {
   type Perfundimi,
 } from "@/lib/raporti";
 import type { LlojiVizites } from "@/lib/vizitat";
+import { useGjuha, useTekstet } from "@/i18n";
 
 import { useRevealOnFocus } from "./EkraniMeHero";
 import { UrezaIcon } from "./UrezaIcon";
@@ -45,6 +46,9 @@ export function ListaEKontrollit({
   onNdrysho: (d: DraftIRaportit) => void;
 }) {
   const revealSoon = useRevealOnFocus();
+  const t = useTekstet();
+  const gjuha = useGjuha();
+  const l = t.lista;
   const [fokus, setFokus] = useState<string | null>(null);
   const { gati } = saPikaGati(draft, lloji);
 
@@ -60,17 +64,12 @@ export function ListaEKontrollit({
         </View>
         <View style={styles.kryeTekst}>
           <Text style={styles.titulli} accessibilityRole="header">
-            Raporti për klientin
+            {l.titulli}
           </Text>
-          <Text style={styles.progresi}>
-            {gati === 0 ? "Asnjë pikë ende" : gati === 1 ? "1 pikë e plotësuar" : `${gati} pika të plotësuara`}
-          </Text>
+          <Text style={styles.progresi}>{l.progresi(gati)}</Text>
         </View>
       </View>
-      <Text style={styles.tekst}>
-        Plotëso vetëm pikat që kanë të bëjnë me këtë kërkesë, p.sh. vetëm oborrin nëse klienti pyeti për oborrin. Pikat që
-        i lë bosh nuk dalin në raport. Klienti e lexon raportin në gjuhën e vet; komentet shkruaji shkurt dhe qartë.
-      </Text>
+      <Text style={styles.tekst}>{l.teksti}</Text>
 
       {PIKAT[lloji].map((p) => {
         const v = draft.pikat[p.id] ?? { gjendja: null, koment: "" };
@@ -81,11 +80,11 @@ export function ListaEKontrollit({
                 <UrezaIcon name={p.ikona} size={18} color={colors.petrol} strokeWidth={2.2} />
               </View>
               <View style={styles.kryeTekst}>
-                <Text style={styles.pikaEmri}>{p.emri.sq}</Text>
-                <Text style={styles.ndihme}>{p.ndihme}</Text>
+                <Text style={styles.pikaEmri}>{p.emri[gjuha]}</Text>
+                <Text style={styles.ndihme}>{l.ndihme[p.id] ?? p.ndihme}</Text>
               </View>
             </View>
-            <View style={styles.opsionet} accessibilityRole="radiogroup" accessibilityLabel={p.emri.sq}>
+            <View style={styles.opsionet} accessibilityRole="radiogroup" accessibilityLabel={p.emri[gjuha]}>
               {GJENDJET.map((g) => {
                 const zgjedhur = v.gjendja === g.vlera;
                 const ngjyra = NGJYRAT_E_GJENDJES[g.vlera];
@@ -100,11 +99,11 @@ export function ListaEKontrollit({
                     accessibilityRole="radio"
                     accessibilityState={{ checked: zgjedhur }}
                     aria-checked={zgjedhur}
-                    accessibilityLabel={`${p.emri.sq}: ${g.emri.sq}`}
+                    accessibilityLabel={`${p.emri[gjuha]}: ${g.emri[gjuha]}`}
                   >
                     <UrezaIcon name={g.ikona} size={15} color={zgjedhur ? ngjyra.fg : colors.textSecondary} strokeWidth={2.4} />
                     <Text style={[styles.opsionText, zgjedhur && { color: ngjyra.fg }]} numberOfLines={2}>
-                      {g.emri.sq}
+                      {g.emri[gjuha]}
                     </Text>
                   </Pressable>
                 );
@@ -120,12 +119,12 @@ export function ListaEKontrollit({
                   revealSoon();
                 }}
                 onBlur={() => setFokus(null)}
-                placeholder={v.gjendja === "problem" ? "Çka nuk është në rregull? (e detyrueshme)" : "Koment (jo i detyrueshëm)"}
+                placeholder={v.gjendja === "problem" ? l.komentiProblem : l.komenti}
                 placeholderTextColor="#8FA3AC"
                 maxLength={KOMENTI_MAX}
                 multiline
                 textAlignVertical="top"
-                accessibilityLabel={`Komenti për ${p.emri.sq}`}
+                accessibilityLabel={l.komentiEtiketa(p.emri[gjuha])}
               />
             ) : null}
           </View>
@@ -133,9 +132,9 @@ export function ListaEKontrollit({
       })}
 
       <Text style={styles.seksioni} accessibilityRole="header">
-        Përfundimi
+        {l.perfundimi}
       </Text>
-      <View style={styles.perfundimet} accessibilityRole="radiogroup" accessibilityLabel="Përfundimi">
+      <View style={styles.perfundimet} accessibilityRole="radiogroup" accessibilityLabel={l.perfundimi}>
         {PERFUNDIMET.map((p) => {
           const zgjedhur = draft.perfundimi === p.vlera;
           const ngjyra = NGJYRAT_E_PERFUNDIMIT[p.vlera];
@@ -149,13 +148,13 @@ export function ListaEKontrollit({
               aria-checked={zgjedhur}
             >
               <UrezaIcon name={p.ikona} size={20} color={zgjedhur ? ngjyra.fg : colors.textSecondary} strokeWidth={2.4} />
-              <Text style={[styles.perfundimText, zgjedhur && { color: ngjyra.fg }]}>{p.emri.sq}</Text>
+              <Text style={[styles.perfundimText, zgjedhur && { color: ngjyra.fg }]}>{p.emri[gjuha]}</Text>
             </Pressable>
           );
         })}
       </View>
 
-      <Text style={styles.seksioni}>Shënim për klientin (jo i detyrueshëm)</Text>
+      <Text style={styles.seksioni}>{l.shenimi}</Text>
       <TextInput
         style={[styles.input, styles.inputMadh, fokus === "shenimi" && styles.inputFokus]}
         value={draft.shenimi}
@@ -165,12 +164,12 @@ export function ListaEKontrollit({
           revealSoon();
         }}
         onBlur={() => setFokus(null)}
-        placeholder="p.sh. Çelësi u kthye në kutinë me kod."
+        placeholder={l.shenimiPlaceholder}
         placeholderTextColor="#8FA3AC"
         maxLength={SHENIMI_MAX}
         multiline
         textAlignVertical="top"
-        accessibilityLabel="Shënim për klientin"
+        accessibilityLabel={l.shenimiEtiketa}
       />
     </View>
   );

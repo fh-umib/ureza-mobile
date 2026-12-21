@@ -23,17 +23,14 @@ import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIFaqes } from "@/components/ui/Skeleti";
 import { colors, font, hija } from "@/constants/ureza";
+import { dataShkurt, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import { koordinataNeTekst, lidhjaEHartes } from "@/lib/gjeo";
 import { vendiNeHarte, type Prona } from "@/lib/pronat";
 import { useProfili } from "@/lib/profili";
-import { dataShkurt, LLOJET_E_VIZITES, STATUSET, titulliIVizites, type Vizita } from "@/lib/vizitat";
+import { LLOJET_E_VIZITES, type Vizita } from "@/lib/vizitat";
 
 const SA_VIZITA_NE_FLETE = 4;
-
-function shumes(n: number, njejes: string, shumes: string): string {
-  return `${n} ${n === 1 ? njejes : shumes}`;
-}
 
 // The map tab (design: Harta). The client sees their properties on the map of Kosovo and the visits
 // of the selected one; a Miku sees the properties of the visits they can see (the exact position only
@@ -54,6 +51,7 @@ function HartaEPronave({ eMiku }: { eMiku: boolean }) {
   const { pronat, burimiPronat, vizitat, rifresko } = useDhenat();
   const [zgjedhurId, setZgjedhurId] = useState<string | null>(null);
   const [redakto, setRedakto] = useState(false);
+  const t = useTekstet();
 
   // the map takes the upper part of the screen (above the tab bar), the sheet with the property the rest
   const [lartesiaEEkranit, setLartesiaEEkranit] = useState(height - 130);
@@ -76,7 +74,7 @@ function HartaEPronave({ eMiku }: { eMiku: boolean }) {
     null;
   const vizitatEPrones = prona ? vizitat.filter((v) => v.pronaId === prona.id) : [];
 
-  const nenTitulli = `${shumes(pronat.length, "pronë", "prona")} · ${shumes(vizitat.length, "vizitë", "vizita")}`;
+  const nenTitulli = t.harta.nentitulli(pronat.length, vizitat.length);
 
   return (
     <View style={styles.root} onLayout={(e) => setLartesiaEEkranit(e.nativeEvent.layout.height)}>
@@ -100,7 +98,7 @@ function HartaEPronave({ eMiku }: { eMiku: boolean }) {
           />
           <View style={[styles.titulli, { top: insets.top + 8 }]}>
             <Text style={styles.titulliText} accessibilityRole="header">
-              Harta
+              {t.harta.titulli}
             </Text>
             <Text style={styles.nentitulli}>{nenTitulli}</Text>
           </View>
@@ -109,10 +107,10 @@ function HartaEPronave({ eMiku }: { eMiku: boolean }) {
               onPress={() => router.push("/kerko-vizite")}
               style={[styles.kerko, { top: insets.top + 8 }]}
               accessibilityRole="button"
-              accessibilityLabel="Kërko një vizitë"
+              accessibilityLabel={t.harta.kerkoNje}
             >
               <UrezaIcon name="plus" size={18} color={colors.white} strokeWidth={2.2} />
-              <Text style={styles.kerkoText}>Kërko</Text>
+              <Text style={styles.kerkoText}>{t.harta.kerko}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -124,22 +122,18 @@ function HartaEPronave({ eMiku }: { eMiku: boolean }) {
             {burimiPronat === "pa_lidhje" ? (
               <GjendjaBosh
                 toni="gabim"
-                titulli="Nuk u lidh me serverin"
-                teksti="Kontrollo internetin, pastaj provo përsëri."
-                veprimi={{ etiketa: "Provo përsëri", onPress: () => void rifresko() }}
+                titulli={t.paLidhje.titulli}
+                teksti={t.paLidhje.teksti}
+                veprimi={{ etiketa: t.paLidhje.provo, onPress: () => void rifresko() }}
               />
             ) : null}
 
             {(burimiPronat === "supabase" || burimiPronat === "demo") && !prona ? (
               <GjendjaBosh
                 ikona="map"
-                titulli={eMiku ? "Asnjë pronë për momentin" : "Ende nuk ke asnjë pronë"}
-                teksti={
-                  eMiku
-                    ? "Pronat shfaqen këtu kur ka kërkesa të hapura, ose vizita që ke pranuar."
-                    : "Shto të parën te Pronat, p.sh. shtëpinë ose prindërit, dhe do ta shohësh në hartë."
-                }
-                veprimi={eMiku ? undefined : { etiketa: "Shto pronën e parë", onPress: () => router.navigate("/pronat") }}
+                titulli={eMiku ? t.harta.paProneMiku : t.pronat.boshTitulli}
+                teksti={eMiku ? t.harta.paProneMikuTeksti : t.harta.paProneTeksti}
+                veprimi={eMiku ? undefined : { etiketa: t.harta.shtoTeParen, onPress: () => router.navigate("/pronat") }}
               />
             ) : null}
 
@@ -170,7 +164,7 @@ function HartaEPronave({ eMiku }: { eMiku: boolean }) {
                   <View style={styles.rreshtIkone}>
                     <UrezaIcon name="pin" size={15} color={colors.textSecondary} strokeWidth={2.2} />
                     <Text style={styles.vendi} numberOfLines={1}>
-                      {prona.vendi} · {shumes(vizitatEPrones.length, "vizitë", "vizita")}
+                      {prona.vendi} · {t.harta.vizita(vizitatEPrones.length)}
                     </Text>
                   </View>
                   <ChipiIFreskise dite={ditePara(prona.id, vizitat)} />
@@ -184,9 +178,9 @@ function HartaEPronave({ eMiku }: { eMiku: boolean }) {
                         })
                       }
                       accessibilityRole="button"
-                      accessibilityLabel={`Kërko vizitë për ${prona.emri}`}
+                      accessibilityLabel={t.pronat.kerkoEtiketa(prona.emri)}
                     >
-                      <Text style={styles.primaryText}>Kërko vizitë</Text>
+                      <Text style={styles.primaryText}>{t.pronat.kerko}</Text>
                       <UrezaIcon name="arrow" size={22} color={colors.white} strokeWidth={2.3} />
                     </Pressable>
                   ) : null}
@@ -196,7 +190,7 @@ function HartaEPronave({ eMiku }: { eMiku: boolean }) {
 
                 <View style={styles.vizitatKrye}>
                   <Text style={styles.seksioni} accessibilityRole="header">
-                    Vizitat
+                    {t.harta.vizitat}
                   </Text>
                   {vizitatEPrones.length > 0 ? (
                     <Pressable
@@ -204,9 +198,9 @@ function HartaEPronave({ eMiku }: { eMiku: boolean }) {
                       // the Miku has no Oda; their visits are on Kërkesat
                       onPress={() => router.navigate(eMiku ? "/miku" : "/oda")}
                       accessibilityRole="link"
-                      accessibilityLabel={eMiku ? "Shiko të gjitha te Kërkesat" : "Shiko të gjitha te Oda"}
+                      accessibilityLabel={eMiku ? t.harta.teGjithaKerkesat : t.harta.teGjithaOda}
                     >
-                      <Text style={styles.lidhjeText}>Shiko të gjitha</Text>
+                      <Text style={styles.lidhjeText}>{t.miku.shikoTeGjitha}</Text>
                       <UrezaIcon name="chevron" size={18} color={colors.petrol} strokeWidth={2.6} />
                     </Pressable>
                   ) : null}
@@ -214,7 +208,7 @@ function HartaEPronave({ eMiku }: { eMiku: boolean }) {
 
                 <View style={styles.vizitat}>
                   {vizitatEPrones.length === 0 ? (
-                    <Text style={[styles.tekst, styles.pavizita]}>Ende nuk ka vizita për këtë pronë.</Text>
+                    <Text style={[styles.tekst, styles.pavizita]}>{t.harta.paVizita}</Text>
                   ) : (
                     vizitatEPrones
                       .slice(0, SA_VIZITA_NE_FLETE)
@@ -235,12 +229,13 @@ function HartaEPronave({ eMiku }: { eMiku: boolean }) {
 // A small property card that slides sideways under the map (like KartaEPrones on Ballina):
 // the picture, the name and the town. The selected one has a petrol frame.
 function KartaEPrones({ prona, zgjedhur, onPress }: { prona: Prona; zgjedhur: boolean; onPress: () => void }) {
+  const t = useTekstet();
   return (
     <Pressable
       style={({ pressed }) => [styles.pronaKarta, zgjedhur && styles.pronaKartaZgjedhur, pressed && styles.shtypur]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${prona.emri}, ${prona.vendi}. Shfaqe në hartë.`}
+      accessibilityLabel={t.harta.shfaqe(prona.emri, prona.vendi)}
       accessibilityState={{ selected: zgjedhur }}
     >
       <View style={styles.pronaFoto}>
@@ -263,25 +258,20 @@ function KartaEPrones({ prona, zgjedhur, onPress }: { prona: Prona; zgjedhur: bo
 function KartaEVendit({ prona, eMiku, onRedakto }: { prona: Prona; eMiku: boolean; onRedakto: () => void }) {
   const v = vendiNeHarte(prona);
   const k = prona.koordinatat;
+  const t = useTekstet();
 
   // three states that read apart: colour + icon + words, never colour alone
   let gjendja: GjendjaEVendit;
   let tekst: string;
   if (k) {
-    gjendja = GJENDJET.sakte;
-    tekst = eMiku
-      ? `${koordinataNeTekst(k)}. GPS-i yt krahasohet me këtë pikë kur mbledh dëshmitë.`
-      : `${koordinataNeTekst(k)}. GPS-i i Mikut krahasohet me këtë pikë (rreze 150 m).`;
+    gjendja = { ...GJENDJET.sakte, titulli: t.harta.sakte };
+    tekst = eMiku ? t.harta.gpsMiku(koordinataNeTekst(k)) : t.harta.gpsKlienti(koordinataNeTekst(k));
   } else if (v) {
-    gjendja = GJENDJET.perafert;
-    tekst = eMiku
-      ? `Prona është shënuar vetëm sipas qytetit (${v.qyteti}). Vendndodhja e saktë shfaqet pasi ta pranosh vizitën.`
-      : `Prona është shënuar vetëm sipas qytetit (${v.qyteti}), jo sipas adresës. Shto vendndodhjen e saktë që ta shohësh aty ku është dhe që GPS-i i Mikut të krahasohet me të.`;
+    gjendja = { ...GJENDJET.perafert, titulli: t.harta.perafert };
+    tekst = eMiku ? t.harta.qytetiMiku(v.qyteti ?? prona.vendi) : t.harta.qytetiKlienti(v.qyteti ?? prona.vendi);
   } else {
-    gjendja = GJENDJET.mungon;
-    tekst = eMiku
-      ? "Vendi i kësaj prone nuk njihet në hartë."
-      : `Vendi “${prona.vendi}” nuk njihet në hartë. Shto koordinatat e pronës që ta shohësh këtu.`;
+    gjendja = { ...GJENDJET.mungon, titulli: t.harta.mungon };
+    tekst = eMiku ? t.harta.paVendMiku : t.harta.paVendKlienti(prona.vendi);
   }
 
   return (
@@ -300,10 +290,10 @@ function KartaEVendit({ prona, eMiku, onRedakto }: { prona: Prona; eMiku: boolea
               style={({ pressed }) => [styles.butonIkone, pressed && styles.shtypur]}
               onPress={() => void Linking.openURL(lidhjaEHartes(k))}
               accessibilityRole="link"
-              accessibilityLabel="Hape në Google Maps"
+              accessibilityLabel={t.harta.googleMaps}
             >
               <UrezaIcon name="map" size={18} color={colors.petrol} strokeWidth={2.2} />
-              <Text style={styles.butonIkoneText}>Hape në Google Maps</Text>
+              <Text style={styles.butonIkoneText}>{t.harta.googleMaps}</Text>
             </Pressable>
           ) : null}
           {!eMiku ? (
@@ -311,10 +301,10 @@ function KartaEVendit({ prona, eMiku, onRedakto }: { prona: Prona; eMiku: boolea
               style={({ pressed }) => [styles.butonIkone, pressed && styles.shtypur]}
               onPress={onRedakto}
               accessibilityRole="button"
-              accessibilityLabel={k ? "Ndrysho vendndodhjen" : "Shto vendndodhjen e saktë"}
+              accessibilityLabel={k ? t.harta.ndryshoVendin : t.harta.shtoVendin}
             >
               <UrezaIcon name={k ? "pin" : "plus"} size={18} color={colors.petrol} strokeWidth={2.2} />
-              <Text style={styles.butonIkoneText}>{k ? "Ndrysho vendndodhjen" : "Shto vendndodhjen e saktë"}</Text>
+              <Text style={styles.butonIkoneText}>{k ? t.harta.ndryshoVendin : t.harta.shtoVendin}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -335,22 +325,23 @@ const GJENDJET: Record<"sakte" | "perafert" | "mungon", GjendjaEVendit> = {
 // One visit: the icon of its kind, the title and date, the status (colour + icon + word) and an arrow.
 function RreshtiIVizites({ vizita, fundit }: { vizita: Vizita; fundit: boolean }) {
   const router = useRouter();
+  const t = useTekstet();
   const ikona = LLOJET_E_VIZITES.find((l) => l.vlera === vizita.lloji)?.icon ?? "home";
   return (
     <Pressable
       style={({ pressed }) => [styles.rreshti, !fundit && styles.ndarje, pressed && styles.shtypur]}
       onPress={() => router.push({ pathname: "/vizita/[id]", params: { id: vizita.id } })}
       accessibilityRole="button"
-      accessibilityLabel={`${titulliIVizites(vizita.lloji)}, ${dataShkurt(vizita.data)}, ${STATUSET[vizita.statusi]?.emri ?? ""}. Hap vizitën.`}
+      accessibilityLabel={t.harta.hapViziten(t.llojet[vizita.lloji], dataShkurt(t, vizita.data), t.statuset[vizita.statusi] ?? "")}
     >
       <View style={styles.rreshtiIkona}>
         <UrezaIcon name={ikona} size={20} color={colors.petrol} strokeWidth={2.2} />
       </View>
       <View style={styles.rreshtiTekst}>
         <Text style={styles.rreshtiTitulli} numberOfLines={1}>
-          {titulliIVizites(vizita.lloji)}
+          {t.llojet[vizita.lloji]}
         </Text>
-        <Text style={styles.rreshtiData}>{dataShkurt(vizita.data)}</Text>
+        <Text style={styles.rreshtiData}>{dataShkurt(t, vizita.data)}</Text>
         <StatusiChip statusi={vizita.statusi} />
       </View>
       <UrezaIcon name="arrow" size={20} color={colors.petrol} strokeWidth={2.4} />
