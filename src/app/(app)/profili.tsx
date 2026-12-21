@@ -16,7 +16,7 @@ import { useVerifikimiIm } from "@/lib/admini";
 import { useDhenat } from "@/lib/dhenat";
 import { emriILlojit, LLOJET_E_MIKUT, useProfiliIPunes } from "@/lib/kontrata";
 import { mbledhTeDhenat, ndajTeDhenat } from "@/lib/eksporti";
-import { gjendjaELejes, hapCilesimetETelefonit, kerkoLejen, type GjendjaELejes } from "@/lib/njoftimet";
+import { gjendjaELejes, hapCilesimetETelefonit, kerkoLejen, type GjendjaELejes } from "@/lib/pajisja";
 import { hapatEProfilit, plotesimi } from "@/lib/plotesimi";
 import { dataMeOre, dataShkurt, tekstetPer, useTekstet } from "@/i18n";
 import { GJUHET, useProfili, type Gjuha, type Ndryshimet } from "@/lib/profili";

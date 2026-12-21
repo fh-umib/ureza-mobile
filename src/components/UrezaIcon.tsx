@@ -41,7 +41,9 @@ export type IconName =
   | "bell"
   | "drop"
   | "bolt"
-  | "star";
+  | "star"
+  | "chat"
+  | "lock";
 
 export function UrezaIcon({
   name,
@@ -97,6 +99,18 @@ export function UrezaIcon({
         <>
           <Path d="M5 12h14" />
           <Path d="M13 6l6 6-6 6" />
+        </>
+      )}
+      {name === "chat" && (
+        <>
+          <Path d="M5 4.5h14a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-7l-4.5 3.8V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z" />
+          <Path d="M8 9.2h8M8 12.7h5" />
+        </>
+      )}
+      {name === "lock" && (
+        <>
+          <Path d="M6 11h12v9H6z" />
+          <Path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
         </>
       )}
       {name === "check" && <Path d="M5 12.5l4.5 4.5L19 7.5" />}

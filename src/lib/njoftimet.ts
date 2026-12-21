@@ -1,17 +1,13 @@
-import { requireOptionalNativeModule } from "expo";
-import Constants from "expo-constants";
-import * as Device from "expo-device";
 import type { NotificationResponse } from "expo-notifications";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
-import { Linking, Platform } from "react-native";
 
 import { useTekstet, type Tekstet } from "@/i18n";
 
 import { useDhenat } from "./dhenat";
+import { KANALI, Notifications, gjendjaELejes, kerkoLejen, regjistro } from "./pajisja";
 import { useProfili } from "./profili";
 import { useSesioni } from "./sesioni";
-import { supabase } from "./supabase";
 import { dataNgaTekst, type Vizita } from "./vizitat";
 
 // Push notifications (supabase/njoftimet.sql). The server decides and sends each push when a visit
@@ -22,102 +18,11 @@ import { dataNgaTekst, type Vizita } from "./vizitat";
 // reminders and the permission work everywhere. Every step fails quietly: a notification is never
 // worth an error on screen.
 
-const KANALI = "vizitat";
 const KUJTESA_ORA = 18; // the reminder comes at 18:00 the day before
 const KUJTESA_MAKS = 20; // iOS keeps at most 64 scheduled notifications per app
 
-// The testers' APK from before this feature gets this code through EAS Update but has no native part
-// of expo-notifications, and importing the library there would close the app at start. So it is
-// loaded only where the phone has it; everywhere else (that APK, the web) notifications are off.
-const Notifications: typeof import("expo-notifications") | null =
-  Platform.OS !== "web" && requireOptionalNativeModule("ExpoPushTokenManager")
-    ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- see above
-      (require("expo-notifications") as typeof import("expo-notifications"))
-    : null;
-
 const usePergjigjaEFundit: () => NotificationResponse | null | undefined =
   Notifications?.useLastNotificationResponse ?? (() => null);
-
-// A push that arrives while the app is open still shows as a banner.
-if (Notifications) {
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldPlaySound: true,
-      shouldSetBadge: false,
-      shouldShowBanner: true,
-      shouldShowList: true,
-    }),
-  });
-}
-
-let tokeni: string | null = null;
-
-async function kanali(emri: string) {
-  if (!Notifications || Platform.OS !== "android") return;
-  await Notifications.setNotificationChannelAsync(KANALI, {
-    name: emri,
-    importance: Notifications.AndroidImportance.HIGH,
-  });
-}
-
-export type GjendjaELejes = "lejuar" | "pa_pyetur" | "refuzuar" | "pa_mbeshtetje";
-
-export async function gjendjaELejes(): Promise<GjendjaELejes> {
-  if (!Notifications || !Device.isDevice) return "pa_mbeshtetje";
-  try {
-    const p = await Notifications.getPermissionsAsync();
-    if (p.granted || p.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL) return "lejuar";
-    return p.canAskAgain ? "pa_pyetur" : "refuzuar";
-  } catch {
-    return "pa_mbeshtetje";
-  }
-}
-
-// Saves this phone for the signed-in user, when notifications are allowed.
-async function regjistro(emriIKanalit: string): Promise<void> {
-  if (!Notifications || (await gjendjaELejes()) !== "lejuar") return;
-  try {
-    await kanali(emriIKanalit);
-    const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
-    const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
-    tokeni = data;
-    await supabase.rpc("regjistro_pajisjen", { p_token: data, p_platforma: Platform.OS });
-  } catch {
-    // Expo Go on Android, no network, or supabase/njoftimet.sql not run yet: no push, nothing else changes
-  }
-}
-
-// Asks once (the phone's own dialog), then saves the phone. Called at a moment that explains
-// itself: after the client sends a request, after a Miku accepts a task, or from Profili.
-export async function kerkoLejen(emriIKanalit: string): Promise<GjendjaELejes> {
-  const gjendja = await gjendjaELejes();
-  if (Notifications && gjendja === "pa_pyetur") {
-    try {
-      await kanali(emriIKanalit);
-      await Notifications.requestPermissionsAsync();
-    } catch {
-      return "pa_mbeshtetje";
-    }
-  }
-  await regjistro(emriIKanalit);
-  return gjendjaELejes();
-}
-
-// On sign-out: this phone stops getting the account's pushes and its reminders.
-export async function hiqPajisjen(): Promise<void> {
-  if (!Notifications) return;
-  try {
-    await Notifications.cancelAllScheduledNotificationsAsync();
-    if (tokeni) await supabase.rpc("hiq_pajisjen", { p_token: tokeni });
-  } catch {
-    // signing out never waits for this
-  }
-  tokeni = null;
-}
-
-export function hapCilesimetETelefonit() {
-  void Linking.openSettings();
-}
 
 // The client's reminders: one at 18:00 the day before each visit still to come. All are
 // rescheduled whenever the visits change (only reminders are scheduled locally).
@@ -168,9 +73,10 @@ export function useNjoftimet() {
   const pergjigja = usePergjigjaEFundit();
   useEffect(() => {
     if (!Notifications || !pergjigja || pergjigja.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
-    const id = pergjigja.notification.request.content.data?.vizitaId;
+    const { vizitaId: id, hap } = pergjigja.notification.request.content.data ?? {};
     if (typeof id !== "string") return;
-    router.push({ pathname: "/vizita/[id]", params: { id } });
+    // a chat message opens the chat (supabase/biseda.sql), everything else the visit
+    router.push({ pathname: hap === "biseda" ? "/biseda/[id]" : "/vizita/[id]", params: { id } });
     Notifications.clearLastNotificationResponse();
   }, [pergjigja, router]);
 

@@ -3,6 +3,7 @@ import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { KartaEBisedes } from "@/components/Biseda";
 import { DeshmiteVizites } from "@/components/DeshmiteVizites";
 import { Ecuria } from "@/components/Ecuria";
 import { EkraniMeHero } from "@/components/EkraniMeHero";
@@ -23,12 +24,13 @@ import { SkeletiIFaqes } from "@/components/ui/Skeleti";
 import { useToast } from "@/components/ui/Toast";
 import { Kutia } from "@/components/Kutia";
 import { useMikuIVerifikuar } from "@/lib/admini";
+import { kaBisede } from "@/lib/biseda";
 import { useNiveliIMikut } from "@/lib/niveli";
 import { DEKLARATA_E_MIKUT, useKontrata, useProfiliIPunes } from "@/lib/kontrata";
 import { pjesaEMikut } from "@/lib/kushtet";
 import { dataEPlote, dataShkurt, ditaRelative, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
-import { kerkoLejen } from "@/lib/njoftimet";
+import { kerkoLejen } from "@/lib/pajisja";
 import { useProfili } from "@/lib/profili";
 import { LLOJET_E_VIZITES, type Vizita } from "@/lib/vizitat";
 import type { Prona } from "@/lib/pronat";
@@ -177,6 +179,9 @@ export default function DetajetEVizites() {
           {/* trust, in order: who comes, what is happening now, then the proof */}
           {!eMiku ? <KartaEMikut emri={vizita.mikuEmri} verifikuar={mikuVerifikuar} niveli={niveliIMikut} /> : null}
           <StatusiIGjalle statusi={vizita.statusi} teksti={tekstiIStatusit} />
+
+          {/* the chat between the client and the Miku, from the Miku's yes (supabase/biseda.sql) */}
+          {kaBisede(vizita, eAdmin) ? <KartaEBisedes vizitaId={vizita.id} mikuEmri={vizita.mikuEmri} /> : null}
 
           {/* the Miku's report in the reader's language, once the evidence is sent */}
           {dergoi ? <RaportiNeGjuhen vizita={vizita} /> : null}

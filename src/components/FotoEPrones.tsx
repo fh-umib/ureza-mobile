@@ -3,6 +3,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors, font, rrezja } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 import type { Prona } from "@/lib/pronat";
 import type { IdESherbimit } from "@/lib/sherbimet";
 
@@ -96,6 +97,7 @@ export function EtiketaEFotos({ eVerteta, teksti, pershkrimi }: { eVerteta: bool
 }
 
 export function FotoEShtepise({ prona, lartesia = 150 }: { prona?: Prona; lartesia?: number }) {
+  const t = useTekstet().etiketaEFotos;
   if (!prona) return null;
   const ePronarit = !!prona.foto;
   const eVizites = !ePronarit && !!prona.fotoEVizites;
@@ -104,13 +106,13 @@ export function FotoEShtepise({ prona, lartesia = 150 }: { prona?: Prona; lartes
       <FotoEPrones lloji={prona.lloji} pronaId={prona.id} uri={prona.foto ?? prona.fotoEVizites} />
       <EtiketaEFotos
         eVerteta={ePronarit || eVizites}
-        teksti={ePronarit ? "Fotoja nga pronari" : eVizites ? "Nga vizita e fundit" : "Shembull"}
+        teksti={ePronarit ? t.ngaPronari : eVizites ? t.ngaVizita : t.shembull}
         pershkrimi={
           ePronarit
-            ? `Fotoja e ${prona.emri} nga pronari`
+            ? t.ngaPronariPlote(prona.emri)
             : eVizites
-              ? `Fotoja e ${prona.emri} nga vizita e fundit`
-              : "Shembull, jo fotoja e kësaj shtëpie"
+              ? t.ngaVizitaPlote(prona.emri)
+              : t.shembullPlote
         }
       />
     </View>

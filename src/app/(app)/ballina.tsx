@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
+import { MesazheTeReja } from "@/components/Biseda";
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { HapatEVizites } from "@/components/HapatEVizites";
 import { Ikona, type EmriIIkones } from "@/components/Ikona";
@@ -87,6 +88,8 @@ export default function Ballina() {
           />
         </View>
       </Hyrje>
+
+      <MesazheTeReja />
 
       {presin[0] ? (
         <Hyrje i={1}>

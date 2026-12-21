@@ -12,7 +12,7 @@ import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { dataEPlote, dataShkurt, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
-import { kerkoLejen } from "@/lib/njoftimet";
+import { kerkoLejen } from "@/lib/pajisja";
 import {
   CMIMI_EURO,
   CMIMI_I_PARE,
