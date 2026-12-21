@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useRef, useState, type ComponentRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type ComponentRef, type RefObject } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
@@ -16,6 +16,7 @@ import { useVerifikimiIm } from "@/lib/admini";
 import { useDhenat } from "@/lib/dhenat";
 import { emriILlojit, LLOJET_E_MIKUT, useProfiliIPunes } from "@/lib/kontrata";
 import { mbledhTeDhenat, ndajTeDhenat } from "@/lib/eksporti";
+import { gjendjaELejes, hapCilesimetETelefonit, kerkoLejen, type GjendjaELejes } from "@/lib/njoftimet";
 import { hapatEProfilit, plotesimi } from "@/lib/plotesimi";
 import { dataMeOre, dataShkurt, tekstetPer, useTekstet } from "@/i18n";
 import { GJUHET, useProfili, type Gjuha, type Ndryshimet } from "@/lib/profili";
@@ -661,6 +662,11 @@ function NdezesIRuajtur({
 function KartaENjoftimeve() {
   const [gabim, setGabim] = useState<string | null>(null);
   const t = useTekstet();
+  // whether the phone lets Urëza show notifications (the switches below are only the account's wish)
+  const [leja, setLeja] = useState<GjendjaELejes | null>(null);
+  useEffect(() => {
+    void gjendjaELejes().then(setLeja);
+  }, []);
   return (
     <View style={[styles.karta, styles.hije]}>
       <TitulliIGrupit ikona="bell" titulli={t.profili.njoftimet} />
@@ -688,6 +694,22 @@ function KartaENjoftimeve() {
           onGabim={setGabim}
         />
       </View>
+      {leja === "pa_pyetur" ? (
+        <Pressable
+          style={styles.dytesor}
+          onPress={() => void kerkoLejen(t.njoftimet.kanali).then(setLeja)}
+          accessibilityRole="button"
+        >
+          <Text style={styles.dytesorText}>{t.njoftimet.lejo}</Text>
+        </Pressable>
+      ) : leja === "refuzuar" ? (
+        <>
+          <Text style={styles.ndihme}>{t.njoftimet.teFikura}</Text>
+          <Pressable style={styles.dytesor} onPress={hapCilesimetETelefonit} accessibilityRole="button">
+            <Text style={styles.dytesorText}>{t.njoftimet.hapCilesimet}</Text>
+          </Pressable>
+        </>
+      ) : null}
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
     </View>
   );

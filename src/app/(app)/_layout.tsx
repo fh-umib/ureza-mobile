@@ -7,6 +7,7 @@ import { useTekstet } from "@/i18n";
 import { colors, font } from "@/constants/ureza";
 import { useDhenat } from "@/lib/dhenat";
 import { faqjaLejohet } from "@/lib/faqet";
+import { useNjoftimet } from "@/lib/njoftimet";
 import { fazaEVizites } from "@/lib/puna";
 import { useProfili, type Roli } from "@/lib/profili";
 
@@ -55,6 +56,7 @@ export default function AppTabs() {
   const { profili } = useProfili();
   const roli: Roli = profili?.roli ?? "klient";
   const t = useTekstet();
+  useNjoftimet();
   // for a Miku: how many open requests wait, as an amber badge on Kërkesat (and in its label)
   const { vizitat } = useDhenat();
   const teReja = roli === "miku" ? vizitat.filter((v) => fazaEVizites(v) === "te_reja").length : 0;

@@ -12,6 +12,7 @@ import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { dataEPlote, dataShkurt, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
+import { kerkoLejen } from "@/lib/njoftimet";
 import {
   CMIMI_EURO,
   CMIMI_I_PARE,
@@ -173,6 +174,8 @@ function Forma() {
       setGabim(mesazh);
       return;
     }
+    // now the client sees why: the push says when a Miku accepts and when the report is ready
+    void kerkoLejen(t.njoftimet.kanali);
     setDerguar({ prona: pronat.find((p) => p.id === zgjedhurId)?.emri ?? t.vizita.prona, lloji, datat, paketa, urgjente });
   }
 
