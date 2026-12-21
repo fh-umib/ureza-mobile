@@ -84,7 +84,8 @@ export function useBiseda(vizitaId: string | null) {
       hapur: g.data[0]?.hapur ?? false,
       mbylletAt: g.data[0]?.mbyllet_at ?? null,
     });
-    if (m.data.some((r) => r.lexuar_at === null)) {
+    // only when somebody can see them: a chat left open on a locked phone must not say "read"
+    if (AppState.currentState !== "background" && m.data.some((r) => r.lexuar_at === null)) {
       void lexo(supabase.rpc("sheno_mesazhet_e_lexuara", { vid: vizitaId }));
     }
   }, [vizitaId]);
@@ -104,7 +105,7 @@ export function useBiseda(vizitaId: string | null) {
           if (live) void rifresko(); // whatever arrived while connecting
         });
       const ora = setInterval(() => {
-        if (!live) void rifresko();
+        if (!live && AppState.currentState !== "background") void rifresko();
       }, RIFRESKIMI_MS);
       const kthimi = AppState.addEventListener("change", (s) => {
         if (s === "active") void rifresko();
