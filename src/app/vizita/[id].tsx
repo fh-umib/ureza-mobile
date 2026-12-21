@@ -28,6 +28,7 @@ import { DEKLARATA_E_MIKUT, useKontrata, useProfiliIPunes } from "@/lib/kontrata
 import { pjesaEMikut } from "@/lib/kushtet";
 import { dataEPlote, dataShkurt, ditaRelative, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
+import { kerkoLejen } from "@/lib/njoftimet";
 import { useProfili } from "@/lib/profili";
 import { LLOJET_E_VIZITES, type Vizita } from "@/lib/vizitat";
 import type { Prona } from "@/lib/pronat";
@@ -336,6 +337,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     toast.sukses(tx.vizita.uPranua);
+    void kerkoLejen(tx.njoftimet.kanali);
     onPranuar();
   }
 

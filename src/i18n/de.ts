@@ -869,6 +869,16 @@ export const de: Tekstet = {
     gpsEtiketa: (tekst, metra) => `${tekst}. Das Objekt gilt als erreicht, wenn das GPS innerhalb von ${metra} Metern liegt.`,
   },
 
+  njoftimet: {
+    kanali: "Besuche",
+    kujtesaTitulli: "Morgen ist ein Besuch",
+    kujtesa: (lloji, prona) => `${lloji} bei ${prona}. Prüfe die Anweisungen und ob der Miku einen Schlüssel hat.`,
+    lejo: "Benachrichtigungen auf diesem Telefon erlauben",
+    teFikura: "Benachrichtigungen sind in den Einstellungen des Telefons ausgeschaltet, deshalb kommen sie nicht an.",
+    hapCilesimet: "Einstellungen des Telefons öffnen",
+    paMbeshtetje: "Diese Version der App empfängt noch keine Mitteilungen. Sie kommen mit der neuen Version.",
+  },
+
   profili: {
     kicker: "KONTO",
     titulli: "Mein Profil",
@@ -911,7 +921,7 @@ export const de: Tekstet = {
     ndryshoRolinNen: (siMiku, demo) =>
       `${siMiku ? "Probiere die App als Miku aus" : "Probiere die App als Kunde aus"}, mit demselben Konto (Prototyp).${demo ? " Die Rolle wird nur auf diesem Telefon gespeichert." : ""}`,
     njoftimet: "Benachrichtigungen",
-    njoftimetNdihme: "Benachrichtigungen werden noch nicht gesendet. Deine Auswahl wird gespeichert, damit sie später wirkt.",
+    njoftimetNdihme: "Die Benachrichtigung kommt aufs Telefon, auch wenn die App geschlossen ist. Die Erinnerung kommt um 18:00 am Tag vor dem Besuch.",
     njoftoPranimin: "Wenn der Miku die Aufgabe annimmt",
     njoftoPranimin2: "Sofortige Benachrichtigung.",
     njoftoRaportin: "Wenn der Bericht fertig ist",

@@ -812,6 +812,16 @@ export const sq = {
     gpsEtiketa: (tekst: string, metra: number) => `${tekst}. Prona konsiderohet brenda kur GPS-i është brenda ${metra} metrave.`,
   },
 
+  njoftimet: {
+    kanali: "Vizitat",
+    kujtesaTitulli: "Nesër ka vizitë",
+    kujtesa: (lloji: string, prona: string) => `${lloji} te ${prona}. Shiko udhëzimet dhe a ka çelës Miku.`,
+    lejo: "Lejo njoftimet në këtë telefon",
+    teFikura: "Njoftimet janë të fikura te cilësimet e telefonit, prandaj nuk vijnë.",
+    hapCilesimet: "Hap cilësimet e telefonit",
+    paMbeshtetje: "Ky version i aplikacionit ende nuk i merr njoftimet. Vijnë me versionin e ri.",
+  },
+
   profili: {
     kicker: "LLOGARIA",
     titulli: "Profili im",
@@ -854,7 +864,7 @@ export const sq = {
     ndryshoRolinNen: (siMiku: boolean, demo: boolean) =>
       `${siMiku ? "Provo aplikacionin si Miku" : "Provo aplikacionin si Klient"} me të njëjtën llogari (prototip).${demo ? " Roli ruhet vetëm në këtë telefon." : ""}`,
     njoftimet: "Njoftimet",
-    njoftimetNdihme: "Njoftimet nuk dërgohen ende. Zgjedhjet ruhen që të punojnë kur të aktivizohen.",
+    njoftimetNdihme: "Njoftimi vjen në telefon edhe kur aplikacioni është i mbyllur. Kujtesa vjen në 18:00, një ditë para vizitës.",
     njoftoPranimin: "Kur Miku e pranon detyrën",
     njoftoPranimin2: "Njoftim menjëherë.",
     njoftoRaportin: "Kur raporti është gati",

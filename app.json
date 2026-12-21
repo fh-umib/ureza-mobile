@@ -39,6 +39,13 @@
       ],
       "expo-sqlite",
       [
+        "expo-notifications",
+        {
+          "color": "#175568",
+          "defaultChannel": "vizitat"
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "Urëza e përdor vendndodhjen për ta regjistruar vizitën te prona."
