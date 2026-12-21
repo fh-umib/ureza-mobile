@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 
 import type * as Supabase from "./hyrja";
 import * as offline from "./hyrja-offline";
-import { hiqPajisjen } from "./njoftimet";
+import { hiqPajisjen } from "./pajisja";
 
 const burimi: typeof Supabase =
   process.env.EXPO_PUBLIC_OFFLINE === "1"
@@ -14,7 +14,7 @@ const burimi: typeof Supabase =
 export type { Perdoruesi } from "./hyrja";
 export const { hyr, krijoLlogari, hyrMeGoogle } = burimi;
 
-// Signing out also removes this phone from the account's push notifications (src/lib/njoftimet.ts).
+// Signing out also removes this phone from the account's push notifications (src/lib/pajisja.ts).
 export async function dil(): Promise<void> {
   await hiqPajisjen();
   await burimi.dil();

@@ -5,7 +5,7 @@ import type { IconName } from "@/components/UrezaIcon";
 // draft of the three-party contract. Every request records the version the client agreed to
 // (vizitat.kushtet_versioni, supabase/besimi.sql), so change the version whenever the text changes.
 
-export const KUSHTET_VERSIONI = "2026-12-11";
+export const KUSHTET_VERSIONI = "2026-12-21";
 export const CMIMI_EURO = 15;
 export const CMIMI_TEKST = `${CMIMI_EURO} €`;
 
@@ -207,6 +207,8 @@ export const PRIVATESIA: SeksioniIKushteve[] = [
       "Emri i pronës, qyteti dhe, kur e vendos ti, pozicioni në hartë dhe një foto e pronës. Fotoja dhe pozicioni shihen vetëm nga ti, nga Miku që e pranon vizitën dhe nga admini kur ka kundërshtim.",
       "Udhëzimet e pronës, kur i shkruan: kush e ka çelësin, një kontakt për urgjencë (emri dhe telefoni), shuma që lejon për urgjencë dhe shënimet. I shohin të njëjtët njerëz si pozicionin.",
       "Gjatë vizitës: koordinatat GPS, fotot, shënimi zanor dhe raporti.",
+      "Biseda e vizitës: mesazhet mes klientit dhe Mikut. I lexojnë vetëm ata të dy, dhe admini vetëm kur raporti kundërshtohet. Fshihen bashkë me të dhënat e vizitës.",
+      "Njoftimet, kur i lejon: një kod i telefonit që na lejon t'i dërgojmë. Njoftimi kalon përmes Expo (SHBA) dhe Apple ose Google, dhe thotë vetëm llojin e vizitës dhe datën; kurrë vendin, emrin ose tekstin e mesazhit. Kodi hiqet kur del nga llogaria.",
       "Pëlqimet: i yti me kërkesën, i Mikut me kontratën, dhe i personit që vizitohet.",
       "Pagesat: shuma, mënyra (cash, bankë) dhe data, të shënuara nga Urëza sepse në prototip paratë lëvizin jashtë aplikacionit. Klienti sheh pagesën dhe rimbursimin e vet, Miku pagesën e vet.",
     ],
@@ -234,7 +236,7 @@ export const PRIVATESIA: SeksioniIKushteve[] = [
     ikona: "user",
     titulli: "Të drejtat e tua",
     pikat: [
-      "Qasje: te Profili shkarkon profilin, pronat dhe vizitat në një skedar.",
+      "Qasje: te Profili shkarkon profilin, pronat, vizitat dhe mesazhet në një skedar.",
       "Fshirje: te Profili kërkon fshirjen e llogarisë; ekipi i fshin të dhënat, përveç atyre që ligji kërkon të ruhen.",
       "Korrigjim: emrin dhe të dhënat e punës i ndryshon vetë te Profili.",
       "Ta tërheqësh pëlqimin për fotot dhe zërin, për vizitat e ardhshme.",

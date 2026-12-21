@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { MesazheTeReja } from "@/components/Biseda";
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { FotoEShtepise } from "@/components/FotoEPrones";
 import { StatusiChip } from "@/components/StatusiChip";
@@ -111,6 +112,8 @@ export default function KerkesatPerMiken() {
       title={t.miku.titulli}
       subtitle={t.miku.nentitulli(statistikat.teReja)}
     >
+      <MesazheTeReja />
+
       {burimiVizitat === "duke_ngarkuar" ? <SkeletiIListes rreshta={3} /> : null}
 
       {burimiVizitat === "pa_lidhje" ? (

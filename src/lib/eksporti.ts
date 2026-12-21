@@ -38,6 +38,8 @@ export async function mbledhTeDhenat(perdoruesi: { id: string; email: string | n
     { celesi: "vizitat", emri: "vizitat", filtri: (r) => r.pronari_id === uid || r.miku_id === uid },
     // the evidence of the user's visits (filled in below, after the visits are known)
     { celesi: "deshmite", emri: "deshmite", filtri: (r, _u, idt) => idt.has(String(r.vizita_id)) },
+    // the chat of the user's visits (supabase/biseda.sql)
+    { celesi: "mesazhet", emri: "mesazhet", filtri: (r, _u, idt) => idt.has(String(r.vizita_id)) },
   ];
 
   const rezultati: Record<string, Rresht[]> = {};

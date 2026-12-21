@@ -11,6 +11,7 @@
 --       - to the client: a Miku accepted (if "Kur Miku e pranon detyrën" is on), the report is
 --         ready (if "Kur raporti është gati" is on);
 --       - to the Miku: the client approved or disputed the report;
+--       - to the client or the Miku: a new chat message (supabase/biseda.sql), without its text;
 --       - to every verified Miku: a new request (one push per request or package, never the
 --         client, the place or the instructions: only the kind and the day).
 --   * the reminder one day before a visit is a local notification scheduled by the app, not here.
@@ -95,6 +96,8 @@ as $$
       when 'raporti_gati' then case l.g when 'de' then 'Der Bericht ist fertig' when 'en' then 'The report is ready' else 'Raporti është gati' end
       when 'miratuar' then case l.g when 'de' then 'Bericht bestätigt' when 'en' then 'Report approved' else 'Raporti u miratua' end
       when 'kundershtuar' then case l.g when 'de' then 'Bericht beanstandet' when 'en' then 'Report disputed' else 'Raporti u kundërshtua' end
+      when 'mesazh_nga_miku' then case l.g when 'de' then 'Neue Nachricht vom Miku' when 'en' then 'New message from the Miku' else 'Mesazh i ri nga Miku' end
+      when 'mesazh_nga_klienti' then case l.g when 'de' then 'Neue Nachricht vom Kunden' when 'en' then 'New message from the client' else 'Mesazh i ri nga klienti' end
       when 'kerkese' then
         case when p_urgjente then
           case l.g when 'de' then 'Neue dringende Anfrage' when 'en' then 'New urgent request' else 'Kërkesë e re urgjente' end
@@ -123,6 +126,15 @@ as $$
         case l.g when 'de' then l.lloji || ', ' || l.d || '. Öffne Urëza, um sie anzusehen.'
                  when 'en' then l.lloji || ', ' || l.d || '. Open Urëza to see it.'
                  else l.lloji || ', ' || l.d || '. Hape Urëzën për ta parë.' end
+      -- a chat message (supabase/biseda.sql), never its text: a push can be read on a locked phone
+      when 'mesazh_nga_miku' then
+        case l.g when 'de' then l.lloji || ', ' || l.d || '. Tippe, um sie zu lesen.'
+                 when 'en' then l.lloji || ', ' || l.d || '. Tap to read it.'
+                 else l.lloji || ', ' || l.d || '. Preke për ta lexuar.' end
+      when 'mesazh_nga_klienti' then
+        case l.g when 'de' then l.lloji || ', ' || l.d || '. Tippe, um sie zu lesen.'
+                 when 'en' then l.lloji || ', ' || l.d || '. Tap to read it.'
+                 else l.lloji || ', ' || l.d || '. Preke për ta lexuar.' end
     end
   from l
 $$;
@@ -150,7 +162,7 @@ begin
            'body', v_teksti,
            'sound', 'default',
            'channelId', 'vizitat',
-           'data', jsonb_build_object('vizitaId', p_vizita.id)
+           'data', jsonb_build_object('vizitaId', p_vizita.id, 'hap', case when p_ngjarja like 'mesazh%' then 'biseda' else 'vizita' end)
          ))
     into v_mesazhet
     from (select token from public.njoftimet_pajisjet where user_id = p_user limit 100) d;

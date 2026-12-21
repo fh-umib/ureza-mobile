@@ -1,6 +1,6 @@
 # Ideja: chat-i mes klientit dhe Mikut
 
-> Vetëm ideja. Nuk ka kod këtu: e ndërton Flutura në këtë PR. Issue: #34.
+> Ideja nga Tringa, e ndërtuar nga Flutura më 21 dhjetor 2026. Issue: #34. Kodi: `supabase/biseda.sql`, `src/lib/biseda.ts`, `src/components/Biseda.tsx`, `src/app/biseda/[id].tsx`.
 
 ## Problemi
 
@@ -34,11 +34,11 @@ Një chat për **çdo vizitë**, vetëm mes klientit dhe Mikut të asaj vizite.
 
 ## Kur është gati
 
-- [ ] Klienti dhe Miku e shohin chat-in vetëm pasi Miku e pranon vizitën.
-- [ ] Askush tjetër nuk e lexon. Admini e lexon vetëm te rastet e kundërshtuara.
-- [ ] Mesazhi vjen menjëherë dhe me njoftim në telefon.
-- [ ] Pas mbylljes chat-i mbetet vetëm për lexim.
-- [ ] Shqip, Deutsch dhe English.
+- [x] Klienti dhe Miku e shohin chat-in vetëm pasi Miku e pranon vizitën.
+- [x] Askush tjetër nuk e lexon. Admini e lexon vetëm te rastet e kundërshtuara.
+- [ ] Mesazhi vjen menjëherë dhe me njoftim në telefon. (I ndërtuar; provohet me Supabase të vërtetë. Njoftimi në Android kërkon APK të re dhe Firebase.)
+- [x] Pas mbylljes chat-i mbetet vetëm për lexim.
+- [x] Shqip, Deutsch dhe English.
 - [ ] Testuar në telefon me testuesit (iPhone dhe Samsung).
 
 ---
