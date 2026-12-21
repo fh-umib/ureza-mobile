@@ -375,7 +375,7 @@ export function permbledhjaEPunes(
     keshillat.push({
       ikona: "camera",
       titulli: "Vizitat janë shumë të shkurtra",
-      teksti: `Mesatarisht ${kohet.neTerrenMin} minuta në vend. Merr kohë për çdo pikë të listës: klienti e sheh orën e fillimit dhe të dërgimit.`,
+      teksti: `Mesatarisht ${kohet.neTerrenMin} minuta në vend. Merr kohë për çdo pikë që kërkoi klienti: ai e sheh orën e fillimit dhe të dërgimit.`,
       toni: "kujdes",
     });
   }
