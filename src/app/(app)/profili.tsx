@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef, type RefObject } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
@@ -45,15 +45,32 @@ export default function Profili() {
   const telefoniRef = useRef<Fusha>(null);
   const t = useTekstet();
 
+  // the bell on Ballina opens this page at "Njoftimet"
+  const { te, kerkesa } = useLocalSearchParams<{ te?: string; kerkesa?: string }>();
+  const [njoftimetY, setNjoftimetY] = useState<number | null>(null);
+  const [deriNe, setDeriNe] = useState<number | null>(null);
+  useEffect(() => {
+    if (te !== "njoftimet" || njoftimetY === null) return;
+    const ora = setTimeout(() => setDeriNe(njoftimetY), 250); // after the cards above have settled
+    return () => {
+      clearTimeout(ora);
+      setDeriNe(null);
+    };
+  }, [te, kerkesa, njoftimetY]);
+
   return (
-    <EkraniMeHero kicker={t.profili.kicker} title={t.profili.titulli} subtitle={t.profili.nentitulli}>
+    <EkraniMeHero kicker={t.profili.kicker} title={t.profili.titulli} subtitle={t.profili.nentitulli} deriNe={deriNe}>
       {profili ? (
         <>
           <KokaEProfilit puna={puna} vleresimet={vleresimet.lista} burimiVleresimeve={vleresimet.burimi} />
           {roli === "miku" ? <KartaEKomenteve vleresimet={vleresimet.lista} /> : null}
           <KartaEPlotesimit emriRef={emriRef} telefoniRef={telefoniRef} />
           <KartaETeDhenave emriRef={emriRef} telefoniRef={telefoniRef} />
-          {roli === "klient" ? <KartaENjoftimeve /> : null}
+          {roli === "klient" ? (
+            <View onLayout={(e) => setNjoftimetY(e.nativeEvent.layout.y)}>
+              <KartaENjoftimeve />
+            </View>
+          ) : null}
           {roli === "miku" ? <KartaEProfilitTePunes puna={puna} /> : null}
           {roli === "klient" || roli === "miku" ? <KartaETeDhenaveTeKontrates roli={roli} /> : null}
           <KartaEPrivatesise />

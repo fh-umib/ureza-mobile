@@ -147,6 +147,56 @@ export function useBiseda(vizitaId: string | null) {
 
 const PALEXUARA_MS = 30_000;
 
+export type MesazhiIFundit = { nga: Ana; teksti: string; krijuarAt: string };
+
+// The last message of each visit, for the list on the Biseda tab. Read again on focus and every
+// 30 seconds while the tab is open.
+export function useMesazhetEFundit() {
+  const [gjendja, setGjendja] = useState<{ burimi: GjendjaEBisedes["burimi"]; eFundit: Map<string, MesazhiIFundit> }>({
+    burimi: "duke_ngarkuar",
+    eFundit: new Map(),
+  });
+  const gjenerata = useRef(0);
+
+  const rifresko = useCallback(async () => {
+    const gj = ++gjenerata.current;
+    const r = await lexo<{ vizita_id: string; nga: Ana; teksti: string; krijuar_at: string }[]>(
+      supabase
+        .from("mesazhet")
+        .select("vizita_id, nga, teksti, krijuar_at")
+        .order("krijuar_at", { ascending: false })
+        .limit(500),
+    );
+    if (gj !== gjenerata.current) return;
+    if (r.tipi !== "ok") {
+      // without a connection, the list already on screen stays
+      setGjendja((x) => (x.burimi === "ok" && r.tipi === "pa_lidhje" ? x : { ...x, burimi: r.tipi }));
+      return;
+    }
+    const m = new Map<string, MesazhiIFundit>();
+    for (const x of r.data) {
+      if (!m.has(x.vizita_id)) m.set(x.vizita_id, { nga: x.nga, teksti: x.teksti, krijuarAt: x.krijuar_at });
+    }
+    setGjendja({ burimi: "ok", eFundit: m });
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void rifresko();
+      const ora = setInterval(() => void rifresko(), PALEXUARA_MS);
+      const kthimi = AppState.addEventListener("change", (s) => {
+        if (s === "active") void rifresko();
+      });
+      return () => {
+        clearInterval(ora);
+        kthimi.remove();
+      };
+    }, [rifresko]),
+  );
+
+  return { ...gjendja, rifresko };
+}
+
 // How many unread messages wait on each visit, for the signed-in client or Miku (null while
 // supabase/biseda.sql is not run, so the screens hide the chat). Counted again on focus.
 export function useTePalexuara(): Map<string, number> | null {

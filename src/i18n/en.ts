@@ -31,6 +31,7 @@ export const en: Tekstet = {
     njerezit: "People",
     pronat: "Properties",
     harta: "Map",
+    biseda: "Chat",
     oda: "History",
     profili: "Profile",
     teReja: (n) => `${n} ${n === 1 ? "new request" : "new requests"}`,
@@ -878,6 +879,16 @@ export const en: Tekstet = {
     shembullPlote: "Example, not a photo of this house",
   },
   biseda: {
+    listaKicker: "CHAT",
+    listaTitulli: "Chats",
+    listaNenKlient: "Write to the Miku about each visit.",
+    listaNenMiku: "Write to the client about each visit.",
+    paMesazhe: "No messages yet. Write the first one.",
+    listaBosh: "No chats yet",
+    listaBoshKlient: "The chat opens when a Miku accepts your visit. Then you find it here.",
+    listaBoshMiku: "The chat opens when you accept a request. Then you find it here.",
+    kerkoVizite: "Request a visit",
+    shikoKerkesat: "See the requests",
     miku: "Miku",
     klienti: "Client",
     ti: "You",
@@ -914,6 +925,7 @@ export const en: Tekstet = {
   },
 
   njoftimet: {
+    pse: "Get a notification for new messages and changes to a visit.",
     kanali: "Visits",
     kujtesaTitulli: "A visit tomorrow",
     kujtesa: (lloji, prona) => `${lloji} at ${prona}. Check the instructions and whether the Miku has a key.`,

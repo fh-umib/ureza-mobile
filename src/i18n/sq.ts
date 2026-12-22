@@ -29,6 +29,7 @@ export const sq = {
     njerezit: "Njerëzit",
     pronat: "Pronat",
     harta: "Harta",
+    biseda: "Biseda",
     oda: "Oda",
     profili: "Profili",
     teReja: (n: number) => `${n} ${n === 1 ? "kërkesë e re" : "kërkesa të reja"}`,
@@ -822,6 +823,16 @@ export const sq = {
     shembullPlote: "Shembull, jo fotoja e kësaj shtëpie",
   },
   biseda: {
+    listaKicker: "BISEDA",
+    listaTitulli: "Bisedat",
+    listaNenKlient: "Shkruaj me Mikun për secilën vizitë.",
+    listaNenMiku: "Shkruaj me klientin për secilën vizitë.",
+    paMesazhe: "Ende pa mesazhe. Shkruaj i pari.",
+    listaBosh: "Ende nuk ke biseda",
+    listaBoshKlient: "Biseda hapet kur një Miku e pranon vizitën tënde. Pastaj e gjen këtu.",
+    listaBoshMiku: "Biseda hapet kur e pranon një kërkesë. Pastaj e gjen këtu.",
+    kerkoVizite: "Kërko vizitë",
+    shikoKerkesat: "Shiko kërkesat",
     miku: "Miku",
     klienti: "Klienti",
     ti: "Ti",
@@ -858,6 +869,7 @@ export const sq = {
   },
 
   njoftimet: {
+    pse: "Merr një njoftim kur të vjen mesazh ose kur ndryshon diçka te vizita.",
     kanali: "Vizitat",
     kujtesaTitulli: "Nesër ka vizitë",
     kujtesa: (lloji: string, prona: string) => `${lloji} te ${prona}. Shiko udhëzimet dhe a ka çelës Miku.`,

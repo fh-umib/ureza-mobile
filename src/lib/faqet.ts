@@ -17,6 +17,7 @@ export const ROLET_E_FAQES: Record<string, Roli[]> = {
   "/ballina": ["klient"],
   "/pronat": ["klient"],
   "/oda": ["klient"],
+  "/bisedat": ["klient", "miku"],
   "/kerko-vizite": ["klient"],
   "/miku": ["miku"],
   "/puna": ["miku"],

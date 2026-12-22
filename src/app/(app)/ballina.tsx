@@ -8,6 +8,7 @@ import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { HapatEVizites } from "@/components/HapatEVizites";
 import { Ikona, type EmriIIkones } from "@/components/Ikona";
 import { FotoEPrones } from "@/components/FotoEPrones";
+import { LejoNjoftimet } from "@/components/LejoNjoftimet";
 import { Seksioni } from "@/components/Seksioni";
 import { StatusiChip } from "@/components/StatusiChip";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
@@ -62,6 +63,12 @@ export default function Ballina() {
       kicker={t.ballina.kicker}
       title={emri ? `${pershendetja}, ${emri}!` : `${pershendetja}!`}
       subtitle={radhes ? t.ballina.vizitaERadhes(dataEPlote(t, radhes.data)) : t.ballina.paVizite}
+      veprimi={{
+        ikona: "bell",
+        etiketa: t.profili.njoftimet,
+        // `kerkesa` changes on every tap, so Profili scrolls again even when it is already open there
+        onPress: () => router.navigate({ pathname: "/profili", params: { te: "njoftimet", kerkesa: String(Date.now()) } }),
+      }}
     >
       <Hyrje i={0}>
         <View style={styles.shifrat}>
@@ -90,6 +97,7 @@ export default function Ballina() {
       </Hyrje>
 
       <MesazheTeReja />
+      <LejoNjoftimet />
 
       {presin[0] ? (
         <Hyrje i={1}>

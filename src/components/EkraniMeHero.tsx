@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, font } from "@/constants/ureza";
 import { useKeyboardReveal } from "@/hooks/use-keyboard-reveal";
 
-import { UrezaIcon } from "./UrezaIcon";
+import { UrezaIcon, type IconName } from "./UrezaIcon";
 
 // Text fields inside the sheet call this on focus, so the page scrolls just enough
 // to keep the field above the keyboard (see use-keyboard-reveal.ts).
@@ -19,13 +19,15 @@ export function useRevealOnFocus(): () => void {
 // sentence, and a rounded sheet with the content (the professor's brand proposal: no starry sky,
 // no gradient). `kthehu` puts the back button on its own row above the kicker, so it never
 // covers the title, however long. `deriNe` scrolls the page to a point in the sheet (its y from
-// the top of the sheet), e.g. to the property tapped on Ballina.
+// the top of the sheet), e.g. to the property tapped on Ballina. `veprimi` is a round button at the
+// top right, beside the title (the bell on Ballina).
 export function EkraniMeHero({
   kicker,
   title,
   subtitle,
   kthehu,
   deriNe,
+  veprimi,
   children,
 }: {
   kicker: string;
@@ -33,6 +35,7 @@ export function EkraniMeHero({
   subtitle?: string;
   kthehu?: { etiketa: string; onPress: () => void };
   deriNe?: number | null;
+  veprimi?: { ikona: IconName; etiketa: string; onPress: () => void };
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -81,12 +84,25 @@ export function EkraniMeHero({
               <Text style={styles.kthehuText}>{kthehu.etiketa}</Text>
             </Pressable>
           ) : null}
-          <View style={styles.heroText}>
-            <Text style={styles.kicker}>{kicker}</Text>
-            <Text style={styles.title} accessibilityRole="header">
-              {title}
-            </Text>
-            {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+          <View style={styles.rreshti}>
+            <View style={styles.heroText}>
+              <Text style={styles.kicker}>{kicker}</Text>
+              <Text style={styles.title} accessibilityRole="header">
+                {title}
+              </Text>
+              {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+            </View>
+            {veprimi ? (
+              <Pressable
+                onPress={veprimi.onPress}
+                style={({ pressed }) => [styles.veprimi, pressed && styles.shtypur]}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel={veprimi.etiketa}
+              >
+                <UrezaIcon name={veprimi.ikona} size={22} color={colors.white} strokeWidth={2.2} />
+              </Pressable>
+            ) : null}
           </View>
         </View>
         <RevealContext.Provider value={revealSoon}>
@@ -102,7 +118,18 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1 },
   scrim: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 10, backgroundColor: colors.petrol },
   hero: { backgroundColor: colors.petrol, paddingHorizontal: 20, paddingBottom: 44, gap: 12 },
-  heroText: { gap: 2 },
+  rreshti: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  heroText: { flex: 1, gap: 2 },
+  veprimi: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.14)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.28)",
+  },
   kicker: { color: colors.letra, fontSize: 12, lineHeight: 16, fontFamily: font.w700, letterSpacing: 1.5 },
   title: { color: colors.white, fontSize: 26, lineHeight: 32, fontFamily: font.serif700 },
   subtitle: { color: colors.onHeroText, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },

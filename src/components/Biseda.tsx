@@ -9,11 +9,11 @@ import { useProfili } from "@/lib/profili";
 
 import { UrezaIcon } from "./UrezaIcon";
 
-// The two ways into the chat of a visit (/biseda/[id], supabase/biseda.sql): a card on the visit,
-// and a line on the home screen of the client and the Miku when a new message waits. Both stay
+// Two of the ways into the chat of a visit (/biseda/[id], supabase/biseda.sql); the third is the
+// Biseda tab, src/app/(app)/bisedat.tsx: a card on the visit, and a line on the home screen of the client and the Miku when a new message waits. Both stay
 // hidden until the SQL file is run.
 
-function Numri({ n }: { n: number }) {
+export function NumriIMesazheve({ n }: { n: number }) {
   return (
     <View style={styles.numri}>
       <Text style={styles.numriTeksti}>{n > 9 ? "9+" : n}</Text>
@@ -45,7 +45,7 @@ export function KartaEBisedes({ vizitaId, mikuEmri }: { vizitaId: string; mikuEm
         <Text style={styles.titulli}>{titulli}</Text>
         <Text style={styles.nen}>{nen}</Text>
       </View>
-      {n > 0 ? <Numri n={n} /> : <UrezaIcon name="arrow" size={18} color={colors.petrol} strokeWidth={2.4} />}
+      {n > 0 ? <NumriIMesazheve n={n} /> : <UrezaIcon name="arrow" size={18} color={colors.petrol} strokeWidth={2.4} />}
     </Pressable>
   );
 }
@@ -79,7 +79,7 @@ export function MesazheTeReja() {
               <Text style={styles.titulli}>{titulli}</Text>
               <Text style={styles.nen}>{nen}</Text>
             </View>
-            <Numri n={numrat?.get(v.id) ?? 0} />
+            <NumriIMesazheve n={numrat?.get(v.id) ?? 0} />
           </Pressable>
         );
       })}
