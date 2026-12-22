@@ -5,6 +5,7 @@ import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { UrezaIcon } from "@/components/UrezaIcon";
 import { ZgjedhesiIRolit } from "@/components/ZgjedhesiIRolit";
 import { colors, font } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 import { useProfili } from "@/lib/profili";
 
 // "Kush je ti?" (design: Roli): the first step after the welcome screen. The role chosen
@@ -12,6 +13,7 @@ import { useProfili } from "@/lib/profili";
 // account opens on after signing in.
 export default function KushJe() {
   const router = useRouter();
+  const t = useTekstet().roli;
   const { deklarimi, deklaroRolin } = useProfili();
   const roli = deklarimi?.roli ?? "klient";
 
@@ -22,15 +24,15 @@ export default function KushJe() {
 
   return (
     <EkraniMeHero
-      kicker="ZGJIDH ROLIN"
-      title="Kush je ti?"
-      subtitle="Zgjidh rolin për ta provuar Urëzën."
-      kthehu={{ etiketa: "Mbrapa", onPress: () => router.back() }}
+      kicker={t.kicker}
+      title={t.kushJe}
+      subtitle={t.kushJeNen}
+      kthehu={{ etiketa: t.mbrapa, onPress: () => router.back() }}
     >
       <ZgjedhesiIRolit roli={roli} onZgjidh={deklaroRolin} />
 
       <Pressable style={styles.primary} onPress={vazhdo} accessibilityRole="button">
-        <Text style={styles.primaryText}>Vazhdo te kyçja</Text>
+        <Text style={styles.primaryText}>{t.vazhdoTeKycja}</Text>
         <UrezaIcon name="arrow" size={22} color={colors.white} strokeWidth={2.3} />
       </Pressable>
     </EkraniMeHero>

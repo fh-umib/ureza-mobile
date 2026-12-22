@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, Vi
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colors, font } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 import { useKeyboardHeight } from "@/hooks/use-keyboard-height";
 
 // A sheet that slides up from the bottom over a dimmed screen (the "Shto pronë" sheet of the design).
@@ -19,6 +20,7 @@ export function FletaModale({
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const tx = useTekstet().fotoFleta;
   const keyboardHeight = useKeyboardHeight();
   const { height } = useWindowDimensions();
   const maxHeight = height - keyboardHeight - insets.top - 12;
@@ -26,7 +28,7 @@ export function FletaModale({
   return (
     <Modal visible={hapur} transparent animationType="fade" onRequestClose={mbyll} statusBarTranslucent>
       <View style={styles.mbulesa}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={mbyll} accessibilityLabel="Mbyll" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={mbyll} accessibilityLabel={tx.mbyll} />
         <View style={[styles.fleta, { marginBottom: keyboardHeight, maxHeight }]}>
           <ScrollView
             keyboardShouldPersistTaps="handled"

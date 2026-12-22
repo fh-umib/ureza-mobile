@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font, hija, rrezja } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 import { AI_ETIKETA, useRaportiAI } from "@/lib/ai";
 import { lidhjetEFotove, useDeshmite } from "@/lib/deshmite";
 import { useDhenat } from "@/lib/dhenat";
@@ -38,6 +39,7 @@ const NGJYRAT_E_PERFUNDIMIT: Record<Perfundimi, { bg: string; fg: string }> = {
 
 export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
   const { profili, cilesimet } = useProfili();
+  const tx = useTekstet().ndaje;
   const { pronat } = useDhenat();
   const r = useRaporti(vizita.id);
   const d = useDeshmite(vizita.id, false);
@@ -81,9 +83,9 @@ export function RaportiNeGjuhen({ vizita }: { vizita: Vizita }) {
   if (r.burimi === "pa_lidhje") {
     return (
       <View style={styles.karta}>
-        <Text style={styles.tekst}>Raporti nuk u ngarkua. Kontrollo internetin dhe provo përsëri.</Text>
+        <Text style={styles.tekst}>{tx.paNgarkuar}</Text>
         <Pressable style={styles.lidhje} onPress={() => void r.rifresko()} accessibilityRole="button">
-          <Text style={styles.lidhjeText}>Provo përsëri</Text>
+          <Text style={styles.lidhjeText}>{tx.provoPerseri}</Text>
         </Pressable>
       </View>
     );
@@ -145,6 +147,7 @@ function NdajeRaportin({
   kaFoto: boolean;
   shenimi: string | null;
 }) {
+  const tx = useTekstet().ndaje;
   const [meFoto, setMeFoto] = useState(vizita.lloji !== "kujdes");
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
@@ -180,7 +183,7 @@ function NdajeRaportin({
         await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: shkruar.titulli });
       }
     } catch {
-      setGabim("Raporti nuk u bë PDF. Provo përsëri.");
+      setGabim(tx.gabim);
     } finally {
       setDuke(false);
     }
@@ -196,31 +199,31 @@ function NdajeRaportin({
         </View>
         <View style={styles.kryeTekst}>
           <Text style={styles.ndajeTitulli} accessibilityRole="header">
-            Ndaje me familjen
+            {tx.titulli}
           </Text>
-          <Text style={styles.ndajeNen}>Raporti si PDF, për Viber, WhatsApp ose email.</Text>
+          <Text style={styles.ndajeNen}>{tx.nen}</Text>
         </View>
       </View>
 
       {/* what the PDF holds, before it is made */}
-      <View style={styles.ndajeChipat} accessible accessibilityLabel={`PDF në ${emriIGjuhes}, ${fotoNePdf ? "me fotot e vizitës" : "pa foto"}, pa vendndodhjen e saktë`}>
+      <View style={styles.ndajeChipat} accessible accessibilityLabel={tx.permbajtja(emriIGjuhes, fotoNePdf)}>
         <View style={styles.ndajeChip}>
           <UrezaIcon name="globe" size={13} color={colors.petrol} strokeWidth={2.4} />
           <Text style={styles.ndajeChipTeksti}>{emriIGjuhes}</Text>
         </View>
         <View style={[styles.ndajeChip, !fotoNePdf && styles.ndajeChipFikur]}>
           <UrezaIcon name="camera" size={13} color={fotoNePdf ? colors.petrol : colors.neutral} strokeWidth={2.4} />
-          <Text style={[styles.ndajeChipTeksti, !fotoNePdf && { color: colors.neutral }]}>{fotoNePdf ? "Me foto" : "Pa foto"}</Text>
+          <Text style={[styles.ndajeChipTeksti, !fotoNePdf && { color: colors.neutral }]}>{fotoNePdf ? tx.meFoto : tx.paFoto}</Text>
         </View>
         <View style={styles.ndajeChip}>
           <UrezaIcon name="shield" size={13} color={colors.petrol} strokeWidth={2.4} />
-          <Text style={styles.ndajeChipTeksti}>Pa vendin e saktë</Text>
+          <Text style={styles.ndajeChipTeksti}>{tx.paVend}</Text>
         </View>
       </View>
 
-      {kaFoto ? <Kutia zgjedhur={meFoto} onPress={() => setMeFoto((x) => !x)} teksti="Përfshi fotot e vizitës" /> : null}
+      {kaFoto ? <Kutia zgjedhur={meFoto} onPress={() => setMeFoto((x) => !x)} teksti={tx.perfshi} /> : null}
       {kaFoto && vizita.lloji === "kujdes" ? (
-        <Text style={styles.ndajeShenim}>Te prindërit fotot nuk përfshihen vetë: shëno kutinë vetëm nëse familja duhet t&apos;i shohë.</Text>
+        <Text style={styles.ndajeShenim}>{tx.prinderit}</Text>
       ) : null}
       {gabim ? (
         <View style={styles.ndajeGabim} accessibilityRole="alert">
@@ -233,18 +236,18 @@ function NdajeRaportin({
         onPress={() => void ndaje()}
         disabled={duke}
         accessibilityRole="button"
-        accessibilityLabel={`Ndaje raportin si PDF në ${emriIGjuhes}`}
+        accessibilityLabel={tx.butoniEtiketa(emriIGjuhes)}
         accessibilityState={{ busy: duke, disabled: duke }}
       >
         {duke ? (
           <>
             <ActivityIndicator color={colors.white} />
-            <Text style={styles.butoniPdfTeksti}>Po bëhet PDF…</Text>
+            <Text style={styles.butoniPdfTeksti}>{tx.duke}</Text>
           </>
         ) : (
           <>
             <UrezaIcon name="download" size={18} color={colors.white} strokeWidth={2.4} />
-            <Text style={styles.butoniPdfTeksti}>Ndaje raportin (PDF)</Text>
+            <Text style={styles.butoniPdfTeksti}>{tx.butoni}</Text>
           </>
         )}
       </Pressable>

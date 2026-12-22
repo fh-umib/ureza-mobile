@@ -8,8 +8,8 @@ import { TrupiIRaportit } from "@/components/RaportiNeGjuhen";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { Butoni } from "@/components/ui/Butoni";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
-import { AFATI_KUNDERSHTIMIT_ORE } from "@/lib/kushtet";
-import { useProfili, type Gjuha } from "@/lib/profili";
+import { useGjuha, useTekstet } from "@/i18n";
+import type { Gjuha } from "@/lib/profili";
 import { shkruajRaportin } from "@/lib/raporti";
 import { RAPORTI_SHEMBULL, gjejSherbimin } from "@/lib/sherbimet";
 import type { LlojiVizites } from "@/lib/vizitat";
@@ -21,11 +21,13 @@ import type { LlojiVizites } from "@/lib/vizitat";
 // report, and a last line before the button, so nobody takes it for a real visit.
 export default function RaportiShembull() {
   const router = useRouter();
-  const { cilesimet } = useProfili();
+  const gjuhaEAplikacionit = useGjuha();
+  const tekstet = useTekstet();
+  const tx = tekstet.shembulli;
   const params = useLocalSearchParams<{ lloji?: string; sherbimi?: string }>();
   const lloji: LlojiVizites = params.lloji === "kujdes" ? "kujdes" : "inspektim";
   const sherbimi = gjejSherbimin(params.sherbimi);
-  const [gjuha, setGjuha] = useState<Gjuha>(cilesimet.gjuha);
+  const [gjuha, setGjuha] = useState<Gjuha>(gjuhaEAplikacionit);
 
   const { raporti, konteksti } = RAPORTI_SHEMBULL[lloji];
   const shkruar = shkruajRaportin(raporti, konteksti, gjuha);
@@ -33,19 +35,19 @@ export default function RaportiShembull() {
 
   return (
     <EkraniMeHero
-      kicker="RAPORT SHEMBULL"
-      title="Çka merr pas vizitës"
-      subtitle="Të dhëna fiktive, të shkruara si një raport i vërtetë."
-      kthehu={{ etiketa: "Mbrapa", onPress: () => router.back() }}
+      kicker={tx.kicker}
+      title={tx.titulli}
+      subtitle={tx.nentitulli}
+      kthehu={{ etiketa: tx.mbrapa, onPress: () => router.back() }}
     >
-      <Shembull teksti="Shembull · asnjë vizitë e vërtetë, asnjë person i vërtetë" />
+      <Shembull teksti={tx.asnjeVizite} />
 
       {/* the evidence as one strip on top of the report: the photos with their time, then the proofs */}
       <View style={styles.shiriti}>
         <View style={styles.shiritiKrye}>
-          <Text style={styles.shiritiKicker}>DËSHMITË E VIZITËS</Text>
+          <Text style={styles.shiritiKicker}>{tx.deshmite}</Text>
           <View style={styles.vula}>
-            <Text style={styles.vulaTeksti}>SHEMBULL</Text>
+            <Text style={styles.vulaTeksti}>{tx.vula}</Text>
           </View>
         </View>
         <View style={styles.fotot}>
@@ -60,22 +62,22 @@ export default function RaportiShembull() {
           ))}
         </View>
         <View style={styles.provat}>
-          <Prova ikona="pin" teksti="GPS te prona" />
-          <Prova ikona="camera" teksti={`${konteksti.fotot} foto live`} />
+          <Prova ikona="pin" teksti={tx.gps} />
+          <Prova ikona="camera" teksti={tx.foto(konteksti.fotot)} />
           <Prova
             ikona="mic"
-            teksti={`Zë ${Math.floor((konteksti.zeriSekonda ?? 0) / 60)}:${String((konteksti.zeriSekonda ?? 0) % 60).padStart(2, "0")}`}
+            teksti={tx.ze(`${Math.floor((konteksti.zeriSekonda ?? 0) / 60)}:${String((konteksti.zeriSekonda ?? 0) % 60).padStart(2, "0")}`)}
           />
         </View>
         <Text style={styles.shiritiNen}>
-          Fotot merren vetëm nga kamera gjatë vizitës, me kohën dhe vendin. Te prindërit vetëm me pëlqimin e tyre.
+          {tx.fotot}
         </Text>
       </View>
 
       <View style={styles.korniza}>
         <View style={styles.kornizaEtiketa}>
           <UrezaIcon name="eye" size={12} color={colors.kujdes} strokeWidth={2.6} />
-          <Text style={styles.kornizaEtiketaTeksti}>Raport shembull</Text>
+          <Text style={styles.kornizaEtiketaTeksti}>{tx.raport}</Text>
         </View>
         <TrupiIRaportit
           shkruar={shkruar}
@@ -88,17 +90,17 @@ export default function RaportiShembull() {
       </View>
 
       <View style={styles.karta}>
-        <Text style={styles.titulli}>Pastaj vendos ti</Text>
+        <Text style={styles.titulli}>{tx.vendosTi}</Text>
         <Text style={styles.nen}>
-          E miraton raportin, ose e kundërshton brenda {AFATI_KUNDERSHTIMIT_ORE} orëve me arsyen. Admini i Urëzës i shqyrton dëshmitë.
+          {tx.vendosTiNen}
         </Text>
       </View>
 
-      <Shembull teksti="Ky ishte një shembull. Raporti yt vjen pas vizitës së vërtetë." />
+      <Shembull teksti={tx.fundi} />
 
       {sherbimi ? (
         <Butoni
-          etiketa={sherbimi.paketa ? "Zgjidh paketën" : "Kërko këtë vizitë"}
+          etiketa={sherbimi.paketa ? tekstet.sherbimiFaqja.zgjidhPaketen : tekstet.sherbimiFaqja.kerkoKete}
           ikona="arrow"
           onPress={() =>
             router.push({

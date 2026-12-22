@@ -8,7 +8,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
 import { UrezaLogo } from "@/components/UrezaLogo";
 import { colors, font, rrezja } from "@/constants/ureza";
-import { VIZITA_E_PARE_TEKST } from "@/lib/kushtet";
+import { useGjuha, useTekstet } from "@/i18n";
+import { zgjidhGjuhenPara } from "@/i18n/para-hyrjes";
+import { GJUHET } from "@/lib/profili";
 
 // Welcome screen (the professor's brand proposal, 9 Dec 2026): on paper, like a document. The
 // mark with the name, the kit's house illustration from edge to edge, the promise in one line, the
@@ -16,15 +18,17 @@ import { VIZITA_E_PARE_TEKST } from "@/lib/kushtet";
 // button, so a newcomer knows what it costs before they start. No starry sky and no bridge with
 // towers. The roles are explained on the next screen ("Kush je ti?").
 
-const DESHMITE: { ikona: IconName; emri: string }[] = [
-  { ikona: "pin", emri: "GPS" },
-  { ikona: "camera", emri: "Foto live" },
-  { ikona: "mic", emri: "Zë" },
+const DESHMITE: { ikona: IconName; emri: "gps" | "foto" | "ze" }[] = [
+  { ikona: "pin", emri: "gps" },
+  { ikona: "camera", emri: "foto" },
+  { ikona: "mic", emri: "ze" },
 ];
 
 export default function Miresevini() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const gjuha = useGjuha();
+  const t = useTekstet().miresevini;
 
   return (
     <View style={styles.root}>
@@ -36,6 +40,25 @@ export default function Miresevini() {
         <Animated.View entering={FadeIn.duration(500)} style={styles.marka}>
           <UrezaLogo size={40} />
           <Text style={styles.markaEmri}>Urëza</Text>
+          {/* the app's language, before there is an account to keep it in */}
+          <View style={styles.gjuhet} accessibilityRole="radiogroup" accessibilityLabel={t.gjuha}>
+            {GJUHET.map((g) => {
+              const aktive = g.kodi === gjuha;
+              return (
+                <Pressable
+                  key={g.kodi}
+                  onPress={() => zgjidhGjuhenPara(g.kodi)}
+                  style={[styles.gjuha, aktive && styles.gjuhaAktive]}
+                  hitSlop={{ top: 6, bottom: 6 }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: aktive }}
+                  accessibilityLabel={g.emri}
+                >
+                  <Text style={[styles.gjuhaTeksti, aktive && styles.gjuhaTekstiAktiv]}>{g.kodi.toUpperCase()}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </Animated.View>
 
         <Animated.View entering={FadeIn.delay(120).duration(700)} style={styles.ilustrimi}>
@@ -43,28 +66,27 @@ export default function Miresevini() {
             source={require("@/assets/images/ilustrimi-shtepia.jpg")}
             style={styles.ilustrimiFoto}
             contentFit="cover"
-            accessibilityLabel="Ilustrim i një shtëpie buzë rrugës"
+            accessibilityLabel={t.ilustrimi}
           />
         </Animated.View>
 
         <Animated.Text entering={FadeInDown.delay(220).duration(600)} style={styles.titulli} accessibilityRole="header">
-          Shtëpia jote, e vizituar dhe e dokumentuar.
+          {t.titulli}
         </Animated.Text>
         <Animated.Text entering={FadeInDown.delay(300).duration(600)} style={styles.nentitulli}>
-          Jeton jashtë vendit? Një vizitor i besuar në Kosovë e kontrollon shtëpinë tënde dhe i viziton prindërit për
-          ty.
+          {t.nentitulli}
         </Animated.Text>
 
         <Animated.View
           entering={FadeInDown.delay(360).duration(600)}
           style={styles.deshmite}
           accessible
-          accessibilityLabel="Çdo vizitë vjen me GPS, foto live dhe zë"
+          accessibilityLabel={t.deshmite}
         >
           {DESHMITE.map((d) => (
             <View key={d.emri} style={styles.deshmia}>
               <UrezaIcon name={d.ikona} size={14} color={colors.petrol} strokeWidth={2.4} />
-              <Text style={styles.deshmiaTeksti}>{d.emri}</Text>
+              <Text style={styles.deshmiaTeksti}>{t[d.emri]}</Text>
             </View>
           ))}
         </Animated.View>
@@ -78,18 +100,18 @@ export default function Miresevini() {
         <View
           style={styles.cmimi}
           accessible
-          accessibilityLabel={`${VIZITA_E_PARE_TEKST}. Paguan pasi e sheh raportin.`}
+          accessibilityLabel={`${t.vizitaEPare}, ${t.paguan}`}
         >
           <Text style={styles.cmimiEuro}>€</Text>
-          <Text style={styles.cmimiTeksti}>{VIZITA_E_PARE_TEKST} · paguan pasi e sheh raportin</Text>
+          <Text style={styles.cmimiTeksti}>{t.vizitaEPare} · {t.paguan}</Text>
         </View>
         <Pressable
           style={({ pressed }) => [styles.butoni, pressed && styles.shtypur]}
           onPress={() => router.push("/kush-je")}
           accessibilityRole="button"
-          accessibilityLabel="Fillo"
+          accessibilityLabel={t.fillo}
         >
-          <Text style={styles.butoniTeksti}>Fillo</Text>
+          <Text style={styles.butoniTeksti}>{t.fillo}</Text>
           <UrezaIcon name="arrow" size={22} color={colors.white} strokeWidth={2.4} />
         </Pressable>
       </Animated.View>
@@ -102,6 +124,18 @@ const styles = StyleSheet.create({
   permbajtja: { paddingHorizontal: 24, paddingBottom: 16, gap: 14 },
   marka: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
   markaEmri: { color: colors.ink, fontSize: 20, fontFamily: font.w800, letterSpacing: 0.3 },
+  gjuhet: {
+    marginLeft: "auto",
+    flexDirection: "row",
+    borderRadius: rrezja.chip,
+    borderWidth: 1.5,
+    borderColor: colors.inputBorder,
+    overflow: "hidden",
+  },
+  gjuha: { minWidth: 40, minHeight: 34, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  gjuhaAktive: { backgroundColor: colors.petrol },
+  gjuhaTeksti: { color: colors.textSecondary, fontSize: 13, fontFamily: font.w700 },
+  gjuhaTekstiAktiv: { color: colors.white },
   ilustrimi: { marginHorizontal: -24, marginBottom: 6 },
   ilustrimiFoto: { width: "100%", aspectRatio: 3 / 2 },
   titulli: { color: colors.ink, fontSize: 34, lineHeight: 40, fontFamily: font.serif700, letterSpacing: -0.3 },

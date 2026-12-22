@@ -8,9 +8,9 @@ import { Butoni } from "@/components/ui/Butoni";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { useToast } from "@/components/ui/Toast";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
+import { gabimi, useTekstet } from "@/i18n";
 import { useVerifikimiIm } from "@/lib/admini";
 import { LLOJET_E_MIKUT, useProfiliIPunes, type LlojiIMikut } from "@/lib/kontrata";
-import { CMIMI_I_PARE, CMIMI_TEKST, PJESA_E_MIKUT, PJESA_E_MIKUT_E_PARE } from "@/lib/kushtet";
 import { useProfili } from "@/lib/profili";
 import { gabimiITelefonit, pastroTelefonin, TELEFONI_MAX } from "@/lib/telefoni";
 
@@ -20,14 +20,11 @@ import { gabimiITelefonit, pastroTelefonin, TELEFONI_MAX } from "@/lib/telefoni"
 // again at the first step that is still missing. Nothing here changes how that data is stored.
 
 type Hapi = 1 | 2 | 3;
-const HAPAT: { nr: Hapi; emri: string }[] = [
-  { nr: 1, emri: "Ti" },
-  { nr: 2, emri: "Puna" },
-  { nr: 3, emri: "Më pas" },
-];
+const HAPAT: Hapi[] = [1, 2, 3]; // their names are in src/i18n (mikuFillimi.hapat)
 
 export default function MikuFillimi() {
   const router = useRouter();
+  const tx = useTekstet().mikuFillimi;
   const { profili, cilesimet } = useProfili();
   const puna = useProfiliIPunes();
 
@@ -42,20 +39,14 @@ export default function MikuFillimi() {
 
   const mbrapa =
     hapi === 1
-      ? { etiketa: "Më vonë", onPress: () => (router.canGoBack() ? router.back() : router.replace("/miku")) }
-      : { etiketa: "Mbrapa", onPress: () => setZgjedhur((hapi - 1) as Hapi) };
-
-  const titujt: Record<Hapi, { titulli: string; nen: string }> = {
-    1: { titulli: "Kush je ti?", nen: "Emrin e sheh klienti; telefonin vetëm ekipi i Urëzës." },
-    2: { titulli: "Si punon?", nen: "Del në kontratën që pranon për çdo vizitë." },
-    3: { titulli: "Çka ndodh më pas", nen: "Edhe pak dhe je gati për vizitën e parë." },
-  };
+      ? { etiketa: tx.meVone, onPress: () => (router.canGoBack() ? router.back() : router.replace("/miku")) }
+      : { etiketa: tx.mbrapa, onPress: () => setZgjedhur((hapi - 1) as Hapi) };
 
   return (
     <EkraniMeHero
-      kicker={`MIKU · HAPI ${hapi} NGA 3`}
-      title={titujt[hapi].titulli}
-      subtitle={titujt[hapi].nen}
+      kicker={tx.kicker(hapi)}
+      title={tx.titujt[hapi - 1].titulli}
+      subtitle={tx.titujt[hapi - 1].nen}
       kthehu={mbrapa}
     >
       <TreguesiIHapave hapi={hapi} kryer={{ 1: kaTeDhenat, 2: kaPunen, 3: false }} />
@@ -71,31 +62,32 @@ export default function MikuFillimi() {
 // The step indicator: three numbered dots joined by a line, the current one marked.
 
 function TreguesiIHapave({ hapi, kryer }: { hapi: Hapi; kryer: Record<Hapi, boolean> }) {
+  const tx = useTekstet().mikuFillimi;
   return (
     <View
       style={styles.tregues}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`Hapi ${hapi} nga 3: ${HAPAT[hapi - 1].emri}`}
+      accessibilityLabel={tx.hapiEtiketa(hapi, tx.hapat[hapi - 1])}
       accessibilityValue={{ min: 1, max: 3, now: hapi }}
     >
-      {HAPAT.map((h, i) => {
-        const aktiv = h.nr === hapi;
-        const bere = kryer[h.nr] && !aktiv;
+      {HAPAT.map((nr, i) => {
+        const aktiv = nr === hapi;
+        const bere = kryer[nr] && !aktiv;
         return (
-          <View key={h.nr} style={styles.treguesHapi}>
+          <View key={nr} style={styles.treguesHapi}>
             <View style={styles.treguesRresht}>
               <View style={[styles.treguesVija, i === 0 && styles.pa, (bere || aktiv) && styles.treguesVijaPlote]} />
               <View style={[styles.treguesPika, aktiv && styles.treguesPikaAktive, bere && styles.treguesPikaBere]}>
                 {bere ? (
                   <UrezaIcon name="check" size={14} color={colors.white} strokeWidth={3} />
                 ) : (
-                  <Text style={[styles.treguesNumri, aktiv && styles.treguesNumriAktiv]}>{h.nr}</Text>
+                  <Text style={[styles.treguesNumri, aktiv && styles.treguesNumriAktiv]}>{nr}</Text>
                 )}
               </View>
               <View style={[styles.treguesVija, i === HAPAT.length - 1 && styles.pa, bere && styles.treguesVijaPlote]} />
             </View>
-            <Text style={[styles.treguesEmri, aktiv && styles.treguesEmriAktiv]}>{h.emri}</Text>
+            <Text style={[styles.treguesEmri, aktiv && styles.treguesEmriAktiv]}>{tx.hapat[i]}</Text>
           </View>
         );
       })}
@@ -108,6 +100,8 @@ function TreguesiIHapave({ hapi, kryer }: { hapi: Hapi; kryer: Record<Hapi, bool
 
 function HapiTeDhenat({ onVazhdo }: { onVazhdo: () => void }) {
   const { profili, cilesimet, ruajTeDhenat } = useProfili();
+  const tekstet = useTekstet();
+  const tx = tekstet.mikuFillimi;
   const toast = useToast();
   const revealSoon = useRevealOnFocus();
   const [emri, setEmri] = useState(profili?.emri ?? "");
@@ -136,10 +130,11 @@ function HapiTeDhenat({ onVazhdo }: { onVazhdo: () => void }) {
     if (duke) return;
     const e = emri.trim();
     const t = pastroTelefonin(telefoni);
-    const gE = e.length < 2 ? "Shkruaj emrin dhe mbiemrin (të paktën 2 shkronja)." : null;
+    const gE = e.length < 2 ? tx.gabimEmri : null;
     // for a Miku the phone is needed: the team calls before verifying (only the admin sees it,
     // through mikut_per_adminin(); the client never does)
-    const gT = t === "" ? "Shkruaj numrin e telefonit. Ekipi të thërret para verifikimit." : gabimiITelefonit(t);
+    const gabimiNumrit = gabimiITelefonit(t);
+    const gT = t === "" ? tx.gabimTelefoni : gabimiNumrit && gabimi(tekstet, gabimiNumrit);
     setGabimEmri(gE);
     setGabimTelefoni(gT);
     setGabim(null);
@@ -153,10 +148,10 @@ function HapiTeDhenat({ onVazhdo }: { onVazhdo: () => void }) {
       const mesazh = await ruajTeDhenat(ndryshime);
       setDuke(false);
       if (mesazh) {
-        setGabim(mesazh);
+        setGabim(gabimi(tekstet, mesazh));
         return;
       }
-      toast.sukses("Të dhënat u ruajtën.");
+      toast.sukses(tx.uRuajten);
     }
     onVazhdo();
   }
@@ -164,20 +159,20 @@ function HapiTeDhenat({ onVazhdo }: { onVazhdo: () => void }) {
   return (
     <View style={styles.karta}>
       <Fusha
-        etiketa="Emri dhe mbiemri"
+        etiketa={tx.emri}
         ikona="user"
         vlera={emri}
         onNdrysho={(t) => {
           setEmri(t);
           if (gabimEmri) setGabimEmri(null);
         }}
-        placeholder="p.sh. Arta Berisha"
+        placeholder={tx.emriShembull}
         gabim={gabimEmri}
         onFocus={revealSoon}
         tipi="emri"
       />
       <Fusha
-        etiketa="Telefoni"
+        etiketa={tx.telefoni}
         ikona="phone"
         vlera={telefoni}
         onNdrysho={(t) => {
@@ -186,12 +181,12 @@ function HapiTeDhenat({ onVazhdo }: { onVazhdo: () => void }) {
         }}
         placeholder="+383 44 000 000"
         gabim={gabimTelefoni}
-        ndihme="Vetëm ekipi i Urëzës e sheh, që të të thërrasë para verifikimit."
+        ndihme={tx.telefoniNdihme}
         onFocus={revealSoon}
         tipi="telefoni"
       />
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
-      <Butoni etiketa="Vazhdo" ikona="arrow" onPress={vazhdo} duke={duke} />
+      <Butoni etiketa={tx.vazhdo} ikona="arrow" onPress={vazhdo} duke={duke} />
     </View>
   );
 }
@@ -259,6 +254,9 @@ function HapiPuna({
   onVazhdo: () => void;
 }) {
   const toast = useToast();
+  const tekstet = useTekstet();
+  const tx = tekstet.mikuFillimi;
+  const pp = tekstet.punaProfili;
   const revealSoon = useRevealOnFocus();
   const [lloji, setLloji] = useState<LlojiIMikut | null>(puna.profili?.lloji ?? null);
   const [biznesi, setBiznesi] = useState(puna.profili?.biznesi ?? "");
@@ -283,9 +281,9 @@ function HapiPuna({
     return (
       <GjendjaBosh
         ikona="clock"
-        titulli="Profili i punës po ngarkohet"
-        teksti="Nëse kjo zgjat, vazhdo dhe plotësoje më vonë te Profili, te “Si punon si Miku”."
-        veprimi={{ etiketa: "Vazhdo", onPress: onVazhdo }}
+        titulli={tx.ngarkohet}
+        teksti={tx.ngarkohetNen}
+        veprimi={{ etiketa: tx.vazhdo, onPress: onVazhdo }}
       />
     );
   }
@@ -293,13 +291,13 @@ function HapiPuna({
   async function vazhdo() {
     if (duke) return;
     if (!lloji) {
-      setGabim("Zgjidh si punon.");
+      setGabim(pp.zgjidh);
       return;
     }
     const emriBiznesit = biznesi.trim();
     const numri = nrb.replace(/\s+/g, "");
     if (lloji === "kompani" && (emriBiznesit.length < 2 || !/^[0-9]{6,12}$/.test(numri))) {
-      setGabim("Për kompani shkruaj emrin e biznesit dhe numrin e biznesit (6–12 shifra).");
+      setGabim(pp.gabimKompani);
       return;
     }
     setDuke(true);
@@ -311,10 +309,10 @@ function HapiPuna({
     });
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(tekstet, mesazh));
       return;
     }
-    toast.sukses("U ruajt. Del në çdo kontratë që pranon.");
+    toast.sukses(pp.uRuajt);
     onVazhdo();
   }
 
@@ -333,13 +331,13 @@ function HapiPuna({
               style={({ pressed }) => [styles.lloji, zgjedhur && styles.llojiZgjedhur, pressed && styles.shtypur]}
               accessibilityRole="radio"
               accessibilityState={{ selected: zgjedhur }}
-              accessibilityLabel={`${l.emri}: ${l.pershkrimi}`}
+              accessibilityLabel={`${pp.llojet[l.vlera].emri}: ${pp.llojet[l.vlera].pershkrimi}`}
             >
               <View style={[styles.llojiIkona, zgjedhur && styles.llojiIkonaZgjedhur]}>
                 <UrezaIcon name={l.ikona} size={20} color={zgjedhur ? colors.white : colors.petrol} strokeWidth={2.2} />
               </View>
-              <Text style={styles.llojiEmri}>{l.emri}</Text>
-              <Text style={styles.llojiPershkrimi}>{l.pershkrimi}</Text>
+              <Text style={styles.llojiEmri}>{pp.llojet[l.vlera].emri}</Text>
+              <Text style={styles.llojiPershkrimi}>{pp.llojet[l.vlera].pershkrimi}</Text>
             </Pressable>
           );
         })}
@@ -348,20 +346,20 @@ function HapiPuna({
       {lloji === "kompani" ? (
         <>
           <Fusha
-            etiketa="Emri i biznesit"
+            etiketa={pp.emriBiznesit}
             ikona="houses"
             vlera={biznesi}
             onNdrysho={setBiznesi}
-            placeholder="p.sh. Shtëpia e Sigurt Sh.p.k."
+            placeholder={pp.emriBiznesitShembull}
             onFocus={revealSoon}
             tipi="tekst"
           />
           <Fusha
-            etiketa="Numri i biznesit (ARBK)"
+            etiketa={pp.numriArbk}
             ikona="doc"
             vlera={nrb}
             onNdrysho={setNrb}
-            placeholder="p.sh. 810000000"
+            placeholder={pp.numriShembull}
             onFocus={revealSoon}
             tipi="numer"
           />
@@ -369,18 +367,18 @@ function HapiPuna({
       ) : null}
       {lloji === "mjeshter" ? (
         <Fusha
-          etiketa="Zanati (opsional)"
+          etiketa={pp.zanatiOpsional}
           ikona="key"
           vlera={biznesi}
           onNdrysho={setBiznesi}
-          placeholder="p.sh. elektricist, hidraulik"
+          placeholder={pp.zanatiShembull}
           onFocus={revealSoon}
           tipi="tekst"
         />
       ) : null}
 
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
-      <Butoni etiketa="Vazhdo" ikona="arrow" onPress={vazhdo} duke={duke} joAktiv={!lloji} />
+      <Butoni etiketa={tx.vazhdo} ikona="arrow" onPress={vazhdo} duke={duke} joAktiv={!lloji} />
     </View>
   );
 }
@@ -390,6 +388,7 @@ function HapiPuna({
 
 function HapiMePas({ onGati }: { onGati: () => void }) {
   const router = useRouter();
+  const tx = useTekstet().mikuFillimi;
   const verifikimi = useVerifikimiIm();
   const verifikuar = verifikimi.njohur && verifikimi.verifikuarAt !== null;
 
@@ -400,26 +399,24 @@ function HapiMePas({ onGati }: { onGati: () => void }) {
           ikona={verifikuar ? "shield" : "clock"}
           ngjyra={verifikuar ? colors.ok : colors.kujdes}
           sfondi={verifikuar ? colors.okBg : colors.kujdesBg}
-          titulli={verifikuar ? "Je i verifikuar" : "Ekipi të verifikon"}
+          titulli={verifikuar ? tx.verifikuar : tx.verifikimi}
           teksti={
-            verifikuar
-              ? "Kërkesat e reja të klientëve i sheh dhe i pranon që tani."
-              : "Të thërrasim në telefon dhe të verifikojmë. Deri atëherë kërkesat e reja nuk duken."
+            verifikuar ? tx.verifikuarNen : tx.verifikimiNen
           }
         />
         <RreshtiPas
           ikona="doc"
           ngjyra={colors.petrol}
           sfondi={colors.ikonaBg}
-          titulli="Kontratë për çdo vizitë"
-          teksti={`Kontratë trepalëshe me klientin dhe Urëzën. Nga ${CMIMI_TEKST} ti merr ${PJESA_E_MIKUT} € (nga vizita e parë e një klienti, ${CMIMI_I_PARE} €, merr ${PJESA_E_MIKUT_E_PARE} €). Për dëm me faj vendos ligji. E pranon para se ta marrësh vizitën.`}
+          titulli={tx.kontrata}
+          teksti={tx.kontrataNen}
         />
         <RreshtiPas
           ikona="check"
           ngjyra={colors.teal}
           sfondi={colors.ikonaBg}
-          titulli="Dëshmi në çdo vizitë"
-          teksti="GPS dhe foto nga kamera; shënimi zanor nëse do. Pa GPS dhe foto raporti nuk dërgohet."
+          titulli={tx.deshmi}
+          teksti={tx.deshmiNen}
           fundit
         />
       </View>
@@ -428,14 +425,14 @@ function HapiMePas({ onGati }: { onGati: () => void }) {
         style={({ pressed }) => [styles.kushtet, pressed && styles.shtypur]}
         onPress={() => router.push("/kushtet")}
         accessibilityRole="link"
-        accessibilityLabel="Lexo kushtet dhe kontratën"
+        accessibilityLabel={tx.kushtet}
       >
         <UrezaIcon name="book" size={20} color={colors.petrol} strokeWidth={2.2} />
-        <Text style={styles.kushtetTeksti}>Lexo kushtet dhe kontratën</Text>
+        <Text style={styles.kushtetTeksti}>{tx.kushtet}</Text>
         <UrezaIcon name="chevron" size={18} color={colors.petrol} strokeWidth={2.4} />
       </Pressable>
 
-      <Butoni etiketa="Shko te Kërkesat" ikona="arrow" onPress={onGati} />
+      <Butoni etiketa={tx.shkoTeKerkesat} ikona="arrow" onPress={onGati} />
     </>
   );
 }

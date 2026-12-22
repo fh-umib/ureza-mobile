@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 
 import { useToast } from "./ui/Toast";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
+import { gabimi, useTekstet } from "@/i18n";
 import { LLOJET_E_MIKUT, useProfiliIPunes, type LlojiIMikut, type ProfiliIPunes } from "@/lib/kontrata";
 
 import { useRevealOnFocus } from "./EkraniMeHero";
@@ -14,12 +15,13 @@ import { UrezaIcon, type IconName } from "./UrezaIcon";
 // `puna` comes from the screen, so the header of Profili and this form share one copy of the data.
 export function KartaEProfilitTePunes({ puna }: { puna: ReturnType<typeof useProfiliIPunes> }) {
   const { profili, gati, ruaj } = puna;
+  const tx = useTekstet().punaProfili;
   if (!gati) {
     return (
       <View style={styles.karta}>
         <TitulliIKartes />
         <Text style={styles.ndihme}>
-          Kjo pjesë kërkon supabase/besimi.sql në Supabase. Pastaj zgjedh nëse je kompani, individ, student ose mjeshtër.
+          {tx.paSql}
         </Text>
       </View>
     );
@@ -44,21 +46,23 @@ function Forma({
   // a saved profile is shown as a short summary; the form opens only to change it
   const [ndrysho, setNdrysho] = useState(ruajtur === null);
   const toast = useToast();
+  const tekstet = useTekstet();
+  const tx = tekstet.punaProfili;
 
   async function ruajeProfilin() {
     if (duke) return;
     if (!lloji) {
-      setMesazh({ gabim: true, tekst: "Zgjidh si punon." });
+      setMesazh({ gabim: true, tekst: tx.zgjidh });
       return;
     }
     const emriBiznesit = biznesi.trim();
     const numri = nrb.replace(/\s+/g, "");
     if (lloji === "kompani" && (emriBiznesit.length < 2 || !/^[0-9]{6,12}$/.test(numri))) {
-      setMesazh({ gabim: true, tekst: "Për kompani shkruaj emrin e biznesit dhe numrin e biznesit (6–12 shifra)." });
+      setMesazh({ gabim: true, tekst: tx.gabimKompani });
       return;
     }
     if (lloji === "mjeshter" && numri && !/^[0-9]{6,12}$/.test(numri)) {
-      setMesazh({ gabim: true, tekst: "Numri i biznesit ka 6–12 shifra, ose lëre bosh." });
+      setMesazh({ gabim: true, tekst: tx.gabimNumri });
       return;
     }
     setDuke(true);
@@ -69,18 +73,18 @@ function Forma({
       nrb: lloji === "kompani" || (lloji === "mjeshter" && numri) ? numri : null,
     });
     setDuke(false);
-    setMesazh(gabim ? { gabim: true, tekst: gabim } : null);
-    if (!gabim) toast.sukses("U ruajt. Del në çdo kontratë që pranon.");
+    setMesazh(gabim ? { gabim: true, tekst: gabimi(tekstet, gabim) } : null);
+    if (!gabim) toast.sukses(tx.uRuajt);
   }
 
   if (ruajtur && !ndrysho) {
     const ll = LLOJET_E_MIKUT.find((l) => l.vlera === ruajtur.lloji);
     const rreshtat: { ikona: IconName; etiketa: string; vlera: string }[] = [
-      { ikona: ll?.ikona ?? "doc", etiketa: "Lloji", vlera: ll?.emri ?? "–" },
+      { ikona: ll?.ikona ?? "doc", etiketa: tx.lloji, vlera: ll ? tx.llojet[ll.vlera].emri : "–" },
       ...(ruajtur.biznesi
-        ? [{ ikona: "houses" as const, etiketa: ruajtur.lloji === "mjeshter" ? "Zanati" : "Biznesi", vlera: ruajtur.biznesi }]
+        ? [{ ikona: "houses" as const, etiketa: ruajtur.lloji === "mjeshter" ? tx.zanati : tx.biznesi, vlera: ruajtur.biznesi }]
         : []),
-      ...(ruajtur.nrb ? [{ ikona: "doc" as const, etiketa: "Numri i biznesit", vlera: ruajtur.nrb }] : []),
+      ...(ruajtur.nrb ? [{ ikona: "doc" as const, etiketa: tx.numri, vlera: ruajtur.nrb }] : []),
     ];
     return (
       <View style={styles.karta}>
@@ -103,14 +107,14 @@ function Forma({
             </View>
           ))}
         </View>
-        <Text style={styles.ndihme}>Del te çdo kontratë që pranon, si pala “Miku”.</Text>
+        <Text style={styles.ndihme}>{tx.delNeKontrate}</Text>
         <Pressable
           style={({ pressed }) => [styles.ndryshoButon, pressed && styles.disabled]}
           onPress={() => setNdrysho(true)}
           accessibilityRole="button"
-          accessibilityLabel="Ndrysho si punon si Miku"
+          accessibilityLabel={tx.ndryshoEtiketa}
         >
-          <Text style={styles.ndryshoTeksti}>Ndrysho</Text>
+          <Text style={styles.ndryshoTeksti}>{tx.ndrysho}</Text>
           <UrezaIcon name="arrow" size={18} color={colors.petrol} strokeWidth={2.4} />
         </Pressable>
       </View>
@@ -120,7 +124,7 @@ function Forma({
   return (
     <View style={styles.karta}>
       <TitulliIKartes />
-      <Text style={styles.ndihme}>Del në kontratën me klientin. Pa këtë nuk mund të pranosh vizita.</Text>
+      <Text style={styles.ndihme}>{tx.ndihme}</Text>
 
       <View style={styles.rrjeta}>
         {LLOJET_E_MIKUT.map((l) => {
@@ -135,13 +139,13 @@ function Forma({
               style={[styles.lloji, zgjedhur && styles.llojiZgjedhur]}
               accessibilityRole="radio"
               accessibilityState={{ checked: zgjedhur }}
-              accessibilityLabel={`${l.emri}: ${l.pershkrimi}`}
+              accessibilityLabel={`${tx.llojet[l.vlera].emri}: ${tx.llojet[l.vlera].pershkrimi}`}
             >
               <View style={[styles.llojiIkona, zgjedhur && styles.llojiIkonaZgjedhur]}>
                 <UrezaIcon name={l.ikona} size={20} color={zgjedhur ? colors.white : colors.petrol} strokeWidth={2.2} />
               </View>
-              <Text style={styles.llojiEmri}>{l.emri}</Text>
-              <Text style={styles.llojiPershkrimi}>{l.pershkrimi}</Text>
+              <Text style={styles.llojiEmri}>{tx.llojet[l.vlera].emri}</Text>
+              <Text style={styles.llojiPershkrimi}>{tx.llojet[l.vlera].pershkrimi}</Text>
             </Pressable>
           );
         })}
@@ -150,17 +154,17 @@ function Forma({
       {lloji === "kompani" ? (
         <>
           <Fusha
-            etiketa="Emri i biznesit"
+            etiketa={tx.emriBiznesit}
             vlera={biznesi}
             onNdrysho={setBiznesi}
-            placeholder="p.sh. Shtëpia e Sigurt Sh.p.k."
+            placeholder={tx.emriBiznesitShembull}
             onFocus={revealSoon}
           />
           <Fusha
-            etiketa="Numri i biznesit (ARBK)"
+            etiketa={tx.numriArbk}
             vlera={nrb}
             onNdrysho={setNrb}
-            placeholder="p.sh. 810000000"
+            placeholder={tx.numriShembull}
             numerike
             onFocus={revealSoon}
           />
@@ -169,17 +173,17 @@ function Forma({
       {lloji === "mjeshter" ? (
         <>
           <Fusha
-            etiketa="Zanati (opsional)"
+            etiketa={tx.zanatiOpsional}
             vlera={biznesi}
             onNdrysho={setBiznesi}
-            placeholder="p.sh. elektricist, hidraulik"
+            placeholder={tx.zanatiShembull}
             onFocus={revealSoon}
           />
           <Fusha
-            etiketa="Numri i biznesit individual (opsional)"
+            etiketa={tx.numriIndividual}
             vlera={nrb}
             onNdrysho={setNrb}
-            placeholder="Nëse e ke regjistruar zanatin në ARBK"
+            placeholder={tx.numriIndividualShembull}
             numerike
             onFocus={revealSoon}
           />
@@ -190,7 +194,7 @@ function Forma({
 
       {ruajtur ? (
         <Pressable style={styles.anulo} onPress={() => setNdrysho(false)} accessibilityRole="button">
-          <Text style={styles.ndryshoTeksti}>Anulo</Text>
+          <Text style={styles.ndryshoTeksti}>{tx.anulo}</Text>
         </Pressable>
       ) : null}
 
@@ -204,7 +208,7 @@ function Forma({
           <ActivityIndicator color={colors.white} />
         ) : (
           <>
-            <Text style={styles.ruajTeksti}>Ruaj</Text>
+            <Text style={styles.ruajTeksti}>{tx.ruaj}</Text>
             <UrezaIcon name="check" size={20} color={colors.white} strokeWidth={2.4} />
           </>
         )}
@@ -214,18 +218,19 @@ function Forma({
 }
 
 function TitulliIKartes({ ruajtur = false }: { ruajtur?: boolean }) {
+  const tx = useTekstet().punaProfili;
   return (
     <View style={styles.krye}>
       <View style={styles.kryeIkona}>
         <UrezaIcon name="doc" size={20} color={colors.petrol} strokeWidth={2.2} />
       </View>
       <Text style={[styles.titulli, styles.flex]} accessibilityRole="header">
-        Si punon si Miku
+        {tx.titulli}
       </Text>
       {ruajtur ? (
         <View style={styles.ruajturChip}>
           <UrezaIcon name="check" size={13} color={colors.ok} strokeWidth={2.6} />
-          <Text style={styles.ruajturTeksti}>Ruajtur</Text>
+          <Text style={styles.ruajturTeksti}>{tx.ruajtur}</Text>
         </View>
       ) : null}
     </View>

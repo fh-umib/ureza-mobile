@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 
 import { useToast } from "./ui/Toast";
 import { colors, font } from "@/constants/ureza";
+import { gabimi, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import type { Koordinata } from "@/lib/gjeo";
 import { vendiNeHarte, type Prona } from "@/lib/pronat";
@@ -15,6 +16,8 @@ import { VendndodhjaFusha } from "./VendndodhjaFusha";
 export function RedaktoVendin({ prona, mbyll }: { prona: Prona; mbyll: () => void }) {
   const { vendosVendndodhjen } = useDhenat();
   const toast = useToast();
+  const tekstet = useTekstet();
+  const tx = tekstet.vendndodhja;
   const [k, setK] = useState<Koordinata | null>(prona.koordinatat);
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
@@ -27,7 +30,7 @@ export function RedaktoVendin({ prona, mbyll }: { prona: Prona; mbyll: () => voi
   async function ruaj() {
     if (duke) return;
     if (!k) {
-      setGabim("Shkruaj koordinatat ose përdor vendndodhjen tënde.");
+      setGabim(tx.mungon);
       return;
     }
     setDuke(true);
@@ -35,10 +38,10 @@ export function RedaktoVendin({ prona, mbyll }: { prona: Prona; mbyll: () => voi
     const mesazh = await vendosVendndodhjen(prona.id, k);
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(tekstet, mesazh));
       return;
     }
-    toast.sukses("Vendndodhja e saktë u ruajt.");
+    toast.sukses(tx.uRuajt);
     mbyll();
   }
 
@@ -49,15 +52,15 @@ export function RedaktoVendin({ prona, mbyll }: { prona: Prona; mbyll: () => voi
     const mesazh = await vendosVendndodhjen(prona.id, null);
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(tekstet, mesazh));
       return;
     }
-    toast.info("Vendndodhja e saktë u hoq.");
+    toast.info(tx.uHoq);
     mbyll();
   }
 
   return (
-    <FletaModale hapur mbyll={mbylle} titulli={`Vendndodhja e ${prona.emri}`}>
+    <FletaModale hapur mbyll={mbylle} titulli={tx.titulli(prona.emri)}>
       <VendndodhjaFusha
         fillimi={prona.koordinatat}
         afer={vendiNeHarte(prona)?.k ?? null}
@@ -70,15 +73,15 @@ export function RedaktoVendin({ prona, mbyll }: { prona: Prona; mbyll: () => voi
         disabled={duke}
         accessibilityRole="button"
       >
-        {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.ruajText}>Ruaj vendndodhjen</Text>}
+        {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.ruajText}>{tx.ruaj}</Text>}
       </Pressable>
       {prona.koordinatat ? (
         <Pressable style={styles.hiq} onPress={hiqe} disabled={duke} accessibilityRole="button">
-          <Text style={styles.hiqText}>Hiqe vendndodhjen e saktë</Text>
+          <Text style={styles.hiqText}>{tx.hiqe}</Text>
         </Pressable>
       ) : null}
       <Pressable style={styles.anulo} onPress={mbylle} accessibilityRole="button">
-        <Text style={styles.anuloText}>Anulo</Text>
+        <Text style={styles.anuloText}>{tx.anulo}</Text>
       </Pressable>
     </FletaModale>
   );
