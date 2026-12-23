@@ -6,6 +6,8 @@ Ky dosje nuk hyn në aplikacion; është për faqen e Play Store dhe për ndrysh
 - `store/feature-graphic-1024x500.png`: grafika e Play Store. Teksti i vogël u ndryshua (issue #23):
   "brenda 24 orëve" u bë "Raporti me foto live, GPS dhe zë, sapo Miku të kryejë vizitën.",
   sepse aplikacioni nuk e premton afatin 24 orë. Shkronja: Figtree Regular 20 px, ngjyra #CFE0E6.
+  Titulli u ndryshua më 23 dhjetor 2026 (issue #38): "në Mitrovicë" u bë "në Kosovë", sepse Urëza punon
+  në gjithë Kosovën. Shkronja: Source Serif 4 SemiBold 35 px, e bardhë.
 - `store/play-store-icon-512.png`: ikona 512 × 512 për listimin (Google e rrumbullakon vetë).
 - `svg/`: origjinalet e ikonës (ndrysho këto, jo PNG-të). Logoja brenda aplikacionit
   (`src/components/UrezaLogo.tsx`) përdor të njëjtat koordinata si `svg/icon.svg`.
