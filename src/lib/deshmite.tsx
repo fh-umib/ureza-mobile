@@ -45,7 +45,8 @@ function shqip(mesazhi: string | undefined): string {
   if (!mesazhi) return PA_LIDHJE;
   console.warn("deshmite:", mesazhi);
   const m = mesazhi.toLowerCase();
-  if (m.includes("failed to fetch") || m.includes("network")) return PA_LIDHJE;
+  // the browser says "failed to fetch", Android "fetch failed: …" when the connection drops
+  if (/failed to fetch|fetch failed|network|timeout|timed out/.test(m)) return PA_LIDHJE;
   if (m.includes("row-level security") || m.includes("unauthorized")) {
     return "Nuk u ruajt. Dëshmi mund të shtojë vetëm Miku i vizitës, dhe vetëm kur vizita është e filluar.";
   }

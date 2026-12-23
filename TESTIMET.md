@@ -201,6 +201,9 @@ To be added here, as sent and with the name removed, when each tester writes bac
 | Send a request without internet | Says it was not sent, saves nothing and keeps everything that was written |
 | Refuse GPS, camera and microphone | Each one is explained; the visit cannot be sent without GPS and a photo |
 | Take the GPS without internet | Nothing is saved silently: a message, then the next try works |
+| Send a photo when the connection is gone, or drops halfway | Nothing is saved silently: a message; with the connection back, a new photo is sent |
+| Sign in with empty fields, or with a wrong email and no password | "Shkruaj email-in dhe fjalëkalimin." |
+| Add a property with empty fields | Asks for the name and the place (at least 2 letters) |
 | Dispute a report without a reason | Asks for at least 10 characters |
 | The admin closes a dispute with nothing chosen, then without internet | Asks for a decision; then says it was not sent, and the next try works |
 
@@ -214,7 +217,9 @@ What we found and what happened with it:
 - **GPS and camera have no button to the phone's settings after a refusal**; the microphone has one. Fixed ([#40](https://github.com/fh-umib/ureza-mobile/pull/40)): after the second refusal both have it, and we checked that allowing it there works.
 - **After the connection came back, the lists needed a second "Provo përsëri".** Fixed: one tap loads everything.
 
-Not covered here: iPhone, a slow connection, and sending a photo when the connection drops halfway.
+- **When a photo could not be sent without internet, the message did not mention the connection.** Fixed: it now says to check the internet.
+
+Not covered here: iPhone, a real phone, and a slow connection.
 
 ---
 
