@@ -14,7 +14,7 @@ import { useToast } from "@/components/ui/Toast";
 import { colors, font, hija } from "@/constants/ureza";
 import { useVerifikimiIm } from "@/lib/admini";
 import { useDhenat } from "@/lib/dhenat";
-import { emriILlojit, LLOJET_E_MIKUT, useProfiliIPunes } from "@/lib/kontrata";
+import { LLOJET_E_MIKUT, useProfiliIPunes } from "@/lib/kontrata";
 import { mbledhTeDhenat, ndajTeDhenat } from "@/lib/eksporti";
 import { gjendjaELejes, hapCilesimetETelefonit, kerkoLejen, type GjendjaELejes } from "@/lib/pajisja";
 import { hapatEProfilit, plotesimi } from "@/lib/plotesimi";
@@ -121,7 +121,7 @@ function KokaEProfilit({
   const eVerifikuar = roli === "miku" && verifikimi.njohur && verifikimi.verifikuarAt !== null;
   const lloji = roli === "miku" ? puna.profili?.lloji : null;
   const llojiTeksti = lloji
-    ? `${emriILlojit(lloji)}${puna.profili?.biznesi ? ` · ${puna.profili.biznesi}` : ""}`
+    ? `${t.punaProfili.llojet[lloji].emri}${puna.profili?.biznesi ? ` · ${puna.profili.biznesi}` : ""}`
     : null;
   const llojiIkona = LLOJET_E_MIKUT.find((l) => l.vlera === lloji)?.ikona ?? "doc";
   const mes = mesatarja(vleresimet);

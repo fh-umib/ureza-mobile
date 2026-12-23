@@ -3,10 +3,12 @@ import { dataNgaTekst } from "@/lib/vizitat";
 
 import { de } from "./de";
 import { en } from "./en";
+import { useGjuhaPara } from "./para-hyrjes";
 import { sq, type Tekstet } from "./sq";
 
 // The app's language: the one chosen on Profili (the same setting as the reports' language,
-// cilesimet.gjuha). Before signing in, and for anyone who keeps it, it is Albanian.
+// cilesimet.gjuha). Before signing in it is the one chosen on the welcome screen (para-hyrjes.ts),
+// which then goes to the account; for anyone who chooses nothing it is Albanian.
 
 const FJALORET: Record<Gjuha, Tekstet> = { sq, de, en };
 
@@ -17,11 +19,18 @@ export function tekstetPer(gjuha: Gjuha): Tekstet {
 }
 
 export function useGjuha(): Gjuha {
-  return useProfili().cilesimet.gjuha;
+  const { profili, cilesimet } = useProfili();
+  const para = useGjuhaPara();
+  return !profili || para.pret ? para.gjuha : cilesimet.gjuha;
 }
 
 export function useTekstet(): Tekstet {
   return tekstetPer(useGjuha());
+}
+
+// A message of src/lib (written in Albanian) in the app's language, when the translation knows it.
+export function gabimi(t: Tekstet, mesazhi: string): string {
+  return t.gabimet[mesazhi] ?? mesazhi;
 }
 
 // A visit's date ("2026-11-20") in the app's language.

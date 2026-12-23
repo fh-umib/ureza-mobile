@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font, rrezja } from "@/constants/ureza";
+import { gabimi, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import { zgjidhFotonEPrones } from "@/lib/kapja";
 import type { Prona } from "@/lib/pronat";
@@ -18,6 +19,8 @@ import { useToast } from "./ui/Toast";
 export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll: () => void }) {
   const { vendosFotonEPrones } = useDhenat();
   const toast = useToast();
+  const tekstet = useTekstet();
+  const tx = tekstet.fotoFleta;
   const [duke, setDuke] = useState<"kamera" | "galeria" | "hiq" | null>(null);
   const [gabim, setGabim] = useState<string | null>(null);
 
@@ -34,16 +37,16 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
     const r = await zgjidhFotonEPrones(burimi);
     if (!r.ok) {
       setDuke(null);
-      if (!r.anuluar) setGabim(r.mesazh);
+      if (!r.anuluar) setGabim(gabimi(tekstet, r.mesazh));
       return;
     }
     const g = await vendosFotonEPrones(prona.id, r.vlera.uri);
     setDuke(null);
     if (g) {
-      setGabim(g);
+      setGabim(gabimi(tekstet, g));
       return;
     }
-    toast.sukses("Fotoja e pronës u ruajt.");
+    toast.sukses(tx.uRuajt);
     mbyll();
   }
 
@@ -54,15 +57,15 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
     const g = await vendosFotonEPrones(prona.id, null);
     setDuke(null);
     if (g) {
-      setGabim(g);
+      setGabim(gabimi(tekstet, g));
       return;
     }
-    toast.info("Fotoja u hoq. Tani shfaqet fotoja e vizitës së fundit ose një shembull.");
+    toast.info(tx.uHoq);
     mbyll();
   }
 
   return (
-    <FletaModale hapur={prona !== null} mbyll={mbylle} titulli="Foto e pronës">
+    <FletaModale hapur={prona !== null} mbyll={mbylle} titulli={tx.titulli}>
       {prona ? (
         <>
           <View style={styles.pamja}>
@@ -70,19 +73,19 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
             {/* whose photo this is: the owner's own, or a general one until they add theirs */}
             <EtiketaEFotos
               eVerteta={!!prona.foto}
-              teksti={prona.foto ? "Fotoja jote" : "Shembull"}
-              pershkrimi={prona.foto ? "Fotoja jote e pronës" : "Shembull, jo fotoja e pronës sate"}
+              teksti={prona.foto ? tx.jotja : tx.shembull}
+              pershkrimi={prona.foto ? tx.jotjaPlote : tx.shembullPlote}
             />
           </View>
           <Text style={styles.tekst}>
-            Një foto e {prona.emri} të ndihmon ta njohësh pronën, dhe Mikun ta gjejë kur e pranon vizitën.
+            {tx.pse(prona.emri)}
           </Text>
 
           <View style={styles.burimet}>
             <Pllaka
               ikona="camera"
-              teksti="Bëj foto"
-              nen="Me kamerën"
+              teksti={tx.kamera}
+              nen={tx.kameraNen}
               kryesore
               duke={duke === "kamera"}
               joAktiv={duke !== null}
@@ -90,8 +93,8 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
             />
             <Pllaka
               ikona="download"
-              teksti="Zgjidh nga galeria"
-              nen="Nga telefoni"
+              teksti={tx.galeria}
+              nen={tx.galeriaNen}
               duke={duke === "galeria"}
               joAktiv={duke !== null}
               onPress={() => void zgjidh("galeria")}
@@ -101,8 +104,7 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
           <View style={styles.shenim}>
             <UrezaIcon name="shield" size={18} color={colors.petrol} strokeWidth={2.2} />
             <Text style={styles.shenimTekst}>
-              Fotografo shtëpinë, jo njerëz, targa ose numrin e shtëpisë. Fotoja e sheh vetëm ti, Miku që e pranon vizitën,
-              dhe admini kur ka kundërshtim. Vendndodhja brenda fotos hiqet para ngarkimit.
+              {tx.rregulli}
             </Text>
           </View>
 
@@ -120,7 +122,7 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
                 onPress={() => void hiq()}
                 disabled={duke !== null}
                 accessibilityRole="button"
-                accessibilityLabel="Hiqe foton"
+                accessibilityLabel={tx.hiqe}
                 accessibilityState={{ disabled: duke !== null, busy: duke === "hiq" }}
               >
                 {duke === "hiq" ? (
@@ -128,7 +130,7 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
                 ) : (
                   <>
                     <UrezaIcon name="trash" size={17} color={colors.error} strokeWidth={2.2} />
-                    <Text style={styles.hiqTeksti}>Hiqe foton</Text>
+                    <Text style={styles.hiqTeksti}>{tx.hiqe}</Text>
                   </>
                 )}
               </Pressable>
@@ -136,7 +138,7 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
               <View style={styles.flex} />
             )}
             <Pressable style={styles.anulo} onPress={mbylle} accessibilityRole="button" disabled={duke !== null}>
-              <Text style={styles.anuloText}>Mbyll</Text>
+              <Text style={styles.anuloText}>{tx.mbyll}</Text>
             </Pressable>
           </View>
         </>

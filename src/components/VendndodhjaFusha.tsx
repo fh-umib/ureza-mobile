@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
+import { gabimi, useTekstet } from "@/i18n";
 import { gabimiIKoordinatave, koordinataNeTekst, lexoKoordinatat, type Koordinata } from "@/lib/gjeo";
 import { KA_HARTE_REALE } from "@/lib/harta";
 import { merrVendndodhjen } from "@/lib/kapja";
@@ -23,6 +24,8 @@ export function VendndodhjaFusha({
   afer?: Koordinata | null; // the town of the property: the map starts there
   onNdrysho: (k: Koordinata | null, tekst: string) => void;
 }) {
+  const tekstet = useTekstet();
+  const tx = tekstet.vendndodhja;
   const [tekst, setTekst] = useState(fillimi ? koordinataNeTekst(fillimi) : "");
   const [lexuar, setLexuar] = useState<Koordinata | null>(fillimi);
   const [fokus, setFokus] = useState(false);
@@ -58,7 +61,7 @@ export function VendndodhjaFusha({
     const p = await merrVendndodhjen();
     setDuke(false);
     if (!p.ok) {
-      setGabimiIPhone(p.mesazh);
+      setGabimiIPhone(gabimi(tekstet, p.mesazh));
       return;
     }
     const k = { lat: p.vlera.gjeresia, lng: p.vlera.gjatesia };
@@ -69,25 +72,23 @@ export function VendndodhjaFusha({
     onNdrysho(k, koordinataNeTekst(k));
   }
 
-  const gabim = provuar && tekst.trim().length > 0 && !lexuar ? gabimiIKoordinatave(tekst) : null;
+  const gabim = provuar && tekst.trim().length > 0 && !lexuar ? gabimi(tekstet, gabimiIKoordinatave(tekst)) : null;
 
   return (
     <View style={styles.fusha}>
-      <Text style={styles.label}>Vendndodhja e saktë (jo e detyrueshme)</Text>
+      <Text style={styles.label}>{tx.etiketa}</Text>
       <Text style={styles.ndihme}>
-        Me të, harta të tregon pronën aty ku është dhe aplikacioni e krahason GPS-in e Mikut me të.{" "}
-        {KA_HARTE_REALE ? "Shëno shtëpinë në hartën satelitore, ose shkruaj" : "Shkruaj"} koordinatat (në Google Maps
-        shtyp gjatë mbi shtëpinë dhe kopjo numrat).
+        {tx.ndihme(KA_HARTE_REALE)}
       </Text>
       {KA_HARTE_REALE ? (
         <Pressable
           style={styles.telefoni}
           onPress={() => setHarta(true)}
           accessibilityRole="button"
-          accessibilityLabel="Zgjidhe në hartë"
+          accessibilityLabel={tx.neHarte}
         >
           <UrezaIcon name="map" size={20} color={colors.petrol} strokeWidth={2.2} />
-          <Text style={styles.telefoniText}>Zgjidhe në hartë</Text>
+          <Text style={styles.telefoniText}>{tx.neHarte}</Text>
         </Pressable>
       ) : null}
       <TextInput
@@ -99,12 +100,12 @@ export function VendndodhjaFusha({
           setFokus(false);
           setProvuar(true);
         }}
-        placeholder="42.3702, 21.1553 ose lidhja nga Google Maps"
+        placeholder={tx.shembull}
         placeholderTextColor="#8FA3AC"
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="default"
-        accessibilityLabel="Koordinatat e pronës"
+        accessibilityLabel={tx.koordinatat}
       />
       {lexuar ? (
         <View style={styles.rresht}>
@@ -122,18 +123,18 @@ export function VendndodhjaFusha({
         onPress={perdorTelefonin}
         disabled={duke}
         accessibilityRole="button"
-        accessibilityLabel="Përdor vendndodhjen time"
+        accessibilityLabel={tx.imja}
       >
         {duke ? (
           <ActivityIndicator color={colors.petrol} />
         ) : (
           <>
             <UrezaIcon name="pin" size={20} color={colors.petrol} strokeWidth={2.2} />
-            <Text style={styles.telefoniText}>Përdor vendndodhjen time</Text>
+            <Text style={styles.telefoniText}>{tx.imja}</Text>
           </>
         )}
       </Pressable>
-      <Text style={styles.ndihme}>Përdore vetëm kur je te prona.</Text>
+      <Text style={styles.ndihme}>{tx.imjaNdihme}</Text>
       {gabimiIPhone ? <Text style={styles.gabim}>{gabimiIPhone}</Text> : null}
       {harta ? (
         <ZgjidhNeHarte fillimi={lexuar} afer={afer} onZgjidh={zgjedhurNeHarte} mbyll={() => setHarta(false)} />

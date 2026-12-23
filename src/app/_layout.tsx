@@ -19,6 +19,7 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { ToastProvider } from "@/components/ui/Toast";
 import { colors } from "@/constants/ureza";
+import { useGjuhaNeLlogari } from "@/i18n/para-hyrjes";
 import { DhenatProvider } from "@/lib/dhenat";
 import { FAQJA_KRYESORE, faqjaLejohet } from "@/lib/faqet";
 import { ProfiliProvider, useProfili } from "@/lib/profili";
@@ -34,6 +35,7 @@ function Rrugat() {
   const router = useRouter();
   const navigatorKey = useRootNavigationState()?.key;
   const hyri = perdoruesi !== null;
+  useGjuhaNeLlogari();
 
   // Signed in, the profile (name and role) is read first, and the role chosen before signing in is applied.
   const dukeLexuarProfilin = hyri && (burimi === "duke_ngarkuar" || dukePergatitur);

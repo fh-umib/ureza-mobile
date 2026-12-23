@@ -19,7 +19,8 @@ import { UrezaIcon } from "@/components/UrezaIcon";
 import { UrezaLogo } from "@/components/UrezaLogo";
 import { colors, font } from "@/constants/ureza";
 import { useKeyboardReveal } from "@/hooks/use-keyboard-reveal";
-import { EMRAT_E_ROLEVE, useProfili } from "@/lib/profili";
+import { gabimi, useTekstet, type Tekstet } from "@/i18n";
+import { useProfili } from "@/lib/profili";
 import { hyr, hyrMeGoogle, krijoLlogari } from "@/lib/sesioni";
 
 // Screen 1 of the design: sign in / create account with Supabase Auth, for the role chosen on
@@ -31,24 +32,19 @@ import { hyr, hyrMeGoogle, krijoLlogari } from "@/lib/sesioni";
 type Mode = "hyrje" | "krijim";
 type Message = { kind: "error" | "info"; text: string };
 
-// Supabase returns its messages in English; the common ones are shown in Albanian.
-function inAlbanian(message: string): string {
+// Supabase returns its messages in English; the common ones are shown in the app's language.
+function neGjuhen(t: Tekstet, message: string): string {
+  const g = t.hyrja.gabimet;
   const m = message.toLowerCase();
-  if (m.includes("invalid login credentials")) return "Email-i ose fjalëkalimi është i gabuar.";
-  if (m.includes("email not confirmed")) {
-    return "Email-i nuk është konfirmuar ende. Hap email-in nga Urëza, shtyp lidhjen, pastaj hyr.";
-  }
-  if (m.includes("user already registered")) return "Ky email ka tashmë llogari. Provo të hysh.";
-  if (m.includes("at least 6 characters")) return "Fjalëkalimi duhet të ketë të paktën 6 shkronja.";
-  if (m.includes("unable to validate email") || m.includes("invalid format")) {
-    return "Email-i nuk është i vlefshëm.";
-  }
-  if (m.includes("rate limit")) return "Shumë përpjekje. Provo pas pak.";
-  if (m.includes("provider is not enabled") || m.includes("unsupported provider")) {
-    return "Hyrja me Google nuk është ndezur ende. Hyr me email për momentin.";
-  }
-  if (m.includes("network") || m.includes("fetch")) return "Nuk ka lidhje me internetin.";
-  return message;
+  if (m.includes("invalid login credentials")) return g.kredencialet;
+  if (m.includes("email not confirmed")) return g.paKonfirmuar;
+  if (m.includes("user already registered")) return g.ekziston;
+  if (m.includes("at least 6 characters")) return g.shkurt;
+  if (m.includes("unable to validate email") || m.includes("invalid format")) return g.emaili;
+  if (m.includes("rate limit")) return g.shume;
+  if (m.includes("provider is not enabled") || m.includes("unsupported provider")) return g.google;
+  if (m.includes("network") || m.includes("fetch")) return g.rrjeti;
+  return gabimi(t, message);
 }
 
 function MailIcon() {
@@ -123,6 +119,8 @@ function Field({
 export default function Hyrja() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const tx = useTekstet();
+  const t = tx.hyrja;
   const { deklarimi, deklaroRolin, deklaroEmrin } = useProfili();
   const roli = deklarimi?.roli ?? "klient";
   const [mode, setMode] = useState<Mode>("hyrje");
@@ -149,11 +147,11 @@ export default function Hyrja() {
   async function submit() {
     if (busy) return;
     if (creating && emri.trim().length < 2) {
-      setMessage({ kind: "error", text: "Shkruaj emrin tënd (të paktën 2 shkronja)." });
+      setMessage({ kind: "error", text: t.shkruajEmrin });
       return;
     }
     if (!email.trim() || !password) {
-      setMessage({ kind: "error", text: "Shkruaj email-in dhe fjalëkalimin." });
+      setMessage({ kind: "error", text: t.shkruajTeDyja });
       return;
     }
     setBusy(true);
@@ -164,13 +162,13 @@ export default function Hyrja() {
       if (creating) {
         const result = await krijoLlogari(email.trim(), password);
         if (result === "konfirmo") {
-          setMessage({ kind: "info", text: "Llogaria u krijua. Konfirmoje email-in, pastaj hyr." });
+          setMessage({ kind: "info", text: t.uKrijua });
         }
       } else {
         await hyr(email.trim(), password);
       }
     } catch (e) {
-      setMessage({ kind: "error", text: inAlbanian((e as Error).message) });
+      setMessage({ kind: "error", text: neGjuhen(tx, (e as Error).message) });
     } finally {
       setBusy(false);
     }
@@ -187,7 +185,7 @@ export default function Hyrja() {
       const rezultati = await hyrMeGoogle();
       if (rezultati?.emri) deklaroEmrin(rezultati.emri);
     } catch (e) {
-      setMessage({ kind: "error", text: inAlbanian((e as Error).message) });
+      setMessage({ kind: "error", text: neGjuhen(tx, (e as Error).message) });
     } finally {
       setGoogleBusy(false);
     }
@@ -213,40 +211,40 @@ export default function Hyrja() {
             </View>
             <View style={styles.heroText}>
               <Text style={styles.title} accessibilityRole="header">
-                {creating ? "Mirë se vjen." : "Mirë se u ktheve."}
+                {creating ? t.mireSeVjen : t.mireSeUKtheve}
               </Text>
               <Text style={styles.subtitle}>
-                {creating ? "Krijo llogarinë tënde." : "Hyr për të ndjekur vizitat."}
+                {creating ? t.krijoNen : t.hyrNen}
               </Text>
             </View>
           </View>
 
           <View style={styles.sheet}>
-            <Text style={styles.sheetTitle}>{creating ? "Krijo llogari" : "Hyr në llogari"}</Text>
+            <Text style={styles.sheetTitle}>{creating ? t.krijo : t.hyrNeLlogari}</Text>
 
             <View style={styles.roliRresht}>
               <UrezaIcon name={roli === "miku" ? "pin" : "home"} size={20} color={colors.petrol} />
               <Text style={styles.roliTekst}>
-                {creating ? "Po krijon llogari si" : "Po hyn si"} <Text style={styles.roliEmri}>{EMRAT_E_ROLEVE[roli]}</Text>
+                {creating ? t.krijonSi : t.hynSi} <Text style={styles.roliEmri}>{tx.profili.rolet[roli]}</Text>
               </Text>
               <Pressable
                 onPress={() => (router.canGoBack() ? router.back() : router.replace("/kush-je"))}
                 hitSlop={8}
                 style={styles.roliNdrysho}
                 accessibilityRole="button"
-                accessibilityLabel="Ndrysho rolin"
+                accessibilityLabel={t.ndryshoRolin}
               >
-                <Text style={styles.switchLink}>Ndrysho</Text>
+                <Text style={styles.switchLink}>{t.ndrysho}</Text>
               </Pressable>
             </View>
 
             {creating ? (
               <Field
-                label="Emri yt"
+                label={t.emri}
                 icon={<UrezaIcon name="user" size={22} color={colors.textSecondary} />}
                 value={emri}
                 onChangeText={setEmri}
-                placeholder="p.sh. Flutura"
+                placeholder={t.emriShembull}
                 autoCapitalize="words"
                 autoComplete="name"
                 textContentType="name"
@@ -257,11 +255,11 @@ export default function Hyrja() {
             ) : null}
 
             <Field
-              label="Email"
+              label={t.emaili}
               icon={<MailIcon />}
               value={email}
               onChangeText={setEmail}
-              placeholder="emri@shembull.com"
+              placeholder={t.emailiShembull}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="email-address"
@@ -272,11 +270,11 @@ export default function Hyrja() {
             />
 
             <Field
-              label="Fjalëkalimi"
+              label={t.fjalekalimi}
               icon={<LockIcon />}
               value={password}
               onChangeText={setPassword}
-              placeholder="Të paktën 6 shkronja"
+              placeholder={t.fjalekalimiShembull}
               secureTextEntry
               autoCapitalize="none"
               autoComplete={creating ? "new-password" : "current-password"}
@@ -302,7 +300,7 @@ export default function Hyrja() {
                 <ActivityIndicator color={colors.white} />
               ) : (
                 <>
-                  <Text style={styles.primaryText}>{creating ? "Krijo llogari" : "Hyr"}</Text>
+                  <Text style={styles.primaryText}>{creating ? t.krijo : t.hyr}</Text>
                   <ArrowIcon />
                 </>
               )}
@@ -310,7 +308,7 @@ export default function Hyrja() {
 
             <View style={styles.divider}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>ose</Text>
+              <Text style={styles.dividerText}>{t.ose}</Text>
               <View style={styles.dividerLine} />
             </View>
 
@@ -319,22 +317,22 @@ export default function Hyrja() {
               onPress={google}
               disabled={busy || googleBusy}
               accessibilityRole="button"
-              accessibilityLabel="Vazhdo me Google"
+              accessibilityLabel={t.google}
             >
               {googleBusy ? (
                 <ActivityIndicator color={colors.petrol} />
               ) : (
                 <>
                   <GoogleIcon />
-                  <Text style={styles.secondaryText}>Vazhdo me Google</Text>
+                  <Text style={styles.secondaryText}>{t.google}</Text>
                 </>
               )}
             </Pressable>
 
             <Pressable onPress={switchMode} hitSlop={8} style={styles.switchRow} accessibilityRole="button">
               <Text style={styles.switchText}>
-                {creating ? "Ke llogari? " : "Nuk ke llogari? "}
-                <Text style={styles.switchLink}>{creating ? "Hyr" : "Krijo llogari"}</Text>
+                {creating ? t.keLlogari : t.nukKeLlogari}{" "}
+                <Text style={styles.switchLink}>{creating ? t.hyr : t.krijo}</Text>
               </Text>
             </Pressable>
           </View>

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Path } from "react-native-svg";
 
 import { colors, font } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 import { koordinataNeTekst, type Koordinata } from "@/lib/gjeo";
 
 import { UrezaIcon } from "./UrezaIcon";
@@ -33,6 +34,7 @@ export function ZgjidhNeHarte({
   mbyll: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const tx = useTekstet().vendndodhja;
   const [regjioni] = useState(() => regjioniFillestar(fillimi, afer));
   const [qendra, setQendra] = useState<Koordinata>({ lat: regjioni.latitude, lng: regjioni.longitude });
   const [lloji, setLloji] = useState<MapType>("hybrid");
@@ -55,7 +57,7 @@ export function ZgjidhNeHarte({
             setQendra({ lat: r.latitude, lng: r.longitude });
             setAfer2(r.latitudeDelta < 0.1);
           }}
-          accessibilityLabel="Harta për zgjedhjen e vendndodhjes"
+          accessibilityLabel={tx.harta}
         />
 
         {/* the pin: its tip is the centre of the map */}
@@ -75,11 +77,11 @@ export function ZgjidhNeHarte({
         <View style={[styles.siper, { top: insets.top + 8 }]}>
           <View style={styles.udhezim}>
             <Text style={styles.titulli} accessibilityRole="header">
-              Shëno pronën në hartë
+              {tx.shenoProne}
             </Text>
-            <Text style={styles.tekst}>Zmadho dhe lëviz hartën derisa shenja të bjerë mbi shtëpinë tënde.</Text>
+            <Text style={styles.tekst}>{tx.shenoNen}</Text>
           </View>
-          <Pressable style={styles.mbyll} onPress={mbyll} accessibilityRole="button" accessibilityLabel="Mbyll hartën">
+          <Pressable style={styles.mbyll} onPress={mbyll} accessibilityRole="button" accessibilityLabel={tx.mbyllHarten}>
             <UrezaIcon name="close" size={22} color={colors.white} strokeWidth={2.4} />
           </Pressable>
         </View>
@@ -89,14 +91,14 @@ export function ZgjidhNeHarte({
             style={styles.lloji}
             onPress={() => setLloji((l) => (l === "hybrid" ? "standard" : "hybrid"))}
             accessibilityRole="button"
-            accessibilityLabel={lloji === "hybrid" ? "Kalo te harta e thjeshtë" : "Kalo te pamja satelitore"}
+            accessibilityLabel={lloji === "hybrid" ? tx.kaloHarte : tx.kaloSatelit}
           >
             <UrezaIcon name="map" size={18} color={colors.white} strokeWidth={2.2} />
-            <Text style={styles.llojiText}>{lloji === "hybrid" ? "Hartë" : "Satelit"}</Text>
+            <Text style={styles.llojiText}>{lloji === "hybrid" ? tx.harte : tx.satelit}</Text>
           </Pressable>
           <View style={styles.karta}>
             <Text style={styles.koordinatat}>{koordinataNeTekst(qendra)}</Text>
-            {zmadhuar ? null : <Text style={styles.paralajmerim}>Zmadho më shumë për ta gjetur shtëpinë.</Text>}
+            {zmadhuar ? null : <Text style={styles.paralajmerim}>{tx.zmadho}</Text>}
             <Pressable
               style={[styles.konfirmo, !zmadhuar && styles.disabled]}
               onPress={() => {
@@ -106,7 +108,7 @@ export function ZgjidhNeHarte({
               disabled={!zmadhuar}
               accessibilityRole="button"
             >
-              <Text style={styles.konfirmoText}>Konfirmo vendndodhjen</Text>
+              <Text style={styles.konfirmoText}>{tx.konfirmo}</Text>
             </Pressable>
           </View>
         </View>

@@ -6,6 +6,7 @@ import { EkraniMeHero, useRevealOnFocus } from "@/components/EkraniMeHero";
 import { UrezaIcon } from "@/components/UrezaIcon";
 import { ZgjedhesiIRolit, type Zgjedhja } from "@/components/ZgjedhesiIRolit";
 import { colors, font } from "@/constants/ureza";
+import { gabimi, useTekstet } from "@/i18n";
 import { FAQJA_KRYESORE } from "@/lib/faqet";
 import { useProfili } from "@/lib/profili";
 import { dil } from "@/lib/sesioni";
@@ -17,6 +18,7 @@ import { dil } from "@/lib/sesioni";
 export default function ZgjidhRolin() {
   const router = useRouter();
   const { profili, burimi } = useProfili();
+  const tx = useTekstet().roli;
   // opened to choose the first role (as opposed to changing the one already chosen)
   // (kept from the first render, so it does not change when the profile arrives)
   const [eParia] = useState(profili === null);
@@ -28,14 +30,12 @@ export default function ZgjidhRolin() {
 
   return (
     <EkraniMeHero
-      kicker={eParia ? "MIRË SE ERDHE" : "PROFILI"}
-      title={eParia ? "Kush je ti?" : "Ndrysho rolin"}
+      kicker={eParia ? tx.mireSeErdhe : tx.profili}
+      title={eParia ? tx.kushJe : tx.ndrysho}
       subtitle={
-        eParia
-          ? "Zgjidh rolin për ta provuar Urëzën."
-          : "Provo aplikacionin nga ana tjetër, me të njëjtën llogari."
+        eParia ? tx.kushJeNen : tx.ndryshoNen
       }
-      kthehu={eParia ? undefined : { etiketa: "Mbrapa", onPress: () => router.back() }}
+      kthehu={eParia ? undefined : { etiketa: tx.mbrapa, onPress: () => router.back() }}
     >
       {eParia && burimi === "pa_lidhje" ? <PaLidhje /> : <Forma eParia={eParia} />}
     </EkraniMeHero>
@@ -44,12 +44,13 @@ export default function ZgjidhRolin() {
 
 function PaLidhje() {
   const { rifresko } = useProfili();
+  const tx = useTekstet().roli;
   return (
     <View style={styles.bosh}>
-      <Text style={styles.boshTitle}>Nuk u lidh me serverin</Text>
-      <Text style={styles.boshText}>Kontrollo internetin dhe provo përsëri.</Text>
+      <Text style={styles.boshTitle}>{tx.paLidhje}</Text>
+      <Text style={styles.boshText}>{tx.paLidhjeNen}</Text>
       <Pressable style={styles.dytesor} onPress={() => void rifresko()} accessibilityRole="button">
-        <Text style={styles.dytesorText}>Provo përsëri</Text>
+        <Text style={styles.dytesorText}>{tx.provoPerseri}</Text>
       </Pressable>
       <DilButon />
     </View>
@@ -57,9 +58,10 @@ function PaLidhje() {
 }
 
 function DilButon() {
+  const tx = useTekstet().roli;
   return (
     <Pressable style={styles.dytesor} onPress={() => void dil()} accessibilityRole="button">
-      <Text style={styles.dilText}>Dil nga llogaria</Text>
+      <Text style={styles.dilText}>{tx.dil}</Text>
     </Pressable>
   );
 }
@@ -68,6 +70,8 @@ function Forma({ eParia }: { eParia: boolean }) {
   const router = useRouter();
   const revealSoon = useRevealOnFocus();
   const { profili, burimi, deklarimi, ruaje } = useProfili();
+  const tekstet = useTekstet();
+  const tx = tekstet.roli;
 
   // an older account without a profile arrives here with the role it chose before signing in
   const [emri, setEmri] = useState(profili?.emri ?? deklarimi?.emri ?? "");
@@ -79,7 +83,7 @@ function Forma({ eParia }: { eParia: boolean }) {
   async function vazhdo() {
     const t = emri.trim();
     if (t.length < 2) {
-      setGabim("Shkruaj emrin tënd (të paktën 2 shkronja).");
+      setGabim(tekstet.hyrja.shkruajEmrin);
       return;
     }
     setDuke(true);
@@ -87,7 +91,7 @@ function Forma({ eParia }: { eParia: boolean }) {
     const mesazh = await ruaje(t, roli);
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(tekstet, mesazh));
       return;
     }
     // first time: the effect in the screen moves on; changing the role: go back to the tabs
@@ -97,7 +101,7 @@ function Forma({ eParia }: { eParia: boolean }) {
   return (
     <>
       <View style={styles.fusha}>
-        <Text style={styles.label}>Emri yt</Text>
+        <Text style={styles.label}>{tekstet.hyrja.emri}</Text>
         <TextInput
           style={[styles.input, fokus && styles.inputFokus]}
           value={emri}
@@ -107,24 +111,23 @@ function Forma({ eParia }: { eParia: boolean }) {
             revealSoon();
           }}
           onBlur={() => setFokus(false)}
-          placeholder="p.sh. Flutura"
+          placeholder={tekstet.hyrja.emriShembull}
           placeholderTextColor="#8FA3AC"
           maxLength={40}
           autoCapitalize="words"
           returnKeyType="done"
-          accessibilityLabel="Emri yt"
+          accessibilityLabel={tekstet.hyrja.emri}
         />
       </View>
 
-      <Text style={styles.label}>Roli</Text>
+      <Text style={styles.label}>{tx.roli}</Text>
       <ZgjedhesiIRolit roli={roli} onZgjidh={setRoli} />
 
       {burimi === "demo" ? (
         <View style={styles.shenim}>
           <UrezaIcon name="warning" size={20} color={colors.petrol} />
           <Text style={styles.shenimText}>
-            Roli ruhet vetëm në këtë telefon, sepse tabela e profileve nuk është krijuar ende. Ekzekuto
-            supabase/roli.sql në Supabase që të ruhet në llogari.
+            {tx.demo}
           </Text>
         </View>
       ) : null}
@@ -141,7 +144,7 @@ function Forma({ eParia }: { eParia: boolean }) {
           <ActivityIndicator color={colors.white} />
         ) : (
           <>
-            <Text style={styles.primaryText}>{eParia ? "Vazhdo" : "Ruaj"}</Text>
+            <Text style={styles.primaryText}>{eParia ? tx.vazhdo : tx.ruaj}</Text>
             <UrezaIcon name="arrow" size={22} color={colors.white} strokeWidth={2.3} />
           </>
         )}
