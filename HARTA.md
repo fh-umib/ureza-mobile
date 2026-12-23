@@ -81,19 +81,21 @@ CLIENT                                  VISITOR ("Miku")
    '-- Dispute -> Basic admin review
 ```
 
-The report is intended to appear in the client's language. **AI generation will be simulated in the prototype; real AI and backend services are not yet integrated.**
+The report is intended to appear in the client's language. **Update, December 2026:** the report is written in Albanian, German or English from fixed texts. The backend is real (Supabase); the real AI help is built but switched off.
 
 ## 5. MVP Scope
 
+*The plan of October 2026. What was moved in later is marked.*
+
 ### IN — Included in the Planned MVP
 
-- Basic Client and Miku roles (simulated, without real login)
+- Basic Client and Miku roles *(now with real login)*
 - Property inspection requests
 - Non-medical care visits for parents, with consent
 - Task list, details, and status tracking
 - Task acceptance by Miku
 - GPS, live camera photos, voice recordings, and timestamps
-- AI-generated report in the client's language (**simulated in the prototype**)
+- Report in the client's language *(built from fixed texts, without AI)*
 - Client approval or dispute of reports
 - Basic admin dispute review
 - Oda — chronological history of approved visits
@@ -102,18 +104,18 @@ The report is intended to appear in the client's language. **AI generation will 
 
 - Company registration, availability, and service offers
 - Advanced business management and dashboards
-- Online payments and subscriptions
-- Push notifications
+- Online payments and subscriptions *(the monthly package exists; the money moves outside the app)*
+- Push notifications *(moved in: December 2026)*
 - Public web application
 - Real backend authentication *(moved in: Supabase Auth was added in J6)*
-- Real AI service integration
+- Real AI service integration *(built, switched off)*
 - Medical advice and healthcare services
 
 These may be explored later when appropriate; medical advice is not part of Urëza's service.
 
 ## 6. Current Prototype Status
 
-*Updated November 22, 2026.* The Expo prototype now covers the main flow with real accounts and Supabase data:
+*Updated December 23, 2026.* The Expo prototype now covers the main flow with real accounts and Supabase data:
 
 | Screen | Status | Where in the code |
 |---|---|---|
@@ -129,12 +131,15 @@ These may be explored later when appropriate; medical advice is not part of Urë
 | Admin: the people on the platform: active Mikus and clients, who never started, a Miku to talk to, accounts that asked to be deleted (numbers only) | Built | `src/app/(app)/njerezit.tsx`, `src/lib/njerezit.ts`, `supabase/njerezit.sql` |
 | Ideas from the competitors (batch 1): a service catalog on Ballina with a page per service, a sample report before paying, the monthly package (28 € / 52 €), the property's standing instructions (key, emergency contact, spending limit) | Built (plain look, design is Tringa's) | `src/lib/sherbimet.ts`, `src/app/sherbimi/[id].tsx`, `src/app/raporti-shembull.tsx`, `src/components/UdhezimetFleta.tsx`, `supabase/paketat.sql`, `supabase/udhezimet.sql` |
 | Ideas from the competitors (batch 2): the report as a PDF to share on Viber or WhatsApp, the urgent visit for today or tomorrow (20 €, 16 € to the Miku), the Miku's level and stars shown to the client | Built (plain look, design is Tringa's) | `src/lib/raportiPdf.ts`, `src/components/RaportiNeGjuhen.tsx`, `src/app/kerko-vizite.tsx`, `src/lib/niveli.ts`, `src/components/VizitaBesimi.tsx`, `supabase/paketat.sql`, `supabase/niveli.sql` |
+| Chat between the client and the Miku of one visit, with its own Biseda tab | Built | `src/app/biseda/[id].tsx`, `src/app/(app)/bisedat.tsx`, `supabase/biseda.sql` |
+| Push notifications (request accepted, report ready, decision, new message) | Built | `src/lib/pajisja.ts`, `src/lib/njoftimet.ts`, `supabase/njoftimet.sql` |
+| The app in Albanian, German and English, chosen before sign-in or on Profili | Built; a few texts are still only in Albanian | `src/i18n/` |
 
 Login now uses Supabase Auth, and Row Level Security limits every table by owner and role. One account can switch between Klient and Miku from the profile, to try both sides of the prototype; Admin is given only in SQL.
 
 The admin sees only disputed visits in full; the dashboard shows numbers only. A closed case keeps the status "Kundërshtuar", and the client and the Miku both read the admin's decision and note.
 
-**Not implemented yet:** payments inside the app (the admin records the payments made outside it on `/pagesat`) and the automatic 90-day deletion. All data is still synthetic.
+**Not implemented yet:** payments inside the app (the admin records the payments made outside it on `/pagesat`) and the automatic 90-day deletion. Since December 11 real testers use the app; demos and documents use only synthetic data.
 
 ## 7. MVP Priority
 

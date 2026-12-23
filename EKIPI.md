@@ -64,9 +64,11 @@ The planned process is:
 5. The client approves or disputes the report.
 6. Approved visits are stored in **Oda**, the chronological visit history.
 
-AI-generated reports will initially be simulated in the prototype. Real AI integration is planned for a later stage.
+The report is written in Albanian, German or English from fixed texts. Real AI help is built, but switched off.
 
 ## 6. Initial MVP
+
+*The plan from the start of the project. The current state is in [README.md](README.md), sections 5 and 6.*
 
 ### Included in the Planned MVP
 
@@ -93,21 +95,7 @@ AI-generated reports will initially be simulated in the prototype. Real AI integ
 
 ### Current Development Status
 
-The existing Expo prototype currently includes:
-
-- A working home screen with sample tasks.
-- A reusable `TaskCard` component.
-- A task list using `FlatList`.
-- Task status changes using `useState`, now saved to Supabase.
-- Dynamic task details using Expo Router.
-- Navigation between the list and task details.
-- Handling of invalid task IDs.
-- A Supabase connection (`src/lib/supabase.ts`); the keys are kept in a local `.env` file that is never committed.
-- The task list loads from a `tasks` table in Supabase and falls back to local sample data when offline.
-- A form that adds a new task from the phone and saves it to Supabase (tested on an iPhone).
-- The task details screen reads the task from Supabase, so tasks added from the phone also open.
-
-The remaining MVP features are planned and have not yet been implemented.
+*December 23, 2026.* The whole flow works with real accounts: request, contract, visit with GPS and live photos, report, approval or dispute, and Oda. The first course screens (the task list with `FlatList`, `TaskCard`, the details screen and the add-task form) are still in the project. 17 clients used the app in the closed test; see [TESTIMET.md](TESTIMET.md).
 
 ## 7. Team Collaboration
 
@@ -121,6 +109,8 @@ We use a shared public GitHub repository to organize development, review contrib
 - Tested the application on an iPhone.
 - Reviewed and merged the team's contributions.
 - Set up the Supabase project and connected the prototype to it.
+- Built the data and security rules, the evidence, the report, the contract and the admin's decisions.
+- Ran the closed test: invitations, builds and updates for the testers.
 
 ### Tringa's Contribution
 
@@ -129,6 +119,8 @@ We use a shared public GitHub repository to organize development, review contrib
 - Defined task status indicators using colors and icons.
 - Proposed an alternative visual design direction.
 - Documented her UI/UX decisions in `HARTA.md`.
+- Redesigned the screens for all three roles, with the new logo, colours and fonts.
+- Brought the idea of the chat, built the notifications and the app's three languages.
 - Tested the application on her own phone throughout development; both team members tried the steps on their phones.
 
 ### GitHub Collaboration
@@ -142,7 +134,7 @@ We use a shared public GitHub repository to organize development, review contrib
 
 **Pull Request:** https://github.com/fh-umib/ureza-mobile/pull/1
 
-The UI/UX color palette proposed by Tringa is a possible future design direction. The current prototype uses a teal-based interface, and no color change has been implemented.
+The palette from that first pull request was not adopted. In December 2026 the app took the brand colours suggested by the professor: petrol, paper and a small yellow accent.
 
 ## 8. AI Usage Declaration
 
@@ -171,4 +163,4 @@ The team developed the Urëza concept, conducted three real user interviews, sel
 
 Flutura worked on coordinating, testing, and refining the prototype. Tringa contributed UI/UX planning and design decisions through her own GitHub Pull Request.
 
-AI-assisted code and documentation were reviewed and adapted by the team. All current application task data is synthetic.
+AI-assisted code and documentation were reviewed and adapted by the team. Demos and documents use only synthetic data.

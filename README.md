@@ -7,7 +7,7 @@
 **Academic Year:** 2026/2027  
 **Team:** Flutura Hyseni & Tringa Hyseni  
 **Project Route:** 3 — Startup  
-**Status:** Early-stage Expo mobile prototype
+**Status:** Working prototype in a closed test with real users (December 2026); not yet a public service
 
 ## 1. Problem and Evidence
 
@@ -34,7 +34,7 @@ See [BISEDAT.md](BISEDAT.md) for the anonymized interview summaries.
 
 ## 2. Our Solution
 
-**One job:** Urëza turns a request from the Kosovo diaspora into a documented local visit, supported by GPS, live photos, voice evidence, and a clear report.
+**One job:** Urëza turns a request from the Kosovo diaspora into a documented local visit, supported by GPS, live photos, an optional voice note, and a clear report.
 
 The first target user is **a diaspora homeowner who needs a trusted property inspection in Kosovo**. The same workflow may support non-medical care visits for parents, with appropriate consent and privacy protections.
 
@@ -48,66 +48,54 @@ The prototype has real accounts (Supabase Auth). Each account chooses Klient or 
 
 ## 4. Main Service Flow
 
-1. The client creates a visit request.
-2. Miku accepts the available task.
-3. Miku records GPS, live camera photos (not gallery uploads), voice notes, and timestamps during the visit.
-4. The client receives a report in their preferred language; AI report generation will be **simulated in the prototype**.
-5. The client approves or disputes the report. Approved visits appear in **Oda**, the chronological visit history; disputes can be reviewed by an admin.
+1. The client adds a property and requests a visit: an inspection, or a non-medical visit to a parent.
+2. A verified Miku accepts the contract and the request.
+3. During the visit the Miku records GPS and live camera photos (never the gallery), an optional voice note, and a checklist. GPS and one photo are the minimum.
+4. The client receives the report in Albanian, German or English, written from fixed texts; the Miku's own comments stay in Albanian.
+5. The client has 48 hours to approve or dispute it. Approved visits stay in **Oda**, the visit history; the admin decides disputed ones.
 
-## 5. Planned MVP
+## 5. Scope
 
-**Included:**
+**In the app:**
 
-- Property inspections and optional non-medical parent care visits
-- Basic Client and Miku roles, tasks, details, and status tracking
-- Task acceptance by Miku
-- GPS, live photos, voice, and timestamps
-- Simulated AI-generated report in the client's language
-- Client approval/dispute and basic admin review
-- Oda — chronological visit history
+- Real accounts (email or Google) and three roles, each with its own space
+- Property inspections and non-medical parent visits, with the parent's own consent
+- GPS, live photos, voice note, report, approval or dispute, admin decision, Oda
+- A three-party contract per visit, as a PDF, following a lawyer's preliminary draft
+- Prices set by the server: 15 € per visit, 10 € for a client's first visit, 20 € urgent, monthly packages of 28 € and 52 €
+- Chat between the client and the Miku of one visit, and push notifications
+- The app in Albanian, German and English
 
-**Excluded for now:**
+**Built, but switched off:** help from real AI (a short summary of the report and the translation of the Miku's comments, a checklist from the client's request, advice on photos). The code is in `supabase/functions/`; it needs a paid API key and has a daily limit.
 
-- Company registration, availability, and service offers
-- Advanced business management
-- Online payments and subscriptions
-- Push notifications and a public web application
-- Real backend authentication and real AI service integration
-- Advanced admin dashboard
-- Medical advice or healthcare services
+**Not in the app:** payments (the money moves outside it and the admin records it), the automatic 90-day deletion (the team does it by hand), a public web application, and medical advice of any kind.
 
-See [HARTA.md](HARTA.md) for the five-screen flow and scope decisions.
+[HARTA.md](HARTA.md) keeps the first five-screen plan and what was built from it.
 
 ## 6. Current Prototype
 
-**Stack:** React Native, Expo SDK 58, TypeScript, Expo Router, and Supabase.
+*As of December 23, 2026.*
 
-**Implemented and tested on the phone (November 2026):**
+**Stack:** React Native, Expo SDK 58, TypeScript, Expo Router, and Supabase (Auth, Postgres with Row Level Security, Storage).
 
-- Welcome screen, role choice ("Kush je ti?") and sign-in / account creation with Supabase Auth, by email or with "Vazhdo me Google" (December 2026)
-- A tab space per role: Klient (Ballina, Pronat, Harta, Oda, Profili), Miku (Kërkesat, Harta, Profili), Admin (Paneli, Njerëzit, Harta, Profili)
-- Properties with their exact position on a map of Kosovo
-- Visit requests: property, inspection or non-medical care visit, day and instructions
-- Miku accepts a request, starts the visit and records evidence: GPS, live camera photos (never the gallery) and a voice note, stored in a private Supabase Storage bucket
-- The client reads the report and approves or disputes it; Oda shows every visit by month
-- Profile: personal data, report language, notification choices, data download and account-deletion request
-- Admin panel: a dashboard (cases waiting for a decision, key figures, requests of the last 14 days, visits per step and kind), disputed reports with the evidence and the client's reason, a decision with a note that the client and the Miku read, and Miku verification
+| Role | Tabs | What they do |
+|---|---|---|
+| Klient | Ballina, Pronat, Biseda, Harta, Oda, Profili | requests visits, follows them, reads and shares the report, approves or disputes, rates the Miku |
+| Miku | Kërkesat, Puna, Biseda, Harta, Profili | accepts requests, records the evidence, sees earnings and ratings |
+| Admin | Paneli, Njerëzit, Harta, Profili | verifies Mikus, decides disputes, records payments; sees only disputed visits in full, the rest as numbers |
+
+**Trust and privacy in the prototype:**
+
 - Row Level Security on every table, by owner and by role
+- Only a verified Miku sees open requests; the exact position is shown only to those who need it for the visit
+- Location is read only on a tap, never in the background
+- The [privacy notice and the terms](https://fh-umib.github.io/ureza-mobile/) are public and in the app
 
-**From the course weeks (still in the project):**
+### Tested with real users
 
-- Home screen with synthetic inspection tasks
-- Reusable `TaskCard` (Karta e Detyrës) component
-- `FlatList` with unique task IDs
-- Status changes saved to Supabase (local fallback when offline)
-- Dynamic `[id].tsx` task-detail screen that reads the task from Supabase
-- List-to-details navigation and invalid-ID handling
-- Supabase connection (`src/lib/supabase.ts`): the task list loads from a `tasks` table and falls back to local sample data when offline
-- A form that adds a new task from the phone and saves it to Supabase
+The closed test had, on December 16, **17 clients, 18 properties and 18 visit requests: 15 visits approved, 3 still open, none disputed**. Testers use an Android APK or Expo Go on iPhone. Most of them know the team, so this shows that the flow works, not that strangers would pay. The dispute path has not been tested with a real user yet. Details and limits: [TESTIMET.md](TESTIMET.md).
 
-**Not yet implemented:** payments inside the app (the admin records the payments made outside it on `/pagesat`) and the automatic 90-day deletion.
-
-The current data is synthetic. Urëza is not yet a live service.
+**From the course weeks (still in the project):** the synthetic task list with `FlatList` and the reusable `TaskCard`, the dynamic `[id].tsx` details screen with invalid-ID handling, and the form that saves a new task to Supabase, with local sample data when offline.
 
 ## 7. Run Locally
 
@@ -118,7 +106,7 @@ npm install
 cp .env.example .env
 ```
 
-Open `.env` and fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your own Supabase project. The keys are never committed to Git. In the Supabase SQL Editor, run `supabase/tasks.sql`, `supabase/tasks_insert.sql` and `supabase/tasks_update.sql` to create the demo `tasks` table (synthetic data, Row Level Security enabled), then `supabase/j6-hyrja-rls.sql`. For the Urëza screens, run in this order: `pronat.sql`, `vizitat.sql`, `roli.sql`, `profili.sql`, `harta.sql`, `deshmia.sql`, `raporti.sql`, `admini.sql` (the full order, with `pagesat.sql`, `pritja.sql`, `njerezit.sql`, `paketat.sql`, `udhezimet.sql` and `niveli.sql`, is in AGENTS.md). Each file is safe to run again; until a file is run, the app shows demo data and says so. Then start the app:
+Open `.env` and fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your own Supabase project. The keys are never committed to Git. In the Supabase SQL Editor, run `supabase/tasks.sql`, `supabase/tasks_insert.sql` and `supabase/tasks_update.sql` to create the demo `tasks` table (synthetic data, Row Level Security enabled), then `supabase/j6-hyrja-rls.sql`. For the Urëza screens, run the other SQL files in the order given in [AGENTS.md](AGENTS.md), section "Data (Supabase)": some of them replace rules of earlier ones, so the order matters. Each file is safe to run again; until a file is run, the app shows demo data and says so. Then start the app:
 
 ```bash
 npx expo start -c
@@ -149,16 +137,20 @@ For "Vazhdo me Google", turn on the Google provider in Supabase (Authentication 
 - [IDEAS.md](IDEAS.md) — Three Week 2 app ideas and the selected startup
 - [EKIPI.md](EKIPI.md) — Team, startup route, and first target user
 - [BISEDAT.md](BISEDAT.md) — Three anonymized interviews
-- [TESTIMET.md](TESTIMET.md) — Tests with real users and their feedback (U1, 29 Nov 2026)
+- [TESTIMET.md](TESTIMET.md) — Tests with real users and what we learned (U1 to U21)
 - [HARTA.md](HARTA.md) — Product map, five screens, and MVP boundaries
-- [PITCH.md](PITCH.md) — One-minute pitch and rehearsal checklist
+- [PITCH.md](PITCH.md) — The November pitch and the updated one for the defence
+- [PROGRES.md](PROGRES.md) — Progress week by week
+- [UDHEZUESI-I-TESTUESVE.md](UDHEZUESI-I-TESTUESVE.md) — The testers' guide (Albanian)
+- [IDEJA-CHATI.md](IDEJA-CHATI.md) — Tringa's idea for the chat
 
 ## 9. Privacy and Limitations
 
-The planned application must handle personal locations, live photos, voice recordings, and visit reports only with appropriate permission and safeguards. Parent care visits are non-medical and require the parent's consent. GPS and media provide supporting evidence, not an absolute guarantee of task quality or personal safety.
+The application handles locations, live photos, voice notes and visit reports of real testers, so each request carries the client's written consent, and photos or voice at a parent's home need the parent's own yes. Evidence is meant to be kept 90 days. Parent visits are non-medical. GPS and media support a report; they do not guarantee the quality of the work or anyone's safety.
 
-The three interviews support the existence of problems for those participants only. Pricing, willingness to pay, visitor verification, and service reliability still require testing.
+The project documents name testers only as U1, U2, …, and demos use synthetic data.
 
+**Still open before a real launch:** the lawyer has to confirm the entity, the payment model and the liability; payments need an authorized provider; and willingness to pay the full 15 € has not been shown yet.
 
 ## 10. AI Usage Declaration
 
@@ -166,23 +158,11 @@ The three interviews support the existence of problems for those participants on
 documentation, TypeScript and React Native development, and
 technical troubleshooting.
 
--- AI: po — Claude (Anthropic) was used in November 2026 for
-`AGENTS.md`, the Supabase connection and SQL files, the add-task
-form, and UI mock-up images; and later in November 2026 for the
-sign-in, the role-based screens, the evidence capture, the report
-decision and their SQL and RLS policies.
-
-### AI Assistance in Code
-
-AI helped draft, explain, and improve parts of the Expo prototype,
-including:
-
-- The home screen and task list in `src/app/index.tsx`.
-- The reusable `TaskCard` component and its typed props.
-- Sample task data and TypeScript definitions in `src/data/tasks.ts`.
-- Dynamic task navigation and details in `src/app/artikull/[id].tsx`.
-- Debugging TypeScript errors and Expo navigation issues.
-- The Supabase client, SQL files and the add-task form in `src/lib/supabase.ts`, `supabase/*.sql` and `src/app/index.tsx`.
+-- AI: po — Claude (Anthropic) was used from November 2026 for
+`AGENTS.md`, the Supabase connection, the SQL files and their
+security rules, and for a large part of the app's code, texts,
+translations, tests and documents, including this update.
+Each commit message says what AI helped with.
 
 ### Team Contribution
 
@@ -190,5 +170,6 @@ We selected the project idea, provided the product requirements,
 conducted the user interviews, reviewed the suggested code,
 tested the application on our phones, and made the final decisions.
 
-AI-assisted code was reviewed and adapted during development.
-The application currently uses synthetic task data.
+Flutura works on the data, the logic and the testing; Tringa on the
+interface, the design and the three languages, through pull requests
+that are reviewed and tested before they are merged.

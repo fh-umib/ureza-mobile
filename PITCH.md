@@ -7,6 +7,8 @@
 **Route:** 3 — Startup  
 **Presentation:** November 3, 2026
 
+*Sections 1 to 5 are the pitch of November 3, 2026, kept as it was given. The updated pitch for the defence is in [section 6](#6-updated-pitch-for-the-defence--december-2026).*
+
 ## 1. The Five Pitch Elements
 
 ### Who
@@ -124,7 +126,8 @@ Test whether a documented local property inspection can provide useful and trust
 4. Can clients clearly approve or dispute a submitted report?
 5. What should be improved before developing a real service?
 
-**Pilot status:** Planned — not yet started.
+**Pilot status (November 3):** Planned — not yet started.  
+**Update, December 23:** the pilot became the closed test described in section 6 and in [TESTIMET.md](TESTIMET.md).
 
 ---
 
@@ -133,3 +136,44 @@ Test whether a documented local property inspection can provide useful and trust
 -- AI: po — ChatGPT helped structure the five pitch elements, draft the presentation text, improve the wording, and organize the pilot plan.
 
 -- Team contribution: We developed the Urëza idea, conducted three real interviews, provided the participant experiences, defined the target users, selected the pilot size, and reviewed the final project direction.
+
+---
+
+## 6. Updated Pitch for the Defence — December 2026
+
+### What changed since November
+
+| November 3 | December 23 |
+|---|---|
+| Three interviews | A closed test: 17 clients, 18 visit requests, 15 visits approved, 3 open, none disputed (admin panel, December 16) |
+| A task list with sample data | The whole flow with real accounts: request, contract, visit, report, decision |
+| AI report "planned" | The report in three languages from fixed texts; the real AI is built but switched off |
+| Pilot planned | Android APK and iPhone (Expo Go) in the testers' hands |
+
+### Albanian text (about one minute)
+
+**Flutura**
+
+Përshëndetje! Ne jemi Flutura dhe Tringa, dhe projekti ynë quhet Urëza.
+
+Urëza është për njerëzit e diasporës që kanë shtëpi, tokë ose prindër në Kosovë, por jetojnë jashtë. Në intervistat tona, një familje mësoi për vjedhjen e shtëpisë rreth një javë më vonë.
+
+Urëza bën një punë: e kthen një kërkesë nga larg në një vizitë të dokumentuar.
+
+**Tringa**
+
+Klienti kërkon vizitën. Një Mik i verifikuar shkon në vend dhe dërgon GPS-in dhe fotot e bëra aty për aty. Klienti e lexon raportin në gjuhën e vet dhe e miraton ose e kundërshton.
+
+E provuam me 17 klientë. Nga 18 kërkesa, 15 vizita u miratuan.
+
+**Flutura**
+
+Shumica e testuesve na njohin, prandaj ende nuk e dimë sa njerëz të panjohur do të paguanin 15 euro. Ky është hapi ynë i radhës. Faleminderit!
+
+### What we do not claim
+
+- The report is written from fixed texts, not by AI; the AI help is built but switched off.
+- The dispute has not been tested with a real user, and iPhone was tested only through Expo Go.
+- It cannot be sold yet: the lawyer has to confirm the entity, the payments and the liability first.
+
+-- AI: po — Claude (Anthropic) drafted section 6 from the project's documents and test numbers.
