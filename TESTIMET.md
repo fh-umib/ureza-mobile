@@ -216,8 +216,9 @@ What we found and what happened with it:
 - **Without internet, a signed-in user sees the title "Kush je ti?"** above the message about the connection. Fixed ([#40](https://github.com/fh-umib/ureza-mobile/pull/40)): the title now says that there is no connection.
 - **GPS and camera have no button to the phone's settings after a refusal**; the microphone has one. Fixed ([#40](https://github.com/fh-umib/ureza-mobile/pull/40)): after the second refusal both have it, and we checked that allowing it there works.
 - **After the connection came back, the lists needed a second "Provo përsëri".** Fixed: one tap loads everything.
-
 - **When a photo could not be sent without internet, the message did not mention the connection.** Fixed: it now says to check the internet.
+- **On Android the "Shto" tile for a new photo was cut at the bottom.** Fixed ([#42](https://github.com/fh-umib/ureza-mobile/pull/42)): checked on 24 December in the same emulator with no photo, one photo and three photos.
+- **On the iPhone the selected house stood to the right of its circle on the map.** Fixed: checked in the iPhone simulator.
 
 Not covered here: iPhone, a real phone, and a slow connection.
 
