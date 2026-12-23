@@ -210,8 +210,9 @@ What we found and what happened with it:
 
 - **Technical errors of the server appeared in English** (for example "duplicate key value violates unique constraint"). Fixed: people now read a clear sentence in Albanian, German or English.
 - **After the admin's decision, the home screen still said that the admin is reviewing the case.** Fixed: it now shows the decision.
-- **Without internet, a signed-in user sees the title "Kush je ti?"** above the message about the connection. Open ([#38](https://github.com/fh-umib/ureza-mobile/issues/38)).
-- **GPS and camera have no button to the phone's settings after a refusal**; the microphone has one. Open ([#38](https://github.com/fh-umib/ureza-mobile/issues/38)).
+- **Without internet, a signed-in user sees the title "Kush je ti?"** above the message about the connection. Fixed ([#40](https://github.com/fh-umib/ureza-mobile/pull/40)): the title now says that there is no connection.
+- **GPS and camera have no button to the phone's settings after a refusal**; the microphone has one. Fixed ([#40](https://github.com/fh-umib/ureza-mobile/pull/40)): after the second refusal both have it, and we checked that allowing it there works.
+- **After the connection came back, the lists needed a second "Provo përsëri".** Fixed: one tap loads everything.
 
 Not covered here: iPhone, a slow connection, and sending a photo when the connection drops halfway.
 
