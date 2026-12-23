@@ -23,6 +23,9 @@ export default function ZgjidhRolin() {
   // (kept from the first render, so it does not change when the profile arrives)
   const [eParia] = useState(profili === null);
 
+  // signed in, but the server cannot be reached: the title speaks of the connection, not of the role
+  const paLidhje = eParia && burimi === "pa_lidhje";
+
   // If the profile turns up while this screen is open (e.g. after "Provo përsëri"), move on.
   useEffect(() => {
     if (eParia && profili) router.replace(FAQJA_KRYESORE[profili.roli] as Href);
@@ -31,13 +34,13 @@ export default function ZgjidhRolin() {
   return (
     <EkraniMeHero
       kicker={eParia ? tx.mireSeErdhe : tx.profili}
-      title={eParia ? tx.kushJe : tx.ndrysho}
+      title={paLidhje ? tx.paLidhjeTitulli : eParia ? tx.kushJe : tx.ndrysho}
       subtitle={
-        eParia ? tx.kushJeNen : tx.ndryshoNen
+        paLidhje ? tx.paLidhjeNentitulli : eParia ? tx.kushJeNen : tx.ndryshoNen
       }
       kthehu={eParia ? undefined : { etiketa: tx.mbrapa, onPress: () => router.back() }}
     >
-      {eParia && burimi === "pa_lidhje" ? <PaLidhje /> : <Forma eParia={eParia} />}
+      {paLidhje ? <PaLidhje /> : <Forma eParia={eParia} />}
     </EkraniMeHero>
   );
 }

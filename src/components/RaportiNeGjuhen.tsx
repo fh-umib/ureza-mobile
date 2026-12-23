@@ -426,8 +426,9 @@ export function TrupiIRaportit({
 }
 
 function ZgjedhesiIGjuhes({ gjuha, onZgjidh }: { gjuha: Gjuha; onZgjidh: (g: Gjuha) => void }) {
+  const etiketa = useTekstet().ndaje.gjuhaERaportit;
   return (
-    <View style={styles.gjuhet} accessibilityRole="radiogroup" accessibilityLabel="Gjuha e raportit">
+    <View style={styles.gjuhet} accessibilityRole="radiogroup" accessibilityLabel={etiketa}>
       <UrezaIcon name="globe" size={18} color={colors.textSecondary} strokeWidth={2.2} />
       {GJUHET.map((g) => {
         const aktive = g.kodi === gjuha;

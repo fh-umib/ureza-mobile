@@ -24,7 +24,7 @@ import { useToast } from "@/components/ui/Toast";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIKartes } from "@/components/ui/Skeleti";
 import { colors, font } from "@/constants/ureza";
-import { useTekstet } from "@/i18n";
+import { gabimi, useTekstet } from "@/i18n";
 import { useDhenat, type RezultatiShtimit } from "@/lib/dhenat";
 import { gjejQytetin, type Koordinata } from "@/lib/gjeo";
 import type { Lloji, Prona } from "@/lib/pronat";
@@ -125,7 +125,7 @@ export default function Pronat() {
         </Hyrje>
       ) : null}
 
-      <Seksioni ikona="pronat" titulli="Pronat e tua" numri={pronat.length > 0 ? pronat.length : undefined} />
+      <Seksioni ikona="pronat" titulli={t.oda.pronatETua} numri={pronat.length > 0 ? pronat.length : undefined} />
 
       {burimi === "supabase" && pronat.length === 0 ? (
         <View style={styles.bosh}>
@@ -197,8 +197,8 @@ export default function Pronat() {
 
       <Seksioni
         ikona="ditari"
-        titulli="Ditari i kujdesit"
-        lidhja={{ etiketa: "Te Oda", onPress: () => router.navigate("/oda") }}
+        titulli={t.ditari.titulli}
+        lidhja={{ etiketa: t.ditari.teOda, onPress: () => router.navigate("/oda") }}
       />
       <Ditari />
 
@@ -249,7 +249,7 @@ function ShtoPronen({
     const r = await shto(emri.trim(), vendi.trim(), lloji, k);
     setDuke(false);
     if (!r.ruajtur) {
-      setGabim(r.gabim);
+      setGabim(r.gabim ? gabimi(t, r.gabim) : null);
       return;
     }
     setEmri("");
@@ -259,8 +259,8 @@ function ShtoPronen({
     setTekstiIVendit("");
     mbyll();
     // saved, but the exact position was not (e.g. supabase/harta.sql has not been run)
-    if (r.gabim) toast.info(t.pronat.uRuajtPaVend(r.gabim));
-    else toast.sukses("Prona u shtua.");
+    if (r.gabim) toast.info(t.pronat.uRuajtPaVend(gabimi(t, r.gabim)));
+    else toast.sukses(t.pronat.uShtua);
   }
 
   return (
@@ -289,11 +289,11 @@ function ShtoPronen({
           onChangeText={setVendi}
           onFocus={() => setFokus("vendi")}
           onBlur={() => setFokus(null)}
-          placeholder="p.sh. Ferizaj"
+          placeholder={t.pronat.vendiShembull}
           placeholderTextColor="#8FA3AC"
           maxLength={80}
           returnKeyType="done"
-          accessibilityLabel="Vendndodhja"
+          accessibilityLabel={t.pronat.vendndodhja}
         />
       </View>
 

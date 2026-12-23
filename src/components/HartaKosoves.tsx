@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, G, Path, Rect } from "react-native-svg";
 
 import { colors, font } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 import { HARTA_LEVIZJA, neHarte, type Koordinata } from "@/lib/gjeo";
 
 // The map of Kosovo of the design (Harta): the outline in petrol, a dot for each property, and the
@@ -56,6 +57,7 @@ export function HartaKosoves({
   onZgjidh: (id: string) => void;
   gjeresia: number; // the width in points; the height follows
 }) {
+  const tx = useTekstet().hartat;
   const s = gjeresia / HARTA_GJERESIA;
   const lartesia = HARTA_LARTESIA * s;
   const vendosur = useMemo(() => vendos(pikat), [pikat]);
@@ -68,7 +70,7 @@ export function HartaKosoves({
         width={gjeresia}
         height={lartesia}
         viewBox={`0 0 ${HARTA_GJERESIA} ${HARTA_LARTESIA}`}
-        accessibilityLabel="Harta e Kosovës me pronat e shënuara"
+        accessibilityLabel={tx.kosova}
       >
         <Rect width={HARTA_GJERESIA} height={HARTA_LARTESIA} fill={colors.hero} />
         <G transform={`translate(${HARTA_LEVIZJA.x} ${HARTA_LEVIZJA.y}) scale(${HARTA_LEVIZJA.shkalla})`}>

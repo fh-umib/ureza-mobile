@@ -10,7 +10,7 @@ import { UrezaIcon } from "@/components/UrezaIcon";
 import { Fusha } from "@/components/ui/Fusha";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
-import { dataEPlote, dataShkurt, useTekstet } from "@/i18n";
+import { dataEPlote, dataShkurt, gabimi, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import { kerkoLejen } from "@/lib/pajisja";
 import {
@@ -468,7 +468,7 @@ function Forma() {
         />
       </View>
 
-      {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
+      {gabim ? <Text style={styles.gabim}>{gabimi(t, gabim)}</Text> : null}
 
       <Pressable
         style={[styles.primary, (duke || !pelqimi || !kushtet) && styles.disabled]}

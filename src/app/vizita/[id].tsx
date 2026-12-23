@@ -28,7 +28,7 @@ import { kaBisede } from "@/lib/biseda";
 import { useNiveliIMikut } from "@/lib/niveli";
 import { DEKLARATA_E_MIKUT, useKontrata, useProfiliIPunes } from "@/lib/kontrata";
 import { pjesaEMikut } from "@/lib/kushtet";
-import { dataEPlote, dataShkurt, ditaRelative, useTekstet } from "@/i18n";
+import { dataEPlote, dataShkurt, ditaRelative, gabimi, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import { kerkoLejen } from "@/lib/pajisja";
 import { useProfili } from "@/lib/profili";
@@ -227,7 +227,7 @@ export default function DetajetEVizites() {
 
           {eMiku && vizita.statusi === "pranuar" ? (
             <View style={styles.anulim}>
-              {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
+              {gabim ? <Text style={styles.gabim}>{gabimi(tx, gabim)}</Text> : null}
               <Pressable
                 style={[styles.primary, duke && styles.disabled]}
                 onPress={fillo}
@@ -264,7 +264,7 @@ export default function DetajetEVizites() {
 
           {vizita.statusi === "kerkuar" && !eMiku ? (
             <View style={styles.anulim}>
-              {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
+              {gabim ? <Text style={styles.gabim}>{gabimi(tx, gabim)}</Text> : null}
               {!konfirmo ? (
                 <Pressable style={styles.anuloButon} onPress={() => setKonfirmo(true)} accessibilityRole="button">
                   <Text style={styles.anuloText}>{tx.vizita.anuloKerkesen}</Text>
@@ -455,7 +455,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
         )}
       </View>
 
-      {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
+      {gabim ? <Text style={styles.gabim}>{gabimi(tx, gabim)}</Text> : null}
 
       {/* strong yes, quiet no: the Miku should never accept by accident or hunt for the way out */}
       <Butoni

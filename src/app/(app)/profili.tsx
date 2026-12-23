@@ -502,7 +502,7 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
                 revealSoon();
               }}
               onBlur={() => setFokus(null)}
-              placeholder="p.sh. Arta Berisha"
+              placeholder={t.mikuFillimi.emriShembull}
               placeholderTextColor="#8FA3AC"
               maxLength={40}
               autoCapitalize="words"

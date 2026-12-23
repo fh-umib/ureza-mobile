@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
-import { dataNgaTekst, MUAJT, titulliIVizites } from "@/lib/vizitat";
+import { dataNgaTekst } from "@/lib/vizitat";
 
 import { FotoEPrones } from "./FotoEPrones";
 import { StatusiChip } from "./StatusiChip";
@@ -10,16 +11,15 @@ import { UrezaIcon } from "./UrezaIcon";
 
 // "Ditari i kujdesit": the latest visits, newest first (from the user's visits). The section
 // title above it is drawn by the screen.
-const MUAJT_SHKURT = MUAJT.map((m) => m.slice(0, 3).toUpperCase());
-
 export function Ditari({ onShikoTeGjitha }: { onShikoTeGjitha?: () => void }) {
+  const t = useTekstet();
   const { vizitat, pronat, burimiVizitat } = useDhenat();
   const rreshtat = vizitat.slice(0, 3);
 
   return (
     <View style={styles.karta}>
       {burimiVizitat !== "duke_ngarkuar" && rreshtat.length === 0 ? (
-        <Text style={styles.bosh}>Ende nuk ka vizita në ditar. Kërko të parën nga Ballina.</Text>
+        <Text style={styles.bosh}>{t.ditari.bosh}</Text>
       ) : null}
 
       <View style={styles.lista}>
@@ -30,7 +30,7 @@ export function Ditari({ onShikoTeGjitha }: { onShikoTeGjitha?: () => void }) {
             <View key={v.id} style={[styles.rresht, i < rreshtat.length - 1 && styles.ndarje]}>
               <View style={styles.data}>
                 <Text style={styles.dita}>{data.getDate()}</Text>
-                <Text style={styles.muaji}>{MUAJT_SHKURT[data.getMonth()]}</Text>
+                <Text style={styles.muaji}>{t.data.muajt[data.getMonth()].slice(0, 3).toUpperCase()}</Text>
               </View>
               <View style={styles.thumb}>
                 {/* the property's photo for both kinds of visit, so the diary looks the same throughout */}
@@ -41,8 +41,8 @@ export function Ditari({ onShikoTeGjitha }: { onShikoTeGjitha?: () => void }) {
                 />
               </View>
               <View style={styles.tekst}>
-                <Text style={styles.rreshtTitulli}>{titulliIVizites(v.lloji)}</Text>
-                <Text style={styles.rreshtShenim}>{prona?.emri ?? "Prona"}</Text>
+                <Text style={styles.rreshtTitulli}>{t.llojet[v.lloji]}</Text>
+                <Text style={styles.rreshtShenim}>{prona?.emri ?? t.ditari.prona}</Text>
                 <StatusiChip statusi={v.statusi} />
               </View>
             </View>
@@ -52,7 +52,7 @@ export function Ditari({ onShikoTeGjitha }: { onShikoTeGjitha?: () => void }) {
 
       {onShikoTeGjitha ? (
         <Pressable style={styles.link} onPress={onShikoTeGjitha} accessibilityRole="button">
-          <Text style={styles.linkText}>Shiko të gjitha në Odë</Text>
+          <Text style={styles.linkText}>{t.ditari.shikoTeGjitha}</Text>
           <UrezaIcon name="chevron" size={18} color={colors.petrol} strokeWidth={2.6} />
         </Pressable>
       ) : null}

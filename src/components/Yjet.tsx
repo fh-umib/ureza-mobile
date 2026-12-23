@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { UrezaIcon } from "@/components/UrezaIcon";
-import { FJALET_E_YJEVE } from "@/lib/vleresimi";
+import { useTekstet } from "@/i18n";
 
 const AR = "#C98A12"; // the star colour (amber, darker than colors.amber so it reads on white)
 
@@ -15,9 +15,11 @@ export function Yjet({
   madhesia?: number;
   onZgjidh?: (yjet: number) => void;
 }) {
+  const t = useTekstet();
+  const tx = t.yjet;
   if (!onZgjidh) {
     return (
-      <View style={styles.rresht} accessible accessibilityLabel={`${vlera} nga 5 yje`}>
+      <View style={styles.rresht} accessible accessibilityLabel={tx.nga5(vlera)}>
         {[1, 2, 3, 4, 5].map((i) => (
           <UrezaIcon key={i} name="star" size={madhesia} color={AR} fill={i <= vlera ? AR : "none"} strokeWidth={1.8} />
         ))}
@@ -25,7 +27,7 @@ export function Yjet({
     );
   }
   return (
-    <View style={styles.rresht} accessibilityRole="radiogroup" accessibilityLabel="Vlerësimi me yje">
+    <View style={styles.rresht} accessibilityRole="radiogroup" accessibilityLabel={tx.zgjidh}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Pressable
           key={i}
@@ -33,7 +35,7 @@ export function Yjet({
           style={({ pressed }) => [styles.yll, pressed && styles.shtypur]}
           accessibilityRole="radio"
           accessibilityState={{ checked: vlera === i }}
-          accessibilityLabel={`${i} ${i === 1 ? "yll" : "yje"}: ${FJALET_E_YJEVE[i]}`}
+          accessibilityLabel={tx.yll(i, t.yjetFjalet[i])}
         >
           <UrezaIcon name="star" size={madhesia} color={AR} fill={i <= vlera ? AR : "none"} strokeWidth={1.8} />
         </Pressable>

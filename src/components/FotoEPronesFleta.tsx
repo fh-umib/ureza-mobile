@@ -9,6 +9,7 @@ import type { Prona } from "@/lib/pronat";
 
 import { FletaModale } from "./FletaModale";
 import { EtiketaEFotos, FotoEPrones } from "./FotoEPrones";
+import { HapCilesimet, lejaEMbyllur } from "./HapCilesimet";
 import { UrezaIcon, type IconName } from "./UrezaIcon";
 import { useToast } from "./ui/Toast";
 
@@ -23,6 +24,7 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
   const tx = tekstet.fotoFleta;
   const [duke, setDuke] = useState<"kamera" | "galeria" | "hiq" | null>(null);
   const [gabim, setGabim] = useState<string | null>(null);
+  const [teCilesimet, setTeCilesimet] = useState(false); // refused for good: only Settings can allow it
 
   function mbylle() {
     if (duke) return;
@@ -33,11 +35,15 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
   async function zgjidh(burimi: "kamera" | "galeria") {
     if (!prona || duke) return;
     setGabim(null);
+    setTeCilesimet(false);
     setDuke(burimi);
     const r = await zgjidhFotonEPrones(burimi);
     if (!r.ok) {
       setDuke(null);
-      if (!r.anuluar) setGabim(gabimi(tekstet, r.mesazh));
+      if (!r.anuluar) {
+        setGabim(gabimi(tekstet, r.mesazh));
+        if (burimi === "kamera") setTeCilesimet(await lejaEMbyllur("kamera"));
+      }
       return;
     }
     const g = await vendosFotonEPrones(prona.id, r.vlera.uri);
@@ -114,6 +120,7 @@ export function FotoEPronesFleta({ prona, mbyll }: { prona: Prona | null; mbyll:
               <Text style={styles.gabim}>{gabim}</Text>
             </View>
           ) : null}
+          {gabim && teCilesimet ? <HapCilesimet etiketa={tekstet.lejet.kameraEtiketa} /> : null}
 
           <View style={styles.fundi}>
             {prona.foto ? (

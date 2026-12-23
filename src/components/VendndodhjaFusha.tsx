@@ -7,6 +7,7 @@ import { gabimiIKoordinatave, koordinataNeTekst, lexoKoordinatat, type Koordinat
 import { KA_HARTE_REALE } from "@/lib/harta";
 import { merrVendndodhjen } from "@/lib/kapja";
 
+import { HapCilesimet, lejaEMbyllur } from "./HapCilesimet";
 import { UrezaIcon } from "./UrezaIcon";
 import { ZgjidhNeHarte } from "./ZgjidhNeHarte";
 
@@ -32,6 +33,7 @@ export function VendndodhjaFusha({
   const [provuar, setProvuar] = useState(false); // the text has been left once, so an error may show
   const [duke, setDuke] = useState(false);
   const [gabimiIPhone, setGabimiIPhone] = useState<string | null>(null);
+  const [teCilesimet, setTeCilesimet] = useState(false); // refused for good: only Settings can allow it
   const [saktesia, setSaktesia] = useState<number | null>(null);
   const [harta, setHarta] = useState(false);
 
@@ -58,10 +60,12 @@ export function VendndodhjaFusha({
     if (duke) return;
     setDuke(true);
     setGabimiIPhone(null);
+    setTeCilesimet(false);
     const p = await merrVendndodhjen();
     setDuke(false);
     if (!p.ok) {
       setGabimiIPhone(gabimi(tekstet, p.mesazh));
+      setTeCilesimet(await lejaEMbyllur("vendndodhja"));
       return;
     }
     const k = { lat: p.vlera.gjeresia, lng: p.vlera.gjatesia };
@@ -136,6 +140,7 @@ export function VendndodhjaFusha({
       </Pressable>
       <Text style={styles.ndihme}>{tx.imjaNdihme}</Text>
       {gabimiIPhone ? <Text style={styles.gabim}>{gabimiIPhone}</Text> : null}
+      {gabimiIPhone && teCilesimet ? <HapCilesimet etiketa={tekstet.lejet.vendndodhjaEtiketa} /> : null}
       {harta ? (
         <ZgjidhNeHarte fillimi={lexuar} afer={afer} onZgjidh={zgjedhurNeHarte} mbyll={() => setHarta(false)} />
       ) : null}
