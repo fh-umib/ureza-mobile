@@ -6,6 +6,7 @@ import { EkraniMeHero, useRevealOnFocus } from "@/components/EkraniMeHero";
 import { UrezaIcon } from "@/components/UrezaIcon";
 import { colors, font } from "@/constants/ureza";
 import { gabimi, useTekstet } from "@/i18n";
+import { mesazhiIGabimit, PA_LIDHJE } from "@/lib/lexo";
 import { useSesioni } from "@/lib/sesioni";
 import { supabase } from "@/lib/supabase";
 
@@ -13,8 +14,6 @@ import { supabase } from "@/lib/supabase";
 // kept in the `tasks` table. Row Level Security shows each user only their own tasks.
 type Statusi = "pending" | "completed";
 type Detyra = { id: string; title: string; location: string; status: Statusi };
-
-const PA_LIDHJE = "Nuk u lidh me serverin. Kontrollo internetin dhe provo përsëri.";
 
 export default function Detyrat() {
   const router = useRouter();
@@ -55,7 +54,7 @@ function Lista() {
         .select("id, title, location, status")
         .order("created_at", { ascending: false });
       if (error) {
-        setGabimNgarkimi(error.code ? error.message : PA_LIDHJE);
+        setGabimNgarkimi(mesazhiIGabimit(error));
         setDetyrat((d) => d ?? []);
         return;
       }
@@ -84,7 +83,7 @@ function Lista() {
       // the database gives the new row its id, owner and date
       const { error } = await supabase.from("tasks").insert({ title: t, location: v, status: "pending" });
       if (error) {
-        setMesazhi(error.code ? error.message : PA_LIDHJE);
+        setMesazhi(mesazhiIGabimit(error));
         return;
       }
       setTitulli("");
@@ -102,12 +101,17 @@ function Lista() {
     const tjeter: Statusi = d.status === "pending" ? "completed" : "pending";
     setMesazhi(null);
     setDetyrat((lista) => (lista ?? []).map((x) => (x.id === d.id ? { ...x, status: tjeter } : x)));
+    let arsyeja: string | null = null;
     try {
       const { data, error } = await supabase.from("tasks").update({ status: tjeter }).eq("id", d.id).select("id");
-      if (error || !data || data.length === 0) throw new Error(error?.message ?? tx.nukULejua);
-    } catch (e) {
+      if (error) arsyeja = mesazhiIGabimit(error);
+      else if (!data || data.length === 0) arsyeja = tx.nukULejua;
+    } catch {
+      arsyeja = PA_LIDHJE;
+    }
+    if (arsyeja) {
       setDetyrat((lista) => (lista ?? []).map((x) => (x.id === d.id ? { ...x, status: d.status } : x)));
-      setMesazhi(tx.nukURuajt(gabimi(tekstet, e instanceof Error && e.message ? e.message : PA_LIDHJE)));
+      setMesazhi(tx.nukURuajt(gabimi(tekstet, arsyeja)));
     }
   }
 

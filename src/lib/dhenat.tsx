@@ -387,15 +387,20 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
   // (without clearing what was added locally in demo mode).
   // The profile arrives after the first load, so a client's first load has no role yet: load again
   // once it is known to be a client, for the photos of their visits.
+  // The app opened without internet and the profile is here now: the connection is back, so load too
+  // (otherwise the lists stay on "not loaded" until a second "Provo përsëri").
   const roliParaprak = useRef(roli);
+  const burimiParaprak = useRef(burimiProfilit);
   useEffect(() => {
     roliRef.current = roli;
-    if (roliParaprak.current !== roli) {
-      const para = roliParaprak.current;
-      roliParaprak.current = roli;
-      if (para !== null || roli === "klient") void rifresko();
-    }
-  }, [roli, rifresko]);
+    const roliPara = roliParaprak.current;
+    const burimiPara = burimiParaprak.current;
+    roliParaprak.current = roli;
+    burimiParaprak.current = burimiProfilit;
+    const roliNdryshoi = roliPara !== roli && (roliPara !== null || roli === "klient");
+    const uRilidh = burimiPara === "pa_lidhje" && (burimiProfilit === "supabase" || burimiProfilit === "demo");
+    if (roliNdryshoi || uRilidh) void rifresko();
+  }, [roli, burimiProfilit, rifresko]);
 
   // Coming back to the app (e.g. after running a SQL file in Supabase) loads the data again.
   useEffect(() => {
