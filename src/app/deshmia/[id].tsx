@@ -124,7 +124,7 @@ export default function Deshmia() {
     if (!vizita || !mundetTeDergoje) return;
     setGabim(null);
     if (kontrolli && "gabim" in kontrolli) {
-      setGabim(kontrolli.gabim);
+      setGabim(gabimi(t, kontrolli.gabim));
       return;
     }
     if (raporti.burimi === "pa_lidhje") {
@@ -141,14 +141,14 @@ export default function Deshmia() {
       const ruajtur = await raporti.ruaj(kontrolli.raporti);
       if (ruajtur) {
         setDuke(false);
-        setGabim(ruajtur);
+        setGabim(gabimi(t, ruajtur));
         return;
       }
     }
     const mesazh = await dergoRaportin(vizita.id);
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(t, mesazh));
       return;
     }
     toast.sukses(x.uDergua);
@@ -235,7 +235,7 @@ export default function Deshmia() {
                 </Text>
               </Pressable>
 
-              {gabim ? <Text style={styles.gabim}>{gabimi(t, gabim)}</Text> : null}
+              {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
 
               <Pressable
                 style={({ pressed }) => [styles.primary, !mundetTeDergoje && styles.disabled, pressed && styles.shtypur]}
@@ -302,7 +302,7 @@ function KartaEPelqimit({
     const mesazh = await shenojPelqimin(vizita.id, pajtohet);
     setDuke(null);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(t, mesazh));
       return;
     }
     setNdrysho(false);
@@ -331,7 +331,7 @@ function KartaEPelqimit({
     <View style={[styles.karta, styles.kartaTani]}>
       <KokaEKartes nr={nr} titulli={x.pelqimiTitulli} gati={false} gjendja={x.paPyetur} />
       <Text style={styles.tekst}>{x.prezantohu}</Text>
-      {gabim ? <Text style={styles.gabim}>{gabimi(t, gabim)}</Text> : null}
+      {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
       <Pressable
         style={[styles.dytesorPlote, duke !== null && styles.disabled]}
         onPress={() => void shenoj(true)}
@@ -483,13 +483,13 @@ function KartaGps({ nr, tani, d, prona }: { nr: number; tani: boolean; d: Perdor
     setTeCilesimet(false);
     const k = await merrVendndodhjen();
     if (!k.ok) {
-      setGabim(k.mesazh);
-      setTeCilesimet(await lejaEMbyllur("vendndodhja"));
+      setGabim(gabimi(t, k.mesazh));
       setDuke(false);
+      setTeCilesimet(await lejaEMbyllur("vendndodhja"));
       return;
     }
     const mesazh = await d.ruajGps(k.vlera.gjeresia, k.vlera.gjatesia, k.vlera.saktesia);
-    if (mesazh) setGabim(mesazh);
+    if (mesazh) setGabim(gabimi(t, mesazh));
     setDuke(false);
   }
 
@@ -520,7 +520,7 @@ function KartaGps({ nr, tani, d, prona }: { nr: number; tani: boolean; d: Perdor
       {dobet ? (
         <Text style={styles.paralajmerim}>{x.dobet}</Text>
       ) : null}
-      {gabim ? <Text style={styles.gabim}>{gabimi(t, gabim)}</Text> : null}
+      {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
       {teCilesimet ? <HapCilesimet etiketa={t.lejet.vendndodhjaEtiketa} /> : null}
       <ButoniIHapit
         ikona="pin"
@@ -566,22 +566,20 @@ function KartaFoto({
     setTeCilesimet(false);
     const k = await bejFoto();
     if (!k.ok) {
-      if (!k.anuluar) {
-        setGabim(k.mesazh);
-        setTeCilesimet(await lejaEMbyllur("kamera"));
-      }
+      if (!k.anuluar) setGabim(gabimi(t, k.mesazh));
       setDuke(false);
+      setTeCilesimet(!k.anuluar && (await lejaEMbyllur("kamera")));
       return;
     }
     const mesazh = await d.shtoFoto(k.vlera.uri, k.vlera.mime);
-    if (mesazh) setGabim(mesazh);
+    if (mesazh) setGabim(gabimi(t, mesazh));
     setDuke(false);
   }
 
   async function hiq(foto: Deshmi) {
     setGabim(null);
     const mesazh = await d.fshiFoton(foto.id);
-    if (mesazh) setGabim(mesazh);
+    if (mesazh) setGabim(gabimi(t, mesazh));
   }
 
   return (
@@ -654,7 +652,7 @@ function KartaFoto({
         <UrezaIcon name="camera" size={16} color={colors.petrol} strokeWidth={2.2} />
         <Text style={styles.nen}>{x.vetemKamera}</Text>
       </View>
-      {gabim ? <Text style={styles.gabim}>{gabimi(t, gabim)}</Text> : null}
+      {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
       {teCilesimet ? <HapCilesimet etiketa={t.lejet.kameraEtiketa} /> : null}
     </View>
   );
@@ -703,7 +701,7 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
         setGabim(x.shumeIShkurter(MIN_ZE_SEKONDA));
       } else {
         const mesazh = await d.ruajZerin(uri, gjatesia, MIME_I_ZANIT);
-        if (mesazh) setGabim(mesazh);
+        if (mesazh) setGabim(gabimi(t, mesazh));
       }
     } catch {
       setGabim(x.nukURuajt);
@@ -743,7 +741,7 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
         <Text style={styles.tekst}>{x.zeriNdihme}</Text>
       )}
 
-      {gabim ? <Text style={styles.gabim}>{gabimi(t, gabim)}</Text> : null}
+      {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
       {teCilesimet ? <HapCilesimet etiketa={x.hapCilesimetEtiketa} /> : null}
 
       {regjistron ? (

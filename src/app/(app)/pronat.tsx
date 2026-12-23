@@ -24,7 +24,7 @@ import { useToast } from "@/components/ui/Toast";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIKartes } from "@/components/ui/Skeleti";
 import { colors, font } from "@/constants/ureza";
-import { gabimi, useTekstet } from "@/i18n";
+import { useTekstet } from "@/i18n";
 import { useDhenat, type RezultatiShtimit } from "@/lib/dhenat";
 import { gjejQytetin, type Koordinata } from "@/lib/gjeo";
 import type { Lloji, Prona } from "@/lib/pronat";
@@ -249,7 +249,7 @@ function ShtoPronen({
     const r = await shto(emri.trim(), vendi.trim(), lloji, k);
     setDuke(false);
     if (!r.ruajtur) {
-      setGabim(r.gabim ? gabimi(t, r.gabim) : null);
+      setGabim(r.gabim);
       return;
     }
     setEmri("");
@@ -259,7 +259,7 @@ function ShtoPronen({
     setTekstiIVendit("");
     mbyll();
     // saved, but the exact position was not (e.g. supabase/harta.sql has not been run)
-    if (r.gabim) toast.info(t.pronat.uRuajtPaVend(gabimi(t, r.gabim)));
+    if (r.gabim) toast.info(t.pronat.uRuajtPaVend(r.gabim));
     else toast.sukses(t.pronat.uShtua);
   }
 

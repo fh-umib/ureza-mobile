@@ -108,7 +108,7 @@ export default function DetajetEVizites() {
     const mesazh = await anuloVizite(vizita.id);
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(tx, mesazh));
       setKonfirmo(false);
       return;
     }
@@ -125,7 +125,7 @@ export default function DetajetEVizites() {
     const mesazh = await filloVizite(vizita.id);
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(tx, mesazh));
       return;
     }
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -227,7 +227,7 @@ export default function DetajetEVizites() {
 
           {eMiku && vizita.statusi === "pranuar" ? (
             <View style={styles.anulim}>
-              {gabim ? <Text style={styles.gabim}>{gabimi(tx, gabim)}</Text> : null}
+              {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
               <Pressable
                 style={[styles.primary, duke && styles.disabled]}
                 onPress={fillo}
@@ -264,7 +264,7 @@ export default function DetajetEVizites() {
 
           {vizita.statusi === "kerkuar" && !eMiku ? (
             <View style={styles.anulim}>
-              {gabim ? <Text style={styles.gabim}>{gabimi(tx, gabim)}</Text> : null}
+              {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
               {!konfirmo ? (
                 <Pressable style={styles.anuloButon} onPress={() => setKonfirmo(true)} accessibilityRole="button">
                   <Text style={styles.anuloText}>{tx.vizita.anuloKerkesen}</Text>
@@ -336,7 +336,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
     const mesazh = await pranoVizite(vizita.id);
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(tx, mesazh));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       return;
     }
@@ -455,7 +455,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
         )}
       </View>
 
-      {gabim ? <Text style={styles.gabim}>{gabimi(tx, gabim)}</Text> : null}
+      {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
 
       {/* strong yes, quiet no: the Miku should never accept by accident or hunt for the way out */}
       <Butoni

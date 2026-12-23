@@ -171,7 +171,7 @@ function Forma() {
     });
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(t, mesazh));
       return;
     }
     // now the client sees why: the push says when a Miku accepts and when the report is ready
@@ -468,7 +468,7 @@ function Forma() {
         />
       </View>
 
-      {gabim ? <Text style={styles.gabim}>{gabimi(t, gabim)}</Text> : null}
+      {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
 
       <Pressable
         style={[styles.primary, (duke || !pelqimi || !kushtet) && styles.disabled]}
