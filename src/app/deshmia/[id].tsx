@@ -21,7 +21,7 @@ import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIFaqes } from "@/components/ui/Skeleti";
 import { useToast } from "@/components/ui/Toast";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
-import { dataMeOre, useTekstet } from "@/i18n";
+import { dataMeOre, gabimi, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import { useDeshmite, type Deshmi, type PerdorimiIDeshmive } from "@/lib/deshmite";
 import { bejFoto, merrVendndodhjen } from "@/lib/kapja";
@@ -140,14 +140,14 @@ export default function Deshmia() {
       const ruajtur = await raporti.ruaj(kontrolli.raporti);
       if (ruajtur) {
         setDuke(false);
-        setGabim(ruajtur);
+        setGabim(gabimi(t, ruajtur));
         return;
       }
     }
     const mesazh = await dergoRaportin(vizita.id);
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(t, mesazh));
       return;
     }
     toast.sukses(x.uDergua);
@@ -301,7 +301,7 @@ function KartaEPelqimit({
     const mesazh = await shenojPelqimin(vizita.id, pajtohet);
     setDuke(null);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(t, mesazh));
       return;
     }
     setNdrysho(false);
@@ -469,7 +469,8 @@ function KokaEKartes({
 
 // 1 · The GPS position
 function KartaGps({ nr, tani, d, prona }: { nr: number; tani: boolean; d: PerdorimiIDeshmive; prona?: Prona }) {
-  const x = useTekstet().deshmia;
+  const t = useTekstet();
+  const x = t.deshmia;
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
   const gps = d.gps;
@@ -479,12 +480,12 @@ function KartaGps({ nr, tani, d, prona }: { nr: number; tani: boolean; d: Perdor
     setGabim(null);
     const k = await merrVendndodhjen();
     if (!k.ok) {
-      setGabim(k.mesazh);
+      setGabim(gabimi(t, k.mesazh));
       setDuke(false);
       return;
     }
     const mesazh = await d.ruajGps(k.vlera.gjeresia, k.vlera.gjatesia, k.vlera.saktesia);
-    if (mesazh) setGabim(mesazh);
+    if (mesazh) setGabim(gabimi(t, mesazh));
     setDuke(false);
   }
 
@@ -547,7 +548,8 @@ function KartaFoto({
   d: PerdorimiIDeshmive;
   lloji: Vizita["lloji"];
 }) {
-  const x = useTekstet().deshmia;
+  const t = useTekstet();
+  const x = t.deshmia;
   const SHEMBUJT = x.shembujt[lloji].map((teksti, i) => ({ teksti, ikona: IKONAT_E_SHEMBUJVE[lloji][i] }));
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
@@ -557,19 +559,19 @@ function KartaFoto({
     setGabim(null);
     const k = await bejFoto();
     if (!k.ok) {
-      if (!k.anuluar) setGabim(k.mesazh);
+      if (!k.anuluar) setGabim(gabimi(t, k.mesazh));
       setDuke(false);
       return;
     }
     const mesazh = await d.shtoFoto(k.vlera.uri, k.vlera.mime);
-    if (mesazh) setGabim(mesazh);
+    if (mesazh) setGabim(gabimi(t, mesazh));
     setDuke(false);
   }
 
   async function hiq(foto: Deshmi) {
     setGabim(null);
     const mesazh = await d.fshiFoton(foto.id);
-    if (mesazh) setGabim(mesazh);
+    if (mesazh) setGabim(gabimi(t, mesazh));
   }
 
   return (
@@ -649,7 +651,8 @@ function KartaFoto({
 
 // 3 · The voice note
 function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDeshmive }) {
-  const x = useTekstet().deshmia;
+  const t = useTekstet();
+  const x = t.deshmia;
   const regjistruesi = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const gjendja = useAudioRecorderState(regjistruesi, 250);
   const [duke, setDuke] = useState(false); // saving
@@ -689,7 +692,7 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
         setGabim(x.shumeIShkurter(MIN_ZE_SEKONDA));
       } else {
         const mesazh = await d.ruajZerin(uri, gjatesia, MIME_I_ZANIT);
-        if (mesazh) setGabim(mesazh);
+        if (mesazh) setGabim(gabimi(t, mesazh));
       }
     } catch {
       setGabim(x.nukURuajt);

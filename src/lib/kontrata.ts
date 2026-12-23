@@ -18,7 +18,7 @@ import {
   ndarjaECmimit,
   type LlojiIPaketes,
 } from "./kushtet";
-import { lexo } from "./lexo";
+import { lexo, mesazhiIGabimit } from "./lexo";
 import { useSesioni } from "./sesioni";
 import { supabase } from "./supabase";
 import { dataEPlote, dataMeOre, titulliIVizites, type LlojiVizites } from "./vizitat";
@@ -110,7 +110,7 @@ export function useProfiliIPunes(): {
             return "Profili i punës kërkon supabase/besimi.sql në Supabase.";
           }
           if (error.code === "23514") return "Kontrollo emrin e biznesit (2–80 shkronja) dhe numrin e biznesit (6–12 shifra).";
-          return error.code ? error.message : "Nuk u lidh me serverin. Provo përsëri.";
+          return mesazhiIGabimit(error);
         }
         setGjendja({ uid, profili: p, gati: true });
         return null;
@@ -179,7 +179,7 @@ export function useTeDhenatPersonale(): {
           if (error.code === "23514") {
             return "Kontrollo të dhënat: shteti 2–60 shkronja, adresa 5–150, numri personal 10 shifra.";
           }
-          return error.code ? error.message : "Nuk u lidh me serverin. Provo përsëri.";
+          return mesazhiIGabimit(error);
         }
         setGjendja({ uid, dhenat: t, gati: true });
         return null;

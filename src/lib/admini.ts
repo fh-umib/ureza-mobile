@@ -1,7 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 
-import { PA_LIDHJE, lexo } from "./lexo";
+import { PA_LIDHJE, lexo, mesazhiIGabimit } from "./lexo";
 import { useSesioni } from "./sesioni";
 import { supabase } from "./supabase";
 import type { LlojiVizites, Statusi } from "./vizitat";
@@ -142,7 +142,7 @@ export function usePaneliIAdminit() {
       const { data, error } = await supabase.rpc("verifiko_mikun", { mid: id, verifikuar });
       if (error) {
         if (error.code === "PGRST202" || error.code === "42883") return MUNGON_ADMINI_SQL;
-        return error.code ? error.message : PA_LIDHJE;
+        return mesazhiIGabimit(error);
       }
       const koha = typeof data === "string" ? data : null;
       // (the dashboard counts the verified Mikus from this list, so it follows at once)

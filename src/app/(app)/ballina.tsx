@@ -32,6 +32,7 @@ function vizitaERadhes(vizitat: Vizita[]): Vizita | null {
 
 // One sentence under the steps of the last visit: what is happening now.
 function caNdodh(t: Tekstet, v: Vizita): string {
+  if (v.statusi === "kundershtuar" && v.shqyrtuarAt && v.vendimiAdminit) return t.ballina.adminiVendosi(t.vendimet[v.vendimiAdminit]);
   return t.ballina.caNdodh[v.statusi](v.mikuEmri ?? null);
 }
 

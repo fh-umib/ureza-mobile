@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import type { IconName } from "@/components/UrezaIcon";
 
 import { CMIMI_EURO, PJESA_E_MIKUT, pjesaEMikut } from "./kushtet";
-import { PA_LIDHJE, lexo } from "./lexo";
+import { PA_LIDHJE, lexo, mesazhiIGabimit } from "./lexo";
 import { pagesaEVizites, type Marrje } from "./puna";
 import { supabase } from "./supabase";
 import type { LlojiVizites, Statusi, VendimiAdminit } from "./vizitat";
@@ -211,7 +211,7 @@ type RreshtVizite = {
 function mesazhi(kodi: string | undefined, teksti: string | undefined): string {
   if (kodi === "PGRST202" || kodi === "PGRST205" || kodi === "42P01" || kodi === "42883") return MUNGON_PAGESAT_SQL;
   if (kodi === "42501") return "Vetëm admini i sheh dhe i shënon pagesat.";
-  return kodi ? (teksti ?? PA_LIDHJE) : PA_LIDHJE;
+  return mesazhiIGabimit({ code: kodi, message: teksti ?? "" });
 }
 
 export type BurimiIPagesave = "duke_ngarkuar" | "supabase" | "mungon" | "pa_lidhje";

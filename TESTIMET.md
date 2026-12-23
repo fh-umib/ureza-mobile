@@ -162,6 +162,18 @@ In total: 17 clients (10 on iPhone, 7 on Samsung) and 3 of the 5 Miku accounts. 
    **Fixed on 12 Dec without a new build:** we ran the new `deshmia_e_plote()` in Supabase (check: `zeri_opsional`) and sent U2 the latest APK, which takes updates by itself. **Lesson:** after changing a rule in a `.sql` file, run it in Supabase the same day; and every tester must have the APK with the update channel.
 5. **The microphone permission was refused on U2's phone** ("Urëza nuk e ka lejen për mikrofonin"). With the voice note optional this no longer blocks a visit; the real cause was found on 21 December (#31): the build itself left the microphone permission out (`expo-image-picker` with `microphonePermission: false`), so no setting on the phone could turn it on. It is fixed in the code and reaches the testers with the next APK.
 
+### The three worst findings, and their fixes
+
+What stopped a tester completely, and the commit that fixed it.
+
+| # | What happened | Who | Fix |
+|---|---|---|---|
+| 1 | The report could not be sent without a voice note, so a finished visit stayed stuck | U2, Samsung | [`554c73a`](https://github.com/fh-umib/ureza-mobile/commit/554c73a): GPS and one photo are enough, in the app and in the server's rule |
+| 2 | The microphone never worked in the installed app: the build itself left its permission out | U2, Samsung | [`af0ba4b`](https://github.com/fh-umib/ureza-mobile/commit/af0ba4b): the permission is back; [`3a432d0`](https://github.com/fh-umib/ureza-mobile/commit/3a432d0): a button opens the phone's settings when it was refused |
+| 3 | iPhone testers could not open the app at all ("403" in Expo Go) | iPhone testers; U4 confirmed the fix | [`1eb0b41`](https://github.com/fh-umib/ureza-mobile/commit/1eb0b41): the project moved to an Expo organization where testers are invited |
+
+Fixes 1 and 3 already reached the testers. Fix 2 is in the code and in the newest APK, but the Samsung testers still have the older one.
+
 ### Limits of this test (so far)
 
 - Most testers know the team or each other, and several clients are the family of a Miku who visits them: the feedback is likely kinder than a stranger's, and it does not yet show demand from people who do not know us.
@@ -175,6 +187,36 @@ To be added here, as sent and with the name removed, when each tester writes bac
 
 ---
 
+## Robustness check — 2026-12-23
+
+**Goal (the professor's third criterion):** without internet, with refused permissions and with empty or wrong fields, the app says what happened and does not crash.  
+**How:** our own check, not a real user. An Android 15 emulator, a release build of the app, a test copy of the database and fictional data only.
+
+| Tried | What the app did |
+|---|---|
+| Sign in with a wrong email or password | Says that the email or password is wrong |
+| Sign in without internet | "Nuk ka lidhje me internetin." |
+| Open the app without internet, already signed in | Says it could not reach the server, with the button "Provo përsëri" |
+| Send a visit request with empty fields | The button stays off and the missing part is named |
+| Send a request without internet | Says it was not sent, saves nothing and keeps everything that was written |
+| Refuse GPS, camera and microphone | Each one is explained; the visit cannot be sent without GPS and a photo |
+| Take the GPS without internet | Nothing is saved silently: a message, then the next try works |
+| Dispute a report without a reason | Asks for at least 10 characters |
+| The admin closes a dispute with nothing chosen, then without internet | Asks for a decision; then says it was not sent, and the next try works |
+
+**Crashes: 0.** The whole dispute path worked, from the client's reason to the admin's decision, seen by the client. It still has to be tried by a real tester.
+
+What we found and what happened with it:
+
+- **Technical errors of the server appeared in English** (for example "duplicate key value violates unique constraint"). Fixed: people now read a clear sentence in Albanian, German or English.
+- **After the admin's decision, the home screen still said that the admin is reviewing the case.** Fixed: it now shows the decision.
+- **Without internet, a signed-in user sees the title "Kush je ti?"** above the message about the connection. Open ([#38](https://github.com/fh-umib/ureza-mobile/issues/38)).
+- **GPS and camera have no button to the phone's settings after a refusal**; the microphone has one. Open ([#38](https://github.com/fh-umib/ureza-mobile/issues/38)).
+
+Not covered here: iPhone, a slow connection, and sending a photo when the connection drops halfway.
+
+---
+
 ## AI Usage Declaration
 
 -- AI: po — Claude helped organize U1's feedback into this record, compared it with the app's state in U1's screenshots, and added Urëza's signature to the contract PDF at Flutura's request.
@@ -182,3 +224,5 @@ To be added here, as sent and with the name removed, when each tester writes bac
 -- AI: po — for Test 2, Claude invited the iPhone testers in the Expo organization at Flutura's request, found why U2 could not send without a voice note (old APK and the rule not yet run in Supabase), and wrote this record from what we saw; the numbers per client come from the admin panel's screenshots of 16 December.
 
 -- Team contribution: we ran the test (Miku and Admin), U1 wrote the feedback, and we decided what to keep. AI did not invent tester statements.
+
+-- AI: po — Claude ran the robustness check of 23 December on an emulator, fixed two of the findings and wrote the table of the three worst findings from this diary.

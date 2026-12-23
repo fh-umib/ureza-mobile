@@ -107,6 +107,7 @@ export const sq = {
       { titulli: "Miku shkon", teksti: "GPS, foto dhe zë" },
       { titulli: "Ti vendos", teksti: "Miraton raportin" },
     ],
+    adminiVendosi: (vendimi: string) => `Admini vendosi: ${vendimi}.`,
     caNdodh: {
       kerkuar: () => "Kërkesa u dërgua. Pret që një Miku ta pranojë.",
       pranuar: (miku: string | null) => (miku ? `${miku} e pranoi kërkesën.` : "Një Miku e pranoi kërkesën."),

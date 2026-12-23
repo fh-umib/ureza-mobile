@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 
-import { PA_LIDHJE, lexo, type Lexim } from "./lexo";
+import { PA_LIDHJE, lexo, mesazhiIGabimit, type Lexim } from "./lexo";
 import { useSesioni } from "./sesioni";
 import { supabase } from "./supabase";
 
@@ -150,10 +150,8 @@ function ruajCilesimetLokal(uid: string, c: Cilesimet) {
 
 // The messages of the database, in Albanian where the app knows what went wrong.
 function gabimiNgaServeri(error: { code?: string; message: string }): string {
-  if (!error.code) return PA_LIDHJE;
   if (error.code === "23514") return "Serveri nuk i pranoi të dhënat. Kontrollo emrin dhe numrin e telefonit.";
-  if (error.code === "42501") return "Nuk ke të drejtë ta ndryshosh këtë.";
-  return error.message;
+  return mesazhiIGabimit(error);
 }
 
 const ProfiliContext = createContext<Konteksti | null>(null);
@@ -270,7 +268,7 @@ export function ProfiliProvider({ children }: { children: ReactNode }) {
         const { data, error } = ekziston
           ? await supabase.from("profiles").update({ emri, roli }).eq("id", uid).select("emri, roli")
           : await supabase.from("profiles").insert({ id: uid, emri, roli }).select("emri, roli");
-        if (error) return error.code ? error.message : PA_LIDHJE;
+        if (error) return mesazhiIGabimit(error);
         const rreshti = (data as Rresht[] | null)?.[0];
         if (!rreshti) return "Profili nuk u ruajt. Provo përsëri.";
         setProfili(rreshti);
