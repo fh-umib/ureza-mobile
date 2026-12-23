@@ -11,7 +11,7 @@ import {
 import { AppState } from "react-native";
 
 import type { Koordinata } from "./gjeo";
-import { PA_LIDHJE, lexo } from "./lexo";
+import { PA_LIDHJE, lexo, mesazhiIGabimit } from "./lexo";
 import { KONTRATA_VERSIONI } from "./kontrata";
 import { CMIMI_EURO, KUSHTET_VERSIONI, cmimiIVizites, type LlojiIPaketes } from "./kushtet";
 import { PRONAT_DEMO, type Lloji, type Prona } from "./pronat";
@@ -424,7 +424,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
         });
         if (error) {
           if (error.code === "PGRST202" || error.code === "42883") return MUNGON_VENDI;
-          return error.code ? error.message : PA_LIDHJE;
+          return mesazhiIGabimit(error);
         }
         setPronat((p) => p.map(ndrysho));
         return null;
@@ -452,7 +452,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
       try {
         if (uri === null) {
           const { error } = await supabase.from("pronat_foto").delete().eq("prona_id", pronaId);
-          if (error) return mungon(error.code, error.message) ? MUNGON_FOTOJA : error.code ? error.message : PA_LIDHJE;
+          if (error) return mungon(error.code, error.message) ? MUNGON_FOTOJA : mesazhiIGabimit(error);
           if (eVjetra) await supabase.storage.from(BUCKET_PRONAT).remove([eVjetra]);
           setPronat((p) => p.map((x) => (x.id === pronaId ? { ...x, foto: null, fotoRruga: null } : x)));
           return null;
@@ -471,7 +471,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           (ndryshimi.data.length === 0 ? (await supabase.from("pronat_foto").insert({ prona_id: pronaId, rruga })).error : null);
         if (error) {
           await supabase.storage.from(BUCKET_PRONAT).remove([rruga]); // no orphan file
-          return mungon(error.code, error.message) ? MUNGON_FOTOJA : error.code ? error.message : PA_LIDHJE;
+          return mungon(error.code, error.message) ? MUNGON_FOTOJA : mesazhiIGabimit(error);
         }
         if (eVjetra && eVjetra !== rruga) await supabase.storage.from(BUCKET_PRONAT).remove([eVjetra]);
         const lidhja = (await lidhjetEFotove([{ prona_id: pronaId, rruga }])).get(pronaId);
@@ -499,7 +499,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           .insert({ emri, vendi, lloji })
           .select(SHTYLLAT_PRONA)
           .single();
-        if (error) return { gabim: error.code ? error.message : PA_LIDHJE, ruajtur: false };
+        if (error) return { gabim: mesazhiIGabimit(error), ruajtur: false };
         if (!data) return { gabim: "Nuk u ruajt prona.", ruajtur: false };
         const prona: Prona = { ...(data as RreshtProne), koordinatat: null };
         setPronat((p) => [...p, prona]);
@@ -568,7 +568,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           });
           if (error) {
             if (error.code === "PGRST202" || error.code === "42883") return MUNGON_PAKETA;
-            return error.code ? error.message : PA_LIDHJE;
+            return mesazhiIGabimit(error);
           }
           await rifresko();
           return null;
@@ -598,7 +598,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
         // without the consent columns (the consent was still asked on screen)
         if (pergjigja.error?.code === "42703" || pergjigja.error?.code === "PGRST204") pergjigja = await dergo(false);
         const { data, error } = pergjigja;
-        if (error) return error.code ? error.message : PA_LIDHJE;
+        if (error) return mesazhiIGabimit(error);
         if (!data) return "Nuk u dërgua kërkesa.";
         setVizitat((v) => rendit([...v, ngaRreshti(data as unknown as RreshtVizite)]));
         setBurimiVizitat("supabase");
@@ -620,7 +620,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
       }
       try {
         const { data, error } = await supabase.from("vizitat").delete().eq("id", id).select("id");
-        if (error) return error.code ? error.message : PA_LIDHJE;
+        if (error) return mesazhiIGabimit(error);
         if (!data || data.length === 0) return "Kërkesa nuk mund të anulohet më (ndoshta një Miku e ka pranuar).";
         setVizitat((v) => v.filter((x) => x.id !== id));
         return null;
@@ -662,7 +662,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
         // "column does not exist": besimi.sql has not been run yet, so accept without the contract columns
         if (pergjigja.error?.code === "42703" || pergjigja.error?.code === "PGRST204") pergjigja = await pranoje(false);
         const { data, error } = pergjigja;
-        if (error) return error.code ? error.message : PA_LIDHJE;
+        if (error) return mesazhiIGabimit(error);
         const rreshti = (data as unknown as RreshtVizite[] | null)?.[0];
         if (!rreshti) {
           // somebody else took it, or the client cancelled it: show the list as it is now
@@ -710,7 +710,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           .eq("statusi", nga)
           .eq("miku_id", uid)
           .select(shtyllatEVizitave(niveliShtyllave.current));
-        if (error) return error.code === "42501" ? refuzuar : error.code ? error.message : PA_LIDHJE;
+        if (error) return error.code === "42501" ? refuzuar : mesazhiIGabimit(error);
         const rreshti = (data as unknown as RreshtVizite[] | null)?.[0];
         if (!rreshti) {
           void rifresko();
@@ -776,7 +776,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
             void rifresko();
             return "Ky raport nuk është më gati për vendim. Rifreskova listën.";
           }
-          return error.code ? error.message : PA_LIDHJE;
+          return mesazhiIGabimit(error);
         }
         setVizitat((v) => v.map(ndrysho));
         void rifresko(); // takes the server's time of the decision
@@ -810,7 +810,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
             void rifresko();
             return "Ky rast nuk pret më shqyrtim: ndoshta u shqyrtua tashmë. Rifreskova listën.";
           }
-          return error.code ? error.message : PA_LIDHJE;
+          return mesazhiIGabimit(error);
         }
         const tani = new Date().toISOString();
         setVizitat((v) =>
@@ -850,7 +850,7 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
             void rifresko();
             return "Kjo vizitë nuk po bëhet më nga ti. Rifreskova listën.";
           }
-          return error.code ? error.message : PA_LIDHJE;
+          return mesazhiIGabimit(error);
         }
         setVizitat((v) => v.map(ndrysho));
         void rifresko(); // takes the server's time

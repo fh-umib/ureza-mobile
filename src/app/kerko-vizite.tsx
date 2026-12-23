@@ -10,7 +10,7 @@ import { UrezaIcon } from "@/components/UrezaIcon";
 import { Fusha } from "@/components/ui/Fusha";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
-import { dataEPlote, dataShkurt, useTekstet } from "@/i18n";
+import { dataEPlote, dataShkurt, gabimi, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import { kerkoLejen } from "@/lib/pajisja";
 import {
@@ -171,7 +171,7 @@ function Forma() {
     });
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(t, mesazh));
       return;
     }
     // now the client sees why: the push says when a Miku accepts and when the report is ready

@@ -28,7 +28,7 @@ import { kaBisede } from "@/lib/biseda";
 import { useNiveliIMikut } from "@/lib/niveli";
 import { DEKLARATA_E_MIKUT, useKontrata, useProfiliIPunes } from "@/lib/kontrata";
 import { pjesaEMikut } from "@/lib/kushtet";
-import { dataEPlote, dataShkurt, ditaRelative, useTekstet } from "@/i18n";
+import { dataEPlote, dataShkurt, ditaRelative, gabimi, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import { kerkoLejen } from "@/lib/pajisja";
 import { useProfili } from "@/lib/profili";
@@ -108,7 +108,7 @@ export default function DetajetEVizites() {
     const mesazh = await anuloVizite(vizita.id);
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(tx, mesazh));
       setKonfirmo(false);
       return;
     }
@@ -125,7 +125,7 @@ export default function DetajetEVizites() {
     const mesazh = await filloVizite(vizita.id);
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(tx, mesazh));
       return;
     }
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -336,7 +336,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
     const mesazh = await pranoVizite(vizita.id);
     setDuke(false);
     if (mesazh) {
-      setGabim(mesazh);
+      setGabim(gabimi(tx, mesazh));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       return;
     }

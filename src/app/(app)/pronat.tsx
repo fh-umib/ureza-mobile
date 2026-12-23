@@ -24,7 +24,8 @@ import { useToast } from "@/components/ui/Toast";
 import { GjendjaBosh } from "@/components/ui/GjendjaBosh";
 import { SkeletiIKartes } from "@/components/ui/Skeleti";
 import { colors, font } from "@/constants/ureza";
-import { useTekstet } from "@/i18n";
+import { gabimi, useTekstet } from "@/i18n";
+import { GABIM_SERVERI } from "@/lib/lexo";
 import { useDhenat, type RezultatiShtimit } from "@/lib/dhenat";
 import { gjejQytetin, type Koordinata } from "@/lib/gjeo";
 import type { Lloji, Prona } from "@/lib/pronat";
@@ -249,7 +250,7 @@ function ShtoPronen({
     const r = await shto(emri.trim(), vendi.trim(), lloji, k);
     setDuke(false);
     if (!r.ruajtur) {
-      setGabim(r.gabim);
+      setGabim(gabimi(t, r.gabim ?? GABIM_SERVERI));
       return;
     }
     setEmri("");

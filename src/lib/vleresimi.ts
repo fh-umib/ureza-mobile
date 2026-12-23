@@ -1,7 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { PA_LIDHJE, lexo } from "./lexo";
+import { PA_LIDHJE, lexo, mesazhiIGabimit } from "./lexo";
 import { supabase } from "./supabase";
 
 // The client's rating of the Miku after approving a visit (supabase/vleresimi.sql): 1 to 5 stars
@@ -108,7 +108,7 @@ export function useVleresimiIVizites(vizitaId: string, aktiv: boolean) {
         });
         if (error) {
           if (error.code === "PGRST202" || error.code === "42883") return MUNGON_VLERESIMI_SQL;
-          return error.code ? error.message : PA_LIDHJE;
+          return mesazhiIGabimit(error);
         }
         setVleresimi({ vizitaId, yjet, komenti: teksti === "" ? null : teksti, krijuarAt: String(data ?? new Date().toISOString()) });
         return null;

@@ -1,7 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
-import { PA_LIDHJE, lexo } from "./lexo";
+import { PA_LIDHJE, lexo, mesazhiIGabimit } from "./lexo";
 import { supabase } from "./supabase";
 
 // The owner's standing instructions for a property (supabase/udhezimet.sql; the idea from the US
@@ -147,7 +147,7 @@ export async function vendosUdhezimet(pronaId: string, u: UdhezimetEPrones): Pro
     });
     if (!error) return null;
     if (error.code === "PGRST202" || error.code === "42883") return MUNGON_SQL;
-    return error.code ? error.message : PA_LIDHJE;
+    return mesazhiIGabimit(error);
   } catch {
     return PA_LIDHJE;
   }

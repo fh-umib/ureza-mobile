@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from "react";
 
 import type { IconName } from "@/components/UrezaIcon";
 
-import { PA_LIDHJE, lexo } from "./lexo";
+import { PA_LIDHJE, lexo, mesazhiIGabimit as ngaServeri } from "./lexo";
 import { supabase } from "./supabase";
 
 // The feedback of the people who test the prototype (supabase/testimet.sql, TESTIMET.md), which
@@ -105,7 +105,7 @@ function mesazhiIGabimit(kodi: string | undefined, mesazhi: string): string {
   if (kodi === "42501") return "Vetëm admini e shkruan dhe e ndjek feedback-un.";
   if (kodi === "23505") return "Ky kod u përdor ndërkohë. Rifresko listën dhe provo përsëri.";
   if (kodi === "23514") return "Kontrollo fushat: teksti ka të paktën 10 shkronja, pajisja 2 deri në 60.";
-  return kodi ? mesazhi : PA_LIDHJE;
+  return ngaServeri({ code: kodi, message: mesazhi });
 }
 
 export function useTestimet() {

@@ -18,7 +18,7 @@ import { LLOJET_E_MIKUT, useProfiliIPunes } from "@/lib/kontrata";
 import { mbledhTeDhenat, ndajTeDhenat } from "@/lib/eksporti";
 import { gjendjaELejes, hapCilesimetETelefonit, kerkoLejen, type GjendjaELejes } from "@/lib/pajisja";
 import { hapatEProfilit, plotesimi } from "@/lib/plotesimi";
-import { dataMeOre, dataShkurt, tekstetPer, useTekstet } from "@/i18n";
+import { dataMeOre, dataShkurt, gabimi, tekstetPer, useTekstet } from "@/i18n";
 import { GJUHET, useProfili, type Gjuha, type Ndryshimet } from "@/lib/profili";
 import { dil, useSesioni } from "@/lib/sesioni";
 import { gabimiITelefonit, pastroTelefonin, TELEFONI_MAX } from "@/lib/telefoni";
@@ -756,12 +756,12 @@ function KartaEPrivatesise() {
     const r = await mbledhTeDhenat({ id: perdoruesi.id, email: perdoruesi.email ?? null });
     if (!r.ok) {
       setDuke(false);
-      setGabimShkarkimi(r.mesazh);
+      setGabimShkarkimi(gabimi(t, r.mesazh));
       return;
     }
     const gabim = await ndajTeDhenat(r.tekst);
     setDuke(false);
-    if (gabim) setGabimShkarkimi(gabim);
+    if (gabim) setGabimShkarkimi(gabimi(t, gabim));
   }
 
   async function dergoKerkesen(kerkuar: boolean) {
@@ -771,7 +771,7 @@ function KartaEPrivatesise() {
     const gabim = await kerkoFshirjen(kerkuar);
     setDukeFshirja(false);
     if (gabim) {
-      setGabimFshirja(gabim);
+      setGabimFshirja(gabimi(t, gabim));
       return;
     }
     setKonfirmim(false);

@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { UrezaIcon } from "@/components/UrezaIcon";
 import { Yjet } from "@/components/Yjet";
 import { colors, font } from "@/constants/ureza";
-import { dataMeOre, useTekstet } from "@/i18n";
+import { dataMeOre, gabimi, useTekstet } from "@/i18n";
 import { KOMENTI_MAKS, useVleresimiIVizites } from "@/lib/vleresimi";
 import type { Vizita } from "@/lib/vizitat";
 
@@ -45,7 +45,7 @@ export function VleresoMikun({ vizita }: { vizita: Vizita }) {
     const g = await vlereso(yjet, komenti);
     setDuke(false);
     if (g) {
-      setGabim(g);
+      setGabim(gabimi(t, g));
       return;
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
