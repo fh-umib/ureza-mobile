@@ -2,10 +2,11 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
+import { dataMeOre, gabimi, useTekstet } from "@/i18n";
 import { useDeshmite } from "@/lib/deshmite";
 import { useDhenat } from "@/lib/dhenat";
 import { AFATI_KUNDERSHTIMIT_ORE } from "@/lib/kushtet";
-import { afatiIKundershtimit, dataMeOre, kohezgjatjaNeTekst, oraNeTekst, type Vizita } from "@/lib/vizitat";
+import { afatiIKundershtimit, kohezgjatjaNeTekst, oraNeTekst, type Vizita } from "@/lib/vizitat";
 
 import { useRevealOnFocus } from "./EkraniMeHero";
 import { GpsKrahasimi } from "./GpsKrahasimi";
@@ -30,18 +31,19 @@ function Chip({ icon, tekst }: { icon: IconName; tekst: string }) {
 
 // What the Miku sent: the time of the GPS position, the number of photos, the length of the voice note.
 export function PermbledhjaERaportit({ vizita, onShikoDeshmite }: { vizita: Vizita; onShikoDeshmite: () => void }) {
+  const t = useTekstet();
+  const tx = t.vendimi;
   const d = useDeshmite(vizita.id, false);
   const { pronat } = useDhenat();
   const prona = pronat.find((p) => p.id === vizita.pronaId);
-  const emri = vizita.mikuEmri ?? "Miku";
+  const emri = vizita.mikuEmri ?? t.vizita.miku;
   const gjetur = d.burimi === "supabase" || d.burimi === "lokal";
 
   return (
     <View style={styles.karta}>
-      <Text style={styles.titulli}>Çka dërgoi {emri}</Text>
+      <Text style={styles.titulli}>{tx.caDergoi(emri)}</Text>
       <Text style={styles.tekst}>
-        {vizita.derguarAt ? `${emri} i dërgoi këto dëshmi më ${dataMeOre(vizita.derguarAt)}.` : `${emri} i dërgoi këto dëshmi.`}{" "}
-        Shikoji dhe vendos nëse vizita u krye siç e kërkove.
+        {tx.derguar(emri, vizita.derguarAt ? dataMeOre(t, vizita.derguarAt) : null)} {tx.shikoji}
       </Text>
       {gjetur ? (
         <View style={styles.chips}>
@@ -49,12 +51,12 @@ export function PermbledhjaERaportit({ vizita, onShikoDeshmite }: { vizita: Vizi
             <Chip icon="pin" tekst={`GPS ±${Math.round(d.gps.saktesia ?? 0)} m · ${oraNeTekst(d.gps.koha)}`} />
           ) : null}
           <GpsKrahasimi gps={d.gps} prona={prona} />
-          {d.fotot.length > 0 ? <Chip icon="camera" tekst={`${d.fotot.length} foto`} /> : null}
-          {d.zeri ? <Chip icon="mic" tekst={`Zë ${kohezgjatjaNeTekst(d.zeri.kohezgjatja ?? 0)}`} /> : null}
+          {d.fotot.length > 0 ? <Chip icon="camera" tekst={tx.foto(d.fotot.length)} /> : null}
+          {d.zeri ? <Chip icon="mic" tekst={tx.ze(kohezgjatjaNeTekst(d.zeri.kohezgjatja ?? 0))} /> : null}
         </View>
       ) : null}
       <Pressable style={styles.lidhje} onPress={onShikoDeshmite} accessibilityRole="button">
-        <Text style={styles.lidhjeText}>Shiko dëshmitë</Text>
+        <Text style={styles.lidhjeText}>{tx.shikoDeshmite}</Text>
         <UrezaIcon name="chevron" size={18} color={colors.petrol} strokeWidth={2.6} />
       </Pressable>
     </View>
@@ -64,6 +66,8 @@ export function PermbledhjaERaportit({ vizita, onShikoDeshmite }: { vizita: Vizi
 // The decision: two buttons while the report waits, the outcome once the client has decided.
 // `admin` words the dispute card for the admin who reviews it ("Kundërshtimi i klientit").
 export function VendimiIRaportit({ vizita, admin = false }: { vizita: Vizita; admin?: boolean }) {
+  const t = useTekstet();
+  const tx = t.vendimi;
   const { vendosRaportin } = useDhenat();
   const revealSoon = useRevealOnFocus();
   const [paneli, setPaneli] = useState<"mirato" | "kundershto" | null>(null);
@@ -79,10 +83,10 @@ export function VendimiIRaportit({ vizita, admin = false }: { vizita: Vizita; ad
       <View style={[styles.karta, styles.miratuar]}>
         <View style={styles.rreshtIkone}>
           <UrezaIcon name="check" size={22} color={colors.ok} strokeWidth={2.6} />
-          <Text style={[styles.titulli, styles.miratuarTitulli]}>Raporti u miratua</Text>
+          <Text style={[styles.titulli, styles.miratuarTitulli]}>{tx.uMiratua}</Text>
         </View>
         <Text style={styles.miratuarTekst}>
-          Ti e miratove këtë raport{vizita.vendosurAt ? ` më ${dataMeOre(vizita.vendosurAt)}` : ""}. Vizita është e mbyllur.
+          {tx.keMiratuar(vizita.vendosurAt ? dataMeOre(t, vizita.vendosurAt) : null)}
         </Text>
       </View>
     );
@@ -94,13 +98,13 @@ export function VendimiIRaportit({ vizita, admin = false }: { vizita: Vizita; ad
         <View style={styles.rreshtIkone}>
           <UrezaIcon name="warning" size={22} color={KUNDERSHTO} strokeWidth={2.4} />
           <Text style={[styles.titulli, styles.kundershtuarTitulli]}>
-            {admin ? "Kundërshtimi i klientit" : "Kundërshtimi yt"}
+            {admin ? tx.kundershtimiIKlientit : tx.kundershtimiYt}
           </Text>
         </View>
         {vizita.arsyeja ? <Text style={styles.arsyeja}>“{vizita.arsyeja}”</Text> : null}
         <Text style={styles.kundershtuarTekst}>
-          {vizita.vendosurAt ? `Dërguar më ${dataMeOre(vizita.vendosurAt)}. ` : ""}
-          {vizita.shqyrtuarAt ? "" : admin ? "Rasti pret vendimin tënd." : "Një admin e shqyrton rastin."}
+          {vizita.vendosurAt ? `${tx.derguarMe(dataMeOre(t, vizita.vendosurAt))} ` : ""}
+          {vizita.shqyrtuarAt ? "" : admin ? tx.pretVendimin : tx.adminiShqyrton}
         </Text>
       </View>
     );
@@ -114,7 +118,7 @@ export function VendimiIRaportit({ vizita, admin = false }: { vizita: Vizita; ad
   async function vendos(miratuar: boolean) {
     if (duke) return;
     if (!miratuar && arsyeja.trim().length < ARSYEJA_MIN) {
-      setGabim(`Shkruaj të paktën ${ARSYEJA_MIN} shkronja: çka mungon ose nuk të duket në rregull.`);
+      setGabim(tx.shkruajArsyen(ARSYEJA_MIN));
       return;
     }
     setDuke(true);
@@ -137,51 +141,51 @@ export function VendimiIRaportit({ vizita, admin = false }: { vizita: Vizita; ad
 
   return (
     <View style={styles.vendim}>
-      {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
+      {gabim ? <Text style={styles.gabim}>{gabimi(t, gabim)}</Text> : null}
 
       {paneli === null ? (
         <>
           <Pressable style={styles.miratoButon} onPress={() => hap("mirato")} accessibilityRole="button">
-            <Text style={styles.miratoText}>Miratoje raportin</Text>
+            <Text style={styles.miratoText}>{tx.miratoje}</Text>
             <UrezaIcon name="check" size={22} color={colors.white} strokeWidth={2.3} />
           </Pressable>
           {afatiKaloi ? null : (
             <Pressable style={styles.kundershtoButon} onPress={() => hap("kundershto")} accessibilityRole="button">
-              <Text style={styles.kundershtoText}>Kundërshtoje</Text>
+              <Text style={styles.kundershtoText}>{tx.kundershtoje}</Text>
               <UrezaIcon name="warning" size={22} color={KUNDERSHTO} strokeWidth={2.3} />
             </Pressable>
           )}
           <Text style={styles.ndihme}>
             {afatiKaloi
-              ? `Afati prej ${AFATI_KUNDERSHTIMIT_ORE} orësh për kundërshtim kaloi më ${dataMeOre(afati.toISOString())}. Për një problem shkruaji ekipit të Urëzës nga Profili.`
+              ? tx.afatiKaloi(AFATI_KUNDERSHTIMIT_ORE, dataMeOre(t, afati.toISOString()))
               : afati
-                ? `Mund ta kundërshtosh deri më ${dataMeOre(afati.toISOString())} (${AFATI_KUNDERSHTIMIT_ORE} orë nga marrja). Një admin e shqyrton rastin.`
-                : "Nëse e kundërshton, një admin e shqyrton rastin."}
+                ? tx.afati(AFATI_KUNDERSHTIMIT_ORE, dataMeOre(t, afati.toISOString()))
+                : tx.paAfat}
           </Text>
         </>
       ) : null}
 
       {paneli === "mirato" ? (
         <View style={[styles.paneli, styles.paneliMirato]}>
-          <Text style={styles.paneliLabel}>Ta miratojmë raportin? Vizita mbyllet dhe vendimi nuk mund të ndryshohet.</Text>
+          <Text style={styles.paneliLabel}>{tx.taMiratojme}</Text>
           <Pressable
             style={[styles.miratoButon, duke && styles.disabled]}
             onPress={() => void vendos(true)}
             disabled={duke}
             accessibilityRole="button"
           >
-            {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.miratoText}>Po, miratoje</Text>}
+            {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.miratoText}>{tx.poMiratoje}</Text>}
           </Pressable>
           <Pressable style={styles.jo} onPress={mbyll} disabled={duke} accessibilityRole="button">
-            <Text style={styles.joText}>Jo, prapa</Text>
+            <Text style={styles.joText}>{tx.joPrapa}</Text>
           </Pressable>
         </View>
       ) : null}
 
       {paneli === "kundershto" ? (
         <View style={[styles.paneli, styles.paneliKundershto]}>
-          <Text style={styles.paneliLabel}>Pse e kundërshton raportin?</Text>
-          <Text style={styles.paneliNdihme}>Shkruaj çka mungon ose nuk të duket në rregull. Këtë e lexon admini.</Text>
+          <Text style={styles.paneliLabel}>{tx.pse}</Text>
+          <Text style={styles.paneliNdihme}>{tx.pseNdihme}</Text>
           <TextInput
             style={[styles.input, fokus && styles.inputFokus]}
             value={arsyeja}
@@ -191,12 +195,12 @@ export function VendimiIRaportit({ vizita, admin = false }: { vizita: Vizita; ad
               revealSoon();
             }}
             onBlur={() => setFokus(false)}
-            placeholder="p.sh. Fotot nuk e tregojnë anën veriore të oborrit."
+            placeholder={tx.pseShembull}
             placeholderTextColor="#8FA3AC"
             multiline
             maxLength={ARSYEJA_MAX}
             textAlignVertical="top"
-            accessibilityLabel="Arsyeja e kundërshtimit"
+            accessibilityLabel={tx.pseEtiketa}
           />
           <Text style={styles.numrues}>
             {arsyeja.length}/{ARSYEJA_MAX}
@@ -210,11 +214,11 @@ export function VendimiIRaportit({ vizita, admin = false }: { vizita: Vizita; ad
             {duke ? (
               <ActivityIndicator color={colors.white} />
             ) : (
-              <Text style={styles.kundershtoPloteText}>Dërgo kundërshtimin</Text>
+              <Text style={styles.kundershtoPloteText}>{tx.dergoKundershtimin}</Text>
             )}
           </Pressable>
           <Pressable style={styles.jo} onPress={mbyll} disabled={duke} accessibilityRole="button">
-            <Text style={styles.joText}>Jo, prapa</Text>
+            <Text style={styles.joText}>{tx.joPrapa}</Text>
           </Pressable>
         </View>
       ) : null}

@@ -4,6 +4,7 @@ import MapView, { Circle, Marker, type MapType, type Region } from "react-native
 import Svg, { Path, Rect } from "react-native-svg";
 
 import { colors, font } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 import { RREZJA_E_PRONES } from "@/lib/gjeo";
 import { KA_HARTE_REALE } from "@/lib/harta";
 
@@ -48,6 +49,7 @@ function HartaGoogle({
   lartesia,
   siper,
 }: Props) {
+  const tx = useTekstet().hartat;
   const hartaRef = useRef<MapView>(null);
   const [gati, setGati] = useState(false);
   const [lloji, setLloji] = useState<MapType>("hybrid");
@@ -81,7 +83,7 @@ function HartaGoogle({
         showsCompass={false}
         showsPointsOfInterests={false}
         toolbarEnabled={false}
-        accessibilityLabel="Harta me pronat e shënuara"
+        accessibilityLabel={tx.pronat}
       >
         {pikat.map((p) => {
           const zgjedhurAktual = p.id === zgjedhurId;
@@ -135,19 +137,19 @@ function HartaGoogle({
             style={styles.buton}
             onPress={teGjitha}
             accessibilityRole="button"
-            accessibilityLabel="Shiko të gjitha pronat"
+            accessibilityLabel={tx.shikoTeGjitha}
           >
-            <Text style={styles.butonText}>Të gjitha</Text>
+            <Text style={styles.butonText}>{tx.teGjitha}</Text>
           </Pressable>
         ) : null}
         <Pressable
           style={styles.buton}
           onPress={() => setLloji((l) => (l === "hybrid" ? "standard" : "hybrid"))}
           accessibilityRole="button"
-          accessibilityLabel={lloji === "hybrid" ? "Kalo te harta e thjeshtë" : "Kalo te pamja satelitore"}
+          accessibilityLabel={lloji === "hybrid" ? tx.kaloTeHarta : tx.kaloTeSateliti}
         >
           <UrezaIcon name="map" size={18} color={colors.white} strokeWidth={2.2} />
-          <Text style={styles.butonText}>{lloji === "hybrid" ? "Hartë" : "Satelit"}</Text>
+          <Text style={styles.butonText}>{lloji === "hybrid" ? tx.harta : tx.satelit}</Text>
         </Pressable>
       </View>
     </View>

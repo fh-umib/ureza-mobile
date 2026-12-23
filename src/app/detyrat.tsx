@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { EkraniMeHero, useRevealOnFocus } from "@/components/EkraniMeHero";
 import { UrezaIcon } from "@/components/UrezaIcon";
 import { colors, font } from "@/constants/ureza";
+import { gabimi, useTekstet } from "@/i18n";
 import { useSesioni } from "@/lib/sesioni";
 import { supabase } from "@/lib/supabase";
 
@@ -17,13 +18,14 @@ const PA_LIDHJE = "Nuk u lidh me serverin. Kontrollo internetin dhe provo përs�
 
 export default function Detyrat() {
   const router = useRouter();
+  const tx = useTekstet().detyratFaqja;
 
   return (
     <EkraniMeHero
-      kicker="PRONAT"
-      title="Detyrat"
-      subtitle="Punët që duhen bërë për pronat e tua."
-      kthehu={{ etiketa: "Mbrapa", onPress: () => router.back() }}
+      kicker={tx.kicker}
+      title={tx.titulli}
+      subtitle={tx.nentitulli}
+      kthehu={{ etiketa: tx.mbrapa, onPress: () => router.back() }}
     >
       <Lista />
     </EkraniMeHero>
@@ -31,6 +33,8 @@ export default function Detyrat() {
 }
 
 function Lista() {
+  const tekstet = useTekstet();
+  const tx = tekstet.detyratFaqja;
   const revealSoon = useRevealOnFocus();
   const { perdoruesi } = useSesioni();
   const uid = perdoruesi?.id ?? null;
@@ -71,7 +75,7 @@ function Lista() {
     const t = titulli.trim();
     const v = vendi.trim();
     if (t.length < 2 || v.length < 2) {
-      setMesazhi("Shkruaj titullin dhe vendndodhjen (të paktën 2 shkronja).");
+      setMesazhi(tx.shkruaj);
       return;
     }
     setDuke(true);
@@ -100,10 +104,10 @@ function Lista() {
     setDetyrat((lista) => (lista ?? []).map((x) => (x.id === d.id ? { ...x, status: tjeter } : x)));
     try {
       const { data, error } = await supabase.from("tasks").update({ status: tjeter }).eq("id", d.id).select("id");
-      if (error || !data || data.length === 0) throw new Error(error?.message ?? "Ndryshimi nuk u lejua.");
+      if (error || !data || data.length === 0) throw new Error(error?.message ?? tx.nukULejua);
     } catch (e) {
       setDetyrat((lista) => (lista ?? []).map((x) => (x.id === d.id ? { ...x, status: d.status } : x)));
-      setMesazhi(`Statusi nuk u ruajt: ${e instanceof Error && e.message ? e.message : PA_LIDHJE}`);
+      setMesazhi(tx.nukURuajt(gabimi(tekstet, e instanceof Error && e.message ? e.message : PA_LIDHJE)));
     }
   }
 
@@ -113,7 +117,7 @@ function Lista() {
   return (
     <>
       <View style={styles.forma}>
-        <Text style={styles.formaTitulli}>Shto detyrë</Text>
+        <Text style={styles.formaTitulli}>{tx.shto}</Text>
         <TextInput
           style={[styles.input, fokus === "titulli" && styles.inputFokus]}
           value={titulli}
@@ -123,11 +127,11 @@ function Lista() {
             revealSoon();
           }}
           onBlur={() => setFokus(null)}
-          placeholder="Titulli, p.sh. Kontrolli i çatisë"
+          placeholder={tx.titulliShembull}
           placeholderTextColor="#8FA3AC"
           maxLength={80}
           returnKeyType="next"
-          accessibilityLabel="Titulli i detyrës"
+          accessibilityLabel={tx.titulliEtiketa}
         />
         <TextInput
           style={[styles.input, fokus === "vendi" && styles.inputFokus]}
@@ -138,16 +142,16 @@ function Lista() {
             revealSoon();
           }}
           onBlur={() => setFokus(null)}
-          placeholder="Vendndodhja, p.sh. Ferizaj, Kosovë"
+          placeholder={tx.vendiShembull}
           placeholderTextColor="#8FA3AC"
           maxLength={80}
           returnKeyType="done"
           onSubmitEditing={shto}
-          accessibilityLabel="Vendndodhja e detyrës"
+          accessibilityLabel={tx.vendiEtiketa}
         />
-        {mesazhi ? <Text style={styles.gabim}>{mesazhi}</Text> : null}
+        {mesazhi ? <Text style={styles.gabim}>{gabimi(tekstet, mesazhi)}</Text> : null}
         <Pressable style={[styles.primary, duke && styles.disabled]} onPress={shto} disabled={duke} accessibilityRole="button">
-          {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.primaryText}>Shto detyrën</Text>}
+          {duke ? <ActivityIndicator color={colors.white} /> : <Text style={styles.primaryText}>{tx.shtoDetyren}</Text>}
         </Pressable>
       </View>
 
@@ -155,24 +159,24 @@ function Lista() {
 
       {gabimNgarkimi ? (
         <View style={styles.bosh}>
-          <Text style={styles.boshTitle}>Detyrat nuk u ngarkuan</Text>
-          <Text style={styles.boshText}>{gabimNgarkimi}</Text>
+          <Text style={styles.boshTitle}>{tx.nukUNgarkuan}</Text>
+          <Text style={styles.boshText}>{gabimi(tekstet, gabimNgarkimi)}</Text>
           <Pressable style={styles.dytesor} onPress={() => void ngarko()} accessibilityRole="button">
-            <Text style={styles.dytesorText}>Provo përsëri</Text>
+            <Text style={styles.dytesorText}>{tekstet.paLidhje.provo}</Text>
           </Pressable>
         </View>
       ) : null}
 
       {detyrat !== null && !gabimNgarkimi && lista.length === 0 ? (
         <View style={styles.bosh}>
-          <Text style={styles.boshTitle}>Ende nuk ke detyra</Text>
-          <Text style={styles.boshText}>Shto të parën më sipër, p.sh. një kontroll ose një punë për shtëpinë.</Text>
+          <Text style={styles.boshTitle}>{tx.boshTitulli}</Text>
+          <Text style={styles.boshText}>{tx.boshTeksti}</Text>
         </View>
       ) : null}
 
       {lista.length > 0 ? (
         <Text style={styles.permbledhja}>
-          {lista.length} gjithsej · {perfunduara} të përfunduara
+          {tx.permbledhja(lista.length, perfunduara)}
         </Text>
       ) : null}
 
@@ -186,7 +190,7 @@ function Lista() {
             accessibilityRole="checkbox"
             accessibilityState={{ checked: eBere }}
             accessibilityLabel={`${d.title}, ${d.location}`}
-            accessibilityHint="Shtype për ta ndryshuar statusin"
+            accessibilityHint={tx.ndryshoStatusin}
           >
             <View style={[styles.kutia, eBere && styles.kutiaBere]}>
               {eBere ? <UrezaIcon name="check" size={18} color={colors.white} strokeWidth={3} /> : null}
@@ -205,7 +209,7 @@ function Lista() {
                   strokeWidth={2.4}
                 />
                 <Text style={[styles.chipText, { color: eBere ? colors.ok : colors.kujdes }]}>
-                  {eBere ? "E përfunduar" : "Në pritje"}
+                  {eBere ? tx.perfunduar : tx.nePritje}
                 </Text>
               </View>
             </View>

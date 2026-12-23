@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
+import { gabimi, useTekstet } from "@/i18n";
 import { useTeDhenatPersonale, type TeDhenatPersonale } from "@/lib/kontrata";
 
 import { useRevealOnFocus } from "./EkraniMeHero";
@@ -14,12 +15,13 @@ import { UrezaIcon } from "./UrezaIcon";
 // which uses synthetic data only; what is filled in appears in the contracts of this person's
 // visits, to the other party only (supabase/kontrata.sql).
 export function KartaETeDhenaveTeKontrates({ roli }: { roli: "klient" | "miku" }) {
+  const tx = useTekstet().teDhenatKontrate;
   const { dhenat, gati, ruaj } = useTeDhenatPersonale();
   if (!gati) {
     return (
       <View style={styles.karta}>
         <Titulli />
-        <Text style={styles.ndihme}>Kjo pjesë kërkon supabase/kontrata.sql në Supabase.</Text>
+        <Text style={styles.ndihme}>{tx.kerkonSql}</Text>
       </View>
     );
   }
@@ -36,6 +38,8 @@ function Forma({
   ruajtur: TeDhenatPersonale | null;
   ruaj: (t: TeDhenatPersonale) => Promise<string | null>;
 }) {
+  const tekstet = useTekstet();
+  const tx = tekstet.teDhenatKontrate;
   const revealSoon = useRevealOnFocus();
   const toast = useToast();
   const [shteti, setShteti] = useState(ruajtur?.shteti ?? "");
@@ -51,49 +55,48 @@ function Forma({
       adresa: adresa.trim() || null,
       nrPersonal: nr.replace(/\s+/g, "") || null,
     };
-    if (t.shteti && t.shteti.length < 2) return setGabim("Shteti ka të paktën 2 shkronja, ose lëre bosh.");
-    if (t.adresa && t.adresa.length < 5) return setGabim("Adresa ka të paktën 5 shkronja, ose lëre bosh.");
+    if (t.shteti && t.shteti.length < 2) return setGabim(tx.gabimShteti);
+    if (t.adresa && t.adresa.length < 5) return setGabim(tx.gabimAdresa);
     if (t.nrPersonal && !/^[0-9]{10}$/.test(t.nrPersonal)) {
-      return setGabim("Numri personal ka 10 shifra, ose lëre bosh.");
+      return setGabim(tx.gabimNr);
     }
     setDuke(true);
     setGabim(null);
     const mesazh = await ruaj(t);
     setDuke(false);
-    if (mesazh) setGabim(mesazh);
-    else toast.sukses("U ruajt. Del në kontratat e vizitave të tua.");
+    if (mesazh) setGabim(gabimi(tekstet, mesazh));
+    else toast.sukses(tx.uRuajt);
   }
 
   return (
     <View style={styles.karta}>
       <Titulli />
       <Text style={styles.ndihme}>
-        Opsionale. Kontrata i ka këto fusha për {roli === "klient" ? "klientin" : "Mikun"}; çka plotëson, e sheh vetëm
-        pala tjetër e vizitës. Në prototip përdor vetëm të dhëna provë.
+        {tx.ndihme(roli)}
       </Text>
       {roli === "klient" ? (
         <Fusha
-          etiketa="Shteti i vendbanimit"
+          etiketa={tx.shteti}
           vlera={shteti}
           onNdrysho={setShteti}
-          placeholder="p.sh. Gjermani"
+          placeholder={tx.shtetiShembull}
           maks={60}
           onFocus={revealSoon}
         />
       ) : null}
       <Fusha
-        etiketa="Adresa"
+        etiketa={tx.adresa}
         vlera={adresa}
         onNdrysho={setAdresa}
-        placeholder={roli === "klient" ? "Rruga, numri, qyteti" : "Rruga, numri, qyteti në Kosovë"}
+        placeholder={roli === "klient" ? tx.adresaKlienti : tx.adresaMiku}
         maks={150}
         onFocus={revealSoon}
       />
       <Fusha
-        etiketa="Numri personal"
+        etiketa={tx.nrPersonal}
         vlera={nr}
         onNdrysho={setNr}
-        placeholder="10 shifra"
+        placeholder={tx.nrShembull}
         numerike
         maks={10}
         onFocus={revealSoon}
@@ -109,7 +112,7 @@ function Forma({
           <ActivityIndicator color={colors.white} />
         ) : (
           <>
-            <Text style={styles.ruajTeksti}>Ruaj</Text>
+            <Text style={styles.ruajTeksti}>{tx.ruaj}</Text>
             <UrezaIcon name="check" size={20} color={colors.white} strokeWidth={2.4} />
           </>
         )}
@@ -119,13 +122,14 @@ function Forma({
 }
 
 function Titulli() {
+  const titulli = useTekstet().teDhenatKontrate.titulli;
   return (
     <View style={styles.krye}>
       <View style={styles.kryeIkona}>
         <UrezaIcon name="user" size={20} color={colors.petrol} strokeWidth={2.2} />
       </View>
       <Text style={styles.titulli} accessibilityRole="header">
-        Të dhënat për kontratë
+        {titulli}
       </Text>
     </View>
   );

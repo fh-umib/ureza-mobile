@@ -126,7 +126,7 @@ export default function Pronat() {
         </Hyrje>
       ) : null}
 
-      <Seksioni ikona="pronat" titulli="Pronat e tua" numri={pronat.length > 0 ? pronat.length : undefined} />
+      <Seksioni ikona="pronat" titulli={t.oda.pronatETua} numri={pronat.length > 0 ? pronat.length : undefined} />
 
       {burimi === "supabase" && pronat.length === 0 ? (
         <View style={styles.bosh}>
@@ -198,8 +198,8 @@ export default function Pronat() {
 
       <Seksioni
         ikona="ditari"
-        titulli="Ditari i kujdesit"
-        lidhja={{ etiketa: "Te Oda", onPress: () => router.navigate("/oda") }}
+        titulli={t.ditari.titulli}
+        lidhja={{ etiketa: t.ditari.teOda, onPress: () => router.navigate("/oda") }}
       />
       <Ditari />
 
@@ -261,7 +261,7 @@ function ShtoPronen({
     mbyll();
     // saved, but the exact position was not (e.g. supabase/harta.sql has not been run)
     if (r.gabim) toast.info(t.pronat.uRuajtPaVend(r.gabim));
-    else toast.sukses("Prona u shtua.");
+    else toast.sukses(t.pronat.uShtua);
   }
 
   return (
@@ -290,11 +290,11 @@ function ShtoPronen({
           onChangeText={setVendi}
           onFocus={() => setFokus("vendi")}
           onBlur={() => setFokus(null)}
-          placeholder="p.sh. Ferizaj"
+          placeholder={t.pronat.vendiShembull}
           placeholderTextColor="#8FA3AC"
           maxLength={80}
           returnKeyType="done"
-          accessibilityLabel="Vendndodhja"
+          accessibilityLabel={t.pronat.vendndodhja}
         />
       </View>
 

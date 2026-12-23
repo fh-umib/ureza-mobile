@@ -8,10 +8,11 @@ import {
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { GpsKrahasimi, krahasimiIGps } from "@/components/GpsKrahasimi";
+import { HapCilesimet, lejaEMbyllur } from "@/components/HapCilesimet";
 import { HartaEDeshmise } from "@/components/HartaEDeshmise";
 import { ListaEKontrollit } from "@/components/ListaEKontrollit";
 import { LojtariZanor } from "@/components/LojtariZanor";
@@ -123,7 +124,7 @@ export default function Deshmia() {
     if (!vizita || !mundetTeDergoje) return;
     setGabim(null);
     if (kontrolli && "gabim" in kontrolli) {
-      setGabim(kontrolli.gabim);
+      setGabim(gabimi(t, kontrolli.gabim));
       return;
     }
     if (raporti.burimi === "pa_lidhje") {
@@ -456,7 +457,7 @@ function KokaEKartes({
           <Text style={[styles.nrTeksti, kujdes && styles.nrTekstiKujdes]}>{nr}</Text>
         )}
       </View>
-      <Text style={[styles.titulli, styles.flex]} accessibilityRole="header">
+      <Text style={[styles.titulli, styles.kryeTitulli]} accessibilityRole="header">
         {titulli}
       </Text>
       <View style={[styles.chip, ok ? styles.chipGati : styles.chipPritje]}>
@@ -473,15 +474,18 @@ function KartaGps({ nr, tani, d, prona }: { nr: number; tani: boolean; d: Perdor
   const x = t.deshmia;
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
+  const [teCilesimet, setTeCilesimet] = useState(false); // refused for good: only Settings can allow it
   const gps = d.gps;
 
   async function merr() {
     setDuke(true);
     setGabim(null);
+    setTeCilesimet(false);
     const k = await merrVendndodhjen();
     if (!k.ok) {
       setGabim(gabimi(t, k.mesazh));
       setDuke(false);
+      setTeCilesimet(await lejaEMbyllur("vendndodhja"));
       return;
     }
     const mesazh = await d.ruajGps(k.vlera.gjeresia, k.vlera.gjatesia, k.vlera.saktesia);
@@ -517,6 +521,7 @@ function KartaGps({ nr, tani, d, prona }: { nr: number; tani: boolean; d: Perdor
         <Text style={styles.paralajmerim}>{x.dobet}</Text>
       ) : null}
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
+      {teCilesimet ? <HapCilesimet etiketa={t.lejet.vendndodhjaEtiketa} /> : null}
       <ButoniIHapit
         ikona="pin"
         etiketa={gps ? x.merrPerseri : x.merrVendndodhjen}
@@ -553,14 +558,17 @@ function KartaFoto({
   const SHEMBUJT = x.shembujt[lloji].map((teksti, i) => ({ teksti, ikona: IKONAT_E_SHEMBUJVE[lloji][i] }));
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
+  const [teCilesimet, setTeCilesimet] = useState(false); // refused for good: only Settings can allow it
 
   async function shto() {
     setDuke(true);
     setGabim(null);
+    setTeCilesimet(false);
     const k = await bejFoto();
     if (!k.ok) {
       if (!k.anuluar) setGabim(gabimi(t, k.mesazh));
       setDuke(false);
+      setTeCilesimet(!k.anuluar && (await lejaEMbyllur("kamera")));
       return;
     }
     const mesazh = await d.shtoFoto(k.vlera.uri, k.vlera.mime);
@@ -645,6 +653,7 @@ function KartaFoto({
         <Text style={styles.nen}>{x.vetemKamera}</Text>
       </View>
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
+      {teCilesimet ? <HapCilesimet etiketa={t.lejet.kameraEtiketa} /> : null}
     </View>
   );
 }
@@ -716,7 +725,7 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
         nr={nr}
         titulli={x.zeriTitulli}
         gati={d.zeri !== null && !regjistron}
-        gjendja={regjistron ? x.poRegjistron : d.zeri ? kohezgjatjaNeTekst(d.zeri.kohezgjatja ?? 0) : x.paRegjistruar}
+        gjendja={regjistron ? x.poRegjistron : d.zeri ? kohezgjatjaNeTekst(d.zeri.kohezgjatja ?? 0) : x.zeriOpsional}
       />
       {d.zeri && !regjistron ? <Text style={styles.nen}>{x.regjistruarNe(oraNeTekst(d.zeri.koha))}</Text> : null}
 
@@ -733,16 +742,7 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
       )}
 
       {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
-      {teCilesimet ? (
-        <Pressable
-          style={styles.cilesimet}
-          onPress={() => void Linking.openSettings()}
-          accessibilityRole="button"
-          accessibilityLabel={x.hapCilesimetEtiketa}
-        >
-          <Text style={styles.cilesimetText}>{x.hapCilesimet}</Text>
-        </Pressable>
-      ) : null}
+      {teCilesimet ? <HapCilesimet etiketa={x.hapCilesimetEtiketa} /> : null}
 
       {regjistron ? (
         <Pressable
@@ -811,7 +811,6 @@ function ButoniIHapit({
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, minWidth: 0 },
   shtypur: { opacity: 0.85 },
   progresi: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 16, gap: 12, ...hija.karta },
   progresiKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
@@ -866,7 +865,9 @@ const styles = StyleSheet.create({
   },
   shembulliTeksti: { color: colors.ink, fontSize: 14, fontFamily: font.w700 },
   karta: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 18, gap: 12, ...hija.karta },
-  krye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  krye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  // a little smaller than the other titles: "Vendndodhja" and its chip fit on one line at 360 px
+  kryeTitulli: { flex: 1, minWidth: 0, fontSize: 18 },
   titulli: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
   tekst: { color: colors.ink, fontSize: 16, lineHeight: 23, fontFamily: font.w500 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
@@ -933,7 +934,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   shtoFotoTani: { borderColor: colors.petrol, backgroundColor: colors.ikonaBg },
-  shtoText: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
+  shtoText: { color: colors.petrol, fontSize: 14, fontFamily: font.w800 },
   regjistron: { flexDirection: "row", alignItems: "center", gap: 12 },
   pika: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.vizita },
   regjistronKoha: { color: colors.ink, fontSize: 26, fontFamily: font.w800, fontVariant: ["tabular-nums"] },
@@ -947,8 +948,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   ndaloText: { color: colors.white, fontSize: 16, fontFamily: font.w800 },
-  cilesimet: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center" },
-  cilesimetText: { color: colors.petrol, fontSize: 16, fontFamily: font.w800, textDecorationLine: "underline" },
   konfirmim: {
     minHeight: 56,
     flexDirection: "row",

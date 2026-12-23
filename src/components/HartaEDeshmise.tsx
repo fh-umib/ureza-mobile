@@ -3,6 +3,7 @@ import MapView, { Circle, Marker, type Region } from "react-native-maps";
 import Svg, { Circle as SvgCircle, Path, Rect } from "react-native-svg";
 
 import { colors, font } from "@/constants/ureza";
+import { useTekstet } from "@/i18n";
 import { RREZJA_E_PRONES, krahaso, lidhjaEHartes, type GjendjaEGps, type Koordinata } from "@/lib/gjeo";
 import { KA_HARTE_REALE } from "@/lib/harta";
 
@@ -62,6 +63,7 @@ function Harta({
   saktesia: number | null;
   lartesia: number;
 }) {
+  const tx = useTekstet().hartat;
   const { gjendja } = krahaso({ ...gps, saktesia }, prona);
   const ngjyra = NGJYRAT[gjendja];
   const regjioni = regjioniQeEPermban(prona, gps, saktesia ?? 0);
@@ -81,7 +83,7 @@ function Harta({
         showsCompass={false}
         showsPointsOfInterests={false}
         toolbarEnabled={false}
-        accessibilityLabel="Harta e dëshmisë: prona dhe vendi ku ishte Miku"
+        accessibilityLabel={tx.deshmia}
       >
         <Circle
           center={{ latitude: prona.lat, longitude: prona.lng }}
@@ -128,19 +130,19 @@ function Harta({
       <View style={styles.legjenda}>
         <View style={styles.pika}>
           <View style={[styles.shenja, { backgroundColor: colors.amber }]} />
-          <Text style={styles.legjendaText}>Prona</Text>
+          <Text style={styles.legjendaText}>{tx.prona}</Text>
         </View>
         <View style={styles.pika}>
           <View style={[styles.shenja, { backgroundColor: ngjyra }]} />
-          <Text style={styles.legjendaText}>GPS i Mikut</Text>
+          <Text style={styles.legjendaText}>{tx.gpsMikut}</Text>
         </View>
         <Pressable
           style={styles.lidhje}
           onPress={() => void Linking.openURL(lidhjaEHartes(gps))}
           accessibilityRole="link"
-          accessibilityLabel="Hape vendin e GPS-it në Google Maps"
+          accessibilityLabel={tx.hapGpsEtiketa}
         >
-          <Text style={styles.lidhjeText}>Hape në Google Maps</Text>
+          <Text style={styles.lidhjeText}>{tx.hapGoogleMaps}</Text>
         </Pressable>
       </View>
     </View>

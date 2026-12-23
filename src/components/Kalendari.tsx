@@ -2,14 +2,15 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
-import { DITET_SHKURT, MUAJT, dataEPlote, dataNeTekst, dataNgaTekst } from "@/lib/vizitat";
+import { dataEPlote, useTekstet } from "@/i18n";
+import { dataNeTekst, dataNgaTekst } from "@/lib/vizitat";
 
 import { UrezaIcon } from "./UrezaIcon";
 
 // Month calendar for choosing the day of a visit. Days that already have a visit are
 // shown in red with a dot (and a legend), so the same day is not booked by accident.
 // Days from tomorrow up to a year ahead can be chosen.
-const JAVA = [1, 2, 3, 4, 5, 6, 0].map((d) => DITET_SHKURT[d]); // Monday first
+const JAVA = [1, 2, 3, 4, 5, 6, 0]; // Monday first
 
 export function Kalendari({
   zgjedhur,
@@ -20,6 +21,8 @@ export function Kalendari({
   onZgjidh: (data: string) => void;
   meVizita: Record<string, number>; // day -> number of visits
 }) {
+  const t = useTekstet();
+  const muaji = (m: number) => t.data.muajt[m].charAt(0).toUpperCase() + t.data.muajt[m].slice(1);
   const sot = new Date();
   const neser = dataNeTekst(new Date(sot.getFullYear(), sot.getMonth(), sot.getDate() + 1));
   const fundi = dataNeTekst(new Date(sot.getFullYear() + 1, sot.getMonth(), sot.getDate()));
@@ -53,19 +56,19 @@ export function Kalendari({
           disabled={eshteMuajiISotem}
           style={[styles.shigjeta, eshteMuajiISotem && styles.shigjetaOff]}
           accessibilityRole="button"
-          accessibilityLabel="Muaji i kaluar"
+          accessibilityLabel={t.kalendari.muajiIKaluar}
         >
           <UrezaIcon name="back" size={22} color={colors.petrol} strokeWidth={2.4} />
         </Pressable>
         <Text style={styles.muaji} accessibilityRole="header">
-          {MUAJT[pamja.muaji].charAt(0).toUpperCase() + MUAJT[pamja.muaji].slice(1)} {pamja.viti}
+          {muaji(pamja.muaji)} {pamja.viti}
         </Text>
         <Pressable
           onPress={() => leviz(1)}
           disabled={eshteMuajiIFundit}
           style={[styles.shigjeta, eshteMuajiIFundit && styles.shigjetaOff]}
           accessibilityRole="button"
-          accessibilityLabel="Muaji i ardhshëm"
+          accessibilityLabel={t.kalendari.muajiIArdhshem}
         >
           <UrezaIcon name="chevron" size={22} color={colors.petrol} strokeWidth={2.4} />
         </Pressable>
@@ -74,7 +77,7 @@ export function Kalendari({
       <View style={styles.rreshti}>
         {JAVA.map((d) => (
           <Text key={d} style={styles.diteJave}>
-            {d}
+            {t.data.ditetShkurt[d]}
           </Text>
         ))}
       </View>
@@ -87,7 +90,7 @@ export function Kalendari({
             const mundshme = tekst >= neser && tekst <= fundi;
             const zgjedhurDita = tekst === zgjedhur;
             const vizita = meVizita[tekst] ?? 0;
-            const etiketa = `${dataEPlote(tekst)}${vizita ? `, ke ${vizita} vizitë` : ""}`;
+            const etiketa = `${dataEPlote(t, tekst)}${vizita ? t.kalendari.keVizita(vizita) : ""}`;
             return (
               <Pressable
                 key={k}
@@ -119,7 +122,7 @@ export function Kalendari({
 
       <View style={styles.legjenda}>
         <View style={styles.pika2} />
-        <Text style={styles.legjendaText}>Ditë me vizitë të kërkuar</Text>
+        <Text style={styles.legjendaText}>{t.kalendari.legjenda}</Text>
       </View>
     </View>
   );
