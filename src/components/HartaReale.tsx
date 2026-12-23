@@ -118,6 +118,9 @@ function HartaGoogle({
               onPress={() => onZgjidh(p.id)}
               tracksViewChanges={false}
               anchor={{ x: 0.5, y: zgjedhurAktual ? 0.32 : 0.5 }}
+              // Apple Maps does not read the anchor: it puts the middle of the marker on the place, so
+              // the marker with the name goes down until the house itself stands there
+              centerOffset={{ x: 0, y: zgjedhurAktual && p.shenja?.lloji !== "numer" ? 16 : 0 }}
               zIndex={zgjedhurAktual ? 2 : 1}
               accessibilityLabel={`${p.emri}, ${p.vendi}`}
             >
@@ -190,7 +193,9 @@ function ShenjaEPrones({ emri, zgjedhur }: { emri: string; zgjedhur: boolean }) 
     );
   }
   return (
-    <View style={styles.zgjedhur}>
+    // collapsable: without its own native view the marker takes the size of the house alone and lands
+    // to the right of the place (seen on the iPhone)
+    <View style={styles.zgjedhur} collapsable={false}>
       <Svg width={44} height={52} viewBox="0 0 44 52">
         <Path
           d="M22 3 L40 19 V41 Q40 43 38 43 H6 Q4 43 4 41 V19 Z"
