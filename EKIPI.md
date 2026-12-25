@@ -121,6 +121,8 @@ We use a shared public GitHub repository to organize development, review contrib
 - Documented her UI/UX decisions in `HARTA.md`.
 - Redesigned the screens for all three roles, with the new logo, colours and fonts.
 - Brought the idea of the chat, built the notifications and the app's three languages.
+- Drew the land illustration in the style of the welcome screen, with a script that makes it again ([#29](https://github.com/fh-umib/ureza-mobile/issues/29)).
+- Prepared the Google Play material in `marka/store/`: the five screenshots with fictional data and the new text of the 1024 × 500 graphic.
 - Tested the application on her own phone throughout development; both team members tried the steps on their phones.
 
 ### GitHub Collaboration
