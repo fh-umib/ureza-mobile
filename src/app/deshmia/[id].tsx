@@ -534,6 +534,8 @@ function KartaGps({ nr, tani, d, prona }: { nr: number; tani: boolean; d: Perdor
 }
 
 // 2 · Live photos (the camera only, never the gallery)
+const HAPESIRA_E_FOTOVE = 10; // between the photo tiles
+
 // Small examples of good photos, shown before the camera so the Miku knows what the client wants
 // to see. Text and icons only: the photos still come from the camera alone, in the same order.
 // The icons here; the words come from the dictionary (t.deshmia.shembujt), in the same order.
@@ -559,6 +561,8 @@ function KartaFoto({
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
   const [teCilesimet, setTeCilesimet] = useState(false); // refused for good: only Settings can allow it
+  // Three in a row, in whole pixels: with a width in % and aspectRatio, Android cut the bottom of the tile.
+  const [ana, setAna] = useState(88);
 
   async function shto() {
     setDuke(true);
@@ -613,9 +617,12 @@ function KartaFoto({
           </View>
         ) : null}
       </View>
-      <View style={styles.rrjeta}>
+      <View
+        style={styles.rrjeta}
+        onLayout={(e) => setAna(Math.floor((e.nativeEvent.layout.width - 2 * HAPESIRA_E_FOTOVE) / 3))}
+      >
         {d.fotot.map((foto) => (
-          <View key={foto.id} style={styles.miniatura}>
+          <View key={foto.id} style={[styles.miniatura, { width: ana, height: ana }]}>
             {foto.url ? <Image source={{ uri: foto.url }} style={styles.foto} contentFit="cover" /> : <View style={styles.foto} />}
             <Text style={styles.fotoOra}>{oraNeTekst(foto.koha)}</Text>
             <Pressable
@@ -631,7 +638,7 @@ function KartaFoto({
         ))}
         {d.fotot.length < MAKS_FOTO ? (
           <Pressable
-            style={[styles.shtoFoto, tani && styles.shtoFotoTani, duke && styles.disabled]}
+            style={[styles.shtoFoto, { width: ana, height: ana }, tani && styles.shtoFotoTani, duke && styles.disabled]}
             onPress={shto}
             disabled={duke}
             accessibilityRole="button"
@@ -895,8 +902,8 @@ const styles = StyleSheet.create({
   },
   dytesorPloteKryesor: { backgroundColor: colors.petrol },
   dytesorPlotText: { color: colors.petrol, fontSize: 16, fontFamily: font.w800 },
-  rrjeta: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  miniatura: { width: "31%", aspectRatio: 1, borderRadius: 14, overflow: "hidden", backgroundColor: "#E3EAF0" },
+  rrjeta: { flexDirection: "row", flexWrap: "wrap", gap: HAPESIRA_E_FOTOVE },
+  miniatura: { borderRadius: 14, overflow: "hidden", backgroundColor: "#E3EAF0" },
   foto: { width: "100%", height: "100%" },
   fotoOra: {
     position: "absolute",
@@ -923,8 +930,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   shtoFoto: {
-    width: "31%",
-    aspectRatio: 1,
     borderRadius: 14,
     borderWidth: 2,
     borderStyle: "dashed",

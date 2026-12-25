@@ -31,7 +31,10 @@ Brenda aplikacionit:
   kur pronari nuk ka vendosur foton e vet, shfaqet ilustrimi. Fotot e vërteta vijnë vetëm nga pronari
   ose nga Miku në vizitë.
 
-Pamjet e ekranit për Play Store (5 copë, 1080 × 1920) bëhen nga APK-ja e parë, me të dhëna sintetike:
-Ballina me katalogun, kërkesa për vizitë, raporti, Oda dhe Puna e Mikut. Pamjet e kitit janë ilustrime.
+Pamjet e ekranit për Play Store (`store/pamja-1-…` deri `pamja-5-…`, 1080 × 1920 PNG, issue #38):
+mirëseardhja, kërkesa për vizitë, dëshmia e Mikut, raporti dhe Oda. Bërë më 23 dhjetor 2026 nga kodi i
+`main`-it, i hapur në shfletues me madhësi telefoni dhe me server prove (jo nga APK-ja). Të gjitha të dhënat
+janë fiktive; "fotot" e Mikut janë prerje nga ilustrimi i shtëpisë. Kornizën, titullin dhe shiritin lart
+(ora, bateria) i vizaton `store/kornizo.py`: `python -I marka/store/kornizo.py <dosja me p1.png … p5.png>`.
 
 Ngjyrat: petrol #175568 · boja #173C48 · letra #F5F1E8 · drita (vetëm logo) #E0A84A.
