@@ -3,9 +3,10 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { dataShkurt, useTekstet } from "@/i18n";
-import { useTePalexuara } from "@/lib/biseda";
+import { bisedaEHapur, useTePalexuara } from "@/lib/biseda";
 import { useDhenat } from "@/lib/dhenat";
 import { useProfili } from "@/lib/profili";
+import type { Vizita } from "@/lib/vizitat";
 
 import { UrezaIcon } from "./UrezaIcon";
 
@@ -21,7 +22,8 @@ export function NumriIMesazheve({ n }: { n: number }) {
   );
 }
 
-export function KartaEBisedes({ vizitaId, mikuEmri }: { vizitaId: string; mikuEmri: string | null }) {
+export function KartaEBisedes({ vizita }: { vizita: Vizita }) {
+  const { id: vizitaId, mikuEmri } = vizita;
   const router = useRouter();
   const t = useTekstet().biseda;
   const { profili } = useProfili();
@@ -30,7 +32,7 @@ export function KartaEBisedes({ vizitaId, mikuEmri }: { vizitaId: string; mikuEm
   const n = numrat.get(vizitaId) ?? 0;
   const roli = profili?.roli ?? "klient";
   const titulli = roli === "admin" ? t.kartaAdmin : roli === "miku" ? t.kartaMiku : t.kartaKlient(mikuEmri);
-  const nen = n > 0 ? t.teReja(n) : roli === "admin" ? t.kartaAdminNen : t.kartaNen;
+  const nen = n > 0 ? t.teReja(n) : roli === "admin" ? t.kartaAdminNen : bisedaEHapur(vizita) ? t.kartaNen : t.mbyllur;
   return (
     <Pressable
       style={({ pressed }) => [styles.karta, n > 0 && styles.kartaERe, pressed && styles.shtypur]}

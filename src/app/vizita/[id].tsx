@@ -181,7 +181,7 @@ export default function DetajetEVizites() {
           <StatusiIGjalle statusi={vizita.statusi} teksti={tekstiIStatusit} />
 
           {/* the chat between the client and the Miku, from the Miku's yes (supabase/biseda.sql) */}
-          {kaBisede(vizita, eAdmin) ? <KartaEBisedes vizitaId={vizita.id} mikuEmri={vizita.mikuEmri} /> : null}
+          {kaBisede(vizita, eAdmin) ? <KartaEBisedes vizita={vizita} /> : null}
 
           {/* the Miku's report in the reader's language, once the evidence is sent */}
           {dergoi ? <RaportiNeGjuhen vizita={vizita} /> : null}

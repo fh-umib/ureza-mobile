@@ -173,7 +173,7 @@ Shumica e testuesve na njohin, prandaj ende nuk e dimë sa njerëz të panjohur 
 ### What we do not claim
 
 - The report is written from fixed texts, not by AI; the AI help is built but switched off.
-- The dispute has not been tested with a real user, and iPhone was tested only through Expo Go.
+- The dispute was tried once on real phones (December 25), but as an arranged test with a team member as the client. iPhone was tested only through Expo Go.
 - It cannot be sold yet: the lawyer has to confirm the entity, the payments and the liability first.
 
 -- AI: po — Claude (Anthropic) drafted section 6 from the project's documents and test numbers.
