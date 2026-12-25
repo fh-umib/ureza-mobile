@@ -23,6 +23,14 @@ export function kaBisede(vizita: Vizita, eAdmin: boolean): boolean {
   return !eAdmin || vizita.statusi === "kundershtuar";
 }
 
+// Can a message still be sent? The same rule as biseda_e_hapur() in supabase/biseda.sql, so the card
+// on the visit says it before the chat is opened. The server still decides.
+export function bisedaEHapur(vizita: Vizita): boolean {
+  if (vizita.statusi === "kundershtuar") return !vizita.shqyrtuarAt;
+  if (vizita.statusi !== "miratuar" || !vizita.vendosurAt) return true;
+  return Date.now() - new Date(vizita.vendosurAt).getTime() < 48 * 60 * 60 * 1000;
+}
+
 // A soft warning (never a block) when the text looks like a door code, a password or a phone number.
 export function duketSekret(tekst: string): boolean {
   const telefon = /(?:\+|\b00|\b0)\d(?:[\s/-]?\d){6,}/.test(tekst);

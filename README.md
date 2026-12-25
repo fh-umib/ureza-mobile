@@ -93,7 +93,7 @@ The prototype has real accounts (Supabase Auth). Each account chooses Klient or 
 
 ### Tested with real users
 
-The closed test had, on December 16, **17 clients, 18 properties and 18 visit requests: 15 visits approved, 3 still open, none disputed**. Testers use an Android APK or Expo Go on iPhone. Most of them know the team, so this shows that the flow works, not that strangers would pay. The dispute path has not been tested with a real user yet. Details and limits: [TESTIMET.md](TESTIMET.md).
+The closed test had, on December 16, **17 clients, 18 properties and 18 visit requests: 15 visits approved, 3 still open, none disputed**. Testers use an Android APK or Expo Go on iPhone. Most of them know the team, so this shows that the flow works, not that strangers would pay. On December 25 the dispute path was tried on two real phones, with a real tester as the Miku and a team member as the client: it worked to the end. Details and limits: [TESTIMET.md](TESTIMET.md).
 
 **From the course weeks (still in the project):** the synthetic task list with `FlatList` and the reusable `TaskCard`, the dynamic `[id].tsx` details screen with invalid-ID handling, and the form that saves a new task to Supabase, with local sample data when offline.
 

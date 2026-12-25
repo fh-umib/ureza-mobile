@@ -178,7 +178,7 @@ Fixes 1 and 3 already reached the testers. Fix 2 is in the code and in the newes
 
 - Most testers know the team or each other, and several clients are the family of a Miku who visits them: the feedback is likely kinder than a stranger's, and it does not yet show demand from people who do not know us.
 - The 10 iPhone clients use Expo Go, which is not how a real user would install Urëza.
-- No visit was disputed, so the dispute path and the admin's decision were again not tested.
+- No visit was disputed by 16 December. The dispute path was tried on 25 December, in Test 3.
 - Of the first 12 clients only one pays (10 €, the first visit); the other test visits are free. Willingness to pay 15 € is asked in the feedback, not yet shown.
 
 ### Feedback
@@ -207,7 +207,7 @@ To be added here, as sent and with the name removed, when each tester writes bac
 | Dispute a report without a reason | Asks for at least 10 characters |
 | The admin closes a dispute with nothing chosen, then without internet | Asks for a decision; then says it was not sent, and the next try works |
 
-**Crashes: 0.** The whole dispute path worked, from the client's reason to the admin's decision, seen by the client. It still has to be tried by a real tester.
+**Crashes: 0.** The whole dispute path worked, from the client's reason to the admin's decision, seen by the client. Two days later it was tried on two real phones: see Test 3.
 
 What we found and what happened with it:
 
@@ -221,6 +221,45 @@ What we found and what happened with it:
 - **On the iPhone the selected house stood to the right of its circle on the map.** Fixed: checked in the iPhone simulator.
 
 Not covered here: iPhone, a real phone, and a slow connection.
+
+---
+
+## Test 3 — 2026-12-25 — the dispute, on two real phones
+
+**Goal:** try the one path no real tester had used yet: the client disputes a report, the admin decides, and both sides see the decision.  
+**Who:** a real tester as the Miku, on an Android phone with the installed app. Flutura as the client and then as the admin, on an iPhone with Expo Go.  
+**Data:** a property made for the test ("Shtepia e testit") and an arranged dispute.
+
+| Time | What happened | Seen on the phone |
+|---|---|---|
+| 17:27 | The Miku accepted the request | The client got the notification "Një Miku e pranoi" |
+| 17:35 | The Miku sent the report with a live photo | The client got "Raporti është gati", with the 48 hours to decide |
+| 17:37 | The client disputed it: "Oborri nuk po shihet ne foto" | The Miku got "Raporti u kundërshtua" in the same minute |
+| 17:38 | The admin opened Paneli | The case was first on the screen, under "Presin vendimin tënd" |
+| 17:38 | The admin closed it: "Vizita përsëritet falas", with a note | From 17:39 the Miku read the client's reason, the decision and the note, on the visit and on Puna |
+| 17:41 | The client opened the visit | The client read that the admin had reviewed the case |
+
+**Result:** the whole path worked, from the acceptance to the decision, in under 15 minutes. All three notifications arrived.
+
+What we found:
+
+- **After the decision, the card of the chat still said "Pyet ose shto diçka",** although the chat closes with the case. Fixed: the card now says that the chat is closed and can only be read.
+- **The Miku's pay after the decision was not clear in two places.** On Puna the label "Sipas vendimit të adminit" was cut off, and the visit still said "Pas miratimit". Fixed: the label can take two lines, and the visit names the admin's decision.
+- **The decision itself sends no notification.** The client and the Miku see it when they open the app. Noted, not changed.
+
+**Limits:** the dispute was arranged, and a team member was the client. It shows that the path works, not how an unhappy client would feel about the decision. The visit was done one day before its date.
+
+**The same evening, a second visit with the final APK** (build `6b83e27b`), the same Miku and the same client:
+
+| Time | What happened | Seen on the phone |
+|---|---|---|
+| 18:00 | The Miku sent the report and wrote in the chat | The client got both notifications, "Raporti është gati" and "Mesazh i ri nga Miku" |
+| 18:01 | The client opened Ballina, read the message and answered | The new message was counted on Ballina and on the Biseda tab |
+| 18:02 | The client approved the report and gave 5 stars with a comment | "Raporti u miratua", and the rating saved with its time |
+
+The Miku reported no problem. Not confirmed separately: the phone model, and what the app said without internet.
+
+**The admin panel on 25 December:** 25 visits in total, 6 in progress, 18 of 19 reports approved, 21 client accounts and 5 verified Mikus. These numbers include our own test accounts.
 
 ---
 

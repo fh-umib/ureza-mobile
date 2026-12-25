@@ -692,7 +692,7 @@ function SeksioniIPagesave({ pagesat }: { pagesat: PermbledhjaEPunes["pagesat"] 
                 </Text>
                 <View style={[styles.distinktivVogel, { backgroundColor: ngjyra.bg, alignSelf: "flex-start" }]}>
                   <UrezaIcon name={pamja.ikona} size={12} color={ngjyra.fg} strokeWidth={2.6} />
-                  <Text style={[styles.distinktivVogelTeksti, { color: ngjyra.fg }]} numberOfLines={1}>
+                  <Text style={[styles.distinktivVogelTeksti, { color: ngjyra.fg }]} numberOfLines={2}>
                     {pamja.emri}
                   </Text>
                 </View>
@@ -839,7 +839,7 @@ const styles = StyleSheet.create({
   keshille: { flexDirection: "row", alignItems: "flex-start", gap: 10, padding: 12, borderRadius: 16, borderLeftWidth: 4 },
   keshilleIkona: { width: 32, height: 32, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   seksioniKrye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  distinktivVogel: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 9, borderRadius: 13, maxWidth: "100%" },
+  distinktivVogel: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 26, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 13, maxWidth: "100%" },
   distinktivVogelTeksti: { fontSize: 12, fontFamily: font.w800, flexShrink: 1 },
   thonjezat: { gap: 2, paddingLeft: 12, borderLeftWidth: 3, borderLeftColor: colors.kujdesBg },
   pagesaDjathtas: { alignItems: "flex-end", gap: 2 },
