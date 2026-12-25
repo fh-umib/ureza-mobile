@@ -1,4 +1,4 @@
-# URËZA — PROGRES (J5, November 4, 2026; updated December 2, 2026)
+# URËZA — PROGRES (J5, November 4, 2026; updated December 25, 2026)
 
 **Project:** Urëza · **Team:** Flutura Hyseni & Tringa Hyseni · **Route:** 3 — Startup
 
@@ -157,6 +157,37 @@ The card said **VAZHDO, 7/10**. This is what it pointed out and what we did abou
 3. Tringa: the Miku's screens (issue #6).
 4. Ask the lawyer to confirm the payment model and Urëza's signature, then decide on a payment provider.
 
-## 9. AI usage declaration
+## 9. Update — the closed test and the first release (December 3 to 25, 2026)
+
+### 9.1 What we built and fixed
+
+| Step | Who | Where |
+|---|---|---|
+| The service catalogue, a sample report, the monthly package, the urgent visit, the report as a PDF | Flutura (logic, first look), Tringa (design) | `933c594`, `8293d04`, PR #21, #22 |
+| The admin's payments, the requests without a Miku, the map and the list of people | Flutura (data, first look), Tringa (design) | `f27f2f2`, `a37a10e`, PR #18 |
+| Help from real AI, with a daily limit; built and switched off | Flutura (functions), Tringa (view) | `61c8a8d`, PR #14 |
+| The professor's brand: colours, fonts, logo, welcome screen, illustrations | Tringa and Flutura | PR #24, #26, #28, `c356453` |
+| The public privacy page, and "Vazhdo me Google" | Flutura | `62734bc`, `0717d3d` |
+| The app in Albanian, German and English | Tringa | PR #33, #37, #40 |
+| Notifications, and the chat of a visit (Tringa's idea) | Tringa and Flutura | PR #35, #36, `67690a6` |
+| Fixes from the testers: no voice note needed, the microphone, iPhone access | Flutura and Tringa | `554c73a`, PR #31, `1eb0b41` |
+| Server errors in clear words, "no internet" and refused permissions | Flutura and Tringa | PR #39, #40, #41, #43 |
+| Google Play material: five screenshots, icon and graphic | Tringa | `marka/store/`, PR #42 |
+
+### 9.2 What we tested
+
+- **The closed test:** on December 16, 17 clients and 18 visit requests, 15 of them approved. The three worst findings and their fixes are in [TESTIMET.md](TESTIMET.md).
+- **Robustness (December 23):** no internet, refused permissions, empty and wrong fields, on an Android emulator: no crash.
+- **The dispute (December 25):** on two real phones, with a real tester as the Miku and a team member as the client. It worked to the end.
+- **The first public test APK (December 25):** [Urëza 1.0.0 beta 1](https://github.com/fh-umib/ureza-mobile/releases/tag/v1.0.0-beta.1).
+
+### 9.3 What is still open
+
+1. We do not know how many people who do not know us would pay 15 €. Most testers know the team.
+2. The live robustness test in class, on December 30.
+3. The store listing and the build on Google Play, by January 6.
+4. The lawyer has to confirm the entity, the payments and the liability before real use.
+
+## 10. AI usage declaration
 
 -- AI: po — Claude (Anthropic) helped with `AGENTS.md`, the Supabase client, the SQL, the RLS policies and the forms; GitHub Copilot Chat summarized the project from `AGENTS.md`. After November 22, Claude also helped with the terms and the contract (following the lawyer's draft), the SQL tests on PGlite, the report in the client's language, the Miku's work and rating, and this update; Tringa used Claude for her redesign, as each of her commits says. We read the changes, tested them on our phones and decided what to commit.

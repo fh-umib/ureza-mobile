@@ -12,7 +12,7 @@ Testuesit shënohen vetëm me kod (U2, U3, …), si në [TESTIMET.md](TESTIMET.m
 ## 1. Instalimi
 
 ### Android (Samsung dhe të tjerë)
-1. Hape lidhjen e Urëzës që ta dërgojmë. Është skedar `.apk` nga expo.dev.
+1. Hape lidhjen e Urëzës që ta dërgojmë, ose merre skedarin `.apk` nga [faqja jonë në GitHub](https://github.com/fh-umib/ureza-mobile/releases).
 2. Shtyp **Download**, pastaj **Install**.
 3. Nëse telefoni pyet për "Install unknown apps", lejoje vetëm për shfletuesin me të cilin e shkarkove. Pastaj kthehu dhe shtyp **Install**.
 4. Ikona e Urëzës është petrol, me një hark dhe dy pika sipër.
@@ -20,8 +20,9 @@ Testuesit shënohen vetëm me kod (U2, U3, …), si në [TESTIMET.md](TESTIMET.m
 ### iPhone
 Për iPhone ende nuk kemi aplikacion në App Store ose TestFlight. Testi bëhet me **Expo Go**:
 1. Nga App Store shkarko **Expo Go** (falas).
-2. Flutura ta dërgon lidhjen ose kodin QR të Urëzës. Hape me Kamerën e iPhone-it.
-3. Urëza hapet brenda Expo Go. Punon vetëm kur Flutura e ka të ndezur serverin. Nëse nuk hapet, shkruaji Flutures.
+2. Të vjen me email një ftesë nga Expo. Krijo llogarinë me po atë email dhe pranoje ftesën.
+3. Hape Expo Go dhe kyçu me atë llogari. Pa këtë hap Urëza nuk hapet.
+4. Flutura ta dërgon kodin QR të Urëzës. Hape me Kamerën e iPhone-it. Urëza hapet brenda Expo Go, në çdo kohë. Nëse nuk hapet, shkruaji Fluturës.
 
 ## 2. Hyrja
 1. Te **Kush je ti?** zgjidh **Klient**. Miku zgjedh **Mik**.
@@ -41,7 +42,8 @@ Për iPhone ende nuk kemi aplikacion në App Store ose TestFlight. Testi bëhet 
    - zgjidh pronën, ditën dhe shkruaj çka të kontrollojë Miku;
    - lexo dhe prano kushtet, pastaj **Dërgo**.
 5. Prit sa ta pranojë Miku. Te **Oda** dhe te vizita e sheh kur pranohet dhe kontratën.
-6. Pas vizitës vjen raporti me foto, GPS dhe zë:
+   Pasi ta pranojë, mund t'i shkruash Mikut te **Biseda**. Lejoji njoftimet, që ta marrësh vesh menjëherë.
+6. Pas vizitës vjen raporti me foto dhe GPS, ndonjëherë edhe me zë:
    - **Mirato** raportin nëse është në rregull, ose **kundërshtoje brenda 48 orëve** me arsyen;
    - jepi Mikut 1–5 yje;
    - nëse do, ndaje raportin si PDF me familjen (**Ndaje me familjen**).
