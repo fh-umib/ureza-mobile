@@ -172,18 +172,26 @@ What stopped a tester completely, and the commit that fixed it.
 | 2 | The microphone never worked in the installed app: the build itself left its permission out | U2, Samsung | [`af0ba4b`](https://github.com/fh-umib/ureza-mobile/commit/af0ba4b): the permission is back; [`3a432d0`](https://github.com/fh-umib/ureza-mobile/commit/3a432d0): a button opens the phone's settings when it was refused |
 | 3 | iPhone testers could not open the app at all ("403" in Expo Go) | iPhone testers; U4 confirmed the fix | [`1eb0b41`](https://github.com/fh-umib/ureza-mobile/commit/1eb0b41): the project moved to an Expo organization where testers are invited |
 
-Fixes 1 and 3 already reached the testers. Fix 2 is in the code and in the newest APK, but the Samsung testers still have the older one.
+Fixes 1 and 3 already reached the testers. Fix 2 is in the code and in the newest APK, but most Samsung testers still have the older one (U2 installed the new one on 25 December, see Test 3).
 
 ### Limits of this test (so far)
 
 - Most testers know the team or each other, and several clients are the family of a Miku who visits them: the feedback is likely kinder than a stranger's, and it does not yet show demand from people who do not know us.
 - The 10 iPhone clients use Expo Go, which is not how a real user would install Urëza.
 - No visit was disputed by 16 December. The dispute path was tried on 25 December, in Test 3.
-- Of the first 12 clients only one pays (10 €, the first visit); the other test visits are free. Willingness to pay 15 € is asked in the feedback, not yet shown.
+- Of the first 12 clients only one pays (10 €, the first visit); the other test visits are free. Two clients say they would pay 15 € (see Feedback below), but nobody has paid that price yet.
 
 ### Feedback
 
-To be added here, as sent and with the name removed, when each tester writes back (the questions: where they got stuck, what they liked and would change, whether they would pay 15 € and why, the phone model).
+**Would they pay 15 €? (25 December).** U2 sent our question to two clients who had tried Urëza: "A do të paguanit 15 € për një vizitë të tillë te shtëpia juaj në Kosovë? Pse po, ose pse jo?" We told them that a "no" helps too and that the answer may be shown without their name. Their answers, as sent:
+
+> Po patjeter qe do te ishte pergjigjja “PO” pasi qe e provova ishte nje ide teper ndihmuese. Mua personalisht me ka pelqyer pa mas . Ide e qelluar!
+
+> Nese familiart skishin pas kohë apo mundësi, gjithqysh PO. Aplikacioni është shumë ide e mirë(shpejt, foto të bashkangjitur e gjithat të përshkruar) dhe qmimet jon super.
+
+**What this shows:** both answers we received say yes. The second gives the condition: when the family in Kosovo has no time or no possibility. **What it does not show:** a payment. They were asked by the Miku, whom they know, so a stranger could answer differently.
+
+The other answers are added here, as sent and with the name removed, when each tester writes back (where they got stuck, what they liked and would change, the phone model).
 
 ---
 
@@ -257,7 +265,9 @@ What we found:
 | 18:01 | The client opened Ballina, read the message and answered | The new message was counted on Ballina and on the Biseda tab |
 | 18:02 | The client approved the report and gave 5 stars with a comment | "Raporti u miratua", and the rating saved with its time |
 
-The Miku reported no problem. Not confirmed separately: the phone model, and what the app said without internet.
+The Miku reported no problem. Not confirmed separately: what the app said without internet.
+
+**The published version on a real phone:** later that evening U2 installed the APK of the release [v1.0.0-beta.1](https://github.com/fh-umib/ureza-mobile/releases/tag/v1.0.0-beta.1) over the old version on a **Samsung Galaxy A55**. U2 wrote that the installation succeeded, that the app opened normally and that there was no problem while using it.
 
 **The admin panel on 25 December:** 25 visits in total, 6 in progress, 18 of 19 reports approved, 21 client accounts and 5 verified Mikus. These numbers include our own test accounts.
 
