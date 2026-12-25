@@ -7,7 +7,8 @@
 **Academic Year:** 2026/2027  
 **Team:** Flutura Hyseni & Tringa Hyseni  
 **Project Route:** 3 — Startup  
-**Status:** Working prototype in a closed test with real users (December 2026); not yet a public service
+**Status:** Working prototype in a closed test with real users (December 2026); not yet a public service  
+**Try it:** [Android APK, version 1.0.0 beta 1](https://github.com/fh-umib/ureza-mobile/releases/tag/v1.0.0-beta.1) · [Privacy notice](https://fh-umib.github.io/ureza-mobile/privatesia/) · [Tests with real users](TESTIMET.md)
 
 ## 1. Problem and Evidence
 
@@ -121,6 +122,8 @@ Scan the Expo QR code on the phone. The phone and computer should normally be on
 `npm run faqja` builds a home page, the privacy notice and the terms into `faqja/` from the same text the app shows (`src/lib/kushtet.ts`), with no outside fonts or trackers. They are published on the `gh-pages` branch at https://fh-umib.github.io/ureza-mobile/ (the privacy notice at `/privatesia/`), the address Google Play and the Google sign-in screen link to.
 
 ### Builds for testers
+
+The newest test APK is in the [GitHub Releases](https://github.com/fh-umib/ureza-mobile/releases), with its SHA-256. Download it on an Android phone, open it and allow the installation. On iPhone, testers use Expo Go by invitation.
 
 `eas.json` has a `preview` profile that makes an APK testers install directly on Android, and a `production` profile for Google Play. A cloud build does not read `.env`, so the two `EXPO_PUBLIC_SUPABASE_*` values are first saved in the Expo project (the publishable key only, never a `service_role` key):
 
