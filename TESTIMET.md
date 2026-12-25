@@ -249,6 +249,16 @@ What we found:
 
 **Limits:** the dispute was arranged, and a team member was the client. It shows that the path works, not how an unhappy client would feel about the decision. The visit was done one day before its date.
 
+**The same evening, a second visit with the final APK** (build `6b83e27b`), the same Miku and the same client:
+
+| Time | What happened | Seen on the phone |
+|---|---|---|
+| 18:00 | The Miku sent the report and wrote in the chat | The client got both notifications, "Raporti është gati" and "Mesazh i ri nga Miku" |
+| 18:01 | The client opened Ballina, read the message and answered | The new message was counted on Ballina and on the Biseda tab |
+| 18:02 | The client approved the report and gave 5 stars with a comment | "Raporti u miratua", and the rating saved with its time |
+
+The Miku reported no problem. Not confirmed separately: the phone model, and what the app said without internet.
+
 **The admin panel on 25 December:** 25 visits in total, 6 in progress, 18 of 19 reports approved, 21 client accounts and 5 verified Mikus. These numbers include our own test accounts.
 
 ---
