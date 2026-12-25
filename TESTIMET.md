@@ -236,14 +236,15 @@ Not covered here: iPhone, a real phone, and a slow connection.
 | 17:35 | The Miku sent the report with a live photo | The client got "Raporti është gati", with the 48 hours to decide |
 | 17:37 | The client disputed it: "Oborri nuk po shihet ne foto" | The Miku got "Raporti u kundërshtua" in the same minute |
 | 17:38 | The admin opened Paneli | The case was first on the screen, under "Presin vendimin tënd" |
-| 17:39 | The case was closed | The Miku read that the admin had reviewed the case |
-| 17:41 | The client opened the visit | The client read the same |
+| 17:38 | The admin closed it: "Vizita përsëritet falas", with a note | From 17:39 the Miku read the client's reason, the decision and the note, on the visit and on Puna |
+| 17:41 | The client opened the visit | The client read that the admin had reviewed the case |
 
 **Result:** the whole path worked, from the acceptance to the decision, in under 15 minutes. All three notifications arrived.
 
 What we found:
 
 - **After the decision, the card of the chat still said "Pyet ose shto diçka",** although the chat closes with the case. Fixed: the card now says that the chat is closed and can only be read.
+- **The Miku's pay after the decision was not clear in two places.** On Puna the label "Sipas vendimit të adminit" was cut off, and the visit still said "Pas miratimit". Fixed: the label can take two lines, and the visit names the admin's decision.
 - **The decision itself sends no notification.** The client and the Miku see it when they open the app. Noted, not changed.
 
 **Limits:** the dispute was arranged, and a team member was the client. It shows that the path works, not how an unhappy client would feel about the decision. The visit was done one day before its date.

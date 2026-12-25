@@ -28,10 +28,11 @@ import { kaBisede } from "@/lib/biseda";
 import { useNiveliIMikut } from "@/lib/niveli";
 import { DEKLARATA_E_MIKUT, useKontrata, useProfiliIPunes } from "@/lib/kontrata";
 import { pjesaEMikut } from "@/lib/kushtet";
-import { dataEPlote, dataShkurt, ditaRelative, gabimi, useTekstet } from "@/i18n";
+import { dataEPlote, dataShkurt, ditaRelative, emriIPageses, gabimi, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import { kerkoLejen } from "@/lib/pajisja";
 import { useProfili } from "@/lib/profili";
+import { pagesaEVizites } from "@/lib/puna";
 import { LLOJET_E_VIZITES, type Vizita } from "@/lib/vizitat";
 import type { Prona } from "@/lib/pronat";
 
@@ -100,6 +101,8 @@ export default function DetajetEVizites() {
         : vizita.statusi === "pranuar" && vizita.mikuEmri
           ? tx.vizita.pranuarNga(vizita.mikuEmri)
           : tx.vizita.statusi[vizita.statusi];
+
+  const pagesa = pagesaEVizites(vizita);
 
   async function anulo() {
     if (!vizita || duke) return;
@@ -208,7 +211,12 @@ export default function DetajetEVizites() {
               <Rresht
                 etiketa={tx.vizita.fiton}
                 vlera={`${pjesaEMikut(vizita)} €`}
-                shenja={{ ikona: "star", teksti: tx.vizita.pasMiratimit, bg: colors.okBg, fg: colors.ok }}
+                shenja={
+                  // a closed dispute: the admin's outcome decides the pay, not an approval
+                  pagesa === "sipas_vendimit" || pagesa === "pa_pagese"
+                    ? { ikona: "doc", teksti: emriIPageses(tx, pagesa, 0), bg: colors.ikonaBg, fg: colors.petrol }
+                    : { ikona: "star", teksti: tx.vizita.pasMiratimit, bg: colors.okBg, fg: colors.ok }
+                }
               />
             ) : null}
             <Rresht etiketa={tx.vizita.prona} vlera={prona?.emri ?? tx.vizita.prona} fundit />
@@ -597,11 +605,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
     paddingHorizontal: 8,
-    height: 24,
+    paddingVertical: 3,
+    minHeight: 24,
     borderRadius: 12,
     backgroundColor: colors.okBg,
   },
-  distinktivTeksti: { color: colors.ok, fontSize: 12, fontFamily: font.w800 },
+  distinktivTeksti: { flexShrink: 1, color: colors.ok, fontSize: 12, fontFamily: font.w800 },
   tabet: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 16, backgroundColor: "#E3EAF0" },
   tab: { flex: 1, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   tabAktiv: {
@@ -618,7 +627,7 @@ const styles = StyleSheet.create({
   titulli: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
   tekst: { color: colors.textSecondary, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },
   udhezime: { color: colors.ink, fontSize: 16, lineHeight: 24, fontFamily: font.w500, marginBottom: 6 },
-  rreshti: { minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  rreshti: { minHeight: 52, paddingVertical: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   ndarje: { borderBottomWidth: 1, borderBottomColor: "#EDF1F4" },
   etiketa: { color: colors.textSecondary, fontSize: 16, fontFamily: font.w600 },
   vlera: { color: colors.ink, fontSize: 16, fontFamily: font.w700, textAlign: "right" },
