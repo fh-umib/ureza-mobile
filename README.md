@@ -8,6 +8,7 @@
 **Team:** Flutura Hyseni & Tringa Hyseni  
 **Project Route:** 3 — Startup  
 **Status:** Working prototype in a closed test with real users (December 2026); not yet a public service  
+**Watch:** [Urëza in 2 minutes (video, 21 MB)](https://github.com/fh-umib/ureza-mobile/releases/download/v1.0.0-beta.1/ureza-video-2min.mp4), one request from Germany followed to its report; the screens show fictional data  
 **Try it:** [Android APK, version 1.0.0 beta 1](https://github.com/fh-umib/ureza-mobile/releases/tag/v1.0.0-beta.1) · [Privacy notice](https://fh-umib.github.io/ureza-mobile/privatesia/) · [Tests with real users](TESTIMET.md)
 
 ## 1. Problem and Evidence
