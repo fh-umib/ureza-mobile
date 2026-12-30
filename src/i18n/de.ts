@@ -602,11 +602,11 @@ export const de: Tekstet = {
   ruajtja: {
     titulli: "Die Anfrage ist auf dem Handy gespeichert",
     teksti:
-      "Es gibt kein Internet, darum ist sie noch nicht gesendet. Du kannst diese Seite verlassen und weitermachen. Sobald das Internet zurück ist, fragt dich Urëza, was damit geschehen soll.",
+      "Es gibt kein Internet, darum ist sie noch nicht gesendet. Du kannst diese Seite verlassen und weitermachen. Sobald das Internet zurück ist und Urëza geöffnet ist, wird sie von selbst gesendet, und wir sagen es dir.",
     dil: "Seite verlassen",
     uRuajtDuke: "Kein Internet. Deine Anfrage ist auf dem Handy gespeichert.",
     karta: (n) => (n > 1 ? `${n} Anfragen warten auf dem Handy` : "Eine Anfrage wartet auf dem Handy"),
-    kartaTeksti: "Noch nicht gesendet. Tippe, um sie zu öffnen.",
+    kartaTeksti: "Wird von selbst gesendet, sobald das Internet zurück ist. Tippe, um sie zu öffnen.",
     banneri: "Diese Anfrage ist auf dem Handy gespeichert und noch nicht gesendet.",
     pyetja: "Das Internet ist zurück",
     pyetjaGati: "Diese Anfrage hast du ohne Internet erstellt, sie ist noch nicht gesendet. Was soll damit geschehen?",
@@ -624,9 +624,12 @@ export const de: Tekstet = {
     sukses: "Die Anfrage wurde erfolgreich gesendet",
     suksesTeksti: "Die Mikus sehen sie jetzt. Sobald jemand sie annimmt, siehst du es in der Oda.",
     deshtoi: "Die Anfrage wurde nicht gesendet",
-    deshtoiLidhja: "Das Internet ist wieder weg. Die Anfrage bleibt auf dem Handy gespeichert und geht nicht verloren.",
+    deshtoiLidhja: "Das Internet ist wieder weg. Die Anfrage bleibt auf dem Handy, und wir versuchen es von selbst, sobald es zurück ist.",
     mbetet: "Die Anfrage bleibt auf dem Handy gespeichert.",
     provo: "Erneut versuchen",
+    kartaNisur: "Noch nicht fertig. Tippe, um weiterzumachen.",
+    banneriGati: "Auf dem Handy gespeichert. Wird von selbst gesendet, sobald das Internet zurück ist.",
+    dukeDerguar: "Die Anfrage wird gesendet…",
     pengesat: {
       dita_kaloi: "Der gewählte Tag ist vorbei. Wähle vor dem Senden einen anderen Tag.",
       prona_mungon: "Das Objekt dieser Anfrage ist nicht mehr in der Liste. Wähle ein anderes.",

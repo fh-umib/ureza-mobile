@@ -201,10 +201,24 @@ function Forma() {
   const ngaTelefoni = eRuajtur !== null;
   const uRuajtDuke = t.ruajtja.uRuajtDuke;
   const dalja = useRef(() => {});
+  const fshire = useRef(false);
+  const [teFshihet, setTeFshihet] = useState(false);
+  function fshije() {
+    if (!eRuajtur) return;
+    if (!teFshihet) {
+      setTeFshihet(true);
+      return;
+    }
+    fshire.current = true; // leaving must not keep it again
+    hiqKerkesen(eRuajtur.id);
+    toast.info(t.ruajtja.uFshi);
+    if (router.canGoBack()) router.back();
+    else router.replace("/ballina");
+  }
   useEffect(() => {
     dalja.current = () => {
       const k = nisur.current;
-      if (!k) return;
+      if (!k || fshire.current) return;
       if (ngaTelefoni) {
         ruajKerkesen(k);
         return;
@@ -373,8 +387,17 @@ function Forma() {
         <View style={styles.ruajturBanneri}>
           <UrezaIcon name="clock" size={18} color={colors.kujdes} strokeWidth={2.3} />
           <Text style={styles.ruajturTeksti}>
-            {pengesa && pengesa !== "e_paplotesuar" ? t.ruajtja.pengesat[pengesa] : t.ruajtja.banneri}
+            {teFshihet
+              ? t.ruajtja.teFshihet
+              : pengesa === null && tani === fillimi
+                ? t.ruajtja.banneriGati
+                : pengesa === null || pengesa === "e_paplotesuar"
+                  ? t.ruajtja.banneri
+                  : t.ruajtja.pengesat[pengesa]}
           </Text>
+          <Pressable style={styles.ruajturFshij} onPress={fshije} accessibilityRole="button" hitSlop={8}>
+            <Text style={styles.ruajturFshijTeksti}>{teFshihet ? t.ruajtja.poFshij : t.ruajtja.fshij}</Text>
+          </Pressable>
         </View>
       ) : null}
       {sherbimi ? (
@@ -840,6 +863,8 @@ const styles = StyleSheet.create({
     borderRadius: rrezja.kartaVogel,
     backgroundColor: colors.kujdesBg,
   },
+  ruajturFshij: { minHeight: 40, justifyContent: "center", paddingHorizontal: 8 },
+  ruajturFshijTeksti: { color: colors.error, fontSize: 14, fontFamily: font.w800 },
   ruajturTeksti: { flex: 1, color: colors.kujdes, fontSize: 14, lineHeight: 19, fontFamily: font.w600 },
   suksesTitulli: { color: colors.ink, fontSize: 20, lineHeight: 28, fontFamily: font.w800 },
   suksesTeksti: { color: colors.textSecondary, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },

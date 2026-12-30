@@ -603,11 +603,11 @@ export const sq = {
   ruajtja: {
     titulli: "Kërkesa u ruajt në telefon",
     teksti:
-      "Nuk ka internet, prandaj ende nuk është dërguar. Mund të dalësh nga kjo faqe dhe të vazhdosh. Kur të kthehet interneti, Urëza të pyet çka do të bësh me të.",
+      "Nuk ka internet, prandaj ende nuk është dërguar. Mund të dalësh nga kjo faqe dhe të vazhdosh. Kur të kthehet interneti dhe Urëza është e hapur, kërkesa dërgohet vetë dhe ta tregojmë.",
     dil: "Dil nga faqja",
     uRuajtDuke: "Nuk ka internet. Kërkesa jote u ruajt në telefon.",
     karta: (n: number) => (n > 1 ? `${n} kërkesa presin në telefon` : "Një kërkesë pret në telefon"),
-    kartaTeksti: "Ende nuk është dërguar. Prek për ta hapur.",
+    kartaTeksti: "Dërgohet vetë kur të kthehet interneti. Prek për ta hapur.",
     banneri: "Kjo kërkesë është e ruajtur në telefon dhe ende nuk është dërguar.",
     pyetja: "Interneti u kthye",
     pyetjaGati: "Këtë kërkesë e bëre pa internet dhe ende nuk është dërguar. Çka do të bësh me të?",
@@ -625,9 +625,12 @@ export const sq = {
     sukses: "Kërkesa u dërgua me sukses",
     suksesTeksti: "Tash Mikët e shohin. Kur ta pranojë dikush, e sheh në Odë.",
     deshtoi: "Kërkesa nuk u dërgua",
-    deshtoiLidhja: "Interneti u ndërpre prapë. Kërkesa mbetet e ruajtur në telefon dhe nuk humbet.",
+    deshtoiLidhja: "Interneti u ndërpre prapë. Kërkesa mbetet në telefon dhe e provojmë vetë kur të kthehet interneti.",
     mbetet: "Kërkesa mbetet e ruajtur në telefon.",
     provo: "Provo përsëri",
+    kartaNisur: "Ende nuk e ke kryer. Prek për ta vazhduar.",
+    banneriGati: "E ruajtur në telefon. Dërgohet vetë kur të kthehet interneti.",
+    dukeDerguar: "Po dërgohet kërkesa…",
     pengesat: {
       dita_kaloi: "Dita që zgjodhe ka kaluar. Zgjidh një ditë tjetër para se ta dërgosh.",
       prona_mungon: "Prona e kësaj kërkese nuk është më në listë. Zgjidh një tjetër.",

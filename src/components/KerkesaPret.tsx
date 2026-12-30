@@ -1,6 +1,6 @@
 import { usePathname, useRouter } from "expo-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -28,9 +28,14 @@ import { useToast } from "./ui/Toast";
 const PRITJA_MES_PROVAVE_MS = 6000;
 const FORMA = "/kerko-vizite";
 
-// A request written without internet waits on the phone. This asks what to do with it as soon as the
-// server answers again: send it, continue writing it, delete it, or later. Mounted once, in the root
-// layout, above every screen. While nothing waits it does nothing (no timer, no request).
+// the requests being sent right now: one is never sent twice at the same time
+const neDergim = new Set<string>();
+
+// A request written without internet waits on the phone. As soon as the server answers again, a
+// complete one (the client had already tapped "Dërgo") is sent by itself and the result is shown;
+// one that is half-written, or that no longer holds (the day, the property, the price, the terms),
+// is asked about: change or continue it, delete it, or later. Mounted once, in the root layout,
+// above every screen. While nothing waits it does nothing (no timer, no request).
 export function KerkesaPret() {
   const { perdoruesi } = useSesioni();
   const { profili } = useProfili();
@@ -62,7 +67,7 @@ export function KerkesaPret() {
     const provo = async () => {
       clearTimeout(ora);
       const po = await kaLidhje();
-      if (mbaroi) return;
+      if (mbaroi || neDergim.size > 0) return; // the sheet that is sending says how it went
       if (!po) {
         setLidhurPer(null);
         setShtyre(false);
@@ -106,10 +111,10 @@ export function KerkesaPret() {
       uDergua={() => {
         setUDergua(kerkesa);
         hiqKerkesen(kerkesa.id);
+        void rifresko(); // one that had already arrived is not in the list on the phone yet
       }}
       paLidhje={() => {
-        // asked again by itself when the connection is back
-        setShtyre(true);
+        // tried again by itself when the connection is back
         setLidhurPer(null);
         setProva((n) => n + 1);
       }}
@@ -165,7 +170,6 @@ function Pyetja({
   const pathname = usePathname();
   const toast = useToast();
   const { pronat, vizitat, kerkoVizite } = useDhenat();
-  const [duke, setDuke] = useState(false);
   const [teFshihet, setTeFshihet] = useState(false);
   // why it was not sent, after a try that failed
   const [deshtoi, setDeshtoi] = useState<string | null>(null);
@@ -176,40 +180,81 @@ function Pyetja({
     vizitat.length === 0,
   );
 
-  // after a failed try without internet, "later" also waits for the connection
+  // complete and still valid: it is sent by itself
+  const [vetvetiu] = useState(pengesa === null);
+  const [duke, setDuke] = useState(vetvetiu);
+
+  // after a failed try without internet, closing the sheet leaves it to be tried again by itself
   const lere = deshtoi === PA_LIDHJE ? paLidhje : meVone;
-  useMbrapa(lere); // Android's back button means "later", never "delete"
+  // Android's back button means "later", never "delete"; while it is being sent it does nothing
+  useMbrapa(() => {
+    if (!duke) lere();
+  });
 
   async function dergo() {
-    if (duke || pengesa || !k.pronaId || !k.pelqimiAt) return;
+    if (neDergim.has(k.id) || pengesa || !k.pronaId || !k.pelqimiAt) return;
+    neDergim.add(k.id);
     setDuke(true);
     const arriti = await kaArritur(k);
-    if (arriti === "po") {
-      uDergua();
-      return;
-    }
     const mesazh =
-      arriti === "pa_lidhje"
-        ? PA_LIDHJE
-        : await kerkoVizite({
-            pronaId: k.pronaId,
-            lloji: k.lloji,
-            data: k.data,
-            udhezime: k.udhezime,
-            pelqimiAt: k.pelqimiAt,
-            ...(k.shpeshtesia === "nje" ? {} : { paketa: k.shpeshtesia }),
-            ...(k.urgjente ? { urgjente: true } : {}),
-          });
+      arriti === "po"
+        ? null
+        : arriti === "pa_lidhje"
+          ? PA_LIDHJE
+          : await kerkoVizite({
+              pronaId: k.pronaId,
+              lloji: k.lloji,
+              data: k.data,
+              udhezime: k.udhezime,
+              pelqimiAt: k.pelqimiAt,
+              ...(k.shpeshtesia === "nje" ? {} : { paketa: k.shpeshtesia }),
+              ...(k.urgjente ? { urgjente: true } : {}),
+            });
+    neDergim.delete(k.id);
     setDuke(false);
     if (mesazh) setDeshtoi(mesazh);
     else uDergua();
   }
+
+  const dergoTani = useRef(dergo);
+  useEffect(() => {
+    dergoTani.current = dergo;
+  });
+  useEffect(() => {
+    if (vetvetiu) void dergoTani.current();
+  }, [vetvetiu]);
+  // the connection dropped while sending: it is tried again as soon as it is back
+  useEffect(() => {
+    if (deshtoi !== PA_LIDHJE || duke) return;
+    let mbaroi = false;
+    const ora = setInterval(() => {
+      void kaLidhje().then((po) => {
+        if (po && !mbaroi) void dergoTani.current();
+      });
+    }, PRITJA_MES_PROVAVE_MS);
+    return () => {
+      mbaroi = true;
+      clearInterval(ora);
+    };
+  }, [deshtoi, duke]);
 
   function hape() {
     meVone();
     const te = { pathname: FORMA, params: { ruajtur: k.id } } as const;
     if (pathname === FORMA) router.replace(te);
     else router.push(te);
+  }
+
+  if (duke) {
+    return (
+      <Fleta>
+        <View style={styles.rezultati} accessibilityLiveRegion="polite">
+          <ActivityIndicator color={colors.petrol} size="large" />
+          <Text style={[styles.titulli, styles.flex]}>{r.dukeDerguar}</Text>
+        </View>
+        <KartaEKerkeses kerkesa={k} />
+      </Fleta>
+    );
   }
 
   return (
@@ -248,16 +293,15 @@ function Pyetja({
         </>
       ) : (
         <>
-          {pengesa ? null : <Butoni etiketa={deshtoi ? r.provo : r.dergo} ikona="arrow" onPress={() => void dergo()} duke={duke} />}
+          {pengesa ? null : <Butoni etiketa={deshtoi ? r.provo : r.dergo} ikona="arrow" onPress={() => void dergo()} />}
           <Butoni
             etiketa={k.gati ? r.ndrysho : r.vazhdo}
             varianti={pengesa ? "kryesor" : "dytesor"}
             onPress={hape}
-            joAktiv={duke}
           />
           <View style={styles.fundi}>
-            <Butoni etiketa={r.fshij} varianti="i_lehte" ikonaMajtas="trash" onPress={() => setTeFshihet(true)} joAktiv={duke} />
-            <Butoni etiketa={r.meVone} varianti="i_lehte" onPress={lere} joAktiv={duke} />
+            <Butoni etiketa={r.fshij} varianti="i_lehte" ikonaMajtas="trash" onPress={() => setTeFshihet(true)} />
+            <Butoni etiketa={deshtoi === PA_LIDHJE ? t.kerko.mbyll : r.meVone} varianti="i_lehte" onPress={lere} />
           </View>
         </>
       )}
@@ -327,26 +371,27 @@ function KartaEKerkeses({ kerkesa: k }: { kerkesa: KerkesaERuajtur }) {
   );
 }
 
-// On Ballina, for as long as a request waits: it says that it was not sent, and opens it.
+// On Ballina, for as long as a request waits: it says what happens with it, and opens it.
 export function KartaEKerkesesQePret() {
   const { perdoruesi } = useSesioni();
   const teRuajtura = useKerkesatERuajtura(perdoruesi?.id ?? null);
   const r = useTekstet().ruajtja;
   const router = useRouter();
   if (teRuajtura.length === 0) return null;
+  const teksti = teRuajtura[0].gati ? r.kartaTeksti : r.kartaNisur;
   return (
     <Pressable
       style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}
       onPress={() => router.push({ pathname: FORMA, params: { ruajtur: teRuajtura[0].id } })}
       accessibilityRole="button"
-      accessibilityLabel={`${r.karta(teRuajtura.length)}. ${r.kartaTeksti}`}
+      accessibilityLabel={`${r.karta(teRuajtura.length)}. ${teksti}`}
     >
       <View style={styles.kartaIkona}>
         <UrezaIcon name="clock" size={22} color={colors.kujdes} strokeWidth={2.2} />
       </View>
       <View style={styles.flex}>
         <Text style={styles.kerkesaTitulli}>{r.karta(teRuajtura.length)}</Text>
-        <Text style={styles.kerkesaTeksti}>{r.kartaTeksti}</Text>
+        <Text style={styles.kerkesaTeksti}>{teksti}</Text>
       </View>
       <UrezaIcon name="chevron" size={20} color={colors.kujdes} strokeWidth={2.4} />
     </Pressable>
