@@ -17,6 +17,7 @@ import { Stack, usePathname, useRootNavigationState, useRouter, type Href } from
 import { useEffect } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
+import { KerkesaPret } from "@/components/KerkesaPret";
 import { ToastProvider } from "@/components/ui/Toast";
 import { colors } from "@/constants/ureza";
 import { useGjuhaNeLlogari } from "@/i18n/para-hyrjes";
@@ -85,6 +86,8 @@ function Rrugat() {
           <Stack.Screen name="hyrja" />
         </Stack.Protected>
       </Stack>
+      {/* a request written without internet: asks what to do with it when the connection is back */}
+      {hyri && !dukeLexuarProfilin && !drejto ? <KerkesaPret /> : null}
       {/* covers the task list while the profile loads and for the moment it takes to move on */}
       {dukeLexuarProfilin || drejto ? (
         <View style={styles.mbulese}>{dukeLexuarProfilin ? <ActivityIndicator color={colors.letra} size="large" /> : null}</View>

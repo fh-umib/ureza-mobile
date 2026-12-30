@@ -68,6 +68,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           return (
             <Animated.View
               key={m.id}
+              style={styles.rreshti}
               entering={FadeInUp.duration(220)}
               exiting={FadeOutUp.duration(180)}
               layout={LinearTransition.duration(180)}
@@ -95,9 +96,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   shtresa: { position: "absolute", left: 12, right: 12, gap: 8, alignItems: "center" },
+  // the width is here, not on the button: a long message then wraps inside the screen
+  rreshti: { width: "100%", maxWidth: 480 },
   toast: {
-    width: "100%",
-    maxWidth: 480,
     minHeight: 56,
     flexDirection: "row",
     alignItems: "center",
