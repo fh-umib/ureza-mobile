@@ -430,6 +430,7 @@ function FormaEPageses({
           value={shuma}
           onChangeText={setShuma}
           keyboardType="decimal-pad"
+          maxLength={7}
           accessibilityLabel="Shuma në euro"
         />
         <Text style={styles.shumaEuro}>€</Text>

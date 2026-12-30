@@ -21,7 +21,7 @@ import { hapatEProfilit, plotesimi } from "@/lib/plotesimi";
 import { dataMeOre, dataShkurt, gabimi, tekstetPer, useTekstet } from "@/i18n";
 import { GJUHET, useProfili, type Gjuha, type Ndryshimet } from "@/lib/profili";
 import { dil, useSesioni } from "@/lib/sesioni";
-import { gabimiITelefonit, pastroTelefonin, TELEFONI_MAX } from "@/lib/telefoni";
+import { gabimiITelefonit, kufizoTelefonin, pastroTelefonin } from "@/lib/telefoni";
 import { mesatarja, useVleresimetEMia, type BurimiIVleresimeve, type Vleresimi } from "@/lib/vleresimi";
 
 // "Profili im" (design: Profili): the completeness of the profile, the personal data, the
@@ -432,7 +432,13 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
     setRuajturParaprak({ emri: emriRuajtur, telefoni: telefoniRuajtur });
   }
 
-  const eNdryshuar = emri.trim() !== emriRuajtur || pastroTelefonin(telefoni) !== telefoniRuajtur;
+  // a number saved before the rule of src/lib/telefoni.ts stays until the user changes it
+  const telefoniNdryshoi = telefoni.trim() !== telefoniRuajtur && pastroTelefonin(telefoni) !== telefoniRuajtur;
+  const eNdryshuar = emri.trim() !== emriRuajtur || telefoniNdryshoi;
+  const kontrolloTelefonin = () => {
+    const g = telefoniNdryshoi ? gabimiITelefonit(telefoni) : null;
+    return g && gabimi(t, g);
+  };
 
   async function ndryshoGjuhen(kodi: Gjuha) {
     if (kodi === gjuha || dukeGjuha) return;
@@ -448,7 +454,7 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
     if (duke) return;
     const emriIPastruar = emri.trim();
     const gEmri = emriIPastruar.length < 2 ? t.profili.gabimEmri : null;
-    const gTelefoni = gabimiITelefonit(telefoni);
+    const gTelefoni = kontrolloTelefonin();
     setGabimEmri(gEmri);
     setGabimTelefoni(gTelefoni);
     setStatusi(null);
@@ -457,7 +463,7 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
     const n: Ndryshimet = {};
     if (emriIPastruar !== emriRuajtur) n.emri = emriIPastruar;
     const telefoniIPastruar = pastroTelefonin(telefoni);
-    if (telefoniIPastruar !== telefoniRuajtur) n.telefoni = telefoniIPastruar === "" ? null : telefoniIPastruar;
+    if (telefoniNdryshoi) n.telefoni = telefoniIPastruar === "" ? null : telefoniIPastruar;
 
     setDuke(true);
     const gabim = await ruajTeDhenat(n);
@@ -550,7 +556,7 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
               ]}
               value={telefoni}
               onChangeText={(t) => {
-                setTelefoni(t);
+                setTelefoni(kufizoTelefonin(t));
                 setStatusi(null);
                 if (gabimTelefoni) setGabimTelefoni(null);
               }}
@@ -560,11 +566,12 @@ function KartaETeDhenave({ emriRef, telefoniRef }: FushatEProfilit) {
               }}
               onBlur={() => {
                 setFokus(null);
-                setGabimTelefoni(gabimiITelefonit(telefoni));
+                const g = kontrolloTelefonin();
+                setGabimTelefoni(g);
+                if (!g && telefoniNdryshoi) setTelefoni(pastroTelefonin(telefoni));
               }}
               placeholder="+383 44 000 000"
               placeholderTextColor="#8FA3AC"
-              maxLength={TELEFONI_MAX + 8}
               keyboardType="phone-pad"
               autoComplete="tel"
               textContentType="telephoneNumber"

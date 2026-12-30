@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 
 import { PA_LIDHJE, lexo, mesazhiIGabimit } from "./lexo";
 import { supabase } from "./supabase";
+import { gabimiITelefonit, pastroTelefonin } from "./telefoni";
 
 // The owner's standing instructions for a property (supabase/udhezimet.sql; the idea from the US
 // home-watch services): who has the key, whom to call in an emergency, how much the Miku may let
@@ -114,7 +115,8 @@ export function gabimiIUdhezimeve(u: UdhezimetEPrones): string | null {
   if (c && (c.length < 2 || c.length > 120)) return "Çelësi: 2 deri në 120 shkronja.";
   if (!!ke !== !!kt) return "Për kontaktin e urgjencës shkruaj edhe emrin, edhe telefonin.";
   if (ke && (ke.length < 2 || ke.length > 60)) return "Emri i kontaktit: 2 deri në 60 shkronja.";
-  if (kt && !/^\+?[0-9 ]{6,20}$/.test(kt)) return "Telefoni: vetëm shifra (dhe + në fillim), 6 deri në 20.";
+  const gabimiNumrit = gabimiITelefonit(kt);
+  if (gabimiNumrit) return gabimiNumrit;
   if (sh && (sh.length < 2 || sh.length > 300)) return "Shënimet: 2 deri në 300 shkronja.";
   return null;
 }
@@ -126,7 +128,7 @@ export async function vendosUdhezimet(pronaId: string, u: UdhezimetEPrones): Pro
   const pastruar: UdhezimetEPrones = {
     celesi: u.celesi.trim(),
     kontaktiEmri: u.kontaktiEmri.trim(),
-    kontaktiTelefoni: u.kontaktiTelefoni.trim(),
+    kontaktiTelefoni: pastroTelefonin(u.kontaktiTelefoni),
     shpenzimiMax: u.shpenzimiMax,
     shenime: u.shenime.trim(),
     perditesuarAt: new Date().toISOString(),
