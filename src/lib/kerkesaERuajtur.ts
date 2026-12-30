@@ -6,8 +6,8 @@ import { supabase } from "./supabase";
 import { dataNeTekst, type LlojiVizites } from "./vizitat";
 
 // A visit request written without internet is kept on the phone, so the client can leave the form.
-// When the connection is back, src/components/KerkesaPret.tsx asks what to do with it: send it,
-// continue writing it, or delete it. Nothing is ever sent without that answer.
+// When the connection is back, src/components/KerkesaPret.tsx sends a complete one by itself and shows
+// the result; one that is half-written or no longer holds is asked about first.
 // Each account sees only its own; it stays on the phone until it is sent or deleted.
 
 export type Shpeshtesia = "nje" | LlojiIPaketes;

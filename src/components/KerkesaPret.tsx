@@ -1,6 +1,6 @@
 import { usePathname, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
-import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ActivityIndicator, AppState, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -28,21 +28,24 @@ import { useToast } from "./ui/Toast";
 const PRITJA_MES_PROVAVE_MS = 6000;
 const FORMA = "/kerko-vizite";
 
-// A request written without internet waits on the phone. This asks what to do with it as soon as the
-// server answers again: send it, continue writing it, delete it, or later. Mounted once, in the root
-// layout, above every screen. While nothing waits it does nothing (no timer, no request).
+// the requests being sent right now: one is never sent twice at the same time
+const neDergim = new Set<string>();
+
+// A request written without internet waits on the phone. As soon as the server answers again, a
+// complete one (the client had already tapped "Dërgo") is sent by itself and the result is shown;
+// one that is half-written, or that no longer holds (the day, the property, the price, the terms),
+// is asked about: change or continue it, delete it, or later. Mounted once, in the root layout,
+// above every screen. While nothing waits it does nothing (no timer, no request).
 export function KerkesaPret() {
   const { perdoruesi } = useSesioni();
   const { profili } = useProfili();
   const { burimiPronat, burimiVizitat, rifresko } = useDhenat();
-  const toast = useToast();
   const router = useRouter();
   const pathname = usePathname();
   const teForma = useRef(false); // the form's "saved on your phone" message is on screen
   useEffect(() => {
     teForma.current = pathname === FORMA;
   }, [pathname]);
-  const r = useTekstet().ruajtja;
   const teRuajtura = useKerkesatERuajtura(perdoruesi?.id ?? null);
   const formaHapur = useFormaHapur();
   const kerkesa = teRuajtura[0] ?? null;
@@ -53,6 +56,8 @@ export function KerkesaPret() {
   const [lidhurPer, setLidhurPer] = useState<string | null>(null);
   const [shtyre, setShtyre] = useState(false); // "Later": not asked again until the connection drops
   const [prova, setProva] = useState(0);
+  // the request that has just reached the server: said in a sheet that stays until it is closed
+  const [uDergua, setUDergua] = useState<KerkesaERuajtur | null>(null);
 
   useEffect(() => {
     // the open form looks after its own request
@@ -62,7 +67,7 @@ export function KerkesaPret() {
     const provo = async () => {
       clearTimeout(ora);
       const po = await kaLidhje();
-      if (mbaroi) return;
+      if (mbaroi || neDergim.size > 0) return; // the sheet that is sending says how it went
       if (!po) {
         setLidhurPer(null);
         setShtyre(false);
@@ -74,7 +79,7 @@ export function KerkesaPret() {
       for (const k of teRuajtura) {
         if (k.gati && (await kaArritur(k)) === "po") {
           if (mbaroi) return;
-          toast.info(r.kishteArritur);
+          setUDergua(k);
           hiqKerkesen(k.id); // the list changes, so this effect starts again for the others
           if (teForma.current) router.dismissTo("/oda"); // it no longer waits
           void rifresko();
@@ -93,8 +98,9 @@ export function KerkesaPret() {
       clearTimeout(ora);
       kthimi.remove();
     };
-  }, [aktiv, celesi, formaHapur, prova, r, rifresko, router, teRuajtura, toast]);
+  }, [aktiv, celesi, formaHapur, prova, rifresko, router, teRuajtura]);
 
+  if (uDergua && uDergua.uid === perdoruesi?.id) return <UDergua kerkesa={uDergua} mbyll={() => setUDergua(null)} />;
   const ngarkuar = [burimiPronat, burimiVizitat].every((b) => b === "supabase" || b === "demo");
   if (!aktiv || shtyre || formaHapur || lidhurPer !== celesi || !ngarkuar) return null;
   return (
@@ -102,7 +108,13 @@ export function KerkesaPret() {
       key={`${kerkesa.id}:${kerkesa.ruajturAt}`}
       kerkesa={kerkesa}
       meVone={() => setShtyre(true)}
-      raPrape={() => {
+      uDergua={() => {
+        setUDergua(kerkesa);
+        hiqKerkesen(kerkesa.id);
+        void rifresko(); // one that had already arrived is not in the list on the phone yet
+      }}
+      paLidhje={() => {
+        // tried again by itself when the connection is back
         setLidhurPer(null);
         setProva((n) => n + 1);
       }}
@@ -110,17 +122,57 @@ export function KerkesaPret() {
   );
 }
 
-function Pyetja({ kerkesa: k, meVone, raPrape }: { kerkesa: KerkesaERuajtur; meVone: () => void; raPrape: () => void }) {
+// The answer after sending, when it worked.
+function UDergua({ kerkesa: k, mbyll }: { kerkesa: KerkesaERuajtur; mbyll: () => void }) {
+  const t = useTekstet();
+  const router = useRouter();
+  const pathname = usePathname();
+  const mbylle = () => {
+    mbyll();
+    if (pathname === FORMA) router.dismissTo("/ballina"); // its "saved, not sent" message is no longer true
+    // now the client sees why: the push says when a Miku accepts and when the report is ready
+    void kerkoLejen(t.njoftimet.kanali);
+  };
+  useMbrapa(mbylle);
+  return (
+    <Fleta>
+      <Rezultati mire titulli={t.ruajtja.sukses} />
+      <KartaEKerkeses kerkesa={k} />
+      <Text style={styles.teksti}>{t.ruajtja.suksesTeksti}</Text>
+      <Butoni
+        etiketa={t.kerko.shikoNeOde}
+        ikona="arrow"
+        onPress={() => {
+          mbyll();
+          router.dismissTo("/oda");
+          void kerkoLejen(t.njoftimet.kanali);
+        }}
+      />
+      <Butoni etiketa={t.kerko.mbyll} varianti="dytesor" onPress={mbylle} />
+    </Fleta>
+  );
+}
+
+function Pyetja({
+  kerkesa: k,
+  meVone,
+  uDergua,
+  paLidhje,
+}: {
+  kerkesa: KerkesaERuajtur;
+  meVone: () => void;
+  uDergua: () => void;
+  paLidhje: () => void;
+}) {
   const t = useTekstet();
   const r = t.ruajtja;
   const router = useRouter();
   const pathname = usePathname();
-  const insets = useSafeAreaInsets();
   const toast = useToast();
   const { pronat, vizitat, kerkoVizite } = useDhenat();
-  const [duke, setDuke] = useState(false);
   const [teFshihet, setTeFshihet] = useState(false);
-  const [gabim, setGabim] = useState<string | null>(null);
+  // why it was not sent, after a try that failed
+  const [deshtoi, setDeshtoi] = useState<string | null>(null);
 
   const pengesa = pengesaPerDergim(
     k,
@@ -128,55 +180,63 @@ function Pyetja({ kerkesa: k, meVone, raPrape }: { kerkesa: KerkesaERuajtur; meV
     vizitat.length === 0,
   );
 
-  // Android's back button means "later", never "delete"
-  useEffect(() => {
-    const mbrapa = BackHandler.addEventListener("hardwareBackPress", () => {
-      meVone();
-      return true;
-    });
-    return () => mbrapa.remove();
-  }, [meVone]);
+  // complete and still valid: it is sent by itself
+  const [vetvetiu] = useState(pengesa === null);
+  const [duke, setDuke] = useState(vetvetiu);
 
-  function perfundoi(teksti: string) {
-    hiqKerkesen(k.id);
-    toast.sukses(teksti);
-    router.dismissTo("/oda");
-  }
+  // after a failed try without internet, closing the sheet leaves it to be tried again by itself
+  const lere = deshtoi === PA_LIDHJE ? paLidhje : meVone;
+  // Android's back button means "later", never "delete"; while it is being sent it does nothing
+  useMbrapa(() => {
+    if (!duke) lere();
+  });
 
   async function dergo() {
-    if (duke || pengesa || !k.pronaId || !k.pelqimiAt) return;
+    if (neDergim.has(k.id) || pengesa || !k.pronaId || !k.pelqimiAt) return;
+    neDergim.add(k.id);
     setDuke(true);
-    setGabim(null);
     const arriti = await kaArritur(k);
-    if (arriti === "po") {
-      perfundoi(r.kishteArritur);
-      return;
-    }
     const mesazh =
-      arriti === "pa_lidhje"
-        ? PA_LIDHJE
-        : await kerkoVizite({
-            pronaId: k.pronaId,
-            lloji: k.lloji,
-            data: k.data,
-            udhezime: k.udhezime,
-            pelqimiAt: k.pelqimiAt,
-            ...(k.shpeshtesia === "nje" ? {} : { paketa: k.shpeshtesia }),
-            ...(k.urgjente ? { urgjente: true } : {}),
-          });
+      arriti === "po"
+        ? null
+        : arriti === "pa_lidhje"
+          ? PA_LIDHJE
+          : await kerkoVizite({
+              pronaId: k.pronaId,
+              lloji: k.lloji,
+              data: k.data,
+              udhezime: k.udhezime,
+              pelqimiAt: k.pelqimiAt,
+              ...(k.shpeshtesia === "nje" ? {} : { paketa: k.shpeshtesia }),
+              ...(k.urgjente ? { urgjente: true } : {}),
+            });
+    neDergim.delete(k.id);
     setDuke(false);
-    if (mesazh === PA_LIDHJE) {
-      toast.gabim(r.prapePaLidhje);
-      raPrape();
-      return;
-    }
-    if (mesazh) {
-      setGabim(gabimi(t, mesazh));
-      return;
-    }
-    void kerkoLejen(t.njoftimet.kanali);
-    perfundoi(r.uDergua);
+    if (mesazh) setDeshtoi(mesazh);
+    else uDergua();
   }
+
+  const dergoTani = useRef(dergo);
+  useEffect(() => {
+    dergoTani.current = dergo;
+  });
+  useEffect(() => {
+    if (vetvetiu) void dergoTani.current();
+  }, [vetvetiu]);
+  // the connection dropped while sending: it is tried again as soon as it is back
+  useEffect(() => {
+    if (deshtoi !== PA_LIDHJE || duke) return;
+    let mbaroi = false;
+    const ora = setInterval(() => {
+      void kaLidhje().then((po) => {
+        if (po && !mbaroi) void dergoTani.current();
+      });
+    }, PRITJA_MES_PROVAVE_MS);
+    return () => {
+      mbaroi = true;
+      clearInterval(ora);
+    };
+  }, [deshtoi, duke]);
 
   function hape() {
     meVone();
@@ -185,94 +245,153 @@ function Pyetja({ kerkesa: k, meVone, raPrape }: { kerkesa: KerkesaERuajtur; meV
     else router.push(te);
   }
 
+  if (duke) {
+    return (
+      <Fleta>
+        <View style={styles.rezultati} accessibilityLiveRegion="polite">
+          <ActivityIndicator color={colors.petrol} size="large" />
+          <Text style={[styles.titulli, styles.flex]}>{r.dukeDerguar}</Text>
+        </View>
+        <KartaEKerkeses kerkesa={k} />
+      </Fleta>
+    );
+  }
+
   return (
-    <Animated.View style={styles.mbulesa} entering={FadeIn.duration(180)} exiting={FadeOut.duration(140)} accessibilityViewIsModal>
-      <View style={[styles.fleta, { paddingBottom: Math.max(insets.bottom, 20) }]}>
-        <ScrollView contentContainerStyle={styles.permbajtja} showsVerticalScrollIndicator={false}>
+    <Fleta>
+      {deshtoi ? (
+        <Rezultati titulli={r.deshtoi} />
+      ) : (
+        <>
           <Text style={styles.titulli} accessibilityRole="header">
             {r.pyetja}
           </Text>
           <Text style={styles.teksti}>{k.gati ? r.pyetjaGati : r.pyetjaNisur}</Text>
+        </>
+      )}
 
-          <View style={styles.kerkesa}>
-            <View style={styles.ikona}>
-              <UrezaIcon name={k.lloji === "kujdes" ? "heart" : "home"} size={20} color={colors.petrol} strokeWidth={2.3} />
-            </View>
-            <View style={styles.flex}>
-              <Text style={styles.kerkesaTitulli}>
-                {t.llojet[k.lloji]} · {k.pronaEmri}
-              </Text>
-              <Text style={styles.kerkesaTeksti}>
-                {k.shpeshtesia === "nje" ? "" : `${t.kerko.paketat[k.shpeshtesia].emri} · `}
-                {dataEPlote(t, k.data)}
-                {k.cmimi === null ? "" : ` · ${t.kerko.vizitaKushton(k.cmimi)}`}
-              </Text>
-              {k.udhezime ? (
-                <Text style={styles.kerkesaTeksti} numberOfLines={2}>
-                  {k.udhezime}
-                </Text>
-              ) : null}
-            </View>
+      <KartaEKerkeses kerkesa={k} />
+
+      {pengesa && pengesa !== "e_paplotesuar" ? <Text style={styles.pengesa}>{r.pengesat[pengesa]}</Text> : null}
+      {deshtoi ? (
+        <Text style={styles.teksti}>{deshtoi === PA_LIDHJE ? r.deshtoiLidhja : `${gabimi(t, deshtoi)} ${r.mbetet}`}</Text>
+      ) : null}
+
+      {teFshihet ? (
+        <>
+          <Text style={styles.teksti}>{r.teFshihet}</Text>
+          <Butoni
+            etiketa={r.poFshij}
+            varianti="rrezik"
+            onPress={() => {
+              hiqKerkesen(k.id);
+              toast.info(r.uFshi);
+              if (pathname === FORMA) router.dismissTo("/ballina");
+            }}
+          />
+          <Butoni etiketa={r.joFshij} varianti="dytesor" onPress={() => setTeFshihet(false)} />
+        </>
+      ) : (
+        <>
+          {pengesa ? null : <Butoni etiketa={deshtoi ? r.provo : r.dergo} ikona="arrow" onPress={() => void dergo()} />}
+          <Butoni
+            etiketa={k.gati ? r.ndrysho : r.vazhdo}
+            varianti={pengesa ? "kryesor" : "dytesor"}
+            onPress={hape}
+          />
+          <View style={styles.fundi}>
+            <Butoni etiketa={r.fshij} varianti="i_lehte" ikonaMajtas="trash" onPress={() => setTeFshihet(true)} />
+            <Butoni etiketa={deshtoi === PA_LIDHJE ? t.kerko.mbyll : r.meVone} varianti="i_lehte" onPress={lere} />
           </View>
+        </>
+      )}
+    </Fleta>
+  );
+}
 
-          {pengesa && pengesa !== "e_paplotesuar" ? <Text style={styles.pengesa}>{r.pengesat[pengesa]}</Text> : null}
-          {gabim ? <Text style={styles.gabim}>{gabim}</Text> : null}
+function useMbrapa(veprimi: () => void) {
+  useEffect(() => {
+    const mbrapa = BackHandler.addEventListener("hardwareBackPress", () => {
+      veprimi();
+      return true;
+    });
+    return () => mbrapa.remove();
+  }, [veprimi]);
+}
 
-          {teFshihet ? (
-            <>
-              <Text style={styles.teksti}>{r.teFshihet}</Text>
-              <Butoni
-                etiketa={r.poFshij}
-                varianti="rrezik"
-                onPress={() => {
-                  hiqKerkesen(k.id);
-                  toast.info(r.uFshi);
-                  if (pathname === FORMA) router.dismissTo("/ballina");
-                }}
-              />
-              <Butoni etiketa={r.joFshij} varianti="dytesor" onPress={() => setTeFshihet(false)} />
-            </>
-          ) : (
-            <>
-              {pengesa ? null : <Butoni etiketa={r.dergo} ikona="arrow" onPress={() => void dergo()} duke={duke} />}
-              <Butoni
-                etiketa={k.gati ? r.ndrysho : r.vazhdo}
-                varianti={pengesa ? "kryesor" : "dytesor"}
-                onPress={hape}
-                joAktiv={duke}
-              />
-              <View style={styles.fundi}>
-                <Butoni etiketa={r.fshij} varianti="i_lehte" ikonaMajtas="trash" onPress={() => setTeFshihet(true)} joAktiv={duke} />
-                <Butoni etiketa={r.meVone} varianti="i_lehte" onPress={meVone} joAktiv={duke} />
-              </View>
-            </>
-          )}
+// The sheet over the whole app.
+function Fleta({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Animated.View style={styles.mbulesa} entering={FadeIn.duration(180)} exiting={FadeOut.duration(140)} accessibilityViewIsModal>
+      <View style={[styles.fleta, { paddingBottom: Math.max(insets.bottom, 20) }]}>
+        <ScrollView contentContainerStyle={styles.permbajtja} showsVerticalScrollIndicator={false}>
+          {children}
         </ScrollView>
       </View>
     </Animated.View>
   );
 }
 
-// On Ballina, for as long as a request waits: it says that it was not sent, and opens it.
+// Sent or not sent, in words with an icon, never colour alone.
+function Rezultati({ mire = false, titulli }: { mire?: boolean; titulli: string }) {
+  return (
+    <View style={styles.rezultati} accessibilityRole="alert" accessibilityLiveRegion="assertive">
+      <View style={[styles.rezultatiIkona, { backgroundColor: mire ? colors.ok : colors.error }]}>
+        <UrezaIcon name={mire ? "check" : "close"} size={26} color={colors.white} strokeWidth={2.8} />
+      </View>
+      <Text style={[styles.titulli, styles.flex, { color: mire ? colors.ok : colors.error }]}>{titulli}</Text>
+    </View>
+  );
+}
+
+function KartaEKerkeses({ kerkesa: k }: { kerkesa: KerkesaERuajtur }) {
+  const t = useTekstet();
+  return (
+    <View style={styles.kerkesa}>
+      <View style={styles.ikona}>
+        <UrezaIcon name={k.lloji === "kujdes" ? "heart" : "home"} size={20} color={colors.petrol} strokeWidth={2.3} />
+      </View>
+      <View style={styles.flex}>
+        <Text style={styles.kerkesaTitulli}>
+          {t.llojet[k.lloji]} · {k.pronaEmri}
+        </Text>
+        <Text style={styles.kerkesaTeksti}>
+          {k.shpeshtesia === "nje" ? "" : `${t.kerko.paketat[k.shpeshtesia].emri} · `}
+          {dataEPlote(t, k.data)}
+          {k.cmimi === null ? "" : ` · ${t.kerko.vizitaKushton(k.cmimi)}`}
+        </Text>
+        {k.udhezime ? (
+          <Text style={styles.kerkesaTeksti} numberOfLines={2}>
+            {k.udhezime}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+// On Ballina, for as long as a request waits: it says what happens with it, and opens it.
 export function KartaEKerkesesQePret() {
   const { perdoruesi } = useSesioni();
   const teRuajtura = useKerkesatERuajtura(perdoruesi?.id ?? null);
   const r = useTekstet().ruajtja;
   const router = useRouter();
   if (teRuajtura.length === 0) return null;
+  const teksti = teRuajtura[0].gati ? r.kartaTeksti : r.kartaNisur;
   return (
     <Pressable
       style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}
       onPress={() => router.push({ pathname: FORMA, params: { ruajtur: teRuajtura[0].id } })}
       accessibilityRole="button"
-      accessibilityLabel={`${r.karta(teRuajtura.length)}. ${r.kartaTeksti}`}
+      accessibilityLabel={`${r.karta(teRuajtura.length)}. ${teksti}`}
     >
       <View style={styles.kartaIkona}>
         <UrezaIcon name="clock" size={22} color={colors.kujdes} strokeWidth={2.2} />
       </View>
       <View style={styles.flex}>
         <Text style={styles.kerkesaTitulli}>{r.karta(teRuajtura.length)}</Text>
-        <Text style={styles.kerkesaTeksti}>{r.kartaTeksti}</Text>
+        <Text style={styles.kerkesaTeksti}>{teksti}</Text>
       </View>
       <UrezaIcon name="chevron" size={20} color={colors.kujdes} strokeWidth={2.4} />
     </Pressable>
@@ -307,7 +426,8 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     fontFamily: font.w600,
   },
-  gabim: { color: colors.error, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
+  rezultati: { flexDirection: "row", alignItems: "center", gap: 14 },
+  rezultatiIkona: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
   fundi: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 8 },
   karta: {
     flexDirection: "row",
