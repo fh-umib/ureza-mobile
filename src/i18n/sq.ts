@@ -599,6 +599,38 @@ export const sq = {
     shenuar: (cmimi: number) => `E shënuar nga Urëza (${cmimi} € për këtë vizitë). Në prototip pagesa bëhet jashtë aplikacionit.`,
   },
 
+  // a request written without internet, kept on the phone (src/lib/kerkesaERuajtur.ts)
+  ruajtja: {
+    titulli: "Kërkesa u ruajt në telefon",
+    teksti:
+      "Nuk ka internet, prandaj ende nuk është dërguar. Mund të dalësh nga kjo faqe dhe të vazhdosh. Kur të kthehet interneti, Urëza të pyet çka do të bësh me të.",
+    dil: "Dil nga faqja",
+    uRuajtDuke: "Nuk ka internet. Kërkesa jote u ruajt në telefon.",
+    karta: (n: number) => (n > 1 ? `${n} kërkesa presin në telefon` : "Një kërkesë pret në telefon"),
+    kartaTeksti: "Ende nuk është dërguar. Prek për ta hapur.",
+    banneri: "Kjo kërkesë është e ruajtur në telefon dhe ende nuk është dërguar.",
+    pyetja: "Interneti u kthye",
+    pyetjaGati: "Këtë kërkesë e bëre pa internet dhe ende nuk është dërguar. Çka do të bësh me të?",
+    pyetjaNisur: "Këtë kërkesë e nise pa internet dhe nuk e kreve. Çka do të bësh me të?",
+    dergo: "Dërgoje tash",
+    ndrysho: "Ndryshoje para se ta dërgosh",
+    vazhdo: "Vazhdo ta plotësosh",
+    fshij: "Fshije",
+    meVone: "Më vonë",
+    teFshihet: "Ta fshij këtë kërkesë? Nuk kthehet më.",
+    poFshij: "Po, fshije",
+    joFshij: "Jo, mbaje",
+    uFshi: "Kërkesa e ruajtur u fshi.",
+    uDergua: "Kërkesa u dërgua. E sheh në Odë.",
+    kishteArritur: "Kjo kërkesë kishte arritur tashmë te serveri. E sheh në Odë.",
+    prapePaLidhje: "Interneti u ndërpre prapë. Kërkesa mbetet e ruajtur në telefon.",
+    pengesat: {
+      dita_kaloi: "Dita që zgjodhe ka kaluar. Zgjidh një ditë tjetër para se ta dërgosh.",
+      prona_mungon: "Prona e kësaj kërkese nuk është më në listë. Zgjidh një tjetër.",
+      cmimi_ndryshoi: "Çmimi i vizitës ka ndryshuar ndërkohë. Shikoje dhe pranoje prapë.",
+      kushtet_ndryshuan: "Kushtet kanë ndryshuar ndërkohë. Lexoji dhe pranoji prapë.",
+    },
+  },
   kerko: {
     kicker: "KËRKESË E RE",
     titulli: "Kërko një vizitë",

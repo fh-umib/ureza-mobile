@@ -12,7 +12,7 @@ import { gabimi, useTekstet } from "@/i18n";
 import { useVerifikimiIm } from "@/lib/admini";
 import { LLOJET_E_MIKUT, useProfiliIPunes, type LlojiIMikut } from "@/lib/kontrata";
 import { useProfili } from "@/lib/profili";
-import { gabimiITelefonit, pastroTelefonin, TELEFONI_MAX } from "@/lib/telefoni";
+import { gabimiITelefonit, kufizoTelefonin, pastroTelefonin } from "@/lib/telefoni";
 
 // A new Miku's first steps, from sign-up to the first visit: (1) who you are, (2) how you work,
 // (3) what happens next. Every step is saved in the account as soon as it is done (name and phone
@@ -176,7 +176,7 @@ function HapiTeDhenat({ onVazhdo }: { onVazhdo: () => void }) {
         ikona="phone"
         vlera={telefoni}
         onNdrysho={(t) => {
-          setTelefoni(t);
+          setTelefoni(kufizoTelefonin(t));
           if (gabimTelefoni) setGabimTelefoni(null);
         }}
         placeholder="+383 44 000 000"
@@ -231,7 +231,7 @@ function Fusha({
           onBlur={() => setFokus(false)}
           placeholder={placeholder}
           placeholderTextColor={colors.inputBorder}
-          maxLength={tipi === "telefoni" ? TELEFONI_MAX + 8 : tipi === "numer" ? 12 : 80}
+          maxLength={tipi === "telefoni" ? undefined : tipi === "numer" ? 12 : 80} // the phone has its own limit
           keyboardType={tipi === "telefoni" ? "phone-pad" : tipi === "numer" ? "number-pad" : "default"}
           autoCapitalize={tipi === "emri" ? "words" : "sentences"}
           autoComplete={tipi === "emri" ? "name" : tipi === "telefoni" ? "tel" : "off"}

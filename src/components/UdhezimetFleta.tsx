@@ -5,6 +5,7 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, TextInput, Vie
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { gabimi, useTekstet } from "@/i18n";
 import type { Prona } from "@/lib/pronat";
+import { gabimiITelefonit, kufizoTelefonin, pastroTelefonin } from "@/lib/telefoni";
 import {
   KUFIJTE_E_SHPENZIMIT,
   UDHEZIMET_BOSH,
@@ -106,11 +107,13 @@ function Fushat({ prona, fillimi, mbyll }: { prona: Prona; fillimi: UdhezimetEPr
         <TextInput
           style={[styles.input, styles.flex]}
           value={u.kontaktiTelefoni}
-          onChangeText={(t) => ndrysho({ kontaktiTelefoni: t })}
+          onChangeText={(t) => ndrysho({ kontaktiTelefoni: kufizoTelefonin(t) })}
+          onBlur={() => {
+            if (!gabimiITelefonit(u.kontaktiTelefoni)) ndrysho({ kontaktiTelefoni: pastroTelefonin(u.kontaktiTelefoni) });
+          }}
           placeholder="+383 …"
           placeholderTextColor="#8FA3AC"
           keyboardType="phone-pad"
-          maxLength={20}
           accessibilityLabel={tx.kontaktiTelefoni}
         />
       </View>

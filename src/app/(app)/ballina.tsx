@@ -8,6 +8,7 @@ import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { HapatEVizites } from "@/components/HapatEVizites";
 import { Ikona, type EmriIIkones } from "@/components/Ikona";
 import { FotoEPrones } from "@/components/FotoEPrones";
+import { KartaEKerkesesQePret } from "@/components/KerkesaPret";
 import { LejoNjoftimet } from "@/components/LejoNjoftimet";
 import { Seksioni } from "@/components/Seksioni";
 import { StatusiChip } from "@/components/StatusiChip";
@@ -97,6 +98,7 @@ export default function Ballina() {
         </View>
       </Hyrje>
 
+      <KartaEKerkesesQePret />
       <MesazheTeReja />
       <LejoNjoftimet />
 

@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero, useRevealOnFocus } from "@/components/EkraniMeHero";
@@ -9,30 +9,48 @@ import { FotoEPrones } from "@/components/FotoEPrones";
 import { UrezaIcon } from "@/components/UrezaIcon";
 import { Fusha } from "@/components/ui/Fusha";
 import { SkeletiIListes } from "@/components/ui/Skeleti";
+import { useToast } from "@/components/ui/Toast";
 import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { dataEPlote, dataShkurt, gabimi, useTekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
-import { kerkoLejen } from "@/lib/pajisja";
+import {
+  gjejKerkesenERuajtur,
+  hiqKerkesen,
+  idERe,
+  kaArritur,
+  pengesaPerDergim,
+  ruajKerkesen,
+  vendosFormenHapur,
+  type KerkesaERuajtur,
+  type Shpeshtesia,
+} from "@/lib/kerkesaERuajtur";
 import {
   CMIMI_EURO,
   CMIMI_I_PARE,
   CMIMI_URGJENT,
+  KUSHTET_VERSIONI,
   PAKETAT,
   PJESA_E_MIKUT_URGJENT,
   cmimiIVizites,
   ndarjaECmimit,
   type LlojiIPaketes,
 } from "@/lib/kushtet";
+import { PA_LIDHJE } from "@/lib/lexo";
+import { kaLidhje } from "@/lib/lidhja";
+import { kerkoLejen } from "@/lib/pajisja";
+import { useSesioni } from "@/lib/sesioni";
 import { datatEPaketes, gjejSherbimin } from "@/lib/sherbimet";
 import { LLOJET_E_VIZITES, dataNeTekst, type LlojiVizites } from "@/lib/vizitat";
 
 // "Kërko një vizitë" (design: KrijoKerkese): choose the property, the kind of visit, how often
 // (one visit, or a monthly package), the day and what the Miku should look at, then send the
 // request. A service of the catalog (src/lib/sherbimet.ts) opens it with the kind and the
-// instructions already written.
+// instructions already written. Without internet the request is kept on the phone
+// (src/lib/kerkesaERuajtur.ts); `ruajtur` opens one that waits there.
 export default function KerkoVizite() {
   const router = useRouter();
   const t = useTekstet();
+  const { ruajtur } = useLocalSearchParams<{ ruajtur?: string }>();
 
   return (
     <EkraniMeHero
@@ -41,13 +59,12 @@ export default function KerkoVizite() {
       subtitle={t.kerko.nentitulli}
       kthehu={{ etiketa: t.vizita.mbrapa, onPress: () => router.back() }}
     >
-      <Forma />
+      <Forma key={ruajtur ?? "e-re"} />
     </EkraniMeHero>
   );
 }
 
 type Derguar = { prona: string; lloji: LlojiVizites; datat: string[]; paketa: LlojiIPaketes | null; urgjente: boolean };
-type Shpeshtesia = "nje" | LlojiIPaketes;
 
 // The three choices with their price and what a package saves on each visit (from src/lib/kushtet.ts);
 // their names come from the dictionary in the reader's language.
@@ -97,23 +114,29 @@ function Forma() {
   const { pronat, burimiPronat, vizitat, kerkoVizite, rifresko } = useDhenat();
   // Ballina and the service page open this form with the kind of visit (and the property, the
   // service, the package) already chosen.
-  const params = useLocalSearchParams<{ lloji?: string; pronaId?: string; sherbimi?: string; paketa?: string }>();
-  const sherbimi = gjejSherbimin(params.sherbimi);
+  const params = useLocalSearchParams<{ lloji?: string; pronaId?: string; sherbimi?: string; paketa?: string; ruajtur?: string }>();
+  const toast = useToast();
+  const uid = useSesioni().perdoruesi?.id ?? null;
+  // a request that waits on the phone, opened again to finish or change it
+  const [eRuajtur] = useState(() => gjejKerkesenERuajtur(params.ruajtur, uid));
+  const [idja] = useState(() => eRuajtur?.id ?? idERe());
+  const sherbimi = gjejSherbimin(eRuajtur?.sherbimi ?? params.sherbimi);
 
-  const [pronaId, setPronaId] = useState<string | null>(params.pronaId ?? null);
-  const [lloji, setLloji] = useState<LlojiVizites>(params.lloji === "kujdes" ? "kujdes" : "inspektim");
+  const [pronaId, setPronaId] = useState<string | null>(eRuajtur?.pronaId ?? params.pronaId ?? null);
+  const [lloji, setLloji] = useState<LlojiVizites>(eRuajtur?.lloji ?? (params.lloji === "kujdes" ? "kujdes" : "inspektim"));
   const [data, setData] = useState(() => {
     const sot = new Date();
+    if (eRuajtur && eRuajtur.data >= dataNeTekst(sot)) return eRuajtur.data;
     return dataNeTekst(new Date(sot.getFullYear(), sot.getMonth(), sot.getDate() + 1)); // tomorrow
   });
-  const [udhezime, setUdhezime] = useState(sherbimi?.udhezime ?? "");
+  const [udhezime, setUdhezime] = useState(eRuajtur?.udhezime ?? sherbimi?.udhezime ?? "");
   const [shpeshtesia, setShpeshtesia] = useState<Shpeshtesia>(
-    params.paketa === "dy" || params.paketa === "kater" ? params.paketa : "nje",
+    eRuajtur?.shpeshtesia ?? (params.paketa === "dy" || params.paketa === "kater" ? params.paketa : "nje"),
   );
   const paketa = shpeshtesia === "nje" ? null : shpeshtesia;
   // urgent: a single visit for today or tomorrow (on the phone's calendar; the server checks
   // Kosovo's), 20 € so that a Miku takes it at once
-  const [urgjenteZgjedhur, setUrgjenteZgjedhur] = useState(false);
+  const [urgjenteZgjedhur, setUrgjenteZgjedhur] = useState(eRuajtur?.urgjente ?? false);
   const sot = new Date();
   const mundUrgjente =
     !paketa &&
@@ -126,10 +149,11 @@ function Forma() {
   const datat = paketa ? datatEPaketes(data, paketa) : [data];
   // written consent (supabase/besimi.sql refuses a request without it); the consent text depends
   // on the kind of visit, so it is asked again when the kind changes
-  const [pelqimi, setPelqimi] = useState(false);
+  const pranuar = eRuajtur?.pelqimiAt && eRuajtur.kushtetVersioni === KUSHTET_VERSIONI ? eRuajtur : null;
+  const [pelqimi, setPelqimi] = useState(pranuar !== null);
   // the terms box names the price, so it counts only for the price it was ticked at: a change of
   // the package, the urgency or the day that changes the price asks for it again
-  const [kushtetPer, setKushtetPer] = useState<number | null>(null);
+  const [kushtetPer, setKushtetPer] = useState<number | null>(pranuar?.cmimi ?? null);
   const kushtet = kushtetPer === cmimi;
   const zgjidhLlojin = (l: LlojiVizites) => {
     if (l !== lloji) setPelqimi(false);
@@ -138,9 +162,64 @@ function Forma() {
   const [duke, setDuke] = useState(false);
   const [gabim, setGabim] = useState<string | null>(null);
   const [derguar, setDerguar] = useState<Derguar | null>(null);
+  const [uRuajt, setURuajt] = useState(false); // no internet: kept on the phone, not sent
 
   // the first property is chosen until the user picks another one
   const zgjedhurId = pronat.find((p) => p.id === pronaId)?.id ?? pronat[0]?.id ?? null;
+
+  // the request as it would be kept on the phone
+  const perRuajtje = (gati: boolean): KerkesaERuajtur | null =>
+    uid === null
+      ? null
+      : {
+          id: idja,
+          uid,
+          ruajturAt: new Date().toISOString(),
+          gati,
+          pronaId: zgjedhurId,
+          pronaEmri: pronat.find((p) => p.id === zgjedhurId)?.emri ?? eRuajtur?.pronaEmri ?? t.vizita.prona,
+          lloji,
+          data,
+          shpeshtesia,
+          urgjente,
+          udhezime: gati ? udhezime.trim() : udhezime,
+          pelqimiAt: gati ? new Date().toISOString() : null,
+          cmimi: gati ? cmimi : null,
+          kushtetVersioni: KUSHTET_VERSIONI,
+          sherbimi: sherbimi?.id ?? null,
+        };
+
+  // Leaving the form half-written: without internet the work is kept on the phone. A request that
+  // was already kept there keeps its changes in any case.
+  const tani = JSON.stringify([pronaId, lloji, data, shpeshtesia, urgjenteZgjedhur, udhezime]);
+  const [fillimi] = useState(tani);
+  const nisur = useRef<KerkesaERuajtur | null>(null);
+  const hapur = !derguar && !uRuajt;
+  useEffect(() => {
+    nisur.current = hapur && tani !== fillimi ? perRuajtje(false) : null;
+  });
+  const ngaTelefoni = eRuajtur !== null;
+  const uRuajtDuke = t.ruajtja.uRuajtDuke;
+  const dalja = useRef(() => {});
+  useEffect(() => {
+    dalja.current = () => {
+      const k = nisur.current;
+      if (!k) return;
+      if (ngaTelefoni) {
+        ruajKerkesen(k);
+        return;
+      }
+      void kaLidhje().then((po) => {
+        if (!po && ruajKerkesen(k)) toast.info(uRuajtDuke);
+      });
+    };
+  });
+  useEffect(() => () => dalja.current(), []);
+  // while the form is open, nothing asks about the requests that wait on the phone
+  useEffect(() => {
+    vendosFormenHapur(hapur);
+    return () => vendosFormenHapur(false);
+  }, [hapur]);
 
   // days that already have a visit (shown in red in the calendar)
   const meVizita: Record<string, number> = {};
@@ -160,7 +239,18 @@ function Forma() {
     }
     setDuke(true);
     setGabim(null);
-    const mesazh = await kerkoVizite({
+    // this request may have reached the server just before the connection dropped
+    const arriti = eRuajtur?.gati ? await kaArritur(eRuajtur) : "jo";
+    if (eRuajtur && arriti === "po") {
+      setDuke(false);
+      hiqKerkesen(eRuajtur.id);
+      nisur.current = null;
+      toast.info(t.ruajtja.kishteArritur);
+      await rifresko();
+      router.dismissTo("/oda");
+      return;
+    }
+    const kerkesa = {
       pronaId: zgjedhurId,
       lloji,
       data,
@@ -168,12 +258,21 @@ function Forma() {
       pelqimiAt: new Date().toISOString(),
       ...(paketa ? { paketa } : {}),
       ...(urgjente ? { urgjente: true } : {}),
-    });
+    };
+    const mesazh = arriti === "pa_lidhje" ? PA_LIDHJE : await kerkoVizite(kerkesa);
     setDuke(false);
+    if (mesazh === PA_LIDHJE) {
+      const k = perRuajtje(true);
+      if (k && ruajKerkesen(k)) {
+        setURuajt(true);
+        return;
+      }
+    }
     if (mesazh) {
       setGabim(gabimi(t, mesazh));
       return;
     }
+    if (eRuajtur) hiqKerkesen(eRuajtur.id);
     // now the client sees why: the push says when a Miku accepts and when the report is ready
     void kerkoLejen(t.njoftimet.kanali);
     setDerguar({ prona: pronat.find((p) => p.id === zgjedhurId)?.emri ?? t.vizita.prona, lloji, datat, paketa, urgjente });
@@ -213,6 +312,32 @@ function Forma() {
     );
   }
 
+  if (uRuajt) {
+    return (
+      <View style={styles.sukses}>
+        <View style={[styles.suksesIkona, styles.ruajturIkona]}>
+          <UrezaIcon name="clock" size={30} color={colors.ink} strokeWidth={2.4} />
+        </View>
+        <Text style={styles.suksesTitulli}>{t.ruajtja.titulli}</Text>
+        <View style={styles.suksesChip}>
+          <UrezaIcon name={lloji === "kujdes" ? "heart" : "home"} size={14} color={colors.petrol} strokeWidth={2.4} />
+          <Text style={styles.suksesChipTeksti}>
+            {t.llojet[lloji]} · {pronat.find((p) => p.id === zgjedhurId)?.emri ?? t.vizita.prona}
+          </Text>
+        </View>
+        <Text style={styles.suksesData}>{dataEPlote(t, data)}</Text>
+        <Text style={styles.suksesTeksti}>{t.ruajtja.teksti}</Text>
+        <Pressable
+          style={styles.primary}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/ballina"))}
+          accessibilityRole="button"
+        >
+          <Text style={styles.primaryText}>{t.ruajtja.dil}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   if (burimiPronat === "duke_ngarkuar") return <SkeletiIListes rreshta={2} />;
 
   if (burimiPronat === "pa_lidhje") {
@@ -239,8 +364,19 @@ function Forma() {
     );
   }
 
+  // why the saved request can no longer go as it was (the day passed, the price changed, …)
+  const pengesa = eRuajtur ? pengesaPerDergim(eRuajtur, pronat.map((p) => p.id), vizitat.length === 0) : null;
+
   return (
     <>
+      {ngaTelefoni ? (
+        <View style={styles.ruajturBanneri}>
+          <UrezaIcon name="clock" size={18} color={colors.kujdes} strokeWidth={2.3} />
+          <Text style={styles.ruajturTeksti}>
+            {pengesa && pengesa !== "e_paplotesuar" ? t.ruajtja.pengesat[pengesa] : t.ruajtja.banneri}
+          </Text>
+        </View>
+      ) : null}
       {sherbimi ? (
         <View style={styles.sherbimi} accessible accessibilityLabel={`${t.sherbimet[sherbimi.id].titulli}: ${k.sherbimiTeksti}`}>
           <View style={[styles.sherbimiIkona, { backgroundColor: sherbimi.lloji === "kujdes" ? colors.teal : colors.petrol }]}>
@@ -695,6 +831,16 @@ const styles = StyleSheet.create({
   suksesChipTeksti: { flexShrink: 1, color: colors.petrol, fontSize: 14, fontFamily: font.w800 },
   suksesData: { color: colors.ink, fontSize: 16, fontFamily: font.w800 },
   suksesIkona: { width: 56, height: 56, borderRadius: 28, backgroundColor: colors.teal, alignItems: "center", justifyContent: "center" },
+  ruajturIkona: { backgroundColor: colors.amber },
+  ruajturBanneri: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 12,
+    borderRadius: rrezja.kartaVogel,
+    backgroundColor: colors.kujdesBg,
+  },
+  ruajturTeksti: { flex: 1, color: colors.kujdes, fontSize: 14, lineHeight: 19, fontFamily: font.w600 },
   suksesTitulli: { color: colors.ink, fontSize: 20, lineHeight: 28, fontFamily: font.w800 },
   suksesTeksti: { color: colors.textSecondary, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },
 });
