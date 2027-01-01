@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, font } from "@/constants/ureza";
 import { useTekstet } from "@/i18n";
 import type { Lloji, Prona } from "@/lib/pronat";
-import { dataNeTekst, dataNgaTekst, STATUSET, type Vizita } from "@/lib/vizitat";
+import { STATUSET, type Vizita } from "@/lib/vizitat";
 
 import { Ikona, type EmriIIkones } from "./Ikona";
 import { FotoEPrones } from "./FotoEPrones";
@@ -24,16 +24,6 @@ export const LLOJET_E_PRONES: Record<Lloji, { emri: string; ikona: IconName }> =
 const IKONA_E_LLOJIT: Record<Lloji, EmriIIkones> = { shtepi: "shtepi", prindert: "prindert", toke: "toke" };
 
 const DITE_FRESKE = 45;
-const DITA_MS = 24 * 60 * 60 * 1000;
-
-// Days since the last visit of a property up to today (null when never visited).
-export function ditePara(pronaId: string, vizitat: Vizita[]): number | null {
-  const sot = dataNgaTekst(dataNeTekst(new Date())).getTime();
-  const data = vizitat
-    .filter((v) => v.pronaId === pronaId && dataNgaTekst(v.data).getTime() <= sot)
-    .map((v) => dataNgaTekst(v.data).getTime());
-  return data.length ? Math.round((sot - Math.max(...data)) / DITA_MS) : null;
-}
 
 export function PronaKarta({
   prona,
@@ -86,7 +76,7 @@ export function PronaKarta({
             onPress={onFoto}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel={`Ndrysho foton e ${prona.emri}`}
+            accessibilityLabel={t.pronat.ndryshoFotoEtiketa(prona.emri)}
           >
             <BlurView intensity={40} tint="dark" style={styles.ndrysho}>
               <UrezaIcon name="camera" size={15} color={colors.white} strokeWidth={2.3} />
@@ -107,7 +97,7 @@ export function PronaKarta({
             </View>
             <View style={styles.ftesaTekst}>
               <Text style={styles.ftesaTitulli}>{t.pronat.shtoFoto}</Text>
-              <Text style={styles.ftesaNen}>{t.pronat.shembull}</Text>
+              <Text style={styles.ftesaNen}>{prona.fotoEVizites ? t.etiketaEFotos.ngaVizita : t.pronat.shembull}</Text>
             </View>
           </Pressable>
         ) : null}
@@ -149,7 +139,7 @@ export function PronaKarta({
           accessibilityLabel={t.pronat.vizitaEtiketa(vizita)}
         >
           <Ikona emri="historia" madhesia={16} ngjyra={colors.petrol} />
-          <Text style={styles.historiaTeksti}>{t.pronat.vizita(vizita)}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.historiaTeksti}>{t.pronat.vizita(vizita)}</Text>
           <Ikona emri="shigjeta" madhesia={14} ngjyra={colors.petrol} />
         </Pressable>
         <Pressable
@@ -158,7 +148,7 @@ export function PronaKarta({
           accessibilityRole="button"
           accessibilityLabel={t.pronat.kerkoEtiketa(prona.emri)}
         >
-          <Text style={styles.kerkoTeksti}>{t.pronat.kerko}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.kerkoTeksti}>{t.pronat.kerko}</Text>
           <UrezaIcon name="arrow" size={16} color={colors.white} strokeWidth={2.6} />
         </Pressable>
       </View>
@@ -296,7 +286,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    height: 28,
+    minHeight: 28,
+    paddingVertical: 2,
     paddingHorizontal: 10,
     borderRadius: 14,
     backgroundColor: "rgba(14,47,60,0.72)",
@@ -357,7 +348,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    height: 26,
+    minHeight: 26,
+    paddingVertical: 2,
     paddingHorizontal: 10,
     borderRadius: 13,
     marginTop: 2,

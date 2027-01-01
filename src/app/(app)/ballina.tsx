@@ -23,10 +23,10 @@ import { SHERBIMET, type Sherbimi } from "@/lib/sherbimet";
 import type { Prona } from "@/lib/pronat";
 import { dataNeTekst, type Vizita } from "@/lib/vizitat";
 
-// The earliest visit that is still ahead (today or later) and not finished.
+// The earliest visit that is still ahead (today or later): not one whose report is already here.
 function vizitaERadhes(vizitat: Vizita[]): Vizita | null {
   const sot = dataNeTekst(new Date());
-  const para = vizitat.filter((v) => v.data >= sot && v.statusi !== "miratuar" && v.statusi !== "kundershtuar");
+  const para = vizitat.filter((v) => v.data >= sot && ["kerkuar", "pranuar", "vizita"].includes(v.statusi));
   para.sort((a, b) => a.data.localeCompare(b.data));
   return para[0] ?? null;
 }
@@ -148,10 +148,10 @@ export default function Ballina() {
             <View style={styles.vizitaTrupi}>
               <View style={styles.vizitaTitujt}>
                 <View style={styles.flex}>
-                  <Text style={styles.titulli} numberOfLines={1}>
+                  <Text style={styles.titulli} numberOfLines={2} maxFontSizeMultiplier={1.1}>
                     {t.llojet[eFundit.lloji]}
                   </Text>
-                  <Text style={styles.nen} numberOfLines={1}>
+                  <Text style={styles.nen} numberOfLines={2} maxFontSizeMultiplier={1.1}>
                     {pronaEFundit?.emri ?? t.ballina.prona}
                   </Text>
                 </View>
@@ -355,7 +355,7 @@ function SiFunksionon() {
               <View style={styles.siIkona}>
                 <UrezaIcon name={h.icon} size={22} color={colors.white} strokeWidth={2.3} />
                 <View style={styles.siNumri}>
-                  <Text style={styles.siNumriTeksti}>{i + 1}</Text>
+                  <Text maxFontSizeMultiplier={1.1} style={styles.siNumriTeksti}>{i + 1}</Text>
                 </View>
               </View>
               <View style={[styles.siVija, i === HAPAT_E_URES.length - 1 && styles.pa]} />
@@ -486,7 +486,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    height: 24,
+    minHeight: 24,
+    paddingVertical: 2,
     paddingHorizontal: 8,
     borderRadius: 12,
     backgroundColor: colors.amber,

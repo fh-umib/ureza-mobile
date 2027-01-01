@@ -27,12 +27,19 @@ export function mesazhiIGabimit(error: { code?: string; message: string }): stri
   return GABIM_SERVERI;
 }
 
-// Says what happened: it worked, the table is not ready, or there is no network
-// (an error without a code means the request never got an answer).
+// The table, column or function does not exist (a SQL file was not run), or this role may not read it.
+const KODET_MUNGON = new Set(["42P01", "42703", "42883", "42501", "PGRST200", "PGRST202", "PGRST204", "PGRST205"]);
+
+// Says what happened: it worked, the table is not ready, or the server cannot answer now. Only the
+// codes above mean "not ready": any other error (no network, a server restarting, a session being
+// renewed) is temporary and must never put the demo data or the role screen in front of a real user.
 export async function lexo<T>(kerkesa: Pergjigje): Promise<Lexim<T>> {
   try {
     const { data, error } = await kerkesa;
-    if (error && !error.code) return { tipi: "pa_lidhje" };
+    if (error && !KODET_MUNGON.has(error.code ?? "")) {
+      if (error.code) console.warn("leximi:", error.code, error.message);
+      return { tipi: "pa_lidhje" };
+    }
     if (error) return { tipi: "mungon", kodi: error.code, mesazhi: error.message };
     if (data === null || data === undefined) return { tipi: "mungon" };
     return { tipi: "ok", data: data as T };

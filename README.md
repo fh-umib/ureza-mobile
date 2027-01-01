@@ -120,7 +120,7 @@ Scan the Expo QR code on the phone. The phone and computer should normally be on
 
 ### Public pages (privacy notice and terms)
 
-`npm run faqja` builds a home page, the privacy notice and the terms into `faqja/` from the same text the app shows (`src/lib/kushtet.ts`), with no outside fonts or trackers. They are published on the `gh-pages` branch at https://fh-umib.github.io/ureza-mobile/ (the privacy notice at `/privatesia/`), the address Google Play and the Google sign-in screen link to.
+`npm run faqja` builds a home page, the privacy notice, the terms and the two pages that the sign-in emails open (email confirmed, new password) into `faqja/` from the same text the app shows (`src/lib/kushtet.ts`), with no outside fonts or trackers. They are published on the `gh-pages` branch at https://fh-umib.github.io/ureza-mobile/ (the privacy notice at `/privatesia/`), the address Google Play and the Google sign-in screen link to.
 
 ### Builds for testers
 

@@ -170,7 +170,7 @@ export default function KerkesatPerMiken() {
                   accessibilityState={{ selected: aktiv }}
                   accessibilityLabel={`${s.emri}: ${n}`}
                 >
-                  <Text style={[styles.skedaText, aktiv && styles.skedaTextAktive]} numberOfLines={1}>
+                  <Text style={[styles.skedaText, aktiv && styles.skedaTextAktive]} numberOfLines={1} adjustsFontSizeToFit>
                     {s.emri}
                   </Text>
                   <View
@@ -372,11 +372,11 @@ function PunaIme({
               <Text style={styles.treguesiVlera} numberOfLines={1}>
                 {tr.vlera}
               </Text>
-              <Text style={styles.treguesiFjala} numberOfLines={1}>
+              <Text style={styles.treguesiFjala} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>
                 {tr.fjala}
               </Text>
               {tr.nen ? (
-                <Text style={styles.treguesiNen} numberOfLines={1}>
+                <Text style={styles.treguesiNen} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>
                   {tr.nen}
                 </Text>
               ) : null}
@@ -446,7 +446,7 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
         <View style={styles.flex} />
         {neTerren ? null : (
           <View style={[styles.radhesDita, sot && styles.radhesDitaSot]}>
-            <Text style={[styles.radhesDitaTeksti, sot && styles.radhesDitaTekstiSot]}>{dita}</Text>
+            <Text maxFontSizeMultiplier={1.1} style={[styles.radhesDitaTeksti, sot && styles.radhesDitaTekstiSot]}>{dita}</Text>
           </View>
         )}
       </View>
@@ -460,7 +460,7 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
         </View>
         <View style={styles.flex}>
           <Text style={styles.radhesTitulli}>{lloji}</Text>
-          <Text style={styles.radhesNen} numberOfLines={1}>
+          <Text style={styles.radhesNen} numberOfLines={2} maxFontSizeMultiplier={1.1}>
             {emriProna} · {dataShkurt(t, vizita.data)}
           </Text>
         </View>
@@ -690,7 +690,7 @@ function GatiPerPune({
             <View style={[styles.gatiIkona, r.gjendja === "po" && styles.gatiIkonaGati]}>
               <UrezaIcon name={r.ikona} size={20} color={r.gjendja === "po" ? colors.ok : colors.petrol} strokeWidth={2.2} />
               <View style={[styles.gatiHapi, { backgroundColor: pamja.fg }]}>
-                <Text style={styles.gatiHapiTeksti}>{i + 1}</Text>
+                <Text maxFontSizeMultiplier={1} style={styles.gatiHapiTeksti}>{i + 1}</Text>
               </View>
             </View>
             <View style={styles.flex}>
@@ -753,16 +753,16 @@ function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?:
           <UrezaIcon name={ikona} size={24} color={eKryer ? colors.ok : colors.petrol} />
         </View>
         <View style={styles.tekst}>
-          <Text style={styles.titulli} numberOfLines={1}>
+          <Text style={styles.titulli} numberOfLines={2} maxFontSizeMultiplier={1.1}>
             {lloji}
           </Text>
-          <Text style={styles.nen} numberOfLines={1}>
+          <Text style={styles.nen} numberOfLines={2} maxFontSizeMultiplier={1.1}>
             {emri} · {dataShkurt(t, vizita.data)}
           </Text>
         </View>
         {dita ? (
           <View style={[styles.ditaChip, afer && styles.ditaChipAfer]}>
-            <Text style={[styles.ditaChipTeksti, afer && styles.ditaChipTekstiAfer]}>{dita}</Text>
+            <Text maxFontSizeMultiplier={1.1} style={[styles.ditaChipTeksti, afer && styles.ditaChipTekstiAfer]}>{dita}</Text>
           </View>
         ) : null}
         <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />
@@ -840,9 +840,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: -5,
     top: -5,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     borderWidth: 2,
     borderColor: colors.white,
     alignItems: "center",
@@ -851,7 +851,7 @@ const styles = StyleSheet.create({
   gatiHapiTeksti: { color: colors.white, fontSize: 12, lineHeight: 16, fontFamily: font.w800 },
   gatiRreshtTitulli: { color: colors.ink, fontSize: 16, lineHeight: 20, fontFamily: font.w800 },
   gatiRreshtTeksti: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w500 },
-  gatiChip: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 8, borderRadius: 13 },
+  gatiChip: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 26, paddingVertical: 2, paddingHorizontal: 8, borderRadius: 13 },
   gatiChipTeksti: { fontSize: 12, fontFamily: font.w800 },
   gatiShenja: {
     alignSelf: "flex-start",
@@ -1047,7 +1047,7 @@ const styles = StyleSheet.create({
   chipat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   urgjenteChip: { backgroundColor: colors.amber },
   rreshtiUrgjent: { borderLeftWidth: 4, borderLeftColor: colors.amber },
-  pagesaChip: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 8, borderRadius: 13 },
+  pagesaChip: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 26, paddingVertical: 2, paddingHorizontal: 8, borderRadius: 13 },
   pagesaChipText: { fontSize: 12, fontFamily: font.w800 },
   vleresimi: { gap: 4, padding: 10, borderRadius: 12, backgroundColor: colors.kujdesBg },
   vleresimiKrye: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -1070,7 +1070,7 @@ const styles = StyleSheet.create({
   titulli: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   udhezime: { color: colors.ink, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
-  ditaChip: { height: 26, paddingHorizontal: 9, borderRadius: 13, justifyContent: "center", backgroundColor: colors.neutralBg },
+  ditaChip: { minHeight: 26, paddingVertical: 2, paddingHorizontal: 9, borderRadius: 13, justifyContent: "center", backgroundColor: colors.neutralBg },
   ditaChipAfer: { backgroundColor: colors.kujdesBg },
   ditaChipTeksti: { color: colors.neutral, fontSize: 12, fontFamily: font.w800 },
   ditaChipTekstiAfer: { color: colors.kujdes },

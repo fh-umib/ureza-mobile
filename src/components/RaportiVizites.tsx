@@ -232,7 +232,8 @@ const styles = StyleSheet.create({
   tekst: { color: colors.ink, fontSize: 16, lineHeight: 24, fontFamily: font.w500 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
-    height: 34,
+    minHeight: 34,
+    paddingVertical: 2,
     paddingHorizontal: 12,
     borderRadius: 17,
     backgroundColor: "#EDF1F4",

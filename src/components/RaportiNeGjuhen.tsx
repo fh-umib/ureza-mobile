@@ -9,6 +9,7 @@ import { AI_ETIKETA, useRaportiAI } from "@/lib/ai";
 import { lidhjetEFotove, useDeshmite } from "@/lib/deshmite";
 import { useDhenat } from "@/lib/dhenat";
 import { numriIKontrates } from "@/lib/kontrata";
+import { mePdfEmer } from "@/lib/pdfEmri";
 import { GJUHET, useProfili, type Gjuha } from "@/lib/profili";
 import {
   FJALET,
@@ -26,6 +27,9 @@ import { PerkthimiAI, PermbledhjaAI } from "./NdihmaAI";
 import { ChipiIGjendjes } from "./ui/ChipiIGjendjes";
 import { Rreshti } from "./ui/Rreshti";
 import { UrezaIcon } from "./UrezaIcon";
+
+// The word for "report" in the name of the shared PDF.
+const FJALET_E_EMRIT: Record<Gjuha, string> = { sq: "raporti", de: "Bericht", en: "report" };
 
 // The Miku's report in the reader's language (Shqip, Deutsch, English). A client starts in the
 // language chosen on Profili ("Gjuha e raporteve"); the Miku and the admin start in Albanian.
@@ -178,7 +182,9 @@ function NdajeRaportin({
         shenimiNeShqip: shenimi,
       });
       const rezultati = await Print.printToFileAsync({ html, width: 595, height: 842, margins: { top: 28, bottom: 28, left: 32, right: 32 } });
-      const uri = rezultati?.uri ?? null; // on web this opens the print dialog instead
+      // on web this opens the print dialog instead
+      const emri = ["Ureza", FJALET_E_EMRIT[gjuha], vizita.data].join("-");
+      const uri = rezultati?.uri ? await mePdfEmer(rezultati.uri, emri) : null;
       if (uri && Platform.OS !== "web" && (await Sharing.isAvailableAsync())) {
         await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: shkruar.titulli });
       }
@@ -455,7 +461,7 @@ const styles = StyleSheet.create({
   // the report itself reads like a document: on paper
   dokument: { backgroundColor: colors.letra, borderRadius: 20, padding: 20, gap: 12, borderWidth: 1, borderColor: "#E6DFCF" },
   pergjigja: { gap: 6, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: "#E6DFCF" },
-  gatiChip: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 5, height: 28, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.okBg },
+  gatiChip: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 5, minHeight: 28, paddingVertical: 2, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.okBg },
   gatiChipTeksti: { color: colors.ok, fontSize: 14, fontFamily: font.w800 },
   pergjigjaRresht: { flexDirection: "row", alignItems: "center", gap: 6 },
   pergjigjaTeksti: { color: colors.textSecondary, fontSize: 14, fontFamily: font.w600 },
@@ -466,7 +472,7 @@ const styles = StyleSheet.create({
   ndajeTitulli: { color: colors.ink, fontSize: 16, fontFamily: font.w800 },
   ndajeNen: { color: colors.textSecondary, fontSize: 14, lineHeight: 18, fontFamily: font.w500 },
   ndajeChipat: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  ndajeChip: { flexDirection: "row", alignItems: "center", gap: 5, height: 28, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.ikonaBg },
+  ndajeChip: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 28, paddingVertical: 2, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.ikonaBg },
   ndajeChipFikur: { backgroundColor: colors.neutralBg },
   ndajeChipTeksti: { color: colors.petrol, fontSize: 12, fontFamily: font.w800 },
   ndajeShenim: { color: colors.textSecondary, fontSize: 12, lineHeight: 17, fontFamily: font.w500 },
@@ -527,7 +533,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   pikaEmri: { flex: 1, color: colors.ink, fontSize: 16, lineHeight: 21, fontFamily: font.w700 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, height: 28, borderRadius: 14 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, minHeight: 28, paddingVertical: 2, borderRadius: 14 },
   chipText: { fontSize: 14, fontFamily: font.w800 },
   koment: { backgroundColor: "#F4F7F9", borderRadius: 12, padding: 10, gap: 2 },
   komentEtiketa: { color: colors.textSecondary, fontSize: 12, fontFamily: font.w800, letterSpacing: 0.3 },

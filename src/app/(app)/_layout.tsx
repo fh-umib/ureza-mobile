@@ -40,7 +40,7 @@ function tab(label: string, icon: IconName, faqja: string, roli: Roli, numri = 0
           {/* new requests for a Miku, unread messages: a small amber count on the icon itself */}
           {numri > 0 ? (
             <View style={styles.numri}>
-              <Text style={styles.numriTeksti}>{numri > 9 ? "9+" : numri}</Text>
+              <Text maxFontSizeMultiplier={1} style={styles.numriTeksti}>{numri > 9 ? "9+" : numri}</Text>
             </View>
           ) : null}
         </View>
@@ -49,6 +49,7 @@ function tab(label: string, icon: IconName, faqja: string, roli: Roli, numri = 0
           style={[styles.label, focused && styles.labelActive]}
           numberOfLines={1}
           adjustsFontSizeToFit
+          maxFontSizeMultiplier={1}
           minimumFontScale={0.8}
         >
           {label}
@@ -72,7 +73,7 @@ export default function AppTabs() {
 
   return (
     <Tabs
-      backBehavior={roli === "klient" ? "firstRoute" : "none"}
+      backBehavior={roli === "klient" ? "initialRoute" : "none"}
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.background },
@@ -127,10 +128,10 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: -6,
     right: -12,
-    minWidth: 18,
-    height: 18,
+    minWidth: 20,
+    height: 20,
     paddingHorizontal: 4,
-    borderRadius: 9,
+    borderRadius: 10,
     borderWidth: 2,
     borderColor: colors.white,
     backgroundColor: colors.amber,

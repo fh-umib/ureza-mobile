@@ -90,13 +90,13 @@ export function HartaEAdminit() {
         </View>
         <View style={styles.legjendaRresht}>
           <View style={[styles.legjendaShenja, { backgroundColor: colors.amber }]}>
-            <Text style={[styles.legjendaNumri, { color: colors.ink }]}>2</Text>
+            <Text maxFontSizeMultiplier={1.1} style={[styles.legjendaNumri, { color: colors.ink }]}>2</Text>
           </View>
           <Text style={styles.legjendaTeksti}>Qytet me kërkesa pa Mik</Text>
         </View>
         <View style={styles.legjendaRresht}>
           <View style={[styles.legjendaShenja, { backgroundColor: colors.error }]}>
-            <Text style={[styles.legjendaNumri, { color: colors.white }]}>1</Text>
+            <Text maxFontSizeMultiplier={1.1} style={[styles.legjendaNumri, { color: colors.white }]}>1</Text>
           </View>
           <Text style={styles.legjendaTeksti}>Qytet me një kërkesë urgjente</Text>
         </View>

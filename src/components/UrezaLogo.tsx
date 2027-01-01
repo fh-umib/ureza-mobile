@@ -6,7 +6,7 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
 // `size` stays the same as before, so the screens that use it do not move.
 export function UrezaLogo({ size = 60 }: { size?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="18 18 72 72" accessibilityLabel="Logoja e Urëzës">
+    <Svg width={size} height={size} viewBox="18 18 72 72" accessibilityLabel="Urëza">
       <Rect x="18.5" y="18.5" width="71" height="71" rx="17.5" fill="#175568" stroke="#FFFFFF" strokeOpacity="0.25" strokeWidth="1" />
       {/* the arch and the dots, copied from the kit's master icon/svg/icon.svg */}
       <Path d="M38.5 76.45V62.45A15.5 15.5 0 0 1 69.5 62.45V76.45" fill="none" stroke="#F5F1E8" strokeWidth="9" />

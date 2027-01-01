@@ -15,7 +15,7 @@ import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { FletaModale } from "@/components/FletaModale";
 import { Ikona, type EmriIIkones } from "@/components/Ikona";
 import { FotoEPronesFleta } from "@/components/FotoEPronesFleta";
-import { ditePara, PronaKarta, ShifratEPronave } from "@/components/PronaKarta";
+import { PronaKarta, ShifratEPronave } from "@/components/PronaKarta";
 import { Seksioni } from "@/components/Seksioni";
 import { UdhezimetFleta } from "@/components/UdhezimetFleta";
 import { VendndodhjaFusha } from "@/components/VendndodhjaFusha";
@@ -29,6 +29,7 @@ import { GABIM_SERVERI } from "@/lib/lexo";
 import { useDhenat, type RezultatiShtimit } from "@/lib/dhenat";
 import { gjejQytetin, type Koordinata } from "@/lib/gjeo";
 import type { Lloji, Prona } from "@/lib/pronat";
+import { ditePara } from "@/lib/vizitat";
 
 const LLOJET: { vlera: Lloji; ikona: EmriIIkones }[] = [
   { vlera: "shtepi", ikona: "shtepi" },

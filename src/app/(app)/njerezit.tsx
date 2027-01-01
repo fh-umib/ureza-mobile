@@ -106,7 +106,7 @@ export default function Njerezit() {
               {fshirje.map((x) => (
                 <View key={x.id} style={styles.fshirjaRresht}>
                   <View style={styles.avatarVogel}>
-                    <Text style={styles.avatarVogelTeksti}>{inicialet(x.emri)}</Text>
+                    <Text maxFontSizeMultiplier={1.1} style={styles.avatarVogelTeksti}>{inicialet(x.emri)}</Text>
                   </View>
                   <View style={styles.flex}>
                     <Text style={styles.emri} numberOfLines={1}>
@@ -145,7 +145,7 @@ export default function Njerezit() {
                   <UrezaIcon name={ikona} size={16} color={aktiv ? colors.petrol : colors.textSecondary} strokeWidth={2.4} />
                   <Text style={[styles.skedaText, aktiv && styles.skedaTextAktive]}>{emri}</Text>
                   <View style={[styles.skedaNumri, aktiv && styles.skedaNumriAktiv]}>
-                    <Text style={[styles.skedaNumriTeksti, aktiv && styles.skedaNumriTekstiAktiv]}>{numri}</Text>
+                    <Text maxFontSizeMultiplier={1.1} style={[styles.skedaNumriTeksti, aktiv && styles.skedaNumriTekstiAktiv]}>{numri}</Text>
                   </View>
                 </Pressable>
               );
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
   avatarVogel: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
   avatarVogelTeksti: { color: colors.error, fontSize: 12, fontFamily: font.w800 },
   rresht: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
-  distinktivi: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 9, height: 26, borderRadius: 13 },
+  distinktivi: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 9, minHeight: 26, paddingVertical: 2, borderRadius: 13 },
   distinktiviText: { fontSize: 12, fontFamily: font.w800 },
   yjet: { flexDirection: "row", alignItems: "center", gap: 6 },
   yjetTeksti: { color: colors.ink, fontSize: 14, fontFamily: font.w800 },

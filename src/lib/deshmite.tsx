@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { PA_LIDHJE, lexo } from "./lexo";
+import { lexoSkedarin } from "./skedari";
 import { supabase } from "./supabase";
 
 // The evidence of one visit: a GPS position, live photos and a voice note (design: Dëshmia).
@@ -37,6 +38,7 @@ type Rresht = {
 
 const SHTYLLAT = "id, lloji, rruga, gjeresia, gjatesia, saktesia, kohezgjatja, regjistruar_at";
 const BUCKET = "deshmite";
+const SKEDARI_NUK_U_LEXUA = "Skedari nuk u lexua nga telefoni. Provoje edhe një herë.";
 const SKADENCA_E_LIDHJES = 60 * 60; // signed links last one hour
 
 // Storage and Postgres errors come in English; the Miku gets a sentence in Albanian
@@ -187,9 +189,13 @@ export function useDeshmite(vizitaId: string | undefined, meSkedare = true): Per
   // Uploads a file into the visit's folder and returns its path (or an error message).
   async function ngarko(uri: string, emri: string, mime: string): Promise<{ rruga: string } | { gabim: string }> {
     const rruga = `${vizitaId}/${emri}`;
+    let bajtet: ArrayBuffer;
     try {
-      const pergjigjia = await fetch(uri);
-      const bajtet = await pergjigjia.arrayBuffer();
+      bajtet = await lexoSkedarin(uri);
+    } catch {
+      return { gabim: SKEDARI_NUK_U_LEXUA };
+    }
+    try {
       const { error } = await supabase.storage.from(BUCKET).upload(rruga, bajtet, { contentType: mime });
       if (error) return { gabim: shqip(error.message) };
       return { rruga };

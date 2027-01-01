@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
@@ -10,13 +9,13 @@ import { gjejQytetin } from "@/lib/gjeo";
 import { ditaRelative } from "@/lib/puna";
 import { DITE_DERI_TE_VIZITA, ORE_PA_MIK, eshteUrgjente, kohaNePritje, useKerkesatPaMik, type KerkesePaMik } from "@/lib/pritja";
 import { LLOJET_E_VIZITES, dataShkurt, titulliIVizites } from "@/lib/vizitat";
+import { kthehu } from "@/lib/kthehu";
 
 // "Kërkesat pa Mik" (Admin only, opened from Paneli): the open requests no Miku has accepted yet,
 // the oldest first, so the team can call a verified Miku in time (supabase/pritja.sql). Only what
 // a verified Miku sees before accepting: never the client. The urgent ones come first, in their
 // own section, each with the reason it is urgent (colour + icon + word).
 export default function Pritja() {
-  const router = useRouter();
   const k = useKerkesatPaMik();
   const urgjente = k.lista.filter((x) => eshteUrgjente(x)).sort((a, b) => b.oreNePritje - a.oreNePritje);
   const teTjera = k.lista.filter((x) => !eshteUrgjente(x)).sort((a, b) => b.oreNePritje - a.oreNePritje);
@@ -26,7 +25,7 @@ export default function Pritja() {
       kicker="ADMIN · PRITJA"
       title="Kërkesat pa Mik"
       subtitle={`Urgjente pas ${ORE_PA_MIK} orësh, ose kur dita e vizitës është brenda ${DITE_DERI_TE_VIZITA} ditëve.`}
-      kthehu={{ etiketa: "Mbrapa", onPress: () => router.back() }}
+      kthehu={{ etiketa: "Mbrapa", onPress: kthehu }}
     >
       {k.burimi === "duke_ngarkuar" ? <SkeletiIListes rreshta={3} /> : null}
 

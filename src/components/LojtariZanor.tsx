@@ -1,4 +1,4 @@
-import { useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { colors, font } from "@/constants/ureza";
@@ -17,14 +17,16 @@ export function LojtariZanor({ url, kohezgjatja }: { url: string; kohezgjatja: n
   const gjatesia = gjendja.duration > 0 ? gjendja.duration : (kohezgjatja ?? 0);
   const luan = gjendja.playing;
 
-  function shtyp() {
+  async function shtyp() {
     if (luan) {
       lojtari.pause();
       return;
     }
+    // an iPhone with its side switch on silent would play the note without any sound
+    await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
     // after the end, start again from the beginning
     if (gjendja.didJustFinish || (gjendja.duration > 0 && gjendja.currentTime >= gjendja.duration - 0.1)) {
-      void lojtari.seekTo(0);
+      await lojtari.seekTo(0).catch(() => {});
     }
     lojtari.play();
   }
@@ -33,7 +35,7 @@ export function LojtariZanor({ url, kohezgjatja }: { url: string; kohezgjatja: n
     <View style={styles.rreshti}>
       <Pressable
         style={styles.buton}
-        onPress={shtyp}
+        onPress={() => void shtyp()}
         accessibilityRole="button"
         accessibilityLabel={luan ? tx.ndalo : tx.degjo}
       >

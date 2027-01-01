@@ -19,7 +19,7 @@
 -- 1 · Settings (one row) ------------------------------------------------------------------------
 create table if not exists public.ai_cilesimet (
   id smallint primary key default 1 check (id = 1),
-  aktiv boolean not null default true,
+  aktiv boolean not null default false, -- switched on by hand on the demo day
   limiti_ditor_euro numeric(6, 2) not null default 4.00 check (limiti_ditor_euro >= 0),
   -- a dollar in euro, for turning Anthropic's prices (in dollars) into euro
   kursi_usd_euro numeric(5, 3) not null default 0.950 check (kursi_usd_euro > 0),

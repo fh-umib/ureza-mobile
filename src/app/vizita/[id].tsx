@@ -35,6 +35,7 @@ import { useProfili } from "@/lib/profili";
 import { pagesaEVizites } from "@/lib/puna";
 import { LLOJET_E_VIZITES, type Vizita } from "@/lib/vizitat";
 import type { Prona } from "@/lib/pronat";
+import { kthehu } from "@/lib/kthehu";
 
 // Details of one visit (design: Detajet): summary, evidence and history in three tabs.
 type Tab = "permbledhje" | "deshmi" | "historiku";
@@ -62,7 +63,7 @@ export default function DetajetEVizites() {
   // the client sees whether their Miku is verified (supabase/besimi.sql)
   const mikuVerifikuar = useMikuIVerifikuar(!eMiku && !eAdmin ? (vizita?.mikuId ?? null) : null);
   const niveliIMikut = useNiveliIMikut(!eMiku ? (vizita?.mikuId ?? null) : null);
-  const mbrapa = { etiketa: tx.vizita.mbrapa, onPress: () => router.back() };
+  const mbrapa = { etiketa: tx.vizita.mbrapa, onPress: kthehu };
 
   if (!vizita) {
     return (
@@ -117,7 +118,7 @@ export default function DetajetEVizites() {
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     toast.sukses(tx.vizita.uAnulua);
-    router.back();
+    kthehu();
   }
 
   // The Miku, on site: starts the visit, then collects the evidence on its own screen.
@@ -301,7 +302,7 @@ export default function DetajetEVizites() {
         </>
       ) : null}
 
-      {tab === "deshmi" ? <DeshmiteVizites vizita={vizita} /> : null}
+      {tab === "deshmi" ? <DeshmiteVizites key={vizita.statusi} vizita={vizita} /> : null}
 
       {/* the admin reads the history from the outside, like the Miku ("Klienti e kundërshtoi ...") */}
       {tab === "historiku" ? <Ecuria vizita={vizita} miku={eMiku || eAdmin} /> : null}
@@ -359,7 +360,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
       kicker={tx.vizita.kerkeseERe}
       title={tx.llojet[vizita.lloji]}
       subtitle={`${prona?.emri ?? tx.vizita.prona} · ${dataShkurt(tx, vizita.data)}`}
-      kthehu={{ etiketa: tx.vizita.mbrapa, onPress: () => router.back() }}
+      kthehu={{ etiketa: tx.vizita.mbrapa, onPress: kthehu }}
     >
       {/* what the Miku earns, when and what kind of visit: the three things that decide a yes */}
       <View style={styles.fitimi}>
@@ -409,7 +410,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
         <View style={styles.kontrataKrye}>
           <Text style={[styles.titulli, styles.flex]}>{tx.vizita.deshmiteQeDergon}</Text>
           <View style={styles.numriDeshmive}>
-            <Text style={styles.numriDeshmiveTeksti}>3</Text>
+            <Text maxFontSizeMultiplier={1.1} style={styles.numriDeshmiveTeksti}>3</Text>
           </View>
         </View>
         {DESHMITE.map((d, i) => (
@@ -422,7 +423,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
               <Text style={styles.tekst}>{d.nen}</Text>
             </View>
             <View style={styles.deshmiNr}>
-              <Text style={styles.deshmiNrTeksti}>{i + 1}</Text>
+              <Text maxFontSizeMultiplier={1.1} style={styles.deshmiNrTeksti}>{i + 1}</Text>
             </View>
           </View>
         ))}
@@ -474,7 +475,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
         style={(!kontrata || paProfil) && styles.disabled}
         accessibilityLabel={tx.vizita.pranoEtiketa(pjesaEMikut(vizita))}
       />
-      <Butoni etiketa={tx.vizita.joTani} varianti="i_lehte" onPress={() => router.back()} joAktiv={duke} />
+      <Butoni etiketa={tx.vizita.joTani} varianti="i_lehte" onPress={kthehu} joAktiv={duke} />
     </EkraniMeHero>
   );
 }
@@ -702,7 +703,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    height: 32,
+    minHeight: 32,
+    paddingVertical: 2,
     paddingHorizontal: 12,
     borderRadius: 16,
     backgroundColor: "rgba(255,255,255,0.14)",

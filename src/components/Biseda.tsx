@@ -17,7 +17,7 @@ import { UrezaIcon } from "./UrezaIcon";
 export function NumriIMesazheve({ n }: { n: number }) {
   return (
     <View style={styles.numri}>
-      <Text style={styles.numriTeksti}>{n > 9 ? "9+" : n}</Text>
+      <Text maxFontSizeMultiplier={1.1} style={styles.numriTeksti}>{n > 9 ? "9+" : n}</Text>
     </View>
   );
 }

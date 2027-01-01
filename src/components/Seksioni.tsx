@@ -25,7 +25,7 @@ export function Seksioni({
       </Text>
       {numri !== undefined ? (
         <View style={styles.numri}>
-          <Text style={styles.numriTeksti}>{numri}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.numriTeksti}>{numri}</Text>
         </View>
       ) : null}
       <View style={styles.hapesira} />

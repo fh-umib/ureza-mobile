@@ -280,7 +280,7 @@ export function Fusha({
 const styles = StyleSheet.create({
   karta: { backgroundColor: colors.white, borderRadius: rrezja.karta, padding: 20, gap: 12, ...hija.karta },
   flex: { flex: 1, minWidth: 0 },
-  ruajturChip: { flexDirection: "row", alignItems: "center", gap: 4, height: 26, paddingHorizontal: 9, borderRadius: 13, backgroundColor: colors.okBg },
+  ruajturChip: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 26, paddingVertical: 2, paddingHorizontal: 9, borderRadius: 13, backgroundColor: colors.okBg },
   ruajturTeksti: { color: colors.ok, fontSize: 12, fontFamily: font.w800 },
   permbledhja: { borderRadius: rrezja.kartaVogel, backgroundColor: colors.background, paddingHorizontal: 12 },
   permbledhjaRresht: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10 },

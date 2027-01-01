@@ -6,7 +6,7 @@ import {
   useAudioRecorderState,
 } from "expo-audio";
 import { Image } from "expo-image";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -31,11 +31,15 @@ import {
   draftIBosh,
   draftIRefuzimit,
   draftNgaRaporti,
+  hiqDraftin,
   kontrolloDraftin,
+  lexoDraftin,
+  ruajDraftin,
   useRaporti,
   type DraftIRaportit,
 } from "@/lib/raporti";
 import { kohezgjatjaNeTekst, oraNeTekst, type Vizita } from "@/lib/vizitat";
+import { kthehu } from "@/lib/kthehu";
 
 // "Dëshmia e vizitës" (design: Dëshmia): the Miku, on site, collects a GPS position, live
 // photos and a voice note, confirms they are from today's visit and sends them. On a visit to a
@@ -50,7 +54,6 @@ const SAKTESIA_E_DOBET_M = 100; // above this the GPS position is called weak
 const MIME_I_ZANIT = Platform.OS === "web" ? "audio/webm" : "audio/mp4";
 
 export default function Deshmia() {
-  const router = useRouter();
   const toast = useToast();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { vizitat, pronat, burimiVizitat, dergoRaportin } = useDhenat();
@@ -65,12 +68,20 @@ export default function Deshmia() {
 
   const vizita = vizitat.find((v) => v.id === id);
   const prona = vizita ? pronat.find((p) => p.id === vizita.pronaId) : undefined;
-  const mbrapa = { etiketa: t.vizita.kthehu, onPress: () => router.back() };
+  const mbrapa = { etiketa: t.vizita.kthehu, onPress: kthehu };
 
-  // the checklist starts from the saved report (when the Miku comes back) or empty; set while
-  // rendering, once the visit and the report are known
+  // the checklist starts from what was left on this phone, then the saved report, then empty; set
+  // while rendering, once the visit and the report are known
   if (vizita && draft === null && raporti.burimi !== "duke_ngarkuar") {
-    setDraft(raporti.raporti ? draftNgaRaporti(raporti.raporti, vizita.lloji) : draftIBosh(vizita.lloji));
+    setDraft(
+      lexoDraftin(vizita.id, vizita.lloji) ??
+        (raporti.raporti ? draftNgaRaporti(raporti.raporti, vizita.lloji) : draftIBosh(vizita.lloji)),
+    );
+  }
+
+  function ndryshoDraftin(iRi: DraftIRaportit) {
+    setDraft(iRi);
+    ruajDraftin(id, iRi);
   }
 
   if (!vizita) {
@@ -151,8 +162,9 @@ export default function Deshmia() {
       setGabim(gabimi(t, mesazh));
       return;
     }
+    hiqDraftin(vizita.id);
     toast.sukses(x.uDergua);
-    router.back();
+    kthehu();
   }
 
   return (
@@ -203,7 +215,11 @@ export default function Deshmia() {
                   nr={nr("pelqimi")}
                   vizita={vizita}
                   kaFotoOseZe={d.fotot.length > 0 || d.zeri !== null}
-                  onRefuzim={() => setDraft(draftIRefuzimit(vizita.lloji))}
+                  onPergjigje={(pajtohet) => {
+                    if (!pajtohet) ndryshoDraftin(draftIRefuzimit(vizita.lloji));
+                    // a no that became a yes: the text written for the refusal must not reach the client
+                    else if (pelqimi === "jo") ndryshoDraftin(draftIBosh(vizita.lloji));
+                  }}
                 />
               ) : null}
               <KartaGps nr={nr("gps")} tani={tani === "gps"} d={d} prona={prona} />
@@ -219,7 +235,7 @@ export default function Deshmia() {
                   <KartaZeri nr={nr("ze")} tani={tani === "ze"} d={d} />
                 </>
               ) : null}
-              {meRaport && draft ? <ListaEKontrollit lloji={vizita.lloji} draft={draft} onNdrysho={setDraft} /> : null}
+              {meRaport && draft ? <ListaEKontrollit lloji={vizita.lloji} draft={draft} onNdrysho={ndryshoDraftin} /> : null}
 
               <Pressable
                 style={styles.konfirmim}
@@ -280,12 +296,12 @@ function KartaEPelqimit({
   nr,
   vizita,
   kaFotoOseZe,
-  onRefuzim,
+  onPergjigje,
 }: {
   nr: number;
   vizita: Vizita;
   kaFotoOseZe: boolean;
-  onRefuzim: () => void;
+  onPergjigje: (pajtohet: boolean) => void;
 }) {
   const { shenojPelqimin } = useDhenat();
   const t = useTekstet();
@@ -306,7 +322,7 @@ function KartaEPelqimit({
       return;
     }
     setNdrysho(false);
-    if (!pajtohet) onRefuzim();
+    onPergjigje(pajtohet);
   }
 
   if (pelqimi && !ndrysho) {
@@ -700,7 +716,7 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
     setGabim(null);
     try {
       await regjistruesi.stop();
-      await setAudioModeAsync({ allowsRecording: false });
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
       const uri = regjistruesi.uri;
       if (!uri) {
         setGabim(x.nukURuajt);
@@ -878,7 +894,7 @@ const styles = StyleSheet.create({
   titulli: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
   tekst: { color: colors.ink, fontSize: 16, lineHeight: 23, fontFamily: font.w500 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
-  chip: { flexDirection: "row", height: 28, paddingHorizontal: 10, gap: 4, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  chip: { flexDirection: "row", minHeight: 28, paddingVertical: 2, paddingHorizontal: 10, gap: 4, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   chipGati: { backgroundColor: colors.okBg },
   chipPritje: { backgroundColor: colors.kujdesBg },
   pelqimiPo: { borderWidth: 1.5, borderColor: colors.okBg },

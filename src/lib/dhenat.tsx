@@ -1,3 +1,4 @@
+import { usePathname } from "expo-router";
 import {
   createContext,
   useCallback,
@@ -17,6 +18,7 @@ import { CMIMI_EURO, KUSHTET_VERSIONI, cmimiIVizites, type LlojiIPaketes } from 
 import { PRONAT_DEMO, type Lloji, type Prona } from "./pronat";
 import { useProfili } from "./profili";
 import { datatEPaketes } from "./sherbimet";
+import { lexoSkedarin } from "./skedari";
 import { useSesioni } from "./sesioni";
 import { supabase } from "./supabase";
 import type { LlojiVizites, Statusi, VendimiAdminit, Vizita } from "./vizitat";
@@ -257,6 +259,9 @@ function rendit(vizitat: Vizita[]): Vizita[] {
   return [...vizitat].sort((a, b) => b.data.localeCompare(a.data) || b.krijuar.localeCompare(a.krijuar));
 }
 
+const RISHIKIMI_MS = 20_000; // how often the visits are read again while the app is open
+const RISHIKIMI_MIN_MS = 4_000; // and never more often than this, however fast the screens change
+
 const DhenatContext = createContext<Dhenat | null>(null);
 
 export function DhenatProvider({ children }: { children: ReactNode }) {
@@ -410,6 +415,48 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
     return () => abonimi.remove();
   }, [rifresko]);
 
+  // The other side moves the visit while this phone stays open (the Miku accepts, the report is
+  // sent, the client approves), so the visits alone are read again now and then and when another
+  // screen opens. Photos and positions are not: their links would change and the pictures blink.
+  const vizitatRef = useRef(vizitat);
+  const pronatRef = useRef(pronat);
+  useEffect(() => {
+    vizitatRef.current = vizitat;
+    pronatRef.current = pronat;
+  }, [vizitat, pronat]);
+  const leximiIFundit = useRef(0);
+
+  const rishikoVizitat = useCallback(async () => {
+    if (!uid || burimiVizitat !== "supabase" || AppState.currentState === "background") return;
+    if (Date.now() - leximiIFundit.current < RISHIKIMI_MIN_MS) return;
+    leximiIFundit.current = Date.now();
+    const gj = gjenerata.current;
+    const para = vizitatRef.current;
+    const v = await lexo<RreshtVizite[]>(
+      supabase
+        .from("vizitat")
+        .select(shtyllatEVizitave(niveliShtyllave.current))
+        .order("data_vizites", { ascending: false })
+        .order("created_at", { ascending: false }),
+    );
+    // dropped when the user changed, a full load began or something was written meanwhile
+    if (v.tipi !== "ok" || gj !== gjenerata.current || vizitatRef.current !== para) return;
+    const teReja = v.data.map(ngaRreshti);
+    if (JSON.stringify(teReja) === JSON.stringify(para)) return;
+    const iPanjohur = teReja.some((x) => !pronatRef.current.some((q) => q.id === x.pronaId));
+    setVizitat(teReja);
+    if (iPanjohur) void rifresko(); // a request for a house this phone does not know yet
+  }, [uid, burimiVizitat, rifresko]);
+
+  const pathname = usePathname();
+  useEffect(() => {
+    void rishikoVizitat();
+  }, [pathname, rishikoVizitat]);
+  useEffect(() => {
+    const ora = setInterval(() => void rishikoVizitat(), RISHIKIMI_MS);
+    return () => clearInterval(ora);
+  }, [rishikoVizitat]);
+
   // Saves the exact position of a property, or removes it with null. The database allows this only
   // for the owner, through one function (supabase/harta.sql); it also checks the numbers.
   const vendosVendndodhjen = useCallback(
@@ -463,7 +510,12 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           return null;
         }
         const rruga = `${pronaId}/${Date.now()}.jpg`;
-        const bajtet = await (await fetch(uri)).arrayBuffer();
+        let bajtet: ArrayBuffer;
+        try {
+          bajtet = await lexoSkedarin(uri);
+        } catch {
+          return "Fotoja nuk u hap. Provo një tjetër.";
+        }
         const ngarkimi = await supabase.storage.from(BUCKET_PRONAT).upload(rruga, bajtet, { contentType: "image/jpeg" });
         if (ngarkimi.error) {
           return mungon(undefined, ngarkimi.error.message) ? MUNGON_FOTOJA : "Fotoja nuk u ngarkua. Provo përsëri.";
@@ -675,6 +727,8 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           return "Kjo kërkesë nuk është më e lirë: u anulua ose e pranoi një Miku tjetër.";
         }
         setVizitat((v) => rendit(v.map((x) => (x.id === id ? ngaRreshti(rreshti) : x))));
+        // from now on this Miku may see the exact position, the owner's photo and the instructions
+        void rifresko();
         return null;
       } catch {
         return PA_LIDHJE;

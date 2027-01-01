@@ -48,7 +48,7 @@ export const EMRAT_E_ROLEVE: Record<Roli, string> = { klient: "Klient", miku: "M
 
 // The role (and name) the person gave before signing in. After signing in it becomes the
 // profile: created for a new account, or switching the role of an existing one.
-export type Deklarimi = { roli: "klient" | "miku"; emri: string | null };
+export type Deklarimi = { roli: "klient" | "miku"; emri: string | null; zgjedhur: boolean };
 
 type Konteksti = {
   profili: Profili | null; // null = no role chosen yet
@@ -56,7 +56,9 @@ type Konteksti = {
   deklarimi: Deklarimi | null;
   // true while the declared role is being turned into the profile (the app waits, then opens)
   dukePergatitur: boolean;
-  deklaroRolin: (roli: "klient" | "miku") => void;
+  // `zgjedhur`: the person tapped this role. Left untouched, the preselected role is only for a new
+  // account: signing in again never turns a Miku into a client by itself.
+  deklaroRolin: (roli: "klient" | "miku", zgjedhur: boolean) => void;
   deklaroEmrin: (emri: string) => void;
   // Saves the name and the role (Admin cannot be chosen here). Returns an error message, or null.
   ruaje: (emri: string, roli: "klient" | "miku") => Promise<string | null>;
@@ -95,6 +97,12 @@ function ngaRreshti(r: RreshtPlote): Cilesimet {
     njoftoRaportin: r.njofto_raportin,
     njoftoKujtesen: r.njofto_kujtesen,
   };
+}
+
+// The account keeps its role when it is an Admin, when it already has the declared one, or when
+// nobody tapped a role before signing in.
+function eMbanRolin(profili: Profili | null, d: Deklarimi): boolean {
+  return profili !== null && (profili.roli === "admin" || profili.roli === d.roli || !d.zgjedhur);
 }
 
 const CELESI = (uid: string) => `ureza-profili-${uid}`;
@@ -185,9 +193,9 @@ export function ProfiliProvider({ children }: { children: ReactNode }) {
     uid !== null &&
     deklarimi !== null &&
     (burimi === "supabase" || burimi === "demo") &&
-    (profili?.roli === "admin" || profili?.roli === deklarimi.roli)
+    eMbanRolin(profili, deklarimi)
   ) {
-    // the profile already has the declared role (an Admin stays Admin): nothing left to save
+    // the account keeps the role it has: nothing left to save
     setDeklarimi(null);
   }
 
@@ -361,12 +369,12 @@ export function ProfiliProvider({ children }: { children: ReactNode }) {
     [uid, burimi, cilesimetNeLlogari],
   );
 
-  const deklaroRolin = useCallback((roli: "klient" | "miku") => {
-    setDeklarimi((d) => ({ roli, emri: d?.emri ?? null }));
+  const deklaroRolin = useCallback((roli: "klient" | "miku", zgjedhur: boolean) => {
+    setDeklarimi((d) => ({ roli, emri: d?.emri ?? null, zgjedhur }));
   }, []);
 
   const deklaroEmrin = useCallback((emri: string) => {
-    setDeklarimi((d) => ({ roli: d?.roli ?? "klient", emri }));
+    setDeklarimi((d) => ({ roli: d?.roli ?? "klient", emri, zgjedhur: d?.zgjedhur ?? false }));
   }, []);
 
   // Signed in with a declared role: make the profile match it. An Admin stays Admin; an
@@ -376,15 +384,14 @@ export function ProfiliProvider({ children }: { children: ReactNode }) {
     uid !== null &&
     deklarimi !== null &&
     (burimi === "supabase" || burimi === "demo") &&
-    profili?.roli !== "admin" &&
-    profili?.roli !== deklarimi.roli &&
+    !eMbanRolin(profili, deklarimi) &&
     emriPerRuajtje !== null;
   const dukePergatitur = duhetRuajtur;
 
   useEffect(() => {
     if (uid === null || deklarimi === null || (burimi !== "supabase" && burimi !== "demo")) return;
     // already matching: cleared while rendering (see the top of ProfiliProvider)
-    if (profili?.roli === "admin" || profili?.roli === deklarimi.roli) return;
+    if (eMbanRolin(profili, deklarimi)) return;
     if (emriPerRuajtje === null || duke.current) return;
     duke.current = true;
     void ruaje(emriPerRuajtje, deklarimi.roli).finally(() => {

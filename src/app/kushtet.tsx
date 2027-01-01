@@ -7,6 +7,7 @@ import { UrezaIcon } from "@/components/UrezaIcon";
 import { colors, font } from "@/constants/ureza";
 import { CMIMI_TEKST, KUSHTET, KUSHTET_VERSIONI, NDARJA_TEKST } from "@/lib/kushtet";
 import { dataEPlote } from "@/lib/vizitat";
+import { kthehu } from "@/lib/kthehu";
 
 // "Kushtet e vizitës": what a visit includes, the price and its split, who is responsible, the
 // report and the 48 hours to object, consent and privacy. Opened from the request form, Ballina,
@@ -19,7 +20,7 @@ export default function Kushtet() {
       kicker="URËZA"
       title="Kushtet"
       subtitle={`${CMIMI_TEKST} për vizitë · pa surpriza.`}
-      kthehu={{ etiketa: "Mbrapa", onPress: () => router.back() }}
+      kthehu={{ etiketa: "Mbrapa", onPress: kthehu }}
     >
       <View style={styles.cmimi}>
         <View>

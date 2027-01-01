@@ -182,7 +182,7 @@ export const FJALET: Record<
     shenimi: "Notiz des Miku (Albanisch)",
     fundi:
       "Erstellt aus der Checkliste des Miku. Die Kommentare stehen so da, wie der Miku sie auf Albanisch geschrieben hat; eine automatische Übersetzung folgt später.",
-    paRaport: "Für diesen Besuch hat der Miku keine Checkliste ausgefüllt. Die Nachweise finden Sie im Tab „Dëshmi“.",
+    paRaport: "Für diesen Besuch hat der Miku keine Checkliste ausgefüllt. Die Nachweise findest du im Tab „Nachweise“.",
     jo_mjekesore: "Dieser Besuch ist nicht medizinisch. Im Notfall die 112 anrufen (Kosovo).",
     pelqimiPo: "Die besuchte Person hat dem Besuch, den Fotos und der Sprachaufnahme selbst zugestimmt.",
     pelqimiJo:
@@ -197,7 +197,7 @@ export const FJALET: Record<
     shenimi: "Note from the Miku (Albanian)",
     fundi:
       "Written from the Miku's checklist. The comments are shown as the Miku wrote them, in Albanian; an automatic translation comes later.",
-    paRaport: "The Miku did not fill in a checklist for this visit. The evidence is in the “Dëshmi” tab.",
+    paRaport: "The Miku did not fill in a checklist for this visit. The evidence is in the “Evidence” tab.",
     jo_mjekesore: "This visit is not medical. In an emergency call 112 (Kosovo).",
     pelqimiPo: "The person visited agreed to the visit, the photos and the voice note themselves.",
     pelqimiJo:
@@ -365,6 +365,50 @@ export function saPikaGati(d: DraftIRaportit, lloji: LlojiVizites): { gati: numb
 
 const GJENDJET_E_LEJUARA = new Set<string>(["mire", "problem", "pa_kontrolluar"]);
 const PERFUNDIMET_E_LEJUARA = new Set<string>(["mire", "vemendje", "urgjent"]);
+
+// The half-filled checklist is kept on the phone until the report is sent: Android can close the
+// app while the camera is open, and the Miku must not write it all again.
+const CELESI_DRAFTIT = (vizitaId: string) => `ureza-drafti-${vizitaId}`;
+
+export function ruajDraftin(vizitaId: string, d: DraftIRaportit) {
+  try {
+    localStorage.setItem(CELESI_DRAFTIT(vizitaId), JSON.stringify(d));
+  } catch {
+    // no room on the phone: the checklist still works while the app is open
+  }
+}
+
+export function hiqDraftin(vizitaId: string) {
+  try {
+    localStorage.removeItem(CELESI_DRAFTIT(vizitaId));
+  } catch {
+    // nothing to remove
+  }
+}
+
+// The saved checklist, checked (anything unexpected is left empty); null when there is none.
+export function lexoDraftin(vizitaId: string, lloji: LlojiVizites): DraftIRaportit | null {
+  try {
+    const x = JSON.parse(localStorage.getItem(CELESI_DRAFTIT(vizitaId)) ?? "null") as Partial<DraftIRaportit> | null;
+    if (!x || typeof x !== "object") return null;
+    const d = draftIBosh(lloji);
+    for (const id of Object.keys(d.pikat)) {
+      const p = x.pikat?.[id];
+      if (!p) continue;
+      d.pikat[id] = {
+        gjendja: p.gjendja && GJENDJET_E_LEJUARA.has(p.gjendja) ? p.gjendja : null,
+        koment: typeof p.koment === "string" ? p.koment : "",
+      };
+    }
+    return {
+      ...d,
+      perfundimi: x.perfundimi && PERFUNDIMET_E_LEJUARA.has(x.perfundimi) ? x.perfundimi : null,
+      shenimi: typeof x.shenimi === "string" ? x.shenimi : "",
+    };
+  } catch {
+    return null;
+  }
+}
 
 // The stored JSON, checked (anything unexpected gives null).
 export function lexoRaportin(json: unknown): RaportiIMikut | null {

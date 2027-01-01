@@ -988,7 +988,8 @@ const styles = StyleSheet.create({
   distinktivet: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 },
   distinktivPuna: { maxWidth: "100%", flexShrink: 1 },
   distinktiv: {
-    height: 28,
+    minHeight: 28,
+    paddingVertical: 2,
     paddingHorizontal: 10,
     borderRadius: 14,
     flexDirection: "row",

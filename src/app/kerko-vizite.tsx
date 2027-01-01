@@ -41,6 +41,7 @@ import { kerkoLejen } from "@/lib/pajisja";
 import { useSesioni } from "@/lib/sesioni";
 import { datatEPaketes, gjejSherbimin } from "@/lib/sherbimet";
 import { LLOJET_E_VIZITES, dataNeTekst, type LlojiVizites } from "@/lib/vizitat";
+import { kthehu } from "@/lib/kthehu";
 
 // "Kërko një vizitë" (design: KrijoKerkese): choose the property, the kind of visit, how often
 // (one visit, or a monthly package), the day and what the Miku should look at, then send the
@@ -48,7 +49,6 @@ import { LLOJET_E_VIZITES, dataNeTekst, type LlojiVizites } from "@/lib/vizitat"
 // instructions already written. Without internet the request is kept on the phone
 // (src/lib/kerkesaERuajtur.ts); `ruajtur` opens one that waits there.
 export default function KerkoVizite() {
-  const router = useRouter();
   const t = useTekstet();
   const { ruajtur } = useLocalSearchParams<{ ruajtur?: string }>();
 
@@ -57,7 +57,7 @@ export default function KerkoVizite() {
       kicker={t.kerko.kicker}
       title={t.kerko.titulli}
       subtitle={t.kerko.nentitulli}
-      kthehu={{ etiketa: t.vizita.mbrapa, onPress: () => router.back() }}
+      kthehu={{ etiketa: t.vizita.mbrapa, onPress: kthehu }}
     >
       <Forma key={ruajtur ?? "e-re"} />
     </EkraniMeHero>
@@ -92,7 +92,7 @@ function VijaKohore({ datat, ngaEBardha = false }: { datat: string[]; ngaEBardha
         <View key={d} style={styles.vijaRresht}>
           <View style={styles.vijaMajtas}>
             <View style={[styles.vijaPika, i === 0 && styles.vijaPikaEPare]}>
-              <Text style={[styles.vijaNr, i === 0 && styles.vijaNrEPare]}>{i + 1}</Text>
+              <Text maxFontSizeMultiplier={1.1} style={[styles.vijaNr, i === 0 && styles.vijaNrEPare]}>{i + 1}</Text>
             </View>
             {i < datat.length - 1 ? <View style={styles.vijaLinja} /> : null}
           </View>
@@ -319,7 +319,7 @@ function Forma() {
         <Pressable style={styles.primary} onPress={() => router.dismissTo("/oda")} accessibilityRole="button">
           <Text style={styles.primaryText}>{k.shikoNeOde}</Text>
         </Pressable>
-        <Pressable style={styles.dytesor} onPress={() => router.back()} accessibilityRole="button">
+        <Pressable style={styles.dytesor} onPress={kthehu} accessibilityRole="button">
           <Text style={styles.dytesorText}>{k.mbyll}</Text>
         </Pressable>
       </View>
@@ -732,6 +732,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     gap: 5,
     minHeight: 26,
+    paddingVertical: 4,
     paddingHorizontal: 9,
     borderRadius: 13,
     backgroundColor: colors.amber,
@@ -778,13 +779,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "flex-start",
     gap: 4,
-    height: 22,
+    minHeight: 22,
+    paddingVertical: 2,
     paddingHorizontal: 8,
     borderRadius: 11,
     backgroundColor: colors.okBg,
     marginTop: 4,
   },
-  kursenTeksti: { color: colors.ok, fontSize: 12, fontFamily: font.w800 },
+  kursenTeksti: { flexShrink: 1, color: colors.ok, fontSize: 12, fontFamily: font.w800 },
   cmimiOpsionit: { alignItems: "flex-end" },
   cmimiOpsionitVlera: { color: colors.ink, fontSize: 20, lineHeight: 24, fontFamily: font.w800 },
   vija: { paddingLeft: 2 },
@@ -848,6 +850,7 @@ const styles = StyleSheet.create({
     gap: 6,
     minHeight: 30,
     paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 15,
     backgroundColor: colors.ikonaBg,
   },
