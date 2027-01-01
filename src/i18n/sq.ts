@@ -81,7 +81,7 @@ export const sq = {
     raportePresin: (n: number) => `${n} raporte presin vendimin tënd`,
     raportiGatiTeksti: "Shiko dëshmitë, pastaj mirato ose kundërshto.",
     raportiGatiEtiketa: "Raporti është gati. Hap vizitën për ta miratuar ose kundërshtuar.",
-    vizitaEFundit: "VIZITA E FUNDIT",
+    vizitaEFundit: "KËRKESA E FUNDIT",
     prona: "Prona",
     hapDetajet: "Hap detajet e vizitës.",
     shikoDetajet: "Shiko detajet e vizitës",

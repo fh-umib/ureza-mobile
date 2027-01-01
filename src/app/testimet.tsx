@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -24,6 +23,7 @@ import {
   type RoliITestuesit,
 } from "@/lib/testimet";
 import { dataEPlote, dataMeOre } from "@/lib/vizitat";
+import { kthehu } from "@/lib/kthehu";
 
 // "Feedback-u i testuesve" (Admin only, opened from Paneli): what the people who tested the
 // prototype told us, kept as a record (supabase/testimet.sql, TESTIMET.md). Each tester is a code,
@@ -38,7 +38,6 @@ const ngjyrat = {
 } as const;
 
 export default function Testimet() {
-  const router = useRouter();
   const testimet = useTestimet();
   const [filtri, setFiltri] = useState<Filtri>("te_gjitha");
   const [forma, setForma] = useState(false);
@@ -52,7 +51,7 @@ export default function Testimet() {
       kicker="ADMIN · TESTIMET"
       title="Feedback-u"
       subtitle="Çka na thanë testuesit, e ruajtur si gjurmë."
-      kthehu={{ etiketa: "Mbrapa", onPress: () => router.back() }}
+      kthehu={{ etiketa: "Mbrapa", onPress: kthehu }}
     >
       {testimet.burimi === "duke_ngarkuar" ? <SkeletiIKartes /> : null}
 

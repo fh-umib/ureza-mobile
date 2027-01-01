@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -29,6 +28,7 @@ import {
   type VizitaPerPagese,
 } from "@/lib/pagesat";
 import { LLOJET_E_VIZITES, dataEPlote, dataNeTekst, dataShkurt, titulliIVizites } from "@/lib/vizitat";
+import { kthehu } from "@/lib/kthehu";
 
 // "Pagesat" (Admin only, opened from Paneli): the money that moved outside the app, written down
 // (supabase/pagesat.sql). On top, what Urëza holds and what is still to do; then one card per
@@ -53,7 +53,6 @@ const NGJYRAT_E_LLOJIT: Record<LlojiIPageses, { bg: string; fg: string }> = {
 };
 
 export default function Pagesat() {
-  const router = useRouter();
   const p = usePagesatEAdminit();
   const [filtri, setFiltri] = useState<Filtri>("per_tu_bere");
   const [forma, setForma] = useState<{ vizita: VizitaPerPagese; lloji: LlojiIPageses; g: PagesatEVizites } | null>(null);
@@ -69,7 +68,7 @@ export default function Pagesat() {
       kicker="ADMIN · PAGESAT"
       title="Pagesat"
       subtitle="Paratë që lëvizin jashtë aplikacionit, të shënuara."
-      kthehu={{ etiketa: "Mbrapa", onPress: () => router.back() }}
+      kthehu={{ etiketa: "Mbrapa", onPress: kthehu }}
     >
       {p.burimi === "duke_ngarkuar" ? <SkeletiIKartes /> : null}
 

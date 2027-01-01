@@ -10,6 +10,7 @@ import { gabimi, useTekstet } from "@/i18n";
 import { FAQJA_KRYESORE } from "@/lib/faqet";
 import { useProfili } from "@/lib/profili";
 import { dil } from "@/lib/sesioni";
+import { kthehu } from "@/lib/kthehu";
 
 // "Zgjidh rolin" (design: Roli). Shown once after the first sign-in, and again from
 // Profili > "Ndrysho rolin" so one account can try both sides of the app (prototype).
@@ -38,7 +39,7 @@ export default function ZgjidhRolin() {
       subtitle={
         paLidhje ? tx.paLidhjeNentitulli : eParia ? tx.kushJeNen : tx.ndryshoNen
       }
-      kthehu={eParia ? undefined : { etiketa: tx.mbrapa, onPress: () => router.back() }}
+      kthehu={eParia ? undefined : { etiketa: tx.mbrapa, onPress: kthehu }}
     >
       {paLidhje ? <PaLidhje /> : <Forma eParia={eParia} />}
     </EkraniMeHero>

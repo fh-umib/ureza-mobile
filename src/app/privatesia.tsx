@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Pressable, StyleSheet, Text } from "react-native";
 
@@ -7,18 +6,18 @@ import { KartaEKushteve } from "@/components/KartaEKushteve";
 import { colors, font } from "@/constants/ureza";
 import { FAQJA_E_PRIVATESISE, KUSHTET_VERSIONI, PRIVATESIA } from "@/lib/kushtet";
 import { dataEPlote } from "@/lib/vizitat";
+import { kthehu } from "@/lib/kthehu";
 
 // "Njoftimi për privatësi" (art. 13.8 of the contract): who processes the data, which data, why,
 // for how long, and the rights of the people concerned. Opened from Kushtet and Profili.
 export default function Privatesia() {
-  const router = useRouter();
 
   return (
     <EkraniMeHero
       kicker="URËZA"
       title="Privatësia"
       subtitle="Çka ruajmë, pse dhe për sa kohë."
-      kthehu={{ etiketa: "Mbrapa", onPress: () => router.back() }}
+      kthehu={{ etiketa: "Mbrapa", onPress: kthehu }}
     >
       {PRIVATESIA.map((s) => (
         <KartaEKushteve key={s.titulli} seksioni={s} />

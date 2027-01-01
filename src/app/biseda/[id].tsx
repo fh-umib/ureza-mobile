@@ -1,5 +1,5 @@
 import * as Haptics from "expo-haptics";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -15,11 +15,11 @@ import { useDhenat } from "@/lib/dhenat";
 import { kerkoLejen } from "@/lib/pajisja";
 import { useProfili } from "@/lib/profili";
 import { dataNeTekst, oraNeTekst } from "@/lib/vizitat";
+import { kthehu } from "@/lib/kthehu";
 
 // The chat of one visit (supabase/biseda.sql): only its client and its Miku write, an admin reads it
 // when the report is disputed. After it closes it can only be read.
 export default function Biseda() {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const tx = useTekstet();
   const t = tx.biseda;
@@ -41,7 +41,7 @@ export default function Biseda() {
       <View style={[styles.koka, { paddingTop: insets.top + 8 }]}>
         <Pressable
           style={({ pressed }) => [styles.kthehu, pressed && styles.shtypur]}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+          onPress={kthehu}
           hitSlop={6}
           accessibilityRole="button"
           accessibilityLabel={tx.vizita.mbrapa}

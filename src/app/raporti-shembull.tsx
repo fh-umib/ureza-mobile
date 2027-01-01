@@ -13,6 +13,7 @@ import type { Gjuha } from "@/lib/profili";
 import { shkruajRaportin } from "@/lib/raporti";
 import { RAPORTI_SHEMBULL, gjejSherbimin } from "@/lib/sherbimet";
 import type { LlojiVizites } from "@/lib/vizitat";
+import { kthehu } from "@/lib/kthehu";
 
 // A sample report before the first payment (idea from the US home-watch services): what the client
 // gets after a visit, written by the same code as a real report, from fictional data only.
@@ -38,7 +39,7 @@ export default function RaportiShembull() {
       kicker={tx.kicker}
       title={tx.titulli}
       subtitle={tx.nentitulli}
-      kthehu={{ etiketa: tx.mbrapa, onPress: () => router.back() }}
+      kthehu={{ etiketa: tx.mbrapa, onPress: kthehu }}
     >
       <Shembull teksti={tx.asnjeVizite} />
 

@@ -7,6 +7,7 @@ import { ZgjedhesiIRolit } from "@/components/ZgjedhesiIRolit";
 import { colors, font } from "@/constants/ureza";
 import { useTekstet } from "@/i18n";
 import { useProfili } from "@/lib/profili";
+import { kthehu } from "@/lib/kthehu";
 
 // "Kush je ti?" (design: Roli): the first step after the welcome screen. The role chosen
 // here decides how the next screen reads ("Po hyn si Miku") and which side of the app the
@@ -27,7 +28,7 @@ export default function KushJe() {
       kicker={t.kicker}
       title={t.kushJe}
       subtitle={t.kushJeNen}
-      kthehu={{ etiketa: t.mbrapa, onPress: () => router.back() }}
+      kthehu={{ etiketa: t.mbrapa, onPress: kthehu }}
     >
       <ZgjedhesiIRolit roli={roli} onZgjidh={(r) => deklaroRolin(r, true)} />
 

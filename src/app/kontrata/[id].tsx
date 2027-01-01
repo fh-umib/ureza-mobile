@@ -1,5 +1,5 @@
 import * as Print from "expo-print";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { useState, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -24,6 +24,7 @@ import { HYRJET, htmlIKontrates, kodiIShkurter, type Hyrja } from "@/lib/kontrat
 import { AFATI_KUNDERSHTIMIT_ORE, PAGESA_NE_PROTOTIP } from "@/lib/kushtet";
 import { useProfili } from "@/lib/profili";
 import { dataEPlote, dataMeOre, titulliIVizites } from "@/lib/vizitat";
+import { kthehu } from "@/lib/kthehu";
 
 // The three-party contract of one visit (Urëza, the Miku, the client) as a form: choose how the
 // Miku gets in, sign with the full name, then generate the digital contract as a PDF
@@ -31,7 +32,6 @@ import { dataEPlote, dataMeOre, titulliIVizites } from "@/lib/vizitat";
 // share sheet. The data comes from kontrata_e_vizites()
 // (supabase/besimi.sql); until that file is run it is built from what the phone knows.
 export default function Kontrata() {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const kontrata = useKontrata(id ?? null);
   const { vizitat, pronat } = useDhenat();
@@ -75,7 +75,7 @@ export default function Kontrata() {
     : null;
   const ngaServeri = kontrata.dhenat ? { ...kontrata.dhenat, cmimi: v?.cmimi, paketa: v?.paketaLloji ?? null } : null;
   const d = ngaServeri ?? (kontrata.burimi === "mungon" ? ngaTelefoni : null);
-  const mbrapa = { etiketa: "Mbrapa", onPress: () => router.back() };
+  const mbrapa = { etiketa: "Mbrapa", onPress: kthehu };
 
   if (!d) {
     return (

@@ -6,7 +6,7 @@ import {
   useAudioRecorderState,
 } from "expo-audio";
 import { Image } from "expo-image";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -39,6 +39,7 @@ import {
   type DraftIRaportit,
 } from "@/lib/raporti";
 import { kohezgjatjaNeTekst, oraNeTekst, type Vizita } from "@/lib/vizitat";
+import { kthehu } from "@/lib/kthehu";
 
 // "Dëshmia e vizitës" (design: Dëshmia): the Miku, on site, collects a GPS position, live
 // photos and a voice note, confirms they are from today's visit and sends them. On a visit to a
@@ -53,7 +54,6 @@ const SAKTESIA_E_DOBET_M = 100; // above this the GPS position is called weak
 const MIME_I_ZANIT = Platform.OS === "web" ? "audio/webm" : "audio/mp4";
 
 export default function Deshmia() {
-  const router = useRouter();
   const toast = useToast();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { vizitat, pronat, burimiVizitat, dergoRaportin } = useDhenat();
@@ -68,7 +68,7 @@ export default function Deshmia() {
 
   const vizita = vizitat.find((v) => v.id === id);
   const prona = vizita ? pronat.find((p) => p.id === vizita.pronaId) : undefined;
-  const mbrapa = { etiketa: t.vizita.kthehu, onPress: () => router.back() };
+  const mbrapa = { etiketa: t.vizita.kthehu, onPress: kthehu };
 
   // the checklist starts from what was left on this phone, then the saved report, then empty; set
   // while rendering, once the visit and the report are known
@@ -164,7 +164,7 @@ export default function Deshmia() {
     }
     hiqDraftin(vizita.id);
     toast.sukses(x.uDergua);
-    router.back();
+    kthehu();
   }
 
   return (
@@ -215,7 +215,11 @@ export default function Deshmia() {
                   nr={nr("pelqimi")}
                   vizita={vizita}
                   kaFotoOseZe={d.fotot.length > 0 || d.zeri !== null}
-                  onRefuzim={() => ndryshoDraftin(draftIRefuzimit(vizita.lloji))}
+                  onPergjigje={(pajtohet) => {
+                    if (!pajtohet) ndryshoDraftin(draftIRefuzimit(vizita.lloji));
+                    // a no that became a yes: the text written for the refusal must not reach the client
+                    else if (pelqimi === "jo") ndryshoDraftin(draftIBosh(vizita.lloji));
+                  }}
                 />
               ) : null}
               <KartaGps nr={nr("gps")} tani={tani === "gps"} d={d} prona={prona} />
@@ -292,12 +296,12 @@ function KartaEPelqimit({
   nr,
   vizita,
   kaFotoOseZe,
-  onRefuzim,
+  onPergjigje,
 }: {
   nr: number;
   vizita: Vizita;
   kaFotoOseZe: boolean;
-  onRefuzim: () => void;
+  onPergjigje: (pajtohet: boolean) => void;
 }) {
   const { shenojPelqimin } = useDhenat();
   const t = useTekstet();
@@ -318,7 +322,7 @@ function KartaEPelqimit({
       return;
     }
     setNdrysho(false);
-    if (!pajtohet) onRefuzim();
+    onPergjigje(pajtohet);
   }
 
   if (pelqimi && !ndrysho) {

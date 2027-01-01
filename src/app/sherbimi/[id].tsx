@@ -10,6 +10,7 @@ import { colors, font, hija, rrezja } from "@/constants/ureza";
 import { AFATI_KUNDERSHTIMIT_ORE, CMIMI_EURO, PAKETAT, PJESA_E_MIKUT } from "@/lib/kushtet";
 import { useTekstet } from "@/i18n";
 import { gjejSherbimin } from "@/lib/sherbimet";
+import { kthehu } from "@/lib/kthehu";
 
 // One service of the catalog on Ballina (src/lib/sherbimet.ts): what it is, what it includes and
 // what not, its price, how it goes, and a sample report, before the client fills in the request.
@@ -22,7 +23,7 @@ export default function FaqjaESherbimit() {
   const s = gjejSherbimin(id);
   const t = useTekstet();
   const f = t.sherbimiFaqja;
-  const mbrapa = { etiketa: t.vizita.mbrapa, onPress: () => router.back() };
+  const mbrapa = { etiketa: t.vizita.mbrapa, onPress: kthehu };
 
   if (!s) {
     return (

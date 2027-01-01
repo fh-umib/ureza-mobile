@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -9,6 +8,7 @@ import { gabimi, useTekstet } from "@/i18n";
 import { mesazhiIGabimit, PA_LIDHJE } from "@/lib/lexo";
 import { useSesioni } from "@/lib/sesioni";
 import { supabase } from "@/lib/supabase";
+import { kthehu } from "@/lib/kthehu";
 
 // "Detyrat": the user's to-do list for their properties (what needs to be done and where),
 // kept in the `tasks` table. Row Level Security shows each user only their own tasks.
@@ -16,7 +16,6 @@ type Statusi = "pending" | "completed";
 type Detyra = { id: string; title: string; location: string; status: Statusi };
 
 export default function Detyrat() {
-  const router = useRouter();
   const tx = useTekstet().detyratFaqja;
 
   return (
@@ -24,7 +23,7 @@ export default function Detyrat() {
       kicker={tx.kicker}
       title={tx.titulli}
       subtitle={tx.nentitulli}
-      kthehu={{ etiketa: tx.mbrapa, onPress: () => router.back() }}
+      kthehu={{ etiketa: tx.mbrapa, onPress: kthehu }}
     >
       <Lista />
     </EkraniMeHero>

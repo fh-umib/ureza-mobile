@@ -41,6 +41,7 @@ import { kerkoLejen } from "@/lib/pajisja";
 import { useSesioni } from "@/lib/sesioni";
 import { datatEPaketes, gjejSherbimin } from "@/lib/sherbimet";
 import { LLOJET_E_VIZITES, dataNeTekst, type LlojiVizites } from "@/lib/vizitat";
+import { kthehu } from "@/lib/kthehu";
 
 // "Kërko një vizitë" (design: KrijoKerkese): choose the property, the kind of visit, how often
 // (one visit, or a monthly package), the day and what the Miku should look at, then send the
@@ -48,7 +49,6 @@ import { LLOJET_E_VIZITES, dataNeTekst, type LlojiVizites } from "@/lib/vizitat"
 // instructions already written. Without internet the request is kept on the phone
 // (src/lib/kerkesaERuajtur.ts); `ruajtur` opens one that waits there.
 export default function KerkoVizite() {
-  const router = useRouter();
   const t = useTekstet();
   const { ruajtur } = useLocalSearchParams<{ ruajtur?: string }>();
 
@@ -57,7 +57,7 @@ export default function KerkoVizite() {
       kicker={t.kerko.kicker}
       title={t.kerko.titulli}
       subtitle={t.kerko.nentitulli}
-      kthehu={{ etiketa: t.vizita.mbrapa, onPress: () => router.back() }}
+      kthehu={{ etiketa: t.vizita.mbrapa, onPress: kthehu }}
     >
       <Forma key={ruajtur ?? "e-re"} />
     </EkraniMeHero>
@@ -319,7 +319,7 @@ function Forma() {
         <Pressable style={styles.primary} onPress={() => router.dismissTo("/oda")} accessibilityRole="button">
           <Text style={styles.primaryText}>{k.shikoNeOde}</Text>
         </Pressable>
-        <Pressable style={styles.dytesor} onPress={() => router.back()} accessibilityRole="button">
+        <Pressable style={styles.dytesor} onPress={kthehu} accessibilityRole="button">
           <Text style={styles.dytesorText}>{k.mbyll}</Text>
         </Pressable>
       </View>
