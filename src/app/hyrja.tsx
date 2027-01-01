@@ -349,6 +349,8 @@ export default function Hyrja() {
   return (
     <View style={styles.root}>
       <StatusBar style="dark" />
+      {/* keeps the clock and the battery readable when the page scrolls under them */}
+      <View style={[styles.scrim, { height: insets.top }]} />
       <ScrollView
         ref={scrollRef}
         onScroll={trackScroll}
@@ -544,6 +546,7 @@ export default function Hyrja() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.letra },
+  scrim: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 10, backgroundColor: colors.letra },
   scroll: { flexGrow: 1 },
   hero: { backgroundColor: colors.letra, paddingHorizontal: 24, paddingBottom: 44 },
   brand: { flexDirection: "row", alignItems: "center", gap: 10 },
