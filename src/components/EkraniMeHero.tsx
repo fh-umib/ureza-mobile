@@ -10,7 +10,7 @@ import { UrezaIcon, type IconName } from "./UrezaIcon";
 
 // Text fields inside the sheet call this on focus, so the page scrolls just enough
 // to keep the field above the keyboard (see use-keyboard-reveal.ts).
-const RevealContext = createContext<() => void>(() => {});
+export const RevealContext = createContext<() => void>(() => {});
 export function useRevealOnFocus(): () => void {
   return useContext(RevealContext);
 }
