@@ -434,8 +434,8 @@ function RreshtiIKohes({
   return (
     <View style={styles.koha}>
       <View style={styles.dita}>
-        <Text style={styles.ditaNumri}>{d.getDate()}</Text>
-        <Text style={styles.ditaEmri}>{t.data.ditetShkurt[d.getDay()]}</Text>
+        <Text maxFontSizeMultiplier={1.1} style={styles.ditaNumri}>{d.getDate()}</Text>
+        <Text maxFontSizeMultiplier={1.1} style={styles.ditaEmri}>{t.data.ditetShkurt[d.getDay()]}</Text>
       </View>
       <View style={styles.boshti}>
         <View style={[styles.nyja, { backgroundColor: statusi.fg }]}>

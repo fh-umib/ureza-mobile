@@ -49,6 +49,7 @@ function tab(label: string, icon: IconName, faqja: string, roli: Roli, numri = 0
           style={[styles.label, focused && styles.labelActive]}
           numberOfLines={1}
           adjustsFontSizeToFit
+          maxFontSizeMultiplier={1}
           minimumFontScale={0.8}
         >
           {label}

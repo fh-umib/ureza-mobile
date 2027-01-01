@@ -139,7 +139,7 @@ export function PronaKarta({
           accessibilityLabel={t.pronat.vizitaEtiketa(vizita)}
         >
           <Ikona emri="historia" madhesia={16} ngjyra={colors.petrol} />
-          <Text style={styles.historiaTeksti}>{t.pronat.vizita(vizita)}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.historiaTeksti}>{t.pronat.vizita(vizita)}</Text>
           <Ikona emri="shigjeta" madhesia={14} ngjyra={colors.petrol} />
         </Pressable>
         <Pressable
@@ -148,7 +148,7 @@ export function PronaKarta({
           accessibilityRole="button"
           accessibilityLabel={t.pronat.kerkoEtiketa(prona.emri)}
         >
-          <Text style={styles.kerkoTeksti}>{t.pronat.kerko}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.kerkoTeksti}>{t.pronat.kerko}</Text>
           <UrezaIcon name="arrow" size={16} color={colors.white} strokeWidth={2.6} />
         </Pressable>
       </View>
