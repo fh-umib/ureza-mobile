@@ -166,7 +166,7 @@ export function ListaEKerkesesAI({ vizitaId, kerkesa }: { vizitaId: string; kerk
               {ai.vlera.pikat.map((p, i) => (
                 <View key={i} style={[styles.pika, i > 0 && styles.pikaNdarje]}>
                   <View style={styles.pikaNr}>
-                    <Text style={styles.pikaNrTeksti}>{i + 1}</Text>
+                    <Text maxFontSizeMultiplier={1.1} style={styles.pikaNrTeksti}>{i + 1}</Text>
                   </View>
                   <Text style={styles.tekst}>{p}</Text>
                 </View>

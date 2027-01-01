@@ -170,7 +170,7 @@ function ShenjaENumrit({ numri, urgjente, zgjedhur }: { numri: number; urgjente:
         zgjedhur && styles.flluskaZgjedhur,
       ]}
     >
-      <Text style={[styles.flluskaTeksti, { color: urgjente ? colors.white : colors.ink }]}>{numri}</Text>
+      <Text maxFontSizeMultiplier={1.1} style={[styles.flluskaTeksti, { color: urgjente ? colors.white : colors.ink }]}>{numri}</Text>
     </View>
   );
 }

@@ -92,7 +92,7 @@ function VijaKohore({ datat, ngaEBardha = false }: { datat: string[]; ngaEBardha
         <View key={d} style={styles.vijaRresht}>
           <View style={styles.vijaMajtas}>
             <View style={[styles.vijaPika, i === 0 && styles.vijaPikaEPare]}>
-              <Text style={[styles.vijaNr, i === 0 && styles.vijaNrEPare]}>{i + 1}</Text>
+              <Text maxFontSizeMultiplier={1.1} style={[styles.vijaNr, i === 0 && styles.vijaNrEPare]}>{i + 1}</Text>
             </View>
             {i < datat.length - 1 ? <View style={styles.vijaLinja} /> : null}
           </View>

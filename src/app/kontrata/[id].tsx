@@ -360,7 +360,7 @@ function Seksioni({ numri, titulli, children }: { numri: string; titulli: string
     <View style={styles.karta}>
       <View style={styles.seksionKrye}>
         <View style={styles.numri}>
-          <Text style={styles.numriTeksti}>{numri}</Text>
+          <Text maxFontSizeMultiplier={1.1} style={styles.numriTeksti}>{numri}</Text>
         </View>
         <Text style={styles.titulli}>{titulli}</Text>
       </View>

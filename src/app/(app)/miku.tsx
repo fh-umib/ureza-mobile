@@ -446,7 +446,7 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
         <View style={styles.flex} />
         {neTerren ? null : (
           <View style={[styles.radhesDita, sot && styles.radhesDitaSot]}>
-            <Text style={[styles.radhesDitaTeksti, sot && styles.radhesDitaTekstiSot]}>{dita}</Text>
+            <Text maxFontSizeMultiplier={1.1} style={[styles.radhesDitaTeksti, sot && styles.radhesDitaTekstiSot]}>{dita}</Text>
           </View>
         )}
       </View>
@@ -690,7 +690,7 @@ function GatiPerPune({
             <View style={[styles.gatiIkona, r.gjendja === "po" && styles.gatiIkonaGati]}>
               <UrezaIcon name={r.ikona} size={20} color={r.gjendja === "po" ? colors.ok : colors.petrol} strokeWidth={2.2} />
               <View style={[styles.gatiHapi, { backgroundColor: pamja.fg }]}>
-                <Text style={styles.gatiHapiTeksti}>{i + 1}</Text>
+                <Text maxFontSizeMultiplier={1.1} style={styles.gatiHapiTeksti}>{i + 1}</Text>
               </View>
             </View>
             <View style={styles.flex}>
@@ -762,7 +762,7 @@ function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?:
         </View>
         {dita ? (
           <View style={[styles.ditaChip, afer && styles.ditaChipAfer]}>
-            <Text style={[styles.ditaChipTeksti, afer && styles.ditaChipTekstiAfer]}>{dita}</Text>
+            <Text maxFontSizeMultiplier={1.1} style={[styles.ditaChipTeksti, afer && styles.ditaChipTekstiAfer]}>{dita}</Text>
           </View>
         ) : null}
         <UrezaIcon name="chevron" size={20} color={colors.petrol} strokeWidth={2.4} />

@@ -355,7 +355,7 @@ function SiFunksionon() {
               <View style={styles.siIkona}>
                 <UrezaIcon name={h.icon} size={22} color={colors.white} strokeWidth={2.3} />
                 <View style={styles.siNumri}>
-                  <Text style={styles.siNumriTeksti}>{i + 1}</Text>
+                  <Text maxFontSizeMultiplier={1.1} style={styles.siNumriTeksti}>{i + 1}</Text>
                 </View>
               </View>
               <View style={[styles.siVija, i === HAPAT_E_URES.length - 1 && styles.pa]} />

@@ -112,7 +112,7 @@ export default function Pagesat() {
                 >
                   <Text style={[styles.skedaTeksti, aktiv && styles.skedaTekstiAktiv]}>{emri}</Text>
                   <View style={[styles.skedaNumri, aktiv && styles.skedaNumriAktiv]}>
-                    <Text style={[styles.skedaNumriTeksti, aktiv && styles.skedaNumriTekstiAktiv]}>{n}</Text>
+                    <Text maxFontSizeMultiplier={1.1} style={[styles.skedaNumriTeksti, aktiv && styles.skedaNumriTekstiAktiv]}>{n}</Text>
                   </View>
                 </Pressable>
               );

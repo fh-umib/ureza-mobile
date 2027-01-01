@@ -264,7 +264,7 @@ export default function Oda() {
                   >
                     <Text style={[styles.filtriTeksti, aktiv && styles.filtriTekstiAktiv]}>{f.emri}</Text>
                     <View style={[styles.filtriNumri, aktiv && styles.filtriNumriAktiv]}>
-                      <Text style={[styles.filtriNumriTeksti, aktiv && styles.filtriNumriTekstiAktiv]}>{sa}</Text>
+                      <Text maxFontSizeMultiplier={1.1} style={[styles.filtriNumriTeksti, aktiv && styles.filtriNumriTekstiAktiv]}>{sa}</Text>
                     </View>
                   </Pressable>
                 );

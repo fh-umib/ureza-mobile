@@ -410,7 +410,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
         <View style={styles.kontrataKrye}>
           <Text style={[styles.titulli, styles.flex]}>{tx.vizita.deshmiteQeDergon}</Text>
           <View style={styles.numriDeshmive}>
-            <Text style={styles.numriDeshmiveTeksti}>3</Text>
+            <Text maxFontSizeMultiplier={1.1} style={styles.numriDeshmiveTeksti}>3</Text>
           </View>
         </View>
         {DESHMITE.map((d, i) => (
@@ -423,7 +423,7 @@ function PranoDetyren({ vizita, prona, onPranuar }: { vizita: Vizita; prona?: Pr
               <Text style={styles.tekst}>{d.nen}</Text>
             </View>
             <View style={styles.deshmiNr}>
-              <Text style={styles.deshmiNrTeksti}>{i + 1}</Text>
+              <Text maxFontSizeMultiplier={1.1} style={styles.deshmiNrTeksti}>{i + 1}</Text>
             </View>
           </View>
         ))}

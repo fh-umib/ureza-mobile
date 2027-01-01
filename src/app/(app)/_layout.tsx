@@ -40,7 +40,7 @@ function tab(label: string, icon: IconName, faqja: string, roli: Roli, numri = 0
           {/* new requests for a Miku, unread messages: a small amber count on the icon itself */}
           {numri > 0 ? (
             <View style={styles.numri}>
-              <Text style={styles.numriTeksti}>{numri > 9 ? "9+" : numri}</Text>
+              <Text maxFontSizeMultiplier={1.1} style={styles.numriTeksti}>{numri > 9 ? "9+" : numri}</Text>
             </View>
           ) : null}
         </View>
