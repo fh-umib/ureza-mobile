@@ -12,7 +12,7 @@ const burimi: typeof Supabase =
       require("./hyrja");
 
 export type { Perdoruesi } from "./hyrja";
-export const { hyr, krijoLlogari, hyrMeGoogle } = burimi;
+export const { hyr, krijoLlogari, hyrMeGoogle, dergoPerseri, kerkoFjalekalimTeRi, GabimServeri } = burimi;
 
 // Signing out also removes this phone from the account's push notifications (src/lib/pajisja.ts).
 export async function dil(): Promise<void> {

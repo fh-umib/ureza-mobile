@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -19,9 +19,10 @@ import { UrezaIcon } from "@/components/UrezaIcon";
 import { UrezaLogo } from "@/components/UrezaLogo";
 import { colors, font } from "@/constants/ureza";
 import { useKeyboardReveal } from "@/hooks/use-keyboard-reveal";
-import { gabimi, useTekstet, type Tekstet } from "@/i18n";
+import { gabimi, useGjuha, useTekstet, type Tekstet } from "@/i18n";
+import { FJALEKALIMI_MAX, RREGULLAT, emailiIVlefshem, fjalekalimiIMire, rregullatEPlotesuara } from "@/lib/fjalekalimi";
 import { useProfili } from "@/lib/profili";
-import { hyr, hyrMeGoogle, krijoLlogari } from "@/lib/sesioni";
+import { GabimServeri, dergoPerseri, hyr, hyrMeGoogle, kerkoFjalekalimTeRi, krijoLlogari } from "@/lib/sesioni";
 
 // Screen 1 of the design: sign in / create account with Supabase Auth, for the role chosen on
 // the previous screen (kush-je.tsx). After signing in, the guard in _layout.tsx moves the app on.
@@ -29,22 +30,31 @@ import { hyr, hyrMeGoogle, krijoLlogari } from "@/lib/sesioni";
 // one line, low enough that the fields and "Vazhdo me Google" fit on a small phone. No night sky
 // and no bridge with towers.
 
-type Mode = "hyrje" | "krijim";
+// "harrim": asks for the email that gets the link to a new password.
+type Mode = "hyrje" | "krijim" | "harrim";
+// After an email was sent: what it was for and where it went (the sheet then says what to do next).
+type Derguar = { lloji: "konfirmimi" | "fjalekalimi"; email: string };
 type Message = { kind: "error" | "info"; text: string };
 
-// Supabase returns its messages in English; the common ones are shown in the app's language.
-function neGjuhen(t: Tekstet, message: string): string {
+// Supabase answers in English, with a code; every case is said in the app's language, and nothing
+// technical is ever shown.
+function neGjuhen(t: Tekstet, e: unknown): string {
   const g = t.hyrja.gabimet;
+  const message = e instanceof Error ? e.message : "";
   const m = message.toLowerCase();
-  if (m.includes("invalid login credentials")) return g.kredencialet;
-  if (m.includes("email not confirmed")) return g.paKonfirmuar;
-  if (m.includes("user already registered")) return g.ekziston;
-  if (m.includes("at least 6 characters")) return g.shkurt;
-  if (m.includes("unable to validate email") || m.includes("invalid format")) return g.emaili;
-  if (m.includes("rate limit")) return g.shume;
+  if (m.includes("network") || m.includes("fetch") || m.includes("timed out")) return g.rrjeti;
+  if (!(e instanceof GabimServeri)) return gabimi(t, message) || g.tjeter; // our own words
+  if (m.includes("invalid login credentials") || m.includes("invalid_credentials")) return g.kredencialet;
+  if (m.includes("not confirmed") || m.includes("email_not_confirmed")) return g.paKonfirmuar;
+  if (m.includes("already registered") || m.includes("already_exists")) return g.ekziston;
+  if (m.includes("weak_password") || m.includes("password should")) return g.dobet;
+  if (m.includes("for security purposes") || m.includes("email_send_rate_limit")) return g.prisni;
+  if (m.includes("rate limit") || m.includes("rate_limit")) return g.shume;
+  if (m.includes("validate email") || m.includes("invalid format") || m.includes("email_address_invalid")) return g.emaili;
+  if (m.includes("error sending") || m.includes("email_address_not_authorized")) return g.emailiNukShkoi;
   if (m.includes("provider is not enabled") || m.includes("unsupported provider")) return g.google;
-  if (m.includes("network") || m.includes("fetch")) return g.rrjeti;
-  return gabimi(t, message);
+  console.warn("hyrja:", message);
+  return g.tjeter;
 }
 
 function MailIcon() {
@@ -90,9 +100,15 @@ function Field({
   label,
   icon,
   onFocus,
+  syri,
   ...inputProps
-}: { label: string; icon: React.ReactNode } & TextInputProps) {
+}: {
+  label: string;
+  icon: React.ReactNode;
+  syri?: { shfaqe: string; fshihe: string }; // a password: hidden, with an eye to see what was typed
+} & TextInputProps) {
   const [focused, setFocused] = useState(false);
+  const [duket, setDuket] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -109,10 +125,107 @@ function Field({
             onFocus?.(e);
           }}
           onBlur={() => setFocused(false)}
-          style={[styles.input, focused && styles.inputFocused]}
+          secureTextEntry={syri ? !duket : false}
+          style={[styles.input, syri && styles.inputMeSy, focused && styles.inputFocused]}
         />
+        {syri ? (
+          <Pressable
+            style={styles.syri}
+            onPress={() => setDuket((d) => !d)}
+            accessibilityRole="button"
+            accessibilityLabel={duket ? syri.fshihe : syri.shfaqe}
+          >
+            <UrezaIcon name="eye" size={22} color={duket ? colors.petrol : colors.textSecondary} />
+            {duket ? null : <View style={styles.syriVija} />}
+          </Pressable>
+        ) : null}
       </View>
     </View>
+  );
+}
+
+// The rules of a new password, ticked while typing.
+function Rregullat({ fjalekalimi }: { fjalekalimi: string }) {
+  const t = useTekstet().hyrja.rregullat;
+  const plotesuar = rregullatEPlotesuara(fjalekalimi);
+  return (
+    <View style={styles.rregullat}>
+      {RREGULLAT.map(({ id }) => (
+        <View key={id} style={styles.rregulla} accessible accessibilityLabel={t[id]} accessibilityState={{ checked: plotesuar[id] }}>
+          <View style={[styles.rregullaShenja, plotesuar[id] && styles.rregullaPo]}>
+            {plotesuar[id] ? <UrezaIcon name="check" size={12} color={colors.white} strokeWidth={3.2} /> : null}
+          </View>
+          <Text style={[styles.rregullaTekst, plotesuar[id] && styles.rregullaTekstPo]}>{t[id]}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const PRITJA_PER_EMAIL_S = 60; // the server sends one email a minute to the same address
+
+// "Check your email": where it went, what to do, and the same email once more after a minute.
+function KontrolloEmailin({ derguar, vazhdo }: { derguar: Derguar; vazhdo: () => void }) {
+  const tx = useTekstet();
+  const t = tx.hyrja.kontrollo;
+  const gjuha = useGjuha();
+  const [mbetet, setMbetet] = useState(PRITJA_PER_EMAIL_S);
+  const [duke, setDuke] = useState(false);
+  const [message, setMessage] = useState<Message | null>(null);
+  useEffect(() => {
+    if (mbetet <= 0) return;
+    const ora = setTimeout(() => setMbetet((m) => m - 1), 1000);
+    return () => clearTimeout(ora);
+  }, [mbetet]);
+
+  async function perseri() {
+    if (duke || mbetet > 0) return;
+    setDuke(true);
+    setMessage(null);
+    try {
+      await (derguar.lloji === "konfirmimi" ? dergoPerseri : kerkoFjalekalimTeRi)(derguar.email, gjuha);
+      setMessage({ kind: "info", text: t.uDergua });
+      setMbetet(PRITJA_PER_EMAIL_S);
+    } catch (e) {
+      setMessage({ kind: "error", text: neGjuhen(tx, e) });
+    } finally {
+      setDuke(false);
+    }
+  }
+
+  return (
+    <>
+      <View style={styles.emailiKoka} accessibilityRole="alert" accessibilityLiveRegion="polite">
+        <View style={styles.emailiIkona}>
+          <UrezaIcon name="mail" size={26} color={colors.petrol} />
+        </View>
+        <Text style={[styles.sheetTitle, styles.flex]}>{t.titulli}</Text>
+      </View>
+      <Text style={styles.emailiTekst}>{t[derguar.lloji](derguar.email)}</Text>
+      <Text style={styles.emailiNen}>{t.spam}</Text>
+      {message ? (
+        <Text style={[styles.message, message.kind === "error" ? styles.messageError : styles.messageInfo]}>{message.text}</Text>
+      ) : null}
+      <Pressable style={styles.primary} onPress={vazhdo} accessibilityRole="button">
+        <Text style={styles.primaryText}>{t.hyr}</Text>
+        <ArrowIcon />
+      </Pressable>
+      <Pressable
+        style={[styles.secondary, (duke || mbetet > 0) && styles.disabled]}
+        onPress={() => void perseri()}
+        disabled={duke || mbetet > 0}
+        accessibilityRole="button"
+      >
+        {duke ? (
+          <ActivityIndicator color={colors.petrol} />
+        ) : (
+          <Text style={styles.secondaryText}>
+            {t.perseri}
+            {mbetet > 0 ? ` (${mbetet} s)` : ""}
+          </Text>
+        )}
+      </Pressable>
+    </>
   );
 }
 
@@ -130,6 +243,9 @@ export default function Hyrja() {
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+  const [derguar, setDerguar] = useState<Derguar | null>(null);
+  const [paKonfirmuar, setPaKonfirmuar] = useState(false); // the email still waits to be confirmed
+  const gjuha = useGjuha();
 
   // Keyboard: the page stays as it is; it only scrolls when the keyboard would cover the field.
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -139,36 +255,69 @@ export default function Hyrja() {
 
   const creating = mode === "krijim";
 
-  function switchMode() {
-    setMode(creating ? "hyrje" : "krijim");
+  const harrim = mode === "harrim";
+
+  function kaloTe(tjeter: Mode) {
+    setMode(tjeter);
     setMessage(null);
+    setDerguar(null);
+    setPaKonfirmuar(false);
+    if (tjeter !== mode) setPassword("");
+  }
+
+  // What is missing on the form, in words, before anything is sent.
+  function pengesa(): string | null {
+    if (creating && emri.trim().length < 2) return t.shkruajEmrin;
+    if (harrim) return !email.trim() ? t.shkruajEmailin : emailiIVlefshem(email.trim()) ? null : t.gabimet.emaili;
+    if (!email.trim() || !password) return t.shkruajTeDyja;
+    if (!emailiIVlefshem(email.trim())) return t.gabimet.emaili;
+    return creating && !fjalekalimiIMire(password) ? t.plotesoRregullat : null;
   }
 
   async function submit() {
-    if (busy) return;
-    if (creating && emri.trim().length < 2) {
-      setMessage({ kind: "error", text: t.shkruajEmrin });
+    if (busy || googleBusy) return;
+    setPaKonfirmuar(false);
+    const mungon = pengesa();
+    if (mungon) {
+      setMessage({ kind: "error", text: mungon });
       return;
     }
-    if (!email.trim() || !password) {
-      setMessage({ kind: "error", text: t.shkruajTeDyja });
-      return;
-    }
+    const adresa = email.trim();
     setBusy(true);
     setMessage(null);
-    deklaroRolin(roli); // keeps the default (Klient) when the role screen was skipped
-    if (creating) deklaroEmrin(emri.trim());
     try {
+      if (harrim) {
+        await kerkoFjalekalimTeRi(adresa, gjuha);
+        setDerguar({ lloji: "fjalekalimi", email: adresa });
+        return;
+      }
+      deklaroRolin(roli); // keeps the default (Klient) when the role screen was skipped
       if (creating) {
-        const result = await krijoLlogari(email.trim(), password);
-        if (result === "konfirmo") {
-          setMessage({ kind: "info", text: t.uKrijua });
-        }
+        deklaroEmrin(emri.trim());
+        if ((await krijoLlogari(adresa, password, gjuha)) === "konfirmo") setDerguar({ lloji: "konfirmimi", email: adresa });
       } else {
-        await hyr(email.trim(), password);
+        await hyr(adresa, password);
       }
     } catch (e) {
-      setMessage({ kind: "error", text: neGjuhen(tx, (e as Error).message) });
+      const text = neGjuhen(tx, e);
+      setPaKonfirmuar(text === t.gabimet.paKonfirmuar);
+      setMessage({ kind: "error", text });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Signing in before the email was confirmed: the email can be sent once more from here.
+  async function konfirmimiPerseri() {
+    if (busy) return;
+    const adresa = email.trim();
+    setBusy(true);
+    try {
+      await dergoPerseri(adresa, gjuha);
+      setMessage(null);
+      setDerguar({ lloji: "konfirmimi", email: adresa });
+    } catch (e) {
+      setMessage({ kind: "error", text: neGjuhen(tx, e) });
     } finally {
       setBusy(false);
     }
@@ -185,7 +334,7 @@ export default function Hyrja() {
       const rezultati = await hyrMeGoogle();
       if (rezultati?.emri) deklaroEmrin(rezultati.emri);
     } catch (e) {
-      setMessage({ kind: "error", text: neGjuhen(tx, (e as Error).message) });
+      setMessage({ kind: "error", text: neGjuhen(tx, e) });
     } finally {
       setGoogleBusy(false);
     }
@@ -211,130 +360,170 @@ export default function Hyrja() {
             </View>
             <View style={styles.heroText}>
               <Text style={styles.title} accessibilityRole="header">
-                {creating ? t.mireSeVjen : t.mireSeUKtheve}
+                {harrim ? t.riTitulli : creating ? t.mireSeVjen : t.mireSeUKtheve}
               </Text>
               <Text style={styles.subtitle}>
-                {creating ? t.krijoNen : t.hyrNen}
+                {harrim ? t.riNen : creating ? t.krijoNen : t.hyrNen}
               </Text>
             </View>
           </View>
 
           <View style={styles.sheet}>
-            <Text style={styles.sheetTitle}>{creating ? t.krijo : t.hyrNeLlogari}</Text>
+            {derguar ? (
+              <KontrolloEmailin key={`${derguar.lloji}:${derguar.email}`} derguar={derguar} vazhdo={() => kaloTe("hyrje")} />
+            ) : (
+              <>
+                <Text style={styles.sheetTitle}>{harrim ? t.harrova : creating ? t.krijo : t.hyrNeLlogari}</Text>
 
-            <View style={styles.roliRresht}>
-              <UrezaIcon name={roli === "miku" ? "pin" : "home"} size={20} color={colors.petrol} />
-              <Text style={styles.roliTekst}>
-                {creating ? t.krijonSi : t.hynSi} <Text style={styles.roliEmri}>{tx.profili.rolet[roli]}</Text>
-              </Text>
-              <Pressable
-                onPress={() => (router.canGoBack() ? router.back() : router.replace("/kush-je"))}
-                hitSlop={8}
-                style={styles.roliNdrysho}
-                accessibilityRole="button"
-                accessibilityLabel={t.ndryshoRolin}
-              >
-                <Text style={styles.switchLink}>{t.ndrysho}</Text>
-              </Pressable>
-            </View>
+                {harrim ? null : (
+                  <View style={styles.roliRresht}>
+                    <UrezaIcon name={roli === "miku" ? "pin" : "home"} size={20} color={colors.petrol} />
+                    <Text style={styles.roliTekst}>
+                      {creating ? t.krijonSi : t.hynSi} <Text style={styles.roliEmri}>{tx.profili.rolet[roli]}</Text>
+                    </Text>
+                    <Pressable
+                      onPress={() => (router.canGoBack() ? router.back() : router.replace("/kush-je"))}
+                      hitSlop={8}
+                      style={styles.roliNdrysho}
+                      accessibilityRole="button"
+                      accessibilityLabel={t.ndryshoRolin}
+                    >
+                      <Text style={styles.switchLink}>{t.ndrysho}</Text>
+                    </Pressable>
+                  </View>
+                )}
 
-            {creating ? (
-              <Field
-                label={t.emri}
-                icon={<UrezaIcon name="user" size={22} color={colors.textSecondary} />}
-                value={emri}
-                onChangeText={setEmri}
-                placeholder={t.emriShembull}
-                autoCapitalize="words"
-                autoComplete="name"
-                textContentType="name"
-                maxLength={40}
-                returnKeyType="next"
-                onFocus={revealSoon}
-              />
-            ) : null}
+                {creating ? (
+                  <Field
+                    label={t.emri}
+                    icon={<UrezaIcon name="user" size={22} color={colors.textSecondary} />}
+                    value={emri}
+                    onChangeText={setEmri}
+                    placeholder={t.emriShembull}
+                    autoCapitalize="words"
+                    autoComplete="name"
+                    textContentType="name"
+                    maxLength={40}
+                    returnKeyType="next"
+                    onFocus={revealSoon}
+                  />
+                ) : null}
 
-            <Field
-              label={t.emaili}
-              icon={<MailIcon />}
-              value={email}
-              onChangeText={setEmail}
-              placeholder={t.emailiShembull}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              autoComplete="email"
-              textContentType="emailAddress"
-              returnKeyType="next"
-              onFocus={revealSoon}
-            />
+                <Field
+                  label={t.emaili}
+                  icon={<MailIcon />}
+                  value={email}
+                  onChangeText={setEmail}
+                  placeholder={t.emailiShembull}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="email-address"
+                  autoComplete="email"
+                  textContentType="emailAddress"
+                  returnKeyType="next"
+                  onFocus={revealSoon}
+                />
 
-            <Field
-              label={t.fjalekalimi}
-              icon={<LockIcon />}
-              value={password}
-              onChangeText={setPassword}
-              placeholder={t.fjalekalimiShembull}
-              secureTextEntry
-              autoCapitalize="none"
-              autoComplete={creating ? "new-password" : "current-password"}
-              textContentType={creating ? "newPassword" : "password"}
-              returnKeyType="go"
-              onSubmitEditing={submit}
-              onFocus={revealSoon}
-            />
+                {harrim ? null : (
+                  <View style={styles.fjalekalimi}>
+                    <Field
+                      label={t.fjalekalimi}
+                      icon={<LockIcon />}
+                      syri={t}
+                      value={password}
+                      onChangeText={setPassword}
+                      placeholder={creating ? t.fjalekalimiShembull : t.fjalekalimiHyrje}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      maxLength={FJALEKALIMI_MAX}
+                      autoComplete={creating ? "new-password" : "current-password"}
+                      textContentType={creating ? "newPassword" : "password"}
+                      passwordRules="minlength: 8; required: lower; required: upper; required: digit; required: [!?@#_-];"
+                      returnKeyType="go"
+                      onSubmitEditing={submit}
+                      onFocus={revealSoon}
+                    />
+                    {creating ? (
+                      <Rregullat fjalekalimi={password} />
+                    ) : (
+                      <Pressable onPress={() => kaloTe("harrim")} style={styles.harrova} accessibilityRole="button">
+                        <Text style={styles.switchLink}>{t.harrova}</Text>
+                      </Pressable>
+                    )}
+                  </View>
+                )}
 
-            {message ? (
-              <Text style={[styles.message, message.kind === "error" ? styles.messageError : styles.messageInfo]}>
-                {message.text}
-              </Text>
-            ) : null}
+                {message ? (
+                  <Text style={[styles.message, message.kind === "error" ? styles.messageError : styles.messageInfo]}>
+                    {message.text}
+                  </Text>
+                ) : null}
 
-            <Pressable
-              style={[styles.primary, (busy || googleBusy) && styles.disabled]}
-              onPress={submit}
-              disabled={busy || googleBusy}
-              accessibilityRole="button"
-            >
-              {busy ? (
-                <ActivityIndicator color={colors.white} />
-              ) : (
-                <>
-                  <Text style={styles.primaryText}>{creating ? t.krijo : t.hyr}</Text>
-                  <ArrowIcon />
-                </>
-              )}
-            </Pressable>
+                {paKonfirmuar ? (
+                  <Pressable onPress={() => void konfirmimiPerseri()} style={styles.harrova} accessibilityRole="button">
+                    <Text style={styles.switchLink}>{t.kontrollo.perseri}</Text>
+                  </Pressable>
+                ) : null}
 
-            <View style={styles.divider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>{t.ose}</Text>
-              <View style={styles.dividerLine} />
-            </View>
+                <Pressable
+                  style={[styles.primary, (busy || googleBusy) && styles.disabled]}
+                  onPress={submit}
+                  disabled={busy || googleBusy}
+                  accessibilityRole="button"
+                >
+                  {busy ? (
+                    <ActivityIndicator color={colors.white} />
+                  ) : (
+                    <>
+                      <Text style={styles.primaryText}>{harrim ? t.riDergo : creating ? t.krijo : t.hyr}</Text>
+                      <ArrowIcon />
+                    </>
+                  )}
+                </Pressable>
 
-            <Pressable
-              style={[styles.secondary, (busy || googleBusy) && styles.disabled]}
-              onPress={google}
-              disabled={busy || googleBusy}
-              accessibilityRole="button"
-              accessibilityLabel={t.google}
-            >
-              {googleBusy ? (
-                <ActivityIndicator color={colors.petrol} />
-              ) : (
-                <>
-                  <GoogleIcon />
-                  <Text style={styles.secondaryText}>{t.google}</Text>
-                </>
-              )}
-            </Pressable>
+                {harrim ? null : (
+                  <>
+                    <View style={styles.divider}>
+                      <View style={styles.dividerLine} />
+                      <Text style={styles.dividerText}>{t.ose}</Text>
+                      <View style={styles.dividerLine} />
+                    </View>
 
-            <Pressable onPress={switchMode} hitSlop={8} style={styles.switchRow} accessibilityRole="button">
-              <Text style={styles.switchText}>
-                {creating ? t.keLlogari : t.nukKeLlogari}{" "}
-                <Text style={styles.switchLink}>{creating ? t.hyr : t.krijo}</Text>
-              </Text>
-            </Pressable>
+                    <Pressable
+                      style={[styles.secondary, (busy || googleBusy) && styles.disabled]}
+                      onPress={google}
+                      disabled={busy || googleBusy}
+                      accessibilityRole="button"
+                      accessibilityLabel={t.google}
+                    >
+                      {googleBusy ? (
+                        <ActivityIndicator color={colors.petrol} />
+                      ) : (
+                        <>
+                          <GoogleIcon />
+                          <Text style={styles.secondaryText}>{t.google}</Text>
+                        </>
+                      )}
+                    </Pressable>
+                  </>
+                )}
+
+                <Pressable
+                  onPress={() => kaloTe(mode === "hyrje" ? "krijim" : "hyrje")}
+                  hitSlop={8}
+                  style={styles.switchRow}
+                  accessibilityRole="button"
+                >
+                  {harrim ? (
+                    <Text style={styles.switchLink}>{t.riKthehu}</Text>
+                  ) : (
+                    <Text style={styles.switchText}>
+                      {creating ? t.keLlogari : t.nukKeLlogari} <Text style={styles.switchLink}>{creating ? t.hyr : t.krijo}</Text>
+                    </Text>
+                  )}
+                </Pressable>
+              </>
+            )}
           </View>
       </ScrollView>
     </View>
@@ -382,6 +571,45 @@ const styles = StyleSheet.create({
     fontFamily: font.w500,
     color: colors.ink,
   },
+  inputMeSy: { paddingRight: 56 },
+  syri: { position: "absolute", right: 4, top: 4, width: 48, height: 48, alignItems: "center", justifyContent: "center" },
+  // the line across the eye while the password is hidden
+  syriVija: {
+    position: "absolute",
+    width: 26,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: colors.textSecondary,
+    transform: [{ rotate: "-45deg" }],
+  },
+  flex: { flex: 1 },
+  fjalekalimi: { gap: 10 },
+  harrova: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center" },
+  rregullat: { gap: 8 },
+  rregulla: { flexDirection: "row", alignItems: "center", gap: 10 },
+  rregullaShenja: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: colors.inputBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rregullaPo: { backgroundColor: colors.ok, borderColor: colors.ok },
+  rregullaTekst: { flex: 1, color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
+  rregullaTekstPo: { color: colors.ok, fontFamily: font.w600 },
+  emailiKoka: { flexDirection: "row", alignItems: "center", gap: 12 },
+  emailiIkona: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.ikonaBg,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emailiTekst: { color: colors.ink, fontSize: 16, lineHeight: 24, fontFamily: font.w500 },
+  emailiNen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
   inputFocused: { borderColor: colors.petrol },
   message: { fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
   messageError: { color: colors.error },
