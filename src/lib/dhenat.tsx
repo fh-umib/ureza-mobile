@@ -727,6 +727,8 @@ export function DhenatProvider({ children }: { children: ReactNode }) {
           return "Kjo kërkesë nuk është më e lirë: u anulua ose e pranoi një Miku tjetër.";
         }
         setVizitat((v) => rendit(v.map((x) => (x.id === id ? ngaRreshti(rreshti) : x))));
+        // from now on this Miku may see the exact position, the owner's photo and the instructions
+        void rifresko();
         return null;
       } catch {
         return PA_LIDHJE;
