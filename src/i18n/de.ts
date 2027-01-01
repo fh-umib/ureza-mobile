@@ -533,7 +533,7 @@ export const de: Tekstet = {
     pllakat: [
       { emri: "GPS", nen: "Ort und Uhrzeit" },
       { emri: "Foto", nen: "Aus der Kamera" },
-      { emri: "Stimme", nen: "Sprachnotiz" },
+      { emri: "Stimme", nen: "Falls vorhanden" },
     ],
     hapDeshmine: (emri) => `${emri}: Nachweis öffnen`,
     vjenPas: (emri) => `${emri}: kommt nach dem Besuch`,
@@ -548,7 +548,7 @@ export const de: Tekstet = {
     nePritje: "Ausstehend",
     filloi: "Der Miku hat den Besuch begonnen",
     neTerren: "Vor Ort",
-    deshmiteUDerguan: "Nachweise gesendet: GPS, Fotos und Stimme",
+    deshmiteUDerguan: "Nachweise gesendet",
     raportiGati: "Der Bericht ist fertig",
     uMiratua: "Bericht bestätigt",
     uKundershtua: "Bericht beanstandet",

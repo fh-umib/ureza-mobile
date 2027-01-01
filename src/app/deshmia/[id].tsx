@@ -716,7 +716,7 @@ function KartaZeri({ nr, tani, d }: { nr: number; tani: boolean; d: PerdorimiIDe
     setGabim(null);
     try {
       await regjistruesi.stop();
-      await setAudioModeAsync({ allowsRecording: false });
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
       const uri = regjistruesi.uri;
       if (!uri) {
         setGabim(x.nukURuajt);

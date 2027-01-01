@@ -179,7 +179,7 @@ function KartaEPermbledhjes({ p }: { p: ReturnType<typeof permbledhjaEPagesave> 
   ];
   return (
     <View style={styles.permbledhja}>
-      <View accessible accessibilityLabel={`Te Urëza: ${euroNeTekst(p.neArke)}. ${p.vizitaTePaguara} vizita të paguara.`}>
+      <View accessible accessibilityLabel={`Te Urëza: ${euroNeTekst(p.neArke)}. ${p.vizitaTePaguara} ${p.vizitaTePaguara === 1 ? "vizitë e paguar" : "vizita të paguara"}.`}>
         <Text style={styles.permbledhjaKicker}>TE URËZA TANI</Text>
         <Text style={styles.permbledhjaShuma}>{euroNeTekst(p.neArke)}</Text>
         <Text style={styles.permbledhjaNen}>

@@ -533,7 +533,7 @@ export const en: Tekstet = {
     pllakat: [
       { emri: "GPS", nen: "Place and time" },
       { emri: "Photo", nen: "From the camera" },
-      { emri: "Voice", nen: "Voice note" },
+      { emri: "Voice", nen: "If recorded" },
     ],
     hapDeshmine: (emri) => `${emri}: open the evidence`,
     vjenPas: (emri) => `${emri}: comes after the visit`,
@@ -548,7 +548,7 @@ export const en: Tekstet = {
     nePritje: "Waiting",
     filloi: "The Miku started the visit",
     neTerren: "On site",
-    deshmiteUDerguan: "Evidence sent: GPS, photos and voice",
+    deshmiteUDerguan: "Evidence sent",
     raportiGati: "The report is ready",
     uMiratua: "Report approved",
     uKundershtua: "Report disputed",

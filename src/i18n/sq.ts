@@ -533,7 +533,7 @@ export const sq = {
     pllakat: [
       { emri: "GPS", nen: "Vendi dhe ora" },
       { emri: "Foto", nen: "Nga kamera" },
-      { emri: "Zë", nen: "Shënim zanor" },
+      { emri: "Zë", nen: "Nëse ka" },
     ],
     hapDeshmine: (emri: string) => `${emri}: hap dëshminë`,
     vjenPas: (emri: string) => `${emri}: vjen pas vizitës`,
@@ -548,7 +548,7 @@ export const sq = {
     nePritje: "Në pritje",
     filloi: "Miku filloi vizitën",
     neTerren: "Në terren",
-    deshmiteUDerguan: "Dëshmitë u dërguan: GPS, foto dhe zë",
+    deshmiteUDerguan: "Dëshmitë u dërguan",
     raportiGati: "Raporti është gati",
     uMiratua: "Raporti u miratua",
     uKundershtua: "Raporti u kundërshtua",
