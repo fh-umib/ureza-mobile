@@ -22,6 +22,7 @@ import {
 } from "@/lib/kontrata";
 import { HYRJET, htmlIKontrates, kodiIShkurter, type Hyrja } from "@/lib/kontrataPdf";
 import { AFATI_KUNDERSHTIMIT_ORE, PAGESA_NE_PROTOTIP } from "@/lib/kushtet";
+import { mePdfEmer } from "@/lib/pdfEmri";
 import { useProfili } from "@/lib/profili";
 import { dataEPlote, dataMeOre, titulliIVizites } from "@/lib/vizitat";
 import { kthehu } from "@/lib/kthehu";
@@ -151,7 +152,7 @@ function Forma({ d, roli, emriIProfilit }: { d: DhenatEKontrates; roli: "klient"
         margins: { top: 28, bottom: 28, left: 32, right: 32 },
       });
       // on web this opens the print dialog instead of making a file
-      const uri = rezultati?.uri ?? null;
+      const uri = rezultati?.uri ? await mePdfEmer(rezultati.uri, `Ureza-kontrata-${numri}`) : null;
       setGati({ uri, faqe: rezultati?.numberOfPages ?? null, kodi: kodiIShkurter(hash), numri });
       if (uri) await ndaje(uri);
     } catch {

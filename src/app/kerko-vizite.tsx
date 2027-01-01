@@ -848,6 +848,7 @@ const styles = StyleSheet.create({
     gap: 6,
     minHeight: 30,
     paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 15,
     backgroundColor: colors.ikonaBg,
   },

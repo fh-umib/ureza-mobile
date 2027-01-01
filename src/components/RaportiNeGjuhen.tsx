@@ -9,6 +9,7 @@ import { AI_ETIKETA, useRaportiAI } from "@/lib/ai";
 import { lidhjetEFotove, useDeshmite } from "@/lib/deshmite";
 import { useDhenat } from "@/lib/dhenat";
 import { numriIKontrates } from "@/lib/kontrata";
+import { mePdfEmer } from "@/lib/pdfEmri";
 import { GJUHET, useProfili, type Gjuha } from "@/lib/profili";
 import {
   FJALET,
@@ -26,6 +27,9 @@ import { PerkthimiAI, PermbledhjaAI } from "./NdihmaAI";
 import { ChipiIGjendjes } from "./ui/ChipiIGjendjes";
 import { Rreshti } from "./ui/Rreshti";
 import { UrezaIcon } from "./UrezaIcon";
+
+// The word for "report" in the name of the shared PDF.
+const FJALET_E_EMRIT: Record<Gjuha, string> = { sq: "raporti", de: "Bericht", en: "report" };
 
 // The Miku's report in the reader's language (Shqip, Deutsch, English). A client starts in the
 // language chosen on Profili ("Gjuha e raporteve"); the Miku and the admin start in Albanian.
@@ -178,7 +182,9 @@ function NdajeRaportin({
         shenimiNeShqip: shenimi,
       });
       const rezultati = await Print.printToFileAsync({ html, width: 595, height: 842, margins: { top: 28, bottom: 28, left: 32, right: 32 } });
-      const uri = rezultati?.uri ?? null; // on web this opens the print dialog instead
+      // on web this opens the print dialog instead
+      const emri = ["Ureza", FJALET_E_EMRIT[gjuha], vizita.data].join("-");
+      const uri = rezultati?.uri ? await mePdfEmer(rezultati.uri, emri) : null;
       if (uri && Platform.OS !== "web" && (await Sharing.isAvailableAsync())) {
         await Sharing.shareAsync(uri, { mimeType: "application/pdf", UTI: "com.adobe.pdf", dialogTitle: shkruar.titulli });
       }
