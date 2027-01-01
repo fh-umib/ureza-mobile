@@ -182,7 +182,7 @@ export const FJALET: Record<
     shenimi: "Notiz des Miku (Albanisch)",
     fundi:
       "Erstellt aus der Checkliste des Miku. Die Kommentare stehen so da, wie der Miku sie auf Albanisch geschrieben hat; eine automatische Übersetzung folgt später.",
-    paRaport: "Für diesen Besuch hat der Miku keine Checkliste ausgefüllt. Die Nachweise finden Sie im Tab „Dëshmi“.",
+    paRaport: "Für diesen Besuch hat der Miku keine Checkliste ausgefüllt. Die Nachweise findest du im Tab „Nachweise“.",
     jo_mjekesore: "Dieser Besuch ist nicht medizinisch. Im Notfall die 112 anrufen (Kosovo).",
     pelqimiPo: "Die besuchte Person hat dem Besuch, den Fotos und der Sprachaufnahme selbst zugestimmt.",
     pelqimiJo:
@@ -197,7 +197,7 @@ export const FJALET: Record<
     shenimi: "Note from the Miku (Albanian)",
     fundi:
       "Written from the Miku's checklist. The comments are shown as the Miku wrote them, in Albanian; an automatic translation comes later.",
-    paRaport: "The Miku did not fill in a checklist for this visit. The evidence is in the “Dëshmi” tab.",
+    paRaport: "The Miku did not fill in a checklist for this visit. The evidence is in the “Evidence” tab.",
     jo_mjekesore: "This visit is not medical. In an emergency call 112 (Kosovo).",
     pelqimiPo: "The person visited agreed to the visit, the photos and the voice note themselves.",
     pelqimiJo:
