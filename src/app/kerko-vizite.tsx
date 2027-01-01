@@ -732,6 +732,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     gap: 5,
     minHeight: 26,
+    paddingVertical: 4,
     paddingHorizontal: 9,
     borderRadius: 13,
     backgroundColor: colors.amber,
