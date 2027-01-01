@@ -687,7 +687,7 @@ function SeksioniIPagesave({ pagesat }: { pagesat: PermbledhjaEPunes["pagesat"] 
                 <UrezaIcon name={vizita.lloji === "kujdes" ? "heart" : "home"} size={18} color={ngjyra.fg} strokeWidth={2.3} />
               </View>
               <View style={styles.flex}>
-                <Text style={styles.pagesaTitulli} numberOfLines={1}>
+                <Text style={styles.pagesaTitulli} numberOfLines={2} maxFontSizeMultiplier={1.1}>
                   {lloji}
                 </Text>
                 <View style={[styles.distinktivVogel, { backgroundColor: ngjyra.bg, alignSelf: "flex-start" }]}>

@@ -381,7 +381,7 @@ function RreshtiIPrones({
         </View>
       </View>
       <View style={styles.flex}>
-        <Text style={styles.pronaEmri} numberOfLines={1}>
+        <Text style={styles.pronaEmri} numberOfLines={2} maxFontSizeMultiplier={1.1}>
           {prona.emri}
         </Text>
         <View style={[styles.pronaChip, { backgroundColor: pamja.bg }]}>
@@ -454,10 +454,10 @@ function RreshtiIKohes({
             <Ikona emri={v.lloji === "kujdes" ? "prindert" : "shtepi"} madhesia={20} ngjyra={colors.petrol} />
           </View>
           <View style={styles.flex}>
-            <Text style={styles.vizitaTitulli} numberOfLines={1}>
+            <Text style={styles.vizitaTitulli} numberOfLines={2} maxFontSizeMultiplier={1.1}>
               {t.llojet[v.lloji]}
             </Text>
-            <Text style={styles.vizitaNen} numberOfLines={1}>
+            <Text style={styles.vizitaNen} numberOfLines={2} maxFontSizeMultiplier={1.1}>
               {prona?.emri ?? t.ballina.prona}
             </Text>
           </View>

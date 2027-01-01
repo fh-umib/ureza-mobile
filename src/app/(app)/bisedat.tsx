@@ -88,7 +88,7 @@ export default function Bisedat() {
               </View>
               <View style={styles.tekst}>
                 <View style={styles.rreshti}>
-                  <Text style={styles.titulli} numberOfLines={1}>
+                  <Text style={styles.titulli} numberOfLines={2} maxFontSizeMultiplier={1.1}>
                     {titulli}
                   </Text>
                   {m ? <Text style={styles.kur}>{kur(m.krijuarAt)}</Text> : null}

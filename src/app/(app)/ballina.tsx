@@ -148,10 +148,10 @@ export default function Ballina() {
             <View style={styles.vizitaTrupi}>
               <View style={styles.vizitaTitujt}>
                 <View style={styles.flex}>
-                  <Text style={styles.titulli} numberOfLines={1}>
+                  <Text style={styles.titulli} numberOfLines={2} maxFontSizeMultiplier={1.1}>
                     {t.llojet[eFundit.lloji]}
                   </Text>
-                  <Text style={styles.nen} numberOfLines={1}>
+                  <Text style={styles.nen} numberOfLines={2} maxFontSizeMultiplier={1.1}>
                     {pronaEFundit?.emri ?? t.ballina.prona}
                   </Text>
                 </View>

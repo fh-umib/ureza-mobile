@@ -170,7 +170,7 @@ export default function KerkesatPerMiken() {
                   accessibilityState={{ selected: aktiv }}
                   accessibilityLabel={`${s.emri}: ${n}`}
                 >
-                  <Text style={[styles.skedaText, aktiv && styles.skedaTextAktive]} numberOfLines={1}>
+                  <Text style={[styles.skedaText, aktiv && styles.skedaTextAktive]} numberOfLines={1} adjustsFontSizeToFit>
                     {s.emri}
                   </Text>
                   <View
@@ -372,11 +372,11 @@ function PunaIme({
               <Text style={styles.treguesiVlera} numberOfLines={1}>
                 {tr.vlera}
               </Text>
-              <Text style={styles.treguesiFjala} numberOfLines={1}>
+              <Text style={styles.treguesiFjala} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>
                 {tr.fjala}
               </Text>
               {tr.nen ? (
-                <Text style={styles.treguesiNen} numberOfLines={1}>
+                <Text style={styles.treguesiNen} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>
                   {tr.nen}
                 </Text>
               ) : null}
@@ -460,7 +460,7 @@ function VizitaERadhes({ vizita, prona }: { vizita: Vizita; prona?: Prona }) {
         </View>
         <View style={styles.flex}>
           <Text style={styles.radhesTitulli}>{lloji}</Text>
-          <Text style={styles.radhesNen} numberOfLines={1}>
+          <Text style={styles.radhesNen} numberOfLines={2} maxFontSizeMultiplier={1.1}>
             {emriProna} · {dataShkurt(t, vizita.data)}
           </Text>
         </View>
@@ -690,7 +690,7 @@ function GatiPerPune({
             <View style={[styles.gatiIkona, r.gjendja === "po" && styles.gatiIkonaGati]}>
               <UrezaIcon name={r.ikona} size={20} color={r.gjendja === "po" ? colors.ok : colors.petrol} strokeWidth={2.2} />
               <View style={[styles.gatiHapi, { backgroundColor: pamja.fg }]}>
-                <Text maxFontSizeMultiplier={1.1} style={styles.gatiHapiTeksti}>{i + 1}</Text>
+                <Text maxFontSizeMultiplier={1} style={styles.gatiHapiTeksti}>{i + 1}</Text>
               </View>
             </View>
             <View style={styles.flex}>
@@ -753,10 +753,10 @@ function Rreshti({ vizita, emriProna, vleresimi }: { vizita: Vizita; emriProna?:
           <UrezaIcon name={ikona} size={24} color={eKryer ? colors.ok : colors.petrol} />
         </View>
         <View style={styles.tekst}>
-          <Text style={styles.titulli} numberOfLines={1}>
+          <Text style={styles.titulli} numberOfLines={2} maxFontSizeMultiplier={1.1}>
             {lloji}
           </Text>
-          <Text style={styles.nen} numberOfLines={1}>
+          <Text style={styles.nen} numberOfLines={2} maxFontSizeMultiplier={1.1}>
             {emri} · {dataShkurt(t, vizita.data)}
           </Text>
         </View>
@@ -840,9 +840,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: -5,
     top: -5,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     borderWidth: 2,
     borderColor: colors.white,
     alignItems: "center",
