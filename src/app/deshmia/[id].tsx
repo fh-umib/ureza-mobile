@@ -894,7 +894,7 @@ const styles = StyleSheet.create({
   titulli: { color: colors.ink, fontSize: 20, lineHeight: 26, fontFamily: font.w800 },
   tekst: { color: colors.ink, fontSize: 16, lineHeight: 23, fontFamily: font.w500 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w600 },
-  chip: { flexDirection: "row", height: 28, paddingHorizontal: 10, gap: 4, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  chip: { flexDirection: "row", minHeight: 28, paddingVertical: 2, paddingHorizontal: 10, gap: 4, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   chipGati: { backgroundColor: colors.okBg },
   chipPritje: { backgroundColor: colors.kujdesBg },
   pelqimiPo: { borderWidth: 1.5, borderColor: colors.okBg },

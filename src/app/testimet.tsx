@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
   kryeTekst: { flex: 1, gap: 2 },
   titulli: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w800 },
   nen: { color: colors.textSecondary, fontSize: 14, lineHeight: 20, fontFamily: font.w500 },
-  chip: { height: 30, paddingHorizontal: 10, borderRadius: 15, flexDirection: "row", alignItems: "center", gap: 5 },
+  chip: { minHeight: 30, paddingVertical: 2, paddingHorizontal: 10, borderRadius: 15, flexDirection: "row", alignItems: "center", gap: 5 },
   chipText: { fontSize: 14, fontFamily: font.w700 },
 
   teksti: { color: colors.ink, fontSize: 16, lineHeight: 22, fontFamily: font.w500 },

@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
   avatarVogel: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" },
   avatarVogelTeksti: { color: colors.error, fontSize: 12, fontFamily: font.w800 },
   rresht: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
-  distinktivi: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 9, height: 26, borderRadius: 13 },
+  distinktivi: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 9, minHeight: 26, paddingVertical: 2, borderRadius: 13 },
   distinktiviText: { fontSize: 12, fontFamily: font.w800 },
   yjet: { flexDirection: "row", alignItems: "center", gap: 6 },
   yjetTeksti: { color: colors.ink, fontSize: 14, fontFamily: font.w800 },

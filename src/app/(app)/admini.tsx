@@ -796,7 +796,7 @@ const styles = StyleSheet.create({
 
   kartaMiku: { backgroundColor: colors.white, borderRadius: 20, padding: 18, gap: 8, borderWidth: 1, borderColor: "#E3EAF0" },
   mikuKrye: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
-  chip: { height: 32, paddingHorizontal: 10, borderRadius: 16, flexDirection: "row", alignItems: "center", gap: 6 },
+  chip: { minHeight: 32, paddingVertical: 2, paddingHorizontal: 10, borderRadius: 16, flexDirection: "row", alignItems: "center", gap: 6 },
   chipPo: { backgroundColor: colors.okBg },
   chipJo: { backgroundColor: colors.kujdesBg },
   chipText: { fontSize: 14, fontFamily: font.w700 },

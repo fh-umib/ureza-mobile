@@ -745,7 +745,7 @@ const styles = StyleSheet.create({
   vleraVogel: { color: colors.ink, fontSize: 16, lineHeight: 21, fontFamily: font.w800 },
   krye: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   kicker: { color: colors.textSecondary, fontSize: 12, letterSpacing: 1.2, fontFamily: font.w800 },
-  distinktivOk: { flexDirection: "row", alignItems: "center", gap: 5, height: 28, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.okBg },
+  distinktivOk: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 28, paddingVertical: 2, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.okBg },
   distinktivOkTeksti: { color: colors.ok, fontSize: 14, fontFamily: font.w800 },
   shumaEuro: { color: colors.teal, fontSize: 20, fontFamily: font.w800 },
   niveli: { backgroundColor: colors.hero, borderRadius: rrezja.karta, padding: 14, gap: 12, ...hija.karta },
