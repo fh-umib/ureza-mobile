@@ -72,7 +72,7 @@ export default function AppTabs() {
 
   return (
     <Tabs
-      backBehavior={roli === "klient" ? "firstRoute" : "none"}
+      backBehavior={roli === "klient" ? "initialRoute" : "none"}
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.background },

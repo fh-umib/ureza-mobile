@@ -16,7 +16,7 @@ import type { PikaNeHarte } from "@/components/HartaKosoves";
 import { HartaEAdminit } from "@/components/HartaEAdminit";
 import { HartaReale } from "@/components/HartaReale";
 import { FotoEPrones } from "@/components/FotoEPrones";
-import { ChipiIFreskise, ditePara } from "@/components/PronaKarta";
+import { ChipiIFreskise } from "@/components/PronaKarta";
 import { RedaktoVendin } from "@/components/RedaktoVendin";
 import { StatusiChip } from "@/components/StatusiChip";
 import { UrezaIcon, type IconName } from "@/components/UrezaIcon";
@@ -28,7 +28,7 @@ import { useDhenat } from "@/lib/dhenat";
 import { koordinataNeTekst, lidhjaEHartes } from "@/lib/gjeo";
 import { vendiNeHarte, type Prona } from "@/lib/pronat";
 import { useProfili } from "@/lib/profili";
-import { LLOJET_E_VIZITES, type Vizita } from "@/lib/vizitat";
+import { LLOJET_E_VIZITES, ditePara, type Vizita } from "@/lib/vizitat";
 
 const SA_VIZITA_NE_FLETE = 4;
 

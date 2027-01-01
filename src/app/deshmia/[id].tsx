@@ -31,7 +31,10 @@ import {
   draftIBosh,
   draftIRefuzimit,
   draftNgaRaporti,
+  hiqDraftin,
   kontrolloDraftin,
+  lexoDraftin,
+  ruajDraftin,
   useRaporti,
   type DraftIRaportit,
 } from "@/lib/raporti";
@@ -67,10 +70,18 @@ export default function Deshmia() {
   const prona = vizita ? pronat.find((p) => p.id === vizita.pronaId) : undefined;
   const mbrapa = { etiketa: t.vizita.kthehu, onPress: () => router.back() };
 
-  // the checklist starts from the saved report (when the Miku comes back) or empty; set while
-  // rendering, once the visit and the report are known
+  // the checklist starts from what was left on this phone, then the saved report, then empty; set
+  // while rendering, once the visit and the report are known
   if (vizita && draft === null && raporti.burimi !== "duke_ngarkuar") {
-    setDraft(raporti.raporti ? draftNgaRaporti(raporti.raporti, vizita.lloji) : draftIBosh(vizita.lloji));
+    setDraft(
+      lexoDraftin(vizita.id, vizita.lloji) ??
+        (raporti.raporti ? draftNgaRaporti(raporti.raporti, vizita.lloji) : draftIBosh(vizita.lloji)),
+    );
+  }
+
+  function ndryshoDraftin(iRi: DraftIRaportit) {
+    setDraft(iRi);
+    ruajDraftin(id, iRi);
   }
 
   if (!vizita) {
@@ -151,6 +162,7 @@ export default function Deshmia() {
       setGabim(gabimi(t, mesazh));
       return;
     }
+    hiqDraftin(vizita.id);
     toast.sukses(x.uDergua);
     router.back();
   }
@@ -203,7 +215,7 @@ export default function Deshmia() {
                   nr={nr("pelqimi")}
                   vizita={vizita}
                   kaFotoOseZe={d.fotot.length > 0 || d.zeri !== null}
-                  onRefuzim={() => setDraft(draftIRefuzimit(vizita.lloji))}
+                  onRefuzim={() => ndryshoDraftin(draftIRefuzimit(vizita.lloji))}
                 />
               ) : null}
               <KartaGps nr={nr("gps")} tani={tani === "gps"} d={d} prona={prona} />
@@ -219,7 +231,7 @@ export default function Deshmia() {
                   <KartaZeri nr={nr("ze")} tani={tani === "ze"} d={d} />
                 </>
               ) : null}
-              {meRaport && draft ? <ListaEKontrollit lloji={vizita.lloji} draft={draft} onNdrysho={setDraft} /> : null}
+              {meRaport && draft ? <ListaEKontrollit lloji={vizita.lloji} draft={draft} onNdrysho={ndryshoDraftin} /> : null}
 
               <Pressable
                 style={styles.konfirmim}

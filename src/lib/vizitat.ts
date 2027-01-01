@@ -199,3 +199,20 @@ export function kohezgjatjaNeTekst(sekonda: number): string {
   const s = Math.max(0, Math.round(sekonda));
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
+
+// The day the Miku was really at the property ("YYYY-MM-DD"): null while the visit is only asked
+// for or accepted. It can be another day than the one the client asked for.
+export function ditaEKontrollit(v: Vizita): string | null {
+  if (v.statusi === "kerkuar" || v.statusi === "pranuar") return null;
+  const koha = v.filluarAt ?? v.derguarAt;
+  return koha ? dataNeTekst(new Date(koha)) : v.data;
+}
+
+// Days since a property was last checked, up to today (null when nobody has been there yet).
+export function ditePara(pronaId: string, vizitat: Vizita[]): number | null {
+  const ditet = vizitat.filter((v) => v.pronaId === pronaId).map(ditaEKontrollit).filter((d) => d !== null).sort();
+  const eFundit = ditet.at(-1);
+  if (!eFundit) return null;
+  const sot = dataNgaTekst(dataNeTekst(new Date())).getTime();
+  return Math.max(0, Math.round((sot - dataNgaTekst(eFundit).getTime()) / 86_400_000));
+}

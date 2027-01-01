@@ -157,6 +157,7 @@ export const sq = {
     gpsEtiketa: "Ka vendndodhje të saktë GPS",
     ndrysho: "Ndrysho",
     shtoFoto: "Shto foton e shtëpisë tënde",
+    ndryshoFotoEtiketa: (emri: string) => `Ndrysho foton e ${emri}`,
     shtoFotoEtiketa: (emri: string) => `Shto foton e shtëpisë tënde për ${emri}`,
     shembull: "Tani shfaqet një shembull",
     udhezime: "Çelësi dhe urgjenca",
@@ -173,7 +174,7 @@ export const sq = {
   oda: {
     kicker: "ODA E FAMILJES",
     titulli: "Oda",
-    nentitulli: (n: number): string => (n > 0 ? `${n} vizita, me dëshmi dhe raport.` : "Historia e çdo vizite, me dëshmi."),
+    nentitulli: (n: number): string => (n > 0 ? `${n} ${n === 1 ? "vizitë" : "vizita"}, me dëshmi dhe raport.` : "Historia e çdo vizite, me dëshmi."),
     boshTitulli: "Oda është ende bosh",
     boshTeksti: "Çdo vizitë që kërkon shfaqet këtu: me foto, vendndodhje, zë dhe raport.",
     kerkoEPare: "Kërko vizitën e parë",
@@ -212,7 +213,7 @@ export const sq = {
   miku: {
     kicker: "MIKU",
     titulli: "Kërkesat",
-    nentitulli: (n: number): string => (n > 0 ? `${n} të reja presin një Miku.` : "Vizitat që presin një Miku."),
+    nentitulli: (n: number): string => (n > 0 ? (n === 1 ? "1 e re pret një Miku." : `${n} të reja presin një Miku.`) : "Vizitat që presin një Miku."),
     paLidhjeTitulli: "Kërkesat nuk u ngarkuan",
     paLidhjeTeksti: "Nuk u lidh me serverin. Kontrollo internetin dhe provo përsëri.",
     demo: "Modalitet provë: shfaqen vetëm kërkesat e bëra në këtë telefon. Pas supabase/roli.sql shfaqen kërkesat e vërteta të klientëve.",
@@ -225,7 +226,7 @@ export const sq = {
         teksti: "Pasi t'i dërgosh dëshmitë, vizita vjen këtu me vendimin e klientit dhe pagesën.",
       },
     },
-    shikoTeReja: (n: number) => `Shiko ${n} të reja`,
+    shikoTeReja: (n: number) => (n === 1 ? "Shiko 1 të re" : `Shiko ${n} të reja`),
 
     punaIme: "PUNA IME",
     keteMuaj: (shuma: string) => `${shuma} këtë muaj`,
@@ -352,7 +353,7 @@ export const sq = {
     rap: (n: number) => `${n} rap.`,
     shtyllatBosh: "Shtyllat mbushen me vizitat e para të miratuara.",
     nePritjeEtiketa: (euro: number) => `Në pritje: ${euro} euro`,
-    sipasAdminitEtiketa: (n: number) => `Sipas vendimit të adminit: ${n} vizita`,
+    sipasAdminitEtiketa: (n: number) => `Sipas vendimit të adminit: ${n} ${n === 1 ? "vizitë" : "vizita"}`,
     sipasAdminit: "Sipas adminit",
     neDate: "në datë",
     neDatenEKerkuar: "Në datën e kërkuar",
@@ -360,7 +361,7 @@ export const sq = {
     meVonese: "Me vonesë",
     vizitat: "Vizitat",
     perpikmeria: (d: number, para: number, pas: number, n: number) =>
-      `Përpikmëria: ${d} në datën e kërkuar, ${para} para datës, ${pas} me vonesë, nga ${n} vizita`,
+      `Përpikmëria: ${d} në datën e kërkuar, ${para} para datës, ${pas} me vonesë, nga ${n} ${n === 1 ? "vizitë" : "vizita"}`,
     perpikmeriaBosh: "Përpikmëria: ende asnjë vizitë e nisur",
     neKohe: "A shkon në kohë?",
     unazaBosh: "Unaza mbushet pasi të nisësh vizitën e parë.",

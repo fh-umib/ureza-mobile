@@ -15,13 +15,12 @@ import { colors, font, hija } from "@/constants/ureza";
 import { useTekstet, type Tekstet } from "@/i18n";
 import { useDhenat } from "@/lib/dhenat";
 import type { Prona } from "@/lib/pronat";
-import { STATUSET, dataNeTekst, dataNgaTekst, type Statusi, type Vizita } from "@/lib/vizitat";
+import { STATUSET, dataNgaTekst, ditaEKontrollit, ditePara, type Statusi, type Vizita } from "@/lib/vizitat";
 
 // "Oda" (the family's archive), in the order a client needs it: first what waits for their
 // decision, then three figures, then each property and where it stands, then the full history
 // (a timeline by month, with filters), and the charts last.
 
-const DITA_MS = 24 * 60 * 60 * 1000;
 const TE_MBYLLURA: Statusi[] = ["miratuar", "kundershtuar"];
 
 type Filtri = "te_gjitha" | "ne_proces" | "per_vendim" | "inspektim" | "kujdes";
@@ -79,15 +78,14 @@ const DITE_PA_KONTROLL = 45;
 type GjendjaEProns = { lloji: "kontrolluar" | "ne_rruge" | "harruar"; teksti: string; vizitaId: string | null };
 
 function gjendjaEPrones(t: Tekstet, p: Prona, vizitat: Vizita[]): GjendjaEProns {
-  const sot = dataNgaTekst(dataNeTekst(new Date())).getTime();
   const tePrones = vizitat.filter((v) => v.pronaId === p.id);
   const eArdhshme = tePrones
     .filter((v) => !TE_KRYERA.includes(v.statusi))
     .sort((a, b) => a.data.localeCompare(b.data))[0];
   const eKryera = tePrones
-    .filter((v) => TE_KRYERA.includes(v.statusi) && dataNgaTekst(v.data).getTime() <= sot)
-    .sort((a, b) => b.data.localeCompare(a.data))[0];
-  const dite = eKryera ? Math.round((sot - dataNgaTekst(eKryera.data).getTime()) / DITA_MS) : null;
+    .filter((v) => TE_KRYERA.includes(v.statusi))
+    .sort((a, b) => (ditaEKontrollit(b) ?? "").localeCompare(ditaEKontrollit(a) ?? ""))[0];
+  const dite = ditePara(p.id, vizitat);
 
   if (eArdhshme) {
     const d = dataNgaTekst(eArdhshme.data);

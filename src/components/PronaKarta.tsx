@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, font } from "@/constants/ureza";
 import { useTekstet } from "@/i18n";
 import type { Lloji, Prona } from "@/lib/pronat";
-import { dataNeTekst, dataNgaTekst, STATUSET, type Vizita } from "@/lib/vizitat";
+import { STATUSET, type Vizita } from "@/lib/vizitat";
 
 import { Ikona, type EmriIIkones } from "./Ikona";
 import { FotoEPrones } from "./FotoEPrones";
@@ -24,16 +24,6 @@ export const LLOJET_E_PRONES: Record<Lloji, { emri: string; ikona: IconName }> =
 const IKONA_E_LLOJIT: Record<Lloji, EmriIIkones> = { shtepi: "shtepi", prindert: "prindert", toke: "toke" };
 
 const DITE_FRESKE = 45;
-const DITA_MS = 24 * 60 * 60 * 1000;
-
-// Days since the last visit of a property up to today (null when never visited).
-export function ditePara(pronaId: string, vizitat: Vizita[]): number | null {
-  const sot = dataNgaTekst(dataNeTekst(new Date())).getTime();
-  const data = vizitat
-    .filter((v) => v.pronaId === pronaId && dataNgaTekst(v.data).getTime() <= sot)
-    .map((v) => dataNgaTekst(v.data).getTime());
-  return data.length ? Math.round((sot - Math.max(...data)) / DITA_MS) : null;
-}
 
 export function PronaKarta({
   prona,
@@ -86,7 +76,7 @@ export function PronaKarta({
             onPress={onFoto}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel={`Ndrysho foton e ${prona.emri}`}
+            accessibilityLabel={t.pronat.ndryshoFotoEtiketa(prona.emri)}
           >
             <BlurView intensity={40} tint="dark" style={styles.ndrysho}>
               <UrezaIcon name="camera" size={15} color={colors.white} strokeWidth={2.3} />
@@ -107,7 +97,7 @@ export function PronaKarta({
             </View>
             <View style={styles.ftesaTekst}>
               <Text style={styles.ftesaTitulli}>{t.pronat.shtoFoto}</Text>
-              <Text style={styles.ftesaNen}>{t.pronat.shembull}</Text>
+              <Text style={styles.ftesaNen}>{prona.fotoEVizites ? t.etiketaEFotos.ngaVizita : t.pronat.shembull}</Text>
             </View>
           </Pressable>
         ) : null}

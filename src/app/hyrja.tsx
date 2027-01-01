@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
   type ScrollViewInstance,
+  type TextInputInstance,
   type TextInputProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -106,6 +107,7 @@ function Field({
   label: string;
   icon: React.ReactNode;
   syri?: { shfaqe: string; fshihe: string }; // a password: hidden, with an eye to see what was typed
+  ref?: Ref<TextInputInstance>;
 } & TextInputProps) {
   const [focused, setFocused] = useState(false);
   const [duket, setDuket] = useState(false);
@@ -215,6 +217,7 @@ function KontrolloEmailin({ derguar, vazhdo }: { derguar: Derguar; vazhdo: () =>
         onPress={() => void perseri()}
         disabled={duke || mbetet > 0}
         accessibilityRole="button"
+        accessibilityLabel={t.perseri}
       >
         {duke ? (
           <ActivityIndicator color={colors.petrol} />
@@ -248,12 +251,15 @@ export default function Hyrja() {
   const gjuha = useGjuha();
 
   // Keyboard: the page stays as it is; it only scrolls when the keyboard would cover the field.
+  const creating = mode === "krijim";
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const { keyboardHeight, revealSoon, trackScroll } = useKeyboardReveal((y) =>
-    scrollRef.current?.scrollTo({ y, animated: true }),
+  const emailiRef = useRef<TextInputInstance>(null);
+  const fjalekalimiRef = useRef<TextInputInstance>(null);
+  const { keyboardHeight, revealSoon, trackScroll } = useKeyboardReveal(
+    (y) => scrollRef.current?.scrollTo({ y, animated: true }),
+    creating ? 150 : 24, // room for the list of password rules under the field
   );
 
-  const creating = mode === "krijim";
 
   const harrim = mode === "harrim";
 
@@ -291,7 +297,7 @@ export default function Hyrja() {
         setDerguar({ lloji: "fjalekalimi", email: adresa });
         return;
       }
-      deklaroRolin(roli); // keeps the default (Klient) when the role screen was skipped
+      deklaroRolin(roli, deklarimi?.zgjedhur ?? false); // keeps the default (Klient) when the role screen was skipped
       if (creating) {
         deklaroEmrin(emri.trim());
         if ((await krijoLlogari(adresa, password, gjuha)) === "konfirmo") setDerguar({ lloji: "konfirmimi", email: adresa });
@@ -329,7 +335,7 @@ export default function Hyrja() {
     if (busy || googleBusy) return;
     setGoogleBusy(true);
     setMessage(null);
-    deklaroRolin(roli);
+    deklaroRolin(roli, deklarimi?.zgjedhur ?? false);
     try {
       const rezultati = await hyrMeGoogle();
       if (rezultati?.emri) deklaroEmrin(rezultati.emri);
@@ -405,6 +411,8 @@ export default function Hyrja() {
                     textContentType="name"
                     maxLength={40}
                     returnKeyType="next"
+                    submitBehavior="submit"
+                    onSubmitEditing={() => emailiRef.current?.focus()}
                     onFocus={revealSoon}
                   />
                 ) : null}
@@ -420,7 +428,10 @@ export default function Hyrja() {
                   keyboardType="email-address"
                   autoComplete="email"
                   textContentType="emailAddress"
-                  returnKeyType="next"
+                  ref={emailiRef}
+                  returnKeyType={harrim ? "go" : "next"}
+                  submitBehavior="submit"
+                  onSubmitEditing={() => (harrim ? void submit() : fjalekalimiRef.current?.focus())}
                   onFocus={revealSoon}
                 />
 
@@ -439,6 +450,7 @@ export default function Hyrja() {
                       autoComplete={creating ? "new-password" : "current-password"}
                       textContentType={creating ? "newPassword" : "password"}
                       passwordRules="minlength: 8; required: lower; required: upper; required: digit; required: [!?@#_-];"
+                      ref={fjalekalimiRef}
                       returnKeyType="go"
                       onSubmitEditing={submit}
                       onFocus={revealSoon}

@@ -18,7 +18,7 @@ export default function KushJe() {
   const roli = deklarimi?.roli ?? "klient";
 
   function vazhdo() {
-    deklaroRolin(roli); // also saves the default (Klient) when nothing was tapped
+    deklaroRolin(roli, deklarimi?.zgjedhur ?? false); // the default (Klient) when nothing was tapped
     router.push("/hyrja");
   }
 
@@ -29,7 +29,7 @@ export default function KushJe() {
       subtitle={t.kushJeNen}
       kthehu={{ etiketa: t.mbrapa, onPress: () => router.back() }}
     >
-      <ZgjedhesiIRolit roli={roli} onZgjidh={deklaroRolin} />
+      <ZgjedhesiIRolit roli={roli} onZgjidh={(r) => deklaroRolin(r, true)} />
 
       <Pressable style={styles.primary} onPress={vazhdo} accessibilityRole="button">
         <Text style={styles.primaryText}>{t.vazhdoTeKycja}</Text>

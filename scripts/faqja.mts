@@ -159,6 +159,7 @@ const TEKSTET_E_EMAILIT = {
   sq: {
     hap: "Hape Urëzën",
     siHapet: "Nëse butoni nuk e hap aplikacionin, hape Urëzën vetë në telefon.",
+    mbylle: "Tani mund ta mbyllësh këtë faqe dhe ta hapësh Urëzën në telefon.",
     poTitulli: "Email-i u konfirmua",
     poTekst: "Llogaria jote në Urëza është gati. Kthehu te aplikacioni dhe hyr me email-in dhe fjalëkalimin tënd.",
     joTitulli: "Kjo lidhje nuk vlen më",
@@ -186,6 +187,7 @@ const TEKSTET_E_EMAILIT = {
   de: {
     hap: "Urëza öffnen",
     siHapet: "Öffnet der Knopf die App nicht, öffne Urëza selbst auf dem Handy.",
+    mbylle: "Du kannst diese Seite jetzt schließen und Urëza auf dem Handy öffnen.",
     poTitulli: "E-Mail bestätigt",
     poTekst: "Dein Konto bei Urëza ist bereit. Geh zurück zur App und melde dich mit E-Mail und Passwort an.",
     joTitulli: "Dieser Link gilt nicht mehr",
@@ -213,6 +215,7 @@ const TEKSTET_E_EMAILIT = {
   en: {
     hap: "Open Urëza",
     siHapet: "If the button does not open the app, open Urëza on your phone yourself.",
+    mbylle: "You can close this page now and open Urëza on your phone.",
     poTitulli: "Email confirmed",
     poTekst: "Your Urëza account is ready. Go back to the app and sign in with your email and password.",
     joTitulli: "This link is no longer valid",
@@ -283,8 +286,10 @@ function shfaq(lloji,titulli,tekste,meButon){
   gjej("rrethi").innerHTML=lloji==="po"?${JSON.stringify(IKONA_PO)}:lloji==="jo"?${JSON.stringify(IKONA_JO)}:${JSON.stringify(IKONA_EMAIL)};
   gjej("titulli").textContent=titulli; document.title=titulli+" · Urëza";
   gjej("tekstet").replaceChildren.apply(gjej("tekstet"),tekste.map(function(x){var p=document.createElement("p");p.textContent=x;return p}));
-  gjej("hap").hidden=!meButon; gjej("hap").textContent=t.hap;
-  gjej("siHapet").hidden=!meButon; gjej("siHapet").textContent=t.siHapet;
+  // the installed app answers the link only on Android; an iPhone would show an error instead
+  var hapet=meButon&&/Android/i.test(navigator.userAgent);
+  gjej("hap").hidden=!hapet; gjej("hap").textContent=t.hap;
+  gjej("siHapet").hidden=!meButon; gjej("siHapet").textContent=hapet?t.siHapet:t.mbylle;
 }`;
 
 const gjendja = (forma = "") => `${STILI_I_EMAILIT}
