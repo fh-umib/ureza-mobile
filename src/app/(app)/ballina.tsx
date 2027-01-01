@@ -23,10 +23,10 @@ import { SHERBIMET, type Sherbimi } from "@/lib/sherbimet";
 import type { Prona } from "@/lib/pronat";
 import { dataNeTekst, type Vizita } from "@/lib/vizitat";
 
-// The earliest visit that is still ahead (today or later) and not finished.
+// The earliest visit that is still ahead (today or later): not one whose report is already here.
 function vizitaERadhes(vizitat: Vizita[]): Vizita | null {
   const sot = dataNeTekst(new Date());
-  const para = vizitat.filter((v) => v.data >= sot && v.statusi !== "miratuar" && v.statusi !== "kundershtuar");
+  const para = vizitat.filter((v) => v.data >= sot && ["kerkuar", "pranuar", "vizita"].includes(v.statusi));
   para.sort((a, b) => a.data.localeCompare(b.data));
   return para[0] ?? null;
 }
