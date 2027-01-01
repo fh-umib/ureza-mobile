@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EkraniMeHero } from "@/components/EkraniMeHero";
 import { FotoEPrones } from "@/components/FotoEPrones";
@@ -33,10 +33,10 @@ export default function FaqjaESherbimit() {
     );
   }
 
-  const kerko = () =>
+  const kerko = (paketa: keyof typeof PAKETAT = "dy") =>
     router.push({
       pathname: "/kerko-vizite",
-      params: { lloji: s.lloji, sherbimi: s.id, ...(s.paketa ? { paketa: "dy" } : {}) },
+      params: { lloji: s.lloji, sherbimi: s.id, ...(s.paketa ? { paketa } : {}) },
     });
 
   const ngjyra = s.lloji === "kujdes" ? colors.teal : colors.petrol;
@@ -65,10 +65,11 @@ export default function FaqjaESherbimit() {
                 const pe = t.kerko.paketat[k];
                 const kursen = (CMIMI_EURO - p.cmimiVizites) * p.vizita;
                 return (
-                  <View
+                  <Pressable
                     key={k}
-                    style={styles.paketa}
-                    accessible
+                    style={({ pressed }) => [styles.paketa, pressed && styles.shtypur]}
+                    onPress={() => kerko(k)}
+                    accessibilityRole="button"
                     accessibilityLabel={f.paketaEtiketa(pe.emri, pe.shkurt, p.cmimiGjithsej, p.cmimiVizites, kursen)}
                   >
                     <Text style={styles.paketaEmri}>{pe.emri}</Text>
@@ -79,7 +80,7 @@ export default function FaqjaESherbimit() {
                       <UrezaIcon name="sparkle" size={11} color={colors.ok} strokeWidth={2.6} />
                       <Text style={styles.kursenTeksti}>{f.kurseni(kursen)}</Text>
                     </View>
-                  </View>
+                  </Pressable>
                 );
               })}
             </View>
@@ -153,7 +154,7 @@ export default function FaqjaESherbimit() {
         ikonaMajtas="doc"
         onPress={() => router.push({ pathname: "/raporti-shembull", params: { lloji: s.lloji, sherbimi: s.id } })}
       />
-      <Butoni etiketa={s.paketa ? f.zgjidhPaketen : f.kerkoKete} ikona="arrow" onPress={kerko} />
+      <Butoni etiketa={s.paketa ? f.zgjidhPaketen : f.kerkoKete} ikona="arrow" onPress={() => kerko()} />
     </EkraniMeHero>
   );
 }
@@ -190,6 +191,7 @@ const styles = StyleSheet.create({
   cmimi: { color: colors.ink, fontSize: 34, lineHeight: 42, fontFamily: font.w800 },
   cmimiNen: { color: colors.textSecondary, fontSize: 16, fontFamily: font.w700 },
   paketat: { flexDirection: "row", gap: 10 },
+  shtypur: { opacity: 0.7 },
   paketa: { flex: 1, gap: 2, padding: 12, borderRadius: rrezja.kartaVogel, borderWidth: 1.5, borderColor: colors.line },
   paketaEmri: { color: colors.ink, fontSize: 14, lineHeight: 19, fontFamily: font.w800 },
   paketaCmimi: { color: colors.ink, fontSize: 26, lineHeight: 32, fontFamily: font.w800, marginTop: 4 },
